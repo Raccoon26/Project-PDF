@@ -1,0 +1,30 @@
+---
+import { AppShell } from '@pdf/ui';
+import '@pdf/ui/styles.css';
+import { locales, type Locale } from '@pdf/i18n';
+import { pageSeo } from '@pdf/seo';
+export function getStaticPaths() {
+  return locales.map((locale) => ({ params: { locale } }));
+}
+const locale = Astro.params.locale as Locale;
+const seo = pageSeo(Astro.site!, locale);
+---
+
+<!doctype html>
+<html lang={locale}>
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>{seo.title}</title>
+    <meta name="description" content={seo.description} />
+    <link rel="canonical" href={seo.canonical} />
+    {seo.alternates.map(({ language, href }) => (
+      <link rel="alternate" hreflang={language} href={href} />
+    ))}
+    <link rel="alternate" hreflang="x-default" href={seo.defaultHref} />
+    <meta name="robots" content="noindex, nofollow" />
+  </head>
+  <body>
+    <AppShell platform="web" initialLocale={locale} client:load />
+  </body>
+</html>

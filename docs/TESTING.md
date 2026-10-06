@@ -1,0 +1,43 @@
+# Testing and fixture policy
+
+| Level        | DEV-00 evidence / command                                                    | Future responsibility                                               |
+| ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| Unit         | `pnpm test`: budgets, cancellation, i18n, SEO, provider failure handling     | Every use case and engine adapter                                   |
+| Integration  | Offline service failure + local job checks                                   | Worker/native I/O, save recovery, IPC schemas                       |
+| Component/UI | Shared shell language switching and preference persistence                   | Accessible tools, keyboard/focus, errors                            |
+| Regression   | Browser static locale/CSP/SEO/offline frontend checks                        | Named tests for every fixed PDF defect                              |
+| Performance  | `pnpm test:bench`: policy overhead only                                      | Throughput, first page, peak RSS/heap, UI delay, cancel latency     |
+| Large-file   | Corpus structure/policy; no PDF implementation to benchmark yet              | Reproducible GB/thousands-page/batch/folder profiles                |
+| Security     | Dependency boundaries, strict native CSP/empty permissions, JSON-LD escaping | Malformed/decompression bombs, file paths, ad isolation, signatures |
+| Native       | `pnpm check:rust`: real Tauri and Rust domain                                | Windows/macOS runtime, installer and update tests                   |
+
+`pnpm check` runs format, lint/boundaries, all package/root typechecks, Vitest and both static builds.
+`pnpm check:all` additionally runs Rust gates and Playwright. Browser dependencies:
+`pnpm exec playwright install chromium` (CI: `--with-deps`). An existing Chromium can be selected
+with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`; that is an alternative browser version and must be recorded.
+Playwright's test servers serve built outputs with actual generated security headers. They stop
+automatically after tests. No external services/keys or customer files are needed.
+
+Never replace meaningful checks with empty suites, change assertions to conceal failure or merge
+failing work as DONE. Distinguish Desktop frontend offline behavior from native GUI/package testing.
+A successful Cargo check is compilation evidence, not proof of rendered native UX or PDF operations.
+
+## Fixtures
+
+`tests/fixtures/manifest.example.json` describes future cases. DEV-00 deliberately has no fake
+PDF fixture corpus. Add small synthetic or redistributable licensed documents (normally <100 KiB;
+review any file >1 MiB). Record provenance, license, SHA-256, generator/version, features covered
+and expected outcomes. Never commit private/customer documents, unredacted filenames or real secrets.
+
+Large files/corpora live outside Git. Use deterministic generators or immutable external assets
+with SHA-256 verification and an explicit download command. Ordinary tests must not silently fetch
+a corpus. A separate benchmark job may retrieve it, verify hashes, enforce time/disk/memory quotas
+and publish aggregate results without documents. Git LFS requires explicit justification, not a default.
+Malformed/resource-exhaustion cases run in bounded isolated processes. Cleanup only owned temp data.
+
+## Future benchmark reports
+
+Record commit, engine/toolchain, OS/CPU/RAM/GPU, fixture hash and size/page count, concurrency,
+limits, cold/warm cache, repetitions, median/p95, peak memory and cancellation latency. Compare
+stable dedicated runners; CI timing variation is not a performance promise. Large-file benchmark
+execution remains pending until actual engines and fixtures exist.

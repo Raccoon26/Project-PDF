@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "DEV-00 main window with no privileged IPC permissions.",
+  "windows": ["main"],
+  "permissions": []
+}

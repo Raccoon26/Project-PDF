@@ -1,0 +1,27 @@
+{
+  "brand": "PDF Platform",
+  "privacy": "Your files never leave your device.",
+  "offline": "Process PDFs even when you are offline.",
+  "eyebrow": "A private workspace for your documents",
+  "intro": "A free, local-first PDF platform for the web and desktop.",
+  "foundationTitle": "The foundation is here.",
+  "foundationBody": "This is a development preview. PDF tools are not available yet.",
+  "language": "Language",
+  "preview": "Development preview",
+  "webLabel": "Web",
+  "desktopLabel": "Desktop",
+  "localTitle": "On your device",
+  "localBody": "Document processing is designed to stay in your browser or on your PC.",
+  "freeTitle": "Free at the core",
+  "freeBody": "No account. No usage limits. All core PDF tools will be free.",
+  "futureTitle": "Built for more",
+  "futureBody": "Viewer, editing, conversion and OCR are planned for future releases.",
+  "seoTitle": "PDF Platform \u2014 Private, local PDF tools",
+  "seoDescription": "Development preview of a free PDF platform. Your files never leave your device.",
+  "chooseLanguage": "Choose your language",
+  "languages": {
+    "ja": "\u65e5\u672c\u8a9e",
+    "en": "English",
+    "ko": "\ud55c\uad6d\uc5b4"
+  }
+}

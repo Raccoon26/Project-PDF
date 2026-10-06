@@ -1,0 +1,15 @@
+node_modules/
+.pnpm-store/
+.turbo/
+.astro/
+dist/
+target/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+apps/desktop/src-tauri/gen/
