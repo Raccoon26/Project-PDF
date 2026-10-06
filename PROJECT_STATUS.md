@@ -4,8 +4,10 @@ Updated: 2026-10-06. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
-DEV-00 — IN PROGRESS, final Git checkpoint pending, on `dev/dev-00-foundation`.
-Implementation and required local validation are complete. Do not mark DONE until the checkpoint exists.
+DEV-00 — **DONE** on `dev/dev-00-foundation`.
+All required foundation checks passed and source checkpoint `c723fa6` was created and normally pushed.
+The remote branch SHA was verified. This final documentation checkpoint records completion.
+DEV-01 can start from this baseline; production release readiness remains **not ready**.
 
 ## Implemented
 
@@ -42,8 +44,8 @@ Validation servers have been stopped; processes must be restarted for later work
 
 ## Next actions / DEV-01 handoff
 
-1. Finish staged diff/secret/artifact review; create tested DEV-00 checkpoint and attempt normal DEV branch push.
-2. Mark DEV-00 DONE only after the checkpoint, recording actual push outcome.
+1. DEV-00 source checkpoint: `c723fa64c3b06edac51a7be99bc1c13cc54fdf76` (remote write confirmed).
+2. Use `git log` for the final documentation checkpoint and `git ls-remote origin refs/heads/dev/dev-00-foundation` to verify the latest remote tip.
 3. DEV-01 is NOT STARTED. Recommended scope: a first local file/viewer vertical slice, agreed before implementation.
 4. For DEV-01 review renderer licensing (PDF.js candidate), local source ownership, Worker cancellation,
    malformed/resource-limit fixtures, accessible loading/error UI, native permission scope and ja/en/ko copy.
