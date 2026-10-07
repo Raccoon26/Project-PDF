@@ -41,3 +41,19 @@ Record commit, engine/toolchain, OS/CPU/RAM/GPU, fixture hash and size/page coun
 limits, cold/warm cache, repetitions, median/p95, peak memory and cancellation latency. Compare
 stable dedicated runners; CI timing variation is not a performance promise. Large-file benchmark
 execution remains pending until actual engines and fixtures exist.
+
+## DEV-01 implemented tests
+
+The earlier table records DEV-00 history. DEV-01 adds actual Worker PDF workflows and malformed,
+password, mixed-size, multilingual and lightweight 1/12/100/500/1000-page fixtures. `pnpm test:e2e`
+generates its corpus automatically; see `tests/fixtures/README.md`. New unit tests cover scheduler
+ordering/bounds, cancellation slots, layout/input/zoom, source ownership, password/reset, watchdog,
+safe error mapping and StrictMode canvas cleanup. Security assertions now expect narrow read-only
+native grants instead of DEV-00's empty capabilities; executable CSP restrictions are preserved.
+
+`pnpm bench:viewer` runs a real Chromium benchmark separately from CI's ordinary correctness gate.
+It writes `test-results/viewer-benchmark.json`; see `docs/VIEWER_BENCHMARK.md` for measured scope.
+`tests/native/viewer.py` is an opt-in actual Linux Tauri/WebKit smoke using tauri-driver and xdotool.
+It selects synthetic files through the real OS dialog, verifies range IPC/render/password/replacement
+and close. Run the driver/test with loopback-only networking to prove packaged offline behavior.
+Windows/macOS native GUI and physical OS drag/drop remain release matrix checks.

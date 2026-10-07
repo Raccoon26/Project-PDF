@@ -8,9 +8,9 @@ A multilingual, free, local-processing PDF platform for Web and Desktop.
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
-DEV-00 is a runnable development foundation. **No PDF tools are implemented yet.**
-The shared preview explicitly identifies itself as a preview. No accounts, servers, API keys,
-ad SDKs or document uploads are needed. Desktop's future core must work offline.
+DEV-01 adds a **read-only local PDF viewer**: virtualized pages/thumbnails, navigation, zoom,
+password-protected files and local error handling. No accounts, servers, API keys, ads or uploads.
+Editing, Merge/Split, OCR and other tools remain future work. See [viewer design](docs/PDF_VIEWER.md).
 
 ## Requirements
 
@@ -28,8 +28,8 @@ ad SDKs or document uploads are needed. Desktop's future core must work offline.
 ```sh
 git clone https://github.com/Raccoon26/Project-PDF.git
 cd Project-PDF
-# Until DEV-00 is merged:
-git switch dev/dev-00-foundation
+# Until the viewer branch is merged:
+git switch dev/dev-01-pdf-viewer
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -45,28 +45,31 @@ pnpm dev:desktop       # Native Tauri window; requires OS build libraries/displa
 pnpm dev:desktop-ui    # Shared Desktop frontend only (Vite, port 1420)
 ```
 
-Native Desktop stores UI preference through WebView local storage. No file-opening/processing
-permission is granted yet. The real application requires a graphical desktop; headless CI compiles
-it and separately exercises its shared frontend. Neither command implements a PDF viewer.
+Native Desktop uses a native picker/OS drop and scoped read-only range grants; renderer/font/Worker
+assets are bundled. `dev:desktop-ui` previews the shared interface; native file commands require
+`dev:desktop`. The Web app provides browser file input/drop. Language preferences use local storage;
+documents and passwords are never persisted. A graphical session is needed for native interaction.
 
 ## Commands
 
-| Command                             | Purpose                                                  |
-| ----------------------------------- | -------------------------------------------------------- |
-| `pnpm dev` / `pnpm dev:web`         | Astro Web development                                    |
-| `pnpm dev:desktop`                  | Tauri development (starts Vite itself)                   |
-| `pnpm dev:desktop-ui`               | Desktop frontend development without native shell        |
-| `pnpm build`                        | Static Web and Desktop frontend production builds        |
-| `pnpm test` / `pnpm test:watch`     | Unit, integration, component, security regressions       |
-| `pnpm lint`                         | ESLint + local core/network boundary checks              |
-| `pnpm typecheck`                    | Shared packages, Astro, Desktop and root test types      |
-| `pnpm format` / `pnpm format:check` | Prettier write / check                                   |
-| `pnpm check`                        | Format, lint, types, tests, both frontend builds         |
-| `pnpm check:rust`                   | Rust fmt, clippy (warnings fail), tests and native check |
-| `pnpm test:e2e`                     | Built static Web CSP/SEO/locale + offline Desktop UI     |
-| `pnpm test:bench`                   | Foundation policy microbenchmark only                    |
-| `pnpm check:all`                    | Full foundation gate (JS, Rust, browser)                 |
-| `pnpm audit:deps`                   | JavaScript dependency advisory check                     |
+| Command                             | Purpose                                                        |
+| ----------------------------------- | -------------------------------------------------------------- |
+| `pnpm dev` / `pnpm dev:web`         | Astro Web development                                          |
+| `pnpm dev:desktop`                  | Tauri development (starts Vite itself)                         |
+| `pnpm dev:desktop-ui`               | Desktop frontend development without native shell              |
+| `pnpm build`                        | Static Web and Desktop frontend production builds              |
+| `pnpm test` / `pnpm test:watch`     | Unit, integration, component, security regressions             |
+| `pnpm lint`                         | ESLint + local core/network boundary checks                    |
+| `pnpm typecheck`                    | Shared packages, Astro, Desktop and root test types            |
+| `pnpm format` / `pnpm format:check` | Prettier write / check                                         |
+| `pnpm check`                        | Format, lint, types, tests, both frontend builds               |
+| `pnpm check:rust`                   | Rust fmt, clippy (warnings fail), tests and native check       |
+| `pnpm test:e2e`                     | Built static Web CSP/SEO/locale + offline Desktop UI           |
+| `pnpm bench:viewer`                 | Real PDF viewer performance and cleanup baseline (build first) |
+| `pnpm fixtures:generate`            | Regenerate the synthetic fixture corpus locally                |
+| `pnpm test:bench`                   | Foundation policy microbenchmark only                          |
+| `pnpm check:all`                    | Full foundation gate (JS, Rust, browser)                       |
+| `pnpm audit:deps`                   | JavaScript dependency advisory check                           |
 
 Before browser tests, run `pnpm build` and `pnpm exec playwright install chromium`.
 Linux CI uses `pnpm exec playwright install --with-deps chromium`.

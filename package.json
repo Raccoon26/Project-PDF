@@ -19,12 +19,14 @@
     "format:check": "prettier --check .",
     "test": "vitest run",
     "test:watch": "vitest",
-    "test:e2e": "playwright test",
+    "test:e2e": "pnpm fixtures:generate && playwright test",
     "test:bench": "vitest bench --run",
     "check": "pnpm format:check && pnpm lint && pnpm typecheck && pnpm test && pnpm build",
     "check:rust": "cargo fmt --all -- --check && cargo clippy --workspace --all-targets --locked -- -D warnings && cargo test --workspace --locked && cargo check --workspace --all-targets --locked",
     "check:all": "pnpm check && pnpm check:rust && pnpm test:e2e",
-    "audit:deps": "pnpm audit --audit-level high"
+    "audit:deps": "pnpm audit --audit-level high",
+    "fixtures:generate": "node scripts/generate-fixtures.mjs",
+    "bench:viewer": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",
@@ -52,7 +54,12 @@
     "@pdf/network": "workspace:*",
     "@pdf/seo": "workspace:*",
     "@pdf/testing": "workspace:*",
-    "@pdf/ui": "workspace:*"
+    "@pdf/ui": "workspace:*",
+    "@pdf/viewer": "workspace:*",
+    "@pdf/platform-browser": "workspace:*",
+    "pdf-lib": "1.17.1",
+    "@pdf-lib/fontkit": "1.1.1",
+    "pdfjs-dist": "6.4.299"
   },
   "type": "module"
 }

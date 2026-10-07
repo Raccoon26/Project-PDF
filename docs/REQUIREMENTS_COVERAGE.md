@@ -41,3 +41,29 @@ For each DEV: enumerate touched IDs, inspect unaffected historical invariants, a
 where behavior changes and record any unsatisfied acceptance criteria. Requirements may be added;
 removal or narrowing requires explicit user direction with rationale. Do not silently mark future
 features as completed because an interface or placeholder exists.
+
+## DEV-01 historical audit — 2026-10-07
+
+Reviewed R00–R27 against the original master inventory; no feature removed or future requirement
+marked implemented merely because it has an interface. Full DEV-01 request is retained at
+`dev/DEV-01_REQUEST.md` (sections 0–49 and acceptance criteria).
+
+| DEV-01 requirement group                  | Evidence / implementation                                                                            |
+| ----------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| 0–3 verified base/audit                   | f20596c branch ancestry, DEV-00 gate rerun before changes, resume audit log                          |
+| 4–10 local pipeline/architecture          | pdf-core additive contracts, viewer/controller, browser source, native grant commands, i18n          |
+| 11–19 rendering/navigation/virtualization | DocumentView, CanvasPage, layout/policy/scheduler unit and real Worker E2E                           |
+| 20–23 lifecycle/password/errors           | controller/adapter cleanup, password E2E, error fixtures, StrictMode canvas regression               |
+| 24–28 warning/offline/responsive/a11y     | central policy, mobile browser/keyboard/drop tests, dialog, native offline smoke                     |
+| 29–34 performance/tests/stress            | fixture generator, opt-in real benchmark, 1000-page/open-close/zoom tests                            |
+| 35–39 workspace/i18n/SEO/security/mobile  | shared toolbar/sidebar/canvas, JA/EN/KO, unchanged static SEO tests, safe actions, no mobile targets |
+| 40–49 coverage/docs/resume/gates/Git      | this audit, viewer docs, status/progress, full gate and final checkpoint evidence                    |
+
+R05/R06/R10/R14/R15 now have real viewer evidence. R07/R08 remain isolated placeholders; AdSense,
+Playwire and signed GitHub Releases updater-from-v1.0 obligations are unchanged. R03 full long-term
+feature list remains future scope except read-only viewing. R12 retains environment-derived origins,
+canonical/hreflang/sitemap and noindex pending launch. R13 has no native mobile implementation.
+Native file permissions are the intentional minimal expansion of DEV-00's empty capability, covered
+by explicit allowlist/Rust validation tests. No server PDF processing, external document data flow,
+ad/updater coupling or arbitrary path/shell command was introduced. Unexecuted release matrix checks
+are listed as limitations, not silently passed. DEV-01 completion requires the final Git checkpoint.

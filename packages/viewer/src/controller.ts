@@ -1,0 +1,361 @@
+import type { JobContext } from '@pdf/core';
+import {
+  PdfError,
+  pdfErrorCode,
+  throwIfCancelled,
+  type PdfDocumentSource,
+  type PdfErrorCode,
+  type PdfLoadTask,
+  type PdfPageMetrics,
+  type PdfViewerDocument,
+  type PdfViewerEngine,
+} from '@pdf/pdf-core';
+import {
+  clampZoom,
+  isLargeDocument,
+  validateMetrics,
+  viewerPolicy,
+  type DeviceContext,
+  type ZoomMode,
+} from './policy';
+import { RenderScheduler, type ScheduledTask } from './scheduler';
+import { validatePdf } from './validation';
+
+export interface ViewerState {
+  readonly phase: 'idle' | 'loading' | 'password' | 'ready' | 'error';
+  readonly generation: number;
+  readonly name: string;
+  readonly pages: readonly PdfPageMetrics[];
+  readonly currentPage: number;
+  readonly zoom: ZoomMode;
+  readonly navigation: number;
+  readonly error: PdfErrorCode | null;
+  readonly passwordReason: 'password-required' | 'incorrect-password';
+  readonly progress: number;
+  readonly large: boolean;
+}
+export interface ViewerMetrics {
+  loadMs: number;
+  firstPageMs: number;
+  renders: number;
+  cancelled: number;
+  renderLatencies: number[];
+  thumbnailLatencies: number[];
+}
+interface Session {
+  source: PdfDocumentSource;
+  abort: AbortController;
+  task?: PdfLoadTask;
+  pdf?: PdfViewerDocument;
+  startedAt: number;
+  timedOut: boolean;
+  timer?: ReturnType<typeof setTimeout>;
+}
+const emptyState = (generation: number): ViewerState => ({
+  phase: 'idle',
+  generation,
+  name: '',
+  pages: [],
+  currentPage: 1,
+  zoom: { kind: 'width' },
+  navigation: 0,
+  error: null,
+  passwordReason: 'password-required',
+  progress: 0,
+  large: false,
+});
+const freshMetrics = (): ViewerMetrics => ({
+  loadMs: 0,
+  firstPageMs: 0,
+  renders: 0,
+  cancelled: 0,
+  renderLatencies: [],
+  thumbnailLatencies: [],
+});
+/** A deadline also settles orchestration if a platform promise ignores cancellation. */
+function abortable<T>(promise: Promise<T>, signal: AbortSignal): Promise<T> {
+  if (signal.aborted) return Promise.reject(new PdfError('cancelled'));
+  return new Promise<T>((resolve, reject) => {
+    const aborted = () => reject(new PdfError('cancelled'));
+    signal.addEventListener('abort', aborted, { once: true });
+    promise
+      .then(resolve, reject)
+      .finally(() => signal.removeEventListener('abort', aborted));
+  });
+}
+/** Renderer-independent, React-independent owner of a single local document session. */
+export class ViewerController {
+  private state = emptyState(0);
+  private listeners = new Set<() => void>();
+  private session: Session | undefined;
+  private cleanup = Promise.resolve();
+  readonly scheduler = new RenderScheduler(
+    viewerPolicy.renderConcurrency,
+    viewerPolicy.maxQueuedRenders,
+  );
+  metrics = freshMetrics();
+  constructor(
+    private readonly engine: () => Promise<PdfViewerEngine>,
+    private readonly device: DeviceContext,
+  ) {}
+  getSnapshot = (): ViewerState => this.state;
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  private set(update: Partial<ViewerState>): void {
+    this.state = { ...this.state, ...update };
+    for (const listener of this.listeners) listener();
+  }
+  private context(signal: AbortSignal): JobContext {
+    return {
+      signal,
+      budget: {
+        maxMemoryBytes: viewerPolicy.maxReadBytes,
+        maxConcurrency: viewerPolicy.renderConcurrency,
+        maxQueuedJobs: viewerPolicy.maxQueuedRenders,
+      },
+    };
+  }
+  private current(session: Session): boolean {
+    return this.session === session && !session.abort.signal.aborted;
+  }
+  private deadline(session: Session): void {
+    clearTimeout(session.timer);
+    session.timer = setTimeout(() => {
+      session.timedOut = true;
+      session.abort.abort();
+      void session.task?.destroy();
+    }, viewerPolicy.loadTimeoutMs);
+  }
+  async open(source: PdfDocumentSource): Promise<void> {
+    const previous = this.close();
+    const session: Session = {
+      source,
+      abort: new AbortController(),
+      startedAt: performance.now(),
+      timedOut: false,
+    };
+    this.session = session;
+    this.metrics = freshMetrics();
+    this.set({
+      phase: 'loading',
+      name: source.name,
+      large: isLargeDocument(source.sizeBytes, 0, this.device),
+    });
+    this.deadline(session);
+    try {
+      await abortable(previous, session.abort.signal);
+      throwIfCancelled(session.abort.signal);
+      await abortable(
+        validatePdf(source, this.context(session.abort.signal)),
+        session.abort.signal,
+      );
+      const engine = await abortable(this.engine(), session.abort.signal);
+      throwIfCancelled(session.abort.signal);
+      session.task = engine.createLoad(
+        source,
+        this.context(session.abort.signal),
+        {
+          onPassword: (reason) => {
+            if (this.current(session)) {
+              clearTimeout(session.timer);
+              this.set({ phase: 'password', passwordReason: reason });
+            }
+          },
+          onProgress: (loaded, total) => {
+            if (this.current(session) && this.state.phase !== 'password')
+              this.set({
+                progress: total ? Math.min(0.5, (loaded / total) * 0.5) : 0,
+              });
+          },
+        },
+      );
+      session.pdf = await abortable(session.task.promise, session.abort.signal);
+      throwIfCancelled(session.abort.signal);
+      const count = session.pdf.pageCount;
+      if (!Number.isSafeInteger(count) || count < 1)
+        throw new PdfError('corrupted-pdf');
+      if (count > viewerPolicy.maxPages) throw new PdfError('resource-limit');
+      const pages: PdfPageMetrics[] = new Array(count);
+      let cursor = 0;
+      let completed = 0;
+      // Bounded metadata walk before ready stabilizes the entire scroll geometry (no canvases).
+      await Promise.all(
+        Array.from({ length: Math.min(2, count) }, async () => {
+          while (cursor < count) {
+            const index = cursor++;
+            throwIfCancelled(session.abort.signal);
+            pages[index] = validateMetrics(
+              await abortable(
+                session.pdf!.pageMetrics(
+                  index,
+                  this.context(session.abort.signal),
+                ),
+                session.abort.signal,
+              ),
+            );
+            completed++;
+            if (
+              this.current(session) &&
+              (completed % 16 === 0 || completed === count)
+            )
+              this.set({ progress: 0.5 + (completed / count) * 0.5 });
+          }
+        }),
+      );
+      if (!this.current(session)) return;
+      clearTimeout(session.timer);
+      this.metrics.loadMs = performance.now() - session.startedAt;
+      this.set({
+        phase: 'ready',
+        pages,
+        progress: 1,
+        passwordReason: 'password-required',
+        large: isLargeDocument(source.sizeBytes, count, this.device),
+        error: null,
+      });
+    } catch (error) {
+      if (this.session !== session) return;
+      const code = session.timedOut ? 'resource-limit' : pdfErrorCode(error);
+      await this.release(session);
+      if (this.session === session) {
+        this.session = undefined;
+        this.set({
+          phase: code === 'cancelled' ? 'idle' : 'error',
+          error: code === 'cancelled' ? null : code,
+          pages: [],
+        });
+      }
+    }
+  }
+  submitPassword(password: string): void {
+    if (this.state.phase !== 'password' || !this.session?.task) return;
+    const session = this.session;
+    this.set({ phase: 'loading', error: null });
+    this.deadline(session);
+    session.task!.submitPassword(password); // Never stored in state, logs or storage.
+  }
+  navigate(page: number): void {
+    if (this.state.phase !== 'ready' || !Number.isInteger(page)) return;
+    const currentPage = Math.max(1, Math.min(this.state.pages.length, page));
+    this.set({ currentPage, navigation: this.state.navigation + 1 });
+  }
+  observePage(page: number): void {
+    if (
+      this.state.phase === 'ready' &&
+      Number.isInteger(page) &&
+      page >= 1 &&
+      page <= this.state.pages.length &&
+      page !== this.state.currentPage
+    )
+      this.set({ currentPage: page });
+  }
+  setZoom(zoom: ZoomMode): void {
+    if (this.state.phase !== 'ready') return;
+    // Views cancel obsolete surfaces; unchanged thumbnails/fit-scale surfaces stay valid.
+    this.set({
+      zoom:
+        zoom.kind === 'manual'
+          ? { kind: 'manual', scale: clampZoom(zoom.scale) }
+          : zoom,
+    });
+  }
+  render(
+    pageIndex: number,
+    canvas: HTMLCanvasElement,
+    scale: number,
+    pixelRatio: number,
+    kind: 'page' | 'thumbnail',
+    priority: number,
+  ): ScheduledTask {
+    const session = this.session;
+    return this.scheduler.schedule(priority, async (queueSignal) => {
+      if (!session?.pdf || !this.current(session))
+        throw new PdfError('cancelled');
+      const timeout = new AbortController();
+      let timedOut = false;
+      const signal = AbortSignal.any([
+        queueSignal,
+        session.abort.signal,
+        timeout.signal,
+      ]);
+      const started = performance.now();
+      const timer = setTimeout(() => {
+        timedOut = true;
+        timeout.abort();
+        if (this.current(session)) this.reportInputError('resource-limit');
+      }, viewerPolicy.renderTimeoutMs);
+      try {
+        const render = session.pdf.renderPage(
+          {
+            pageIndex,
+            canvas,
+            scale,
+            pixelRatio: Math.min(viewerPolicy.maxPixelRatio, pixelRatio),
+            maxPixels:
+              kind === 'page'
+                ? viewerPolicy.maxPagePixels
+                : viewerPolicy.maxThumbnailPixels,
+          },
+          this.context(signal),
+        );
+        await render.promise;
+        if (!this.current(session) || signal.aborted)
+          throw new PdfError('cancelled');
+        const samples =
+          kind === 'page'
+            ? this.metrics.renderLatencies
+            : this.metrics.thumbnailLatencies;
+        samples.push(performance.now() - started);
+        if (samples.length > 128) samples.shift();
+        this.metrics.renders++;
+        if (kind === 'page' && !this.metrics.firstPageMs)
+          this.metrics.firstPageMs = performance.now() - session.startedAt;
+      } catch (error) {
+        if (signal.aborted && !timedOut) {
+          this.metrics.cancelled++;
+          throw new PdfError('cancelled');
+        }
+        throw timedOut ? new PdfError('resource-limit') : error;
+      } finally {
+        clearTimeout(timer);
+      }
+    });
+  }
+  reportInputError(code: PdfErrorCode): void {
+    void this.close();
+    this.set({ phase: 'error', error: code });
+  }
+  close(): Promise<void> {
+    const old = this.session;
+    this.session = undefined;
+    this.scheduler.cancelAll();
+    this.state = emptyState(this.state.generation + 1);
+    for (const listener of this.listeners) listener();
+    if (old) {
+      old.abort.abort();
+      clearTimeout(old.timer);
+      const pending = this.cleanup;
+      this.cleanup = pending.then(() => this.release(old));
+    }
+    return this.cleanup;
+  }
+  private async release(session: Session): Promise<void> {
+    session.abort.abort();
+    clearTimeout(session.timer);
+    try {
+      await session.task?.destroy();
+    } catch {
+      /* Worker termination below owns cleanup; no raw error logging. */
+    } finally {
+      await session.source.close().catch(() => {});
+    }
+  }
+  dispose(): void {
+    void this.close();
+    this.listeners.clear();
+  }
+}

@@ -22,8 +22,17 @@ and package hashes remain verified; no TLS/signature bypass was used. No separat
 
 Installed files may persist in a cloud snapshot; live dev servers do not. Start only needed services
 with `pnpm dev:web` or `pnpm dev:desktop-ui`. Verify a localized page responds and has the expected
-privacy/preview text. For native desktop development a usable GUI/WebView session is also needed.
+privacy/read-only viewer text. Wait for the React island to hydrate before injecting a test File. For native desktop development a usable GUI/WebView session is also needed.
 Use existing checkout; no Git worktree unless explicitly requested.
 
 If this toolchain directory is absent in a different environment, use README prerequisites or the
 saved environment installation configuration. Do not claim snapshot restoration without testing it.
+
+DEV-01 was also tested in the real Linux native WebView with external networking disabled.
+Optional native smoke prerequisites: Xvfb, xdotool, WebKitWebDriver and tauri-driver 2.1.0.
+The user-space WebKit installation needs its helper executables visible at WebKitGTK's compiled
+`/usr/lib/x86_64-linux-gnu/webkit2gtk-4.1` path. This run used a read-only bubblewrap library-path
+overlay (no system-file changes), and a separate network namespace with loopback only.
+Inside it: start Xvfb and tauri-driver, then `python3 tests/native/viewer.py`. The script waits for
+native chooser visibility/focus; a fixed startup sleep was insufficient on this cloud host.
+This optional runtime setup is separate from ordinary CI/native compile prerequisites.

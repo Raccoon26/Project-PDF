@@ -58,7 +58,7 @@ test('Desktop shared UI remains interactive offline without external requests', 
   await context.setOffline(true);
   await page.getByRole('combobox').selectOption('ja');
   await expect(page.getByText(messages.ja.offline)).toBeVisible();
-  await expect(page.getByText(messages.ja.foundationBody)).toBeVisible();
+  await expect(page.getByText(messages.ja.viewer.notice)).toBeVisible();
   expect(external).toEqual([]);
 });
 test('static documents remain readable with JavaScript disabled and sitemap is localized', async ({

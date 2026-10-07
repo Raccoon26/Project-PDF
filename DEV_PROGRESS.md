@@ -2,10 +2,10 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State       | Scope                                                                  |
-| ------ | ----------- | ---------------------------------------------------------------------- |
-| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete              |
-| DEV-01 | NOT STARTED | Scope to be agreed; recommended first local file/viewer vertical slice |
+| DEV    | State       | Scope                                                     |
+| ------ | ----------- | --------------------------------------------------------- |
+| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete |
+| DEV-01 | IN PROGRESS | Local file pipeline and virtualized PDF Viewer            |
 
 ## DEV-00 log — 2026-10-06
 
@@ -27,16 +27,56 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
 ## Interruption checkpoint
 
-Branch: `dev/dev-00-foundation`. DEV-00 is DONE; DEV-01 is NOT STARTED.
-Source checkpoint: `c723fa64c3b06edac51a7be99bc1c13cc54fdf76`, pushed and verified against the remote.
-The final documentation checkpoint follows it; `git log` is authoritative for its hash.
-Full `pnpm check:all` passed (40 TS, 3 Rust, 6 browser tests). Native executable build also passed.
-No unfinished DEV-00 implementation or required-test blocker remains. No owned dev servers are left running.
-Next: audit current state with `docs/RESUME.md`, agree DEV-01 scope, then start a new DEV branch.
-Cloud install/start settings are saved but publication/fresh-task restoration is not claimed.
+Branch: `dev/dev-01-pdf-viewer`; last verified Git checkpoint `f20596c` (DEV-00).
+DEV-01 implementation exists uncommitted; do not recreate it. Latest full gate PASS:
+78 TS / 5 Rust / 12 browser tests, both frontend builds and native checks. Native executable built.
+Actual Linux GUI offline namespace smoke passed; final benchmark refresh/docs/review/checkpoint/push remain.
+Relevant files: packages/{viewer,pdfjs,platform-browser,pdf-core,ui}/src, apps/desktop/src-tauri/src/files.rs,
+apps/desktop/src/native-source.ts, apps/web/src/components/WebApp.tsx, tests/{e2e,native,performance}.
+Next: README dev-start validation, final benchmark, docs/coverage and staged diff audit, tested commit/push.
+Cloud commands need `. /workspace/.toolchains/activate.sh` plus `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium`.
+An earlier browser launch failure was caused by omitting that override; the corrected full gate passed.
+No unresolved implementation/test blocker. Inspect Astro dev status before tests (owned dev server under validation).
 
-## DEV-01 preparation
+## DEV-01 log — 2026-10-07
 
-Read master/status/architecture/AGENTS and historical coverage. Agree the next slice before implementation;
-recommended first local file/viewer flow needs engine/license review, bounded local I/O/Worker contracts,
-small synthetic fixtures, accessible localized UI and regression tests. No DEV-01 work is included in DEV-00.
+- Read full user request and all required architecture/handoff documents.
+- Verified local/remote foundation at f20596c, c723fa6 exists, main remains a69fbff.
+- Created dev/dev-01-pdf-viewer directly from verified foundation; no history/main changes.
+- Baseline frozen install, pnpm check:all (40 TS / 3 Rust / 6 browser), native Tauri build all passed.
+- Implemented additive viewer contracts, bounded range source/scheduler, layout/controller and PDF.js Worker adapter.
+- Resume audit preserved partial code; 75 unit tests passed. UI/native input/real PDF validation remain.
+- Last known-good commit f20596c. Typecheck/full build pending for DEV-01; do not infer completion.
+
+### Viewer integration checkpoint — 2026-10-07
+
+- Shared controls, virtualized pages/thumbnails, password dialog, ja/en/ko and Web/native inputs implemented.
+- Fixed zoom-context regression found by actual Worker E2E; 11 browser tests passed.
+- Native read-only grant checks compile and debug executable built. Native WebKit GUI is running under Xvfb
+  for real picker validation (environment requires a read-only path overlay for user-space WebKit helpers).
+- Added watchdog regression and opt-in browser benchmark; latest full gate and benchmark pending.
+- Next: finish native GUI/offline evidence, performance run, component/security regression additions,
+  docs/coverage audit, full check:all and native rebuild, then checkpoint/push. Do not mark DONE yet.
+
+### Re-audit and validation — 2026-10-07
+
+- Re-read status/diff/branch/HEAD/log/master/architecture/AGENTS after the user's resume instruction.
+- Kept existing implementation; fixed useful-thumbnail cancellation and initial render priority ordering.
+- Added watchdog/StrictMode/same-fit regressions; full gate passed: 78 TS, 5 Rust, 12 browser tests.
+- Native packaged Tauri/WebKit passed real picker, IPC/render/navigation/multilingual/password/close tests
+  in a loopback-only namespace with an empty route table (no external network).
+- No DEV-01 commit yet. Pending: final performance report, dev-start evidence, documentation audit and checkpoints.
+- PDFNeko direction is future work; no wholesale viewer redesign or unsupported invented design requirements.
+
+### Final verification before source checkpoint — 2026-10-07
+
+- Final `pnpm check:all` passed: format/lint/types, 78 TS tests, 5 Rust tests, 12 browser tests,
+  Web/Desktop builds and native Rust checks. Native executable rebuilt with the final assets.
+- Verified dev-mode real Worker/multilingual rendering; stopped owned development servers.
+- Final benchmark passed; first 1000-page display 382.3ms on this runner; raw aggregate and fixture
+  hashes retained in docs/benchmarks/dev-01-baseline.json. Read caveats before comparing hardware.
+- Historical requirements/security/local-only boundaries and all requested DEV-01 groups reviewed.
+- No large build artifact, credential or customer PDF belongs in the source checkpoint. Small synthetic
+  encrypted fixture and licensed font subset are intentional test sources; auto-generated Tauri command
+  permission declarations are small required ACL inputs. Compiled/generated corpus assets are ignored.
+- Documentation is prepared. Remaining: source commit, final DONE handoff commit, normal push and clean-tree verification.

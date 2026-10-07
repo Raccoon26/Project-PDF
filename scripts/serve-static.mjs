@@ -18,6 +18,8 @@ try {
 const types = {
   '.html': 'text/html',
   '.js': 'text/javascript',
+  '.mjs': 'text/javascript',
+  '.wasm': 'application/wasm',
   '.css': 'text/css',
   '.xml': 'application/xml',
   '.json': 'application/json',

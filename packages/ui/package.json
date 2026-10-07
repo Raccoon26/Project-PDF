@@ -12,6 +12,9 @@
   },
   "dependencies": {
     "@pdf/i18n": "workspace:*",
-    "react": "19.3.0"
+    "react": "19.3.0",
+    "@pdf/core": "workspace:*",
+    "@pdf/pdf-core": "workspace:*",
+    "@pdf/viewer": "workspace:*"
   }
 }

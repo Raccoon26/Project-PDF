@@ -1,6 +1,6 @@
 # Architecture
 
-Status: DEV-00 foundation. Design obligations for later DEVs are explicitly distinguished
+Status: DEV-00 foundation plus DEV-01 local read-only viewer. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 
 ## Repository and dependency direction
@@ -8,7 +8,10 @@ from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete featur
 ```text
 apps/web                 Astro static pages + React island (no server adapter)
 apps/desktop             Vite React assets + Tauri 2 native shell
-packages/ui              shared shell, design tokens, locale switch (no engine)
+packages/ui              shared shell, controls, virtualized pages/thumbnails (contracts only)
+packages/viewer          pure controller, bounded scheduler, layout and policy
+packages/pdfjs           isolated PDF.js backend and owned real module Worker
+packages/platform-browser bounded File/Blob source (native sources live in apps/desktop)
 packages/i18n            typed ja/en/ko resources and preference resolution
 packages/core            local job/cancellation/resource contracts
 packages/pdf-core        library-neutral engine/source/sink contracts -> core
@@ -20,12 +23,13 @@ crates/pdf-domain        dependency-free Rust budget/cancellation/I/O contracts
 scripts                  boundary enforcement and static build/validation utilities
 ```
 
-Apps compose adapters. UI may call typed domain use cases in later DEVs; it must never import
+Apps compose adapters. UI calls the shared controller; it must never import
 engine internals. Engine adapters implement contracts and are selected by explicit capabilities.
-PDF.js is a planned renderer, not an installed DEV-00 engine. Business logic should stay shared;
+PDF.js 6.4.299 is the DEV-01 canvas renderer behind additive viewer contracts. Business logic should stay shared;
 platform-specific I/O, workers, caches, Tauri commands and native kernels belong in adapters.
-Rust and TypeScript contracts are currently parallel design boundaries, not a claimed generated
-IPC protocol. When IPC arrives, version/validate schemas and add cross-language compatibility tests.
+Native DEV-01 IPC has choose/read/close commands with Rust argument validation and a typed TS source.
+Native GUI tests exercise the actual descriptor and binary range protocol; no generated schema is claimed.
+See `docs/PDF_VIEWER.md` for ownership, specific bounds and engine limitations.
 
 ## Document boundary (non-negotiable)
 
@@ -74,10 +78,9 @@ caller-owned bounded buffer. Future source adapters must validate offsets, integ
 short reads, source lifetime and resource budgets. Handles close deterministically.
 
 Every long operation receives cancellation and memory/concurrency/queue limits. Current
-validation rejects nonpositive, noninteger, unsafe or infinite budgets. This does not yet enforce
-allocations or implement a scheduler. Later schedulers must enforce limits at admission and
-inside workers, implement backpressure, cancel pending/running jobs and report progress without
-leaking document data. Rust cancellation clones share an atomic flag tested across threads.
+validation rejects nonpositive, noninteger, unsafe or infinite budgets. DEV-01 enforces scheduler, source range, page dimensions and canvas budgets; parser internals may
+still allocate document-sized buffers. Later engines must constrain internal allocation/decompression,
+implement backpressure and report progress without leaking document data. Rust cancellation clones share an atomic flag tested across threads.
 
 Web: Workers offload compute; WASM/SIMD with feature detection; WebGPU is optional. Transfer
 ownership of buffers rather than copying; stream/chunk data; lazy pages with viewport virtualization
@@ -111,11 +114,13 @@ permanently gate offline work. Ads and updater do not import local domain packag
 
 ## Security and storage
 
-- DEV-00 main capability grants no privileged IPC; no shell/filesystem/network/updater plugin.
+- DEV-01 main grants only native PDF choose/range/close plus event listen/unlisten. No generic fs, shell, network or updater plugin.
 - Production Tauri CSP uses self assets, native IPC only, no frames/eval/inline scripting. Vite dev
   CSP permits local HMR and inline dev styles only; never copy it to production.
 - Web build hashes exact Astro inline bootstrap/style content into Cloudflare `_headers`.
-  No `unsafe-inline`/`unsafe-eval`. Build changes regenerate hashes. Host must serve these headers;
+  No JavaScript `unsafe-eval` or inline script bypass. Bundled WASM uses `wasm-unsafe-eval`;
+  measured virtualized geometry uses `style-src-attr 'unsafe-inline'` (style elements remain restricted).
+  Build changes regenerate hashes. Host must serve these headers;
   another host must implement equivalent response headers. Smoke tests exercise the built CSP.
 - No external navigation feature exists yet. Future links require an HTTPS hostname allowlist
   and the system browser through a restricted native adapter; block arbitrary/custom schemes,
@@ -157,5 +162,14 @@ future design work; no browser or Desktop guarantee implies mobile readiness.
 
 Unit/integration/component/security tests verify current contracts and shell. Browser tests use
 built static assets (including CSP) and Desktop shared frontend in offline mode. Native Cargo
-checks compile real Tauri, not a mock crate. Native GUI interaction and signed Windows/macOS
-packaging remain distinct release checks; frontend browser tests do not claim native PDF functionality.
+checks compile real Tauri, not a mock crate. Native Linux GUI validation exercises packaged viewer assets, picker/range IPC and real rendering.
+Signed Windows/macOS packaging remains a separate release gate; frontend browser tests alone do not
+claim native PDF functionality. Detailed evidence and limits are recorded in the viewer validation report.
+
+## DEV-01 data-flow and capability audit
+
+Web File → BrowserFileSource → ViewerController → PdfJsEngine range transport → owned Worker →
+bounded canvas views. Native dialog/OS drop → Rust read-only grant → binary range IPC → the same
+controller/renderer. Ads/updater receive none of these references. Local asset reads contain no PDF data.
+PDF actions/scripts are never executed, annotation links are not activated, and originals are opened
+read-only. There are no remote document routes, server fallback, document telemetry or mobile targets.

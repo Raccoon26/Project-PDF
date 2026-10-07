@@ -14,18 +14,31 @@ it('rejects network entry points and dependencies in local core', () => {
   expect(boundaryViolations("import('node:https')")).toHaveLength(1);
   expect(checkRepositoryBoundaries()).toEqual([]);
 });
-it('keeps native privileges empty and production CSP strict', () => {
+it('restricts native privileges to read-only grants and keeps executable CSP strict', () => {
   const capability = JSON.parse(
     readFileSync('apps/desktop/src-tauri/capabilities/main.json', 'utf8'),
   );
   const config = JSON.parse(
     readFileSync('apps/desktop/src-tauri/tauri.conf.json', 'utf8'),
   );
-  expect(capability.permissions).toEqual([]);
+  expect(capability.permissions).toEqual([
+    'allow-choose-pdf',
+    'allow-read-pdf-range',
+    'allow-close-pdf',
+    'core:event:allow-listen',
+    'core:event:allow-unlisten',
+  ]);
   expect(capability.remote).toBeUndefined();
   expect(config.app.security.csp).not.toMatch(
-    /unsafe-inline|unsafe-eval|https?:\/\/(?!ipc\.localhost)/,
+    /(?<!wasm-)unsafe-eval|https?:\/\/(?!ipc\.localhost)/,
   );
   expect(config.app.security.csp).toContain("frame-src 'none'");
+  expect(config.app.security.csp).toContain(
+    "script-src 'self' 'wasm-unsafe-eval'",
+  );
+  expect(config.app.security.csp).toContain(
+    "style-src 'self'; style-src-attr 'unsafe-inline'",
+  );
+  expect(config.app.security.csp).toContain("worker-src 'self'");
   expect(config.plugins).toBeUndefined();
 });

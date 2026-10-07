@@ -171,3 +171,10 @@ modules; isolate platform adapters, keep public types explicit, justify dependen
 
 DONE requires every required local check and checkpoint. Native signed release execution and
 hosted GitHub Actions results are reported separately from local equivalents.
+
+## DEV-01 implementation record
+
+The read-only Viewer slice is specified in `docs/dev/DEV-01_REQUEST.md`. It adds local file selection,
+virtualized canvas pages/thumbnails, navigation/zoom, password handling and safe lifecycle boundaries.
+It does not authorize editing/Merge/Split/OCR/mobile work or reduce the complete feature inventory above.
+Implementation and current verification status live in `PROJECT_STATUS.md` and `docs/PDF_VIEWER.md`.

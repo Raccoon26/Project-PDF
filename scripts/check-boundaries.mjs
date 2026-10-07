@@ -55,7 +55,7 @@ function sources(dir) {
 }
 export function checkRepositoryBoundaries(root = process.cwd()) {
   const errors = [];
-  for (const name of ['core', 'pdf-core']) {
+  for (const name of ['core', 'pdf-core', 'viewer']) {
     for (const file of sources(join(root, 'packages', name, 'src'))) {
       errors.push(
         ...boundaryViolations(readFileSync(file, 'utf8'), file).map(
@@ -67,7 +67,10 @@ export function checkRepositoryBoundaries(root = process.cwd()) {
       readFileSync(join(root, 'packages', name, 'package.json'), 'utf8'),
     );
     for (const dependency of Object.keys(manifest.dependencies ?? {})) {
-      if (dependency !== '@pdf/core')
+      if (
+        dependency !== '@pdf/core' &&
+        !(name === 'viewer' && dependency === '@pdf/pdf-core')
+      )
         errors.push(`${name}: unreviewed dependency ${dependency}`);
     }
   }
@@ -78,11 +81,19 @@ export function checkRepositoryBoundaries(root = process.cwd()) {
     errors.push('network: dependency additions require isolation review');
   for (const file of sources(join(root, 'packages/network/src'))) {
     if (
-      /@pdf\/(core|pdf-core)|@tauri-apps|node:fs/.test(
+      /@pdf\/(core|pdf-core|viewer|platform-browser|pdfjs)|@tauri-apps|node:fs/.test(
         readFileSync(file, 'utf8'),
       )
     )
       errors.push(`${file}: network must not access local document adapters`);
+  }
+  for (const file of sources(join(root, 'packages/ui/src'))) {
+    if (
+      /from\s+['"](?:pdfjs-dist|@pdf\/pdfjs|@tauri-apps)/.test(
+        readFileSync(file, 'utf8'),
+      )
+    )
+      errors.push(`${file}: UI must depend on renderer/platform contracts`);
   }
   const rust = readFileSync(join(root, 'crates/pdf-domain/Cargo.toml'), 'utf8');
   if (/^\[.*dependencies.*\]/m.test(rust))

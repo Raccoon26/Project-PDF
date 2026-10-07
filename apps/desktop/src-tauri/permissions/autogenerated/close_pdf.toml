@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-close-pdf"
+description = "Enables the close_pdf command without any pre-configured scope."
+commands.allow = ["close_pdf"]
+
+[[permission]]
+identifier = "deny-close-pdf"
+description = "Denies the close_pdf command without any pre-configured scope."
+commands.deny = ["close_pdf"]

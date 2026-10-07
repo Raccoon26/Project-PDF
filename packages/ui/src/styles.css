@@ -163,3 +163,211 @@ h2 {
     align-items: flex-end;
   }
 }
+/* Shared read-only viewer; document surface owns the available space. */
+.workspace {
+  max-width: none;
+  padding: 0.75rem 1rem;
+  flex: 1;
+  min-width: 0;
+}
+.workspace > h1 {
+  font-size: 1.1rem;
+  line-height: 1.4;
+  margin: 0.25rem 0 0.75rem;
+}
+.site-header,
+.site-footer {
+  padding: 0.65rem 1rem;
+}
+.offline-note {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+}
+.viewer {
+  min-width: 0;
+}
+.viewer-toolbar {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ccd1d8;
+  padding-bottom: 0.6rem;
+}
+.viewer button,
+.viewer input {
+  font: inherit;
+  min-height: 40px;
+  border: 1px solid #bcc4ce;
+  border-radius: 5px;
+  background: #fff;
+  color: #202833;
+  padding: 0.45rem 0.65rem;
+}
+.viewer button {
+  cursor: pointer;
+}
+.viewer button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.viewer button[aria-pressed='true'],
+.thumbnail[aria-current='page'] {
+  border-color: #2363bd;
+  background: #e8f0ff;
+}
+:focus-visible {
+  outline: 3px solid #246aca;
+  outline-offset: 2px;
+}
+.page-form,
+.page-form label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.page-form input {
+  width: 4.5rem;
+}
+.document-name {
+  margin: 0.4rem 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.document-layout {
+  display: flex;
+  height: max(320px, calc(100dvh - 245px));
+  border: 1px solid #c6ccd4;
+}
+.pdf-viewport {
+  overflow: auto;
+  flex: 1;
+  min-width: 0;
+  background: #e1e4e8;
+  overscroll-behavior: contain;
+  position: relative;
+}
+.page-spacer {
+  position: relative;
+}
+.pdf-page {
+  position: absolute;
+  background: white;
+  box-shadow: 0 1px 4px #0003;
+}
+.canvas-surface {
+  position: relative;
+  background: white;
+}
+.canvas-surface canvas {
+  display: block;
+}
+.page-status {
+  position: absolute;
+  inset: 0.5rem;
+  font-size: 0.8rem;
+  color: #3f4853;
+  overflow: hidden;
+}
+.thumbnail-sidebar {
+  width: 144px;
+  flex-shrink: 0;
+  overflow: auto;
+  background: #f0f2f5;
+}
+.viewer .thumbnail {
+  position: absolute;
+  left: 5px;
+  width: 124px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+}
+.file-welcome {
+  min-height: 260px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  border: 1px dashed #aab4c2;
+  margin-top: 1rem;
+  padding: 1.5rem;
+}
+.file-welcome p {
+  margin: 0.5rem;
+}
+.viewer-notice,
+.viewer-error,
+.load-state {
+  padding: 0.65rem;
+  background: #fff4d8;
+}
+.viewer-error {
+  background: #fff0ed;
+  color: #852715;
+}
+.shortcut-help {
+  font-size: 0.75rem;
+  color: #505b6b;
+  margin: 0.5rem 0;
+}
+.viewer dialog {
+  border: 1px solid #8c98a7;
+  border-radius: 8px;
+  max-width: min(420px, 90vw);
+  padding: 1.5rem;
+}
+.viewer dialog::backdrop {
+  background: #18233380;
+}
+.viewer dialog label {
+  display: grid;
+  gap: 0.5rem;
+}
+.dialog-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .workspace {
+    padding: 0.5rem;
+  }
+  .viewer button,
+  .viewer input {
+    min-height: 44px;
+    font-size: 0.8rem;
+  }
+  .document-layout {
+    height: max(300px, calc(100dvh - 300px));
+  }
+  .thumbnail-sidebar {
+    width: 132px;
+  }
+  .site-footer,
+  .shortcut-help {
+    display: none;
+  }
+}
+
+.workspace {
+  width: 100%;
+}
+.pdf-viewport,
+.thumbnail-sidebar {
+  overflow-anchor: none;
+}

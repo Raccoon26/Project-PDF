@@ -1,0 +1,368 @@
+import { describe, expect, it, vi } from 'vitest';
+import {
+  PdfError,
+  type PdfDocumentSource,
+  type PdfViewerDocument,
+  type PdfViewerEngine,
+  type DocumentId,
+  type PdfLoadEvents,
+} from '@pdf/pdf-core';
+import {
+  ViewerController,
+  RenderScheduler,
+  clampZoom,
+  parsePageInput,
+  pageScale,
+  isLargeDocument,
+  validateMetrics,
+  layoutPages,
+  visibleRange,
+  thumbnailRange,
+  currentVisiblePage,
+  validatePdf,
+  viewerPolicy,
+} from './index';
+const context = () => ({
+  signal: new AbortController().signal,
+  budget: { maxMemoryBytes: 524288, maxConcurrency: 2, maxQueuedJobs: 32 },
+});
+function source(content = '%PDF-1.7\nfixture\n%%EOF'): PdfDocumentSource {
+  const data = new TextEncoder().encode(content);
+  return {
+    name: 'local.pdf',
+    sizeBytes: data.length,
+    readRange: vi.fn(async (offset, length) =>
+      data.slice(offset, offset + length),
+    ),
+    close: vi.fn(async () => {}),
+  };
+}
+const page = { width: 600, height: 800, rotation: 0 };
+function fakeEngine(password = false) {
+  let events: PdfLoadEvents = {};
+  let resolve: (pdf: PdfViewerDocument) => void = () => {};
+  const pdf: PdfViewerDocument = {
+    id: 'test' as DocumentId,
+    pageCount: 3,
+    close: vi.fn(async () => {}),
+    pageMetrics: vi.fn(async () => page),
+    renderPage: vi.fn(() => ({ promise: Promise.resolve(), cancel: vi.fn() })),
+  };
+  const destroy = vi.fn(async () => {});
+  const engine: PdfViewerEngine = {
+    id: 'test',
+    capabilities: new Set(['render']),
+    open: async () => pdf,
+    createLoad: (_source, _job, callbacks) => {
+      events = callbacks;
+      const promise = password
+        ? new Promise<PdfViewerDocument>((r) => {
+            resolve = r;
+            queueMicrotask(() => events.onPassword?.('password-required'));
+          })
+        : Promise.resolve(pdf);
+      return {
+        promise,
+        destroy,
+        submitPassword: (value) => {
+          if (value === 'fixture-key-42') resolve(pdf);
+          else events.onPassword?.('incorrect-password');
+        },
+      };
+    },
+  };
+  return { engine, pdf, destroy };
+}
+const flush = async () => {
+  for (let i = 0; i < 20; i++) await Promise.resolve();
+};
+describe('local validation', () => {
+  it('checks bytes rather than trusting extension/MIME', async () => {
+    const file = source();
+    Object.defineProperty(file, 'name', { value: 'document.bin' });
+    await expect(validatePdf(file, context())).resolves.toBeUndefined();
+  });
+  it.each(['', 'not a pdf', '%PDF-9.2\n%%EOF'])(
+    'rejects invalid signature %s',
+    async (value) => {
+      await expect(validatePdf(source(value), context())).rejects.toMatchObject(
+        { code: 'invalid-pdf' },
+      );
+    },
+  );
+  it('distinguishes truncation and read failure', async () => {
+    await expect(
+      validatePdf(source('%PDF-1.7\ntruncated'), context()),
+    ).rejects.toMatchObject({ code: 'corrupted-pdf' });
+    const file = source();
+    vi.mocked(file.readRange).mockRejectedValue(new Error('private/path'));
+    await expect(validatePdf(file, context())).rejects.toMatchObject({
+      code: 'file-read',
+      message: 'file-read',
+    });
+  });
+  it('rejects impossible size and cancelled work before reading', async () => {
+    const file = source();
+    Object.defineProperty(file, 'sizeBytes', {
+      value: viewerPolicy.maxFileBytes + 1,
+    });
+    await expect(validatePdf(file, context())).rejects.toMatchObject({
+      code: 'resource-limit',
+    });
+    expect(file.readRange).not.toHaveBeenCalled();
+    const abort = new AbortController();
+    abort.abort();
+    await expect(
+      validatePdf(source(), { ...context(), signal: abort.signal }),
+    ).rejects.toMatchObject({ code: 'cancelled' });
+  });
+});
+describe('navigation, zoom and layout', () => {
+  it.each(['', 'x', '0', '-1', '1.2', '1e2', '101', 'Infinity'])(
+    'rejects unsafe page input %s',
+    (value) => expect(parsePageInput(value, 100)).toBeNull(),
+  );
+  it('accepts integer navigation and constrains zoom', () => {
+    expect(parsePageInput(' 42 ', 100)).toBe(42);
+    expect(clampZoom(Infinity)).toBe(1);
+    expect(clampZoom(0.01)).toBe(0.25);
+    expect(clampZoom(100)).toBe(5);
+  });
+  it('fits mixed page geometries and bounds hostile dimensions', () => {
+    expect(pageScale(page, { kind: 'width' }, 640, 500)).toBe(1);
+    expect(pageScale(page, { kind: 'page' }, 640, 448)).toBe(0.5);
+    expect(() => validateMetrics({ ...page, width: 1e10 })).toThrow(PdfError);
+    expect(() => validateMetrics({ ...page, height: NaN })).toThrow(PdfError);
+  });
+  it('keeps 1000-page scroll geometry exact while bounded views follow viewport', () => {
+    const metrics = Array.from({ length: 1000 }, (_, i) =>
+      i % 2 ? { width: 800, height: 400, rotation: 90 } : page,
+    );
+    const layout = layoutPages(
+      metrics,
+      { kind: 'manual', scale: 1 },
+      1000,
+      900,
+    );
+    expect(layout.pages[2]!.top).toBe(20 + 824 + 424);
+    const top = layout.pages[800]!.top;
+    expect(visibleRange(layout, top, 900).length).toBeLessThanOrEqual(
+      viewerPolicy.maxPageViews,
+    );
+    expect(visibleRange(layout, top, 900).map((x) => x.index)).toContain(800);
+    expect(currentVisiblePage(layout, top, 800, 1)).toBe(801);
+    expect(thumbnailRange(800 * 156, 900, 1000).length).toBeLessThanOrEqual(
+      viewerPolicy.maxThumbnailViews,
+    );
+  });
+  it('warns without blocking heavy documents', () => {
+    expect(isLargeDocument(1, 1000, { platform: 'web' })).toBe(true);
+    expect(
+      isLargeDocument(40 * 1024 ** 2, 1, { platform: 'web', memoryGiB: 2 }),
+    ).toBe(true);
+    expect(isLargeDocument(1024, 2, { platform: 'desktop' })).toBe(false);
+  });
+});
+describe('bounded scheduler', () => {
+  it('starts visible work first when thumbnails are enqueued earlier in the same UI commit', async () => {
+    const scheduler = new RenderScheduler(1, 4);
+    const order: number[] = [];
+    const thumbnail = scheduler.schedule(2, async () => {
+      order.push(2);
+    });
+    const page = scheduler.schedule(0, async () => {
+      order.push(0);
+    });
+    await Promise.all([thumbnail.promise, page.promise]);
+    expect(order).toEqual([0, 2]);
+  });
+
+  it('prioritizes visible pages and never exceeds concurrency', async () => {
+    const scheduler = new RenderScheduler(1, 3);
+    const order: number[] = [];
+    let release: () => void = () => {};
+    const first = scheduler.schedule(
+      0,
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    await flush();
+    const thumb = scheduler.schedule(2, async () => {
+      order.push(2);
+    });
+    const visible = scheduler.schedule(0, async () => {
+      order.push(0);
+    });
+    release();
+    await Promise.all([first.promise, thumb.promise, visible.promise]);
+    expect(order).toEqual([0, 2]);
+    expect(scheduler.counts.peakActive).toBe(1);
+  });
+  it('rejects queue overflow and removes cancelled queued work', async () => {
+    const scheduler = new RenderScheduler(1, 1);
+    let release: () => void = () => {};
+    const active = scheduler.schedule(
+      0,
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    await flush();
+    const queued = scheduler.schedule(1, async () => {});
+    const cancelled = expect(queued.promise).rejects.toMatchObject({
+      code: 'cancelled',
+    });
+    const overflow = scheduler.schedule(1, async () => {});
+    await expect(overflow.promise).rejects.toMatchObject({
+      code: 'resource-limit',
+    });
+    queued.cancel();
+    await cancelled;
+    expect(scheduler.pending).toBe(0);
+    release();
+    await active.promise;
+  });
+  it('keeps cancelled running work in its slot until renderer settlement', async () => {
+    const scheduler = new RenderScheduler(1, 2);
+    let release: () => void = () => {};
+    const active = scheduler.schedule(
+      0,
+      () =>
+        new Promise<void>((resolve) => {
+          release = resolve;
+        }),
+    );
+    const rejection = expect(active.promise).rejects.toMatchObject({
+      code: 'cancelled',
+    });
+    await flush();
+    active.cancel();
+    expect(scheduler.running).toBe(1);
+    const next = vi.fn(async () => {});
+    const queued = scheduler.schedule(0, next);
+    await flush();
+    expect(next).not.toHaveBeenCalled();
+    release();
+    await rejection;
+    await queued.promise;
+    expect(scheduler.counts.peakActive).toBe(1);
+  });
+});
+describe('controller ownership and state', () => {
+  it('loads, navigates, zooms, replaces and resets with deterministic cleanup', async () => {
+    const backend = fakeEngine();
+    const controller = new ViewerController(async () => backend.engine, {
+      platform: 'web',
+    });
+    const a = source();
+    await controller.open(a);
+    expect(controller.getSnapshot().phase).toBe('ready');
+    expect(controller.getSnapshot().pages).toHaveLength(3);
+    controller.navigate(99);
+    expect(controller.getSnapshot().currentPage).toBe(3);
+    controller.setZoom({ kind: 'manual', scale: 9 });
+    expect(controller.getSnapshot().zoom).toEqual({ kind: 'manual', scale: 5 });
+    const b = source();
+    await controller.open(b);
+    expect(a.close).toHaveBeenCalled();
+    expect(backend.destroy).toHaveBeenCalled();
+    expect(controller.getSnapshot()).toMatchObject({
+      currentPage: 1,
+      error: null,
+      zoom: { kind: 'width' },
+    });
+    await controller.close();
+    expect(b.close).toHaveBeenCalled();
+    expect(controller.getSnapshot()).toMatchObject({
+      phase: 'idle',
+      pages: [],
+      name: '',
+    });
+  });
+  it('keeps late completion from an old document out of the new state', async () => {
+    const backend = fakeEngine();
+    let resolveEngine: (engine: PdfViewerEngine) => void = () => {};
+    const delayed = new Promise<PdfViewerEngine>((r) => {
+      resolveEngine = r;
+    });
+    let calls = 0;
+    const controller = new ViewerController(
+      () => (++calls === 1 ? delayed : Promise.resolve(backend.engine)),
+      { platform: 'web' },
+    );
+    const a = source();
+    const first = controller.open(a);
+    await flush();
+    const b = source();
+    await controller.open(b);
+    resolveEngine(backend.engine);
+    await first;
+    expect(controller.getSnapshot().phase).toBe('ready');
+    expect(a.close).toHaveBeenCalled();
+    await controller.close();
+  });
+  it('supports required, incorrect, retry, unlock without storing password', async () => {
+    const backend = fakeEngine(true);
+    const controller = new ViewerController(async () => backend.engine, {
+      platform: 'web',
+    });
+    const loading = controller.open(source());
+    await flush();
+    expect(controller.getSnapshot().phase).toBe('password');
+    controller.submitPassword('wrong');
+    expect(controller.getSnapshot().passwordReason).toBe('incorrect-password');
+    controller.submitPassword('fixture-key-42');
+    await loading;
+    expect(controller.getSnapshot().phase).toBe('ready');
+    expect(JSON.stringify(controller.getSnapshot())).not.toContain(
+      'fixture-key-42',
+    );
+    await controller.close();
+  });
+  it('reports safe errors and closes invalid sources', async () => {
+    const backend = fakeEngine();
+    const factory = vi.fn(async () => backend.engine);
+    const controller = new ViewerController(factory, { platform: 'web' });
+    const invalid = source('not a PDF');
+    await controller.open(invalid);
+    expect(factory).not.toHaveBeenCalled();
+    expect(invalid.close).toHaveBeenCalled();
+    expect(controller.getSnapshot()).toMatchObject({
+      phase: 'error',
+      error: 'invalid-pdf',
+    });
+  });
+  it('rejects absurd page counts and releases the worker task', async () => {
+    const backend = fakeEngine();
+    Object.defineProperty(backend.pdf, 'pageCount', { value: 1_000_000 });
+    const controller = new ViewerController(async () => backend.engine, {
+      platform: 'web',
+    });
+    await controller.open(source());
+    expect(controller.getSnapshot().error).toBe('resource-limit');
+    expect(backend.destroy).toHaveBeenCalled();
+  });
+  it('settles a stalled backend factory at the load deadline and releases its source', async () => {
+    vi.useFakeTimers();
+    try {
+      const controller = new ViewerController(() => new Promise(() => {}), {
+        platform: 'web',
+      });
+      const file = source();
+      const pending = controller.open(file);
+      await flush();
+      await vi.advanceTimersByTimeAsync(viewerPolicy.loadTimeoutMs + 1);
+      await pending;
+      expect(controller.getSnapshot()).toMatchObject({
+        phase: 'error',
+        error: 'resource-limit',
+      });
+      expect(file.close).toHaveBeenCalled();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

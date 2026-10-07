@@ -1,5 +1,5 @@
 ---
-import { AppShell } from '@pdf/ui';
+import WebApp from '../../components/WebApp';
 import '@pdf/ui/styles.css';
 import { locales, type Locale } from '@pdf/i18n';
 import { pageSeo } from '@pdf/seo';
@@ -25,6 +25,6 @@ const seo = pageSeo(Astro.site!, locale);
     <meta name="robots" content="noindex, nofollow" />
   </head>
   <body>
-    <AppShell platform="web" initialLocale={locale} client:load />
+    <WebApp locale={locale} client:load />
   </body>
 </html>

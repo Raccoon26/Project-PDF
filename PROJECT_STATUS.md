@@ -1,57 +1,65 @@
 # Project status
 
-Updated: 2026-10-06. Repository state and executed checks are authoritative.
+Updated: 2026-10-07. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
-DEV-00 — **DONE** on `dev/dev-00-foundation`.
-All required foundation checks passed and source checkpoint `c723fa6` was created and normally pushed.
-The remote branch SHA was verified. This final documentation checkpoint records completion.
-DEV-01 can start from this baseline; production release readiness remains **not ready**.
+DEV-01 **IN PROGRESS** on `dev/dev-01-pdf-viewer`, based on verified DEV-00 `f20596c`.
+DEV-00 remains DONE. Main is unchanged; no history rewrite or force push.
+Implementation, documentation, self review and validation are complete; Git checkpoint/push remain.
+Do not reimplement the viewer or regress to the original placeholder.
 
 ## Implemented
 
-- pnpm/Turbo monorepo; Node/pnpm/TypeScript/Rust pins and committed dependency lockfiles.
-- Astro static Web and Vite/React + Tauri 2 Desktop skeleton sharing UI and ja/en/ko resources.
-- Local job/resource/cancellation contracts; library-neutral PDF engine/renderer/editor/converter/OCR interfaces.
-- Separate optional network package: NullAdProvider, bounded service failure handling, signed GitHub update contracts.
-- Configurable static SEO, locale routes/detection/preferences, CSP/permission and dependency boundary checks.
-- Vitest, component/integration/security tests, Playwright, Rust tests and benchmark/fixture infrastructure.
-- Linux CI for JavaScript and native validation; future release workflow/signing design.
-- Complete master requirements, architecture, coverage, release checklist and interruption/resume documentation.
+- Shared read-only PDF Viewer with local browser input/drop and native picker/read-only range grants/OS drop.
+- Isolated PDF.js 6.4.299 Worker, renderer-neutral contracts, bounded scheduler and local sources.
+- Virtualized pages/thumbnails, mixed sizes/rotations, current-page detection, navigation, 25–500%/fit zoom.
+- Password/retry/cancel, safe localized errors, resource warning, close/replacement and deterministic cleanup.
+- JA/EN/KO, responsive controls, keyboard shortcuts, modal focus and accessibility baseline.
+- Real synthetic fixtures and unit/component/security/browser/native/performance tests.
+- DEV-00 static SEO, shared packages, CI, local/network separation, ad/updater placeholders and future inventory preserved.
 
-## Verified
+## Verified at this checkpoint
 
-`pnpm check` passed; 40 Vitest tests passed. Rust fmt/clippy/check passed and 3 domain tests passed.
-6 browser smoke tests passed. Native Tauri debug executable built. Development servers and configurable
-site origins verified. Dependency audit reported no known JavaScript vulnerabilities. See `docs/VALIDATION.md`.
+- Latest `pnpm check:all` **PASS**: format, lint/boundaries, strict types, **78 TS / 5 Rust / 12 browser tests**,
+  Web/Desktop frontend builds, Rust fmt/clippy/test/check. System Chromium 151.0.7922.173 selected explicitly.
+- Native Tauri debug executable build **PASS** with bundled assets.
+- Actual Linux native GUI **PASS in a network namespace with no external routes**: native picker,
+  binary range IPC, page rendering/navigation/fit, multilingual PDF, replacement, password retry/unlock,
+  close and ungranted read rejection. `tests/native/viewer.py`; successful result recorded in local validation log.
+- Final real viewer benchmark **PASS**: 1,000-page first display 382.3ms; measured canvas count 9,
+  p95 UI heartbeat 28.7ms; every close removed document Workers. See `docs/VIEWER_BENCHMARK.md`.
+- Frozen pnpm install and JavaScript dependency audit **PASS** (no known vulnerabilities).
+- One earlier full-gate invocation lacked the system Chromium override and could not launch the browser;
+  corrected invocation above passed. No remaining test failure is hidden by this record.
 
-## Not implemented / known limitations
+## Remaining exact actions
 
-No actual PDF viewer/operations/engine, OCR models, document I/O, ad SDK, updater execution, telemetry,
-Web offline PWA or mobile app. Fixture/benchmark scaffolding is not a PDF performance claim.
-No production domain or final distribution identity/license has been selected. Preview stays noindex.
-Native GUI and signed Windows/macOS release testing are future release gates. Hosted CI results are
-not yet established by this local validation. There are no unresolved DEV-00 code/setup blockers.
+1. Create the reviewed source Git checkpoint, then update the final handoff status and normal push.
+2. Verify remote SHA and clean tree; only then deliver the DONE report.
 
-## Cloud environment
+README Web dev startup, actual multilingual PDF drawing, requirements R00–R27 / DEV-01 sections
+0–49, source/staged artifact candidates and secrets have been reviewed. Details: `docs/DEV_01_VALIDATION.md`.
 
-Use `. /workspace/.toolchains/activate.sh` before development commands in this snapshot.
-Rust and signed Debian GTK/WebKit sysroot live outside Git. Reusable `install_script` and `start_skill`
-were saved in the cloud environment draft; saving does not publish or prove fresh-task restoration.
-Review/save those settings and publish the prepared snapshot when desired. No secrets are required.
-Validation servers have been stopped; processes must be restarted for later work.
+## Limitations and future work
 
-## Next actions / DEV-01 handoff
+Read-only canvas viewer; no editing, Merge/Split, OCR, conversion, save/export, text selection/search,
+ad SDK, updater execution, telemetry, offline Web PWA or native mobile implementation.
+Synthetic 1000-page tests do not establish GB/scan-heavy capacity; source ceiling is currently 512 MiB.
+PDF.js may allocate a compressed-document-sized Worker buffer. Canvas painting is cooperative main-thread work.
+Canvas page labels are an accessibility baseline, not full screen-reader PDF text/PDF-UA support.
+Windows/macOS GUI/signing/installers, physical native OS drop testing and hosted CI remain release matrix checks.
+No production domain/final distribution identity. Preview remains noindex.
+User referenced future PDFNeko UI/UX principles; their detailed agreement is not present in this checkout.
+Preserve task-first toolbar/sidebar/workspace now; record broader design migration for the next DEV.
 
-1. DEV-00 source checkpoint: `c723fa64c3b06edac51a7be99bc1c13cc54fdf76` (remote write confirmed).
-2. Use `git log` for the final documentation checkpoint and `git ls-remote origin refs/heads/dev/dev-00-foundation` to verify the latest remote tip.
-3. DEV-01 is NOT STARTED. Recommended scope: a first local file/viewer vertical slice, agreed before implementation.
-4. For DEV-01 review renderer licensing (PDF.js candidate), local source ownership, Worker cancellation,
-   malformed/resource-limit fixtures, accessible loading/error UI, native permission scope and ja/en/ko copy.
-5. Preserve complete long-term inventory and boundary guarantees; no server fallback or mobile work.
+## Cloud and resume
 
-## Resume
-
-Follow `docs/RESUME.md`: Git status/diffs/log -> status/progress/current DEV -> builds/tests -> audit
-failures/incomplete work -> continue. Do not redo existing files or assume completion from summaries.
+Activate `. /workspace/.toolchains/activate.sh` and set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium` for this snapshot's browser checks.
+No secrets are required. Native headless smoke additionally needs Xvfb/tauri-driver/WebKit helper paths.
+Processes do not survive snapshots. Owned development/test servers are stopped.
+Updated installation/start instructions were saved as an unpublished environment draft; current tests
+passed independently of publication. Reusable publication/fresh-task restoration is not claimed.
+Follow `docs/RESUME.md`: status/diffs/log -> required docs/current DEV -> failed/unrun checks -> continue.
+Last verified Git checkpoint remains `f20596c`; DEV-01 is currently uncommitted.

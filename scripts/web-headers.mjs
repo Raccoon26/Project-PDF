@@ -27,10 +27,11 @@ async function scan(directory) {
 await scan(fileURLToPath(dist));
 const csp = [
   "default-src 'self'",
-  `script-src 'self' ${[...scripts].join(' ')}`,
+  `script-src 'self' 'wasm-unsafe-eval' ${[...scripts].join(' ')}`,
   `style-src 'self' ${[...styles].join(' ')}`,
+  "style-src-attr 'unsafe-inline'",
   "img-src 'self' data:",
-  "font-src 'self'",
+  "font-src 'self' data: blob:",
   "connect-src 'self'",
   "worker-src 'self'",
   "object-src 'none'",

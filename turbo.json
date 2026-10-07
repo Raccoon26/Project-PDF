@@ -25,6 +25,7 @@
   ],
   "globalDependencies": [
     "packages/config/tsconfig.base.json",
-    "scripts/web-headers.mjs"
+    "scripts/web-headers.mjs",
+    "scripts/pdf-assets.mjs"
   ]
 }

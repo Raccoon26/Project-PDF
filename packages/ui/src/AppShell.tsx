@@ -1,4 +1,5 @@
 import { useEffect, useState } from 'react';
+import { Viewer, type ViewerRuntime } from './viewer/Viewer';
 import {
   isLocale,
   locales,
@@ -11,6 +12,7 @@ import {
 export interface AppShellProps {
   readonly platform: 'web' | 'desktop';
   readonly initialLocale?: Locale;
+  readonly runtime?: ViewerRuntime;
 }
 function browserStorage(): Storage | undefined {
   try {
@@ -19,7 +21,11 @@ function browserStorage(): Storage | undefined {
     return undefined;
   }
 }
-export function AppShell({ platform, initialLocale = 'en' }: AppShellProps) {
+export function AppShell({
+  platform,
+  initialLocale = 'en',
+  runtime,
+}: AppShellProps) {
   const [locale, setLocale] = useState<Locale>(() =>
     platform === 'desktop' && typeof window !== 'undefined'
       ? readLocale(browserStorage(), navigator.languages)
@@ -65,33 +71,15 @@ export function AppShell({ platform, initialLocale = 'en' }: AppShellProps) {
         </label>
       </header>
       <main className="workspace">
-        <section className="hero" aria-labelledby="privacy-title">
-          <p className="eyebrow">{text.eyebrow}</p>
-          <h1 id="privacy-title">{text.privacy}</h1>
-          <p className="intro">{text.intro}</p>
-          {platform === 'desktop' && (
-            <p className="offline-note">{text.offline}</p>
-          )}
-          <div className="preview-card">
-            <span className="badge">{text.preview}</span>
-            <h2>{text.foundationTitle}</h2>
-            <p>{text.foundationBody}</p>
-          </div>
-        </section>
-        <section className="principles">
-          <article>
-            <h2>{text.localTitle}</h2>
-            <p>{text.localBody}</p>
-          </article>
-          <article>
-            <h2>{text.freeTitle}</h2>
-            <p>{text.freeBody}</p>
-          </article>
-          <article>
-            <h2>{text.futureTitle}</h2>
-            <p>{text.futureBody}</p>
-          </article>
-        </section>
+        <h1 id="privacy-title">{text.privacy}</h1>
+        {platform === 'desktop' && (
+          <p className="offline-note">{text.offline}</p>
+        )}
+        {runtime ? (
+          <Viewer runtime={runtime} platform={platform} text={text.viewer} />
+        ) : (
+          <p>{text.foundationBody}</p>
+        )}
       </main>
       <footer className="site-footer">
         <span>{text.brand}</span>

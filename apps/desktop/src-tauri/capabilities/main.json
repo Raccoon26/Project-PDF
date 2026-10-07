@@ -1,7 +1,13 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "DEV-00 main window with no privileged IPC permissions.",
+  "description": "Local main window: native user-selected read-only PDF grants and local events.",
   "windows": ["main"],
-  "permissions": []
+  "permissions": [
+    "allow-choose-pdf",
+    "allow-read-pdf-range",
+    "allow-close-pdf",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten"
+  ]
 }

@@ -5,6 +5,7 @@ export default tseslint.config(
   {
     ignores: [
       '**/dist/**',
+      '**/public/pdf-assets/**',
       '**/node_modules/**',
       '**/.astro/**',
       '**/.turbo/**',
