@@ -4,9 +4,10 @@ Updated: 2026-10-07. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
-DEV-01 **IN PROGRESS** on `dev/dev-01-pdf-viewer`, based on verified DEV-00 `f20596c`.
+DEV-01 **DONE** on `dev/dev-01-pdf-viewer`, based on verified DEV-00 `f20596c`.
 DEV-00 remains DONE. Main is unchanged; no history rewrite or force push.
-Implementation, documentation, self review and validation are complete; Git checkpoint/push remain.
+Implementation, documentation, self review, validation and source Git checkpoint are complete.
+Source checkpoint `2d2b65ce0663c8591c1496ea463c54da66ed9706` was pushed and verified on origin.
 Do not reimplement the viewer or regress to the original placeholder.
 
 ## Implemented
@@ -33,13 +34,17 @@ Do not reimplement the viewer or regress to the original placeholder.
 - One earlier full-gate invocation lacked the system Chromium override and could not launch the browser;
   corrected invocation above passed. No remaining test failure is hidden by this record.
 
-## Remaining exact actions
+## DEV-02 handoff
 
-1. Create the reviewed source Git checkpoint, then update the final handoff status and normal push.
-2. Verify remote SHA and clean tree; only then deliver the DONE report.
+DEV-02 is **NOT STARTED**; the tested viewer baseline is ready for the next agreed feature slice.
+Read `docs/PDF_VIEWER.md`, `docs/DEV_01_VALIDATION.md`, `docs/REQUIREMENTS_COVERAGE.md` and
+`docs/PDFNEKO_FOLLOWUP.md` before changing behavior. Preserve the controller/source/renderer boundaries,
+real fixture regressions and complete master inventory. Do not infer Merge/Split/OCR scope without its DEV request.
+The detailed PDFNeko agreement should be imported/referenced before a broader UI migration.
 
 README Web dev startup, actual multilingual PDF drawing, requirements R00–R27 / DEV-01 sections
-0–49, source/staged artifact candidates and secrets have been reviewed. Details: `docs/DEV_01_VALIDATION.md`.
+0–49, source artifacts and secrets have been reviewed. No unresolved DEV-01 implementation/test blocker.
+The documentation handoff commit follows the source checkpoint; use Git log for its exact hash.
 
 ## Limitations and future work
 
@@ -62,4 +67,5 @@ Processes do not survive snapshots. Owned development/test servers are stopped.
 Updated installation/start instructions were saved as an unpublished environment draft; current tests
 passed independently of publication. Reusable publication/fresh-task restoration is not claimed.
 Follow `docs/RESUME.md`: status/diffs/log -> required docs/current DEV -> failed/unrun checks -> continue.
-Last verified Git checkpoint remains `f20596c`; DEV-01 is currently uncommitted.
+Verified source checkpoint: `2d2b65ce0663c8591c1496ea463c54da66ed9706`.
+Normal push succeeded; no main change or force push. Final delivery verifies the documentation tip and clean tree.

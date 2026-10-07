@@ -1,7 +1,7 @@
 # DEV-01 measured viewer baseline
 
 Executed 2026-10-07 20:12 JST with `pnpm build && pnpm bench:viewer` on the DEV-01 source
-checkpoint (see Git log; no timing claim is inferred from unit tests). Chromium 151.0.7922.173,
+checkpoint `2d2b65c` (no timing claim is inferred from unit tests). Chromium 151.0.7922.173,
 Linux, AMD EPYC 7763 64-Core Processor, 5 allocated CPUs, approximately 33 GiB host RAM,
 1280×720 viewport/DPR 1. The renderer was PDF.js 6.4.299. All benchmark assertions passed.
 Raw aggregate measurements and the fixture hashes/sizes are in `benchmarks/dev-01-baseline.json`.

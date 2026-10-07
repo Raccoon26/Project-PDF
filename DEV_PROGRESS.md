@@ -5,7 +5,8 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 | DEV    | State       | Scope                                                     |
 | ------ | ----------- | --------------------------------------------------------- |
 | DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete |
-| DEV-01 | IN PROGRESS | Local file pipeline and virtualized PDF Viewer            |
+| DEV-01 | DONE        | Local file pipeline and virtualized PDF Viewer            |
+| DEV-02 | NOT STARTED | Scope to be supplied; verified Viewer baseline ready      |
 
 ## DEV-00 log — 2026-10-06
 
@@ -25,18 +26,19 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 - Normal push to `origin/dev/dev-00-foundation` succeeded; remote SHA matched the source checkpoint.
 - DEV-00 marked DONE only after successful checks and checkpoint. Final documentation records delivery/DEV-01 handoff.
 
-## Interruption checkpoint
+## Interruption checkpoint / completed handoff
 
-Branch: `dev/dev-01-pdf-viewer`; last verified Git checkpoint `f20596c` (DEV-00).
-DEV-01 implementation exists uncommitted; do not recreate it. Latest full gate PASS:
-78 TS / 5 Rust / 12 browser tests, both frontend builds and native checks. Native executable built.
-Actual Linux GUI offline namespace smoke passed; final benchmark refresh/docs/review/checkpoint/push remain.
-Relevant files: packages/{viewer,pdfjs,platform-browser,pdf-core,ui}/src, apps/desktop/src-tauri/src/files.rs,
-apps/desktop/src/native-source.ts, apps/web/src/components/WebApp.tsx, tests/{e2e,native,performance}.
-Next: README dev-start validation, final benchmark, docs/coverage and staged diff audit, tested commit/push.
-Cloud commands need `. /workspace/.toolchains/activate.sh` plus `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH=/usr/bin/chromium`.
-An earlier browser launch failure was caused by omitting that override; the corrected full gate passed.
-No unresolved implementation/test blocker. Inspect Astro dev status before tests (owned dev server under validation).
+DEV-01 **DONE** on `dev/dev-01-pdf-viewer`. Verified source checkpoint:
+`2d2b65ce0663c8591c1496ea463c54da66ed9706`, pushed to origin and remote SHA matched.
+Final documentation checkpoint follows it; Git log is authoritative for that hash.
+All required local gates passed: 78 TS / 5 Rust / 12 browser tests, both frontend builds,
+real native executable and actual Linux GUI in an external-network-disabled namespace.
+Final benchmark and evidence are in docs/VIEWER_BENCHMARK.md and docs/DEV_01_VALIDATION.md.
+No unfinished DEV-01 implementation or failing required check. No owned development/test server remains.
+Next: audit Git/docs normally and start only the next agreed DEV-02 scope. Preserve the completed viewer.
+Cloud startup instructions now select the available Chromium; saved environment draft is not yet published.
+
+The logs below are historical milestones, superseded by this completed handoff.
 
 ## DEV-01 log — 2026-10-07
 
@@ -80,3 +82,10 @@ No unresolved implementation/test blocker. Inspect Astro dev status before tests
   encrypted fixture and licensed font subset are intentional test sources; auto-generated Tauri command
   permission declarations are small required ACL inputs. Compiled/generated corpus assets are ignored.
 - Documentation is prepared. Remaining: source commit, final DONE handoff commit, normal push and clean-tree verification.
+
+### DEV-01 completion
+
+- Source checkpoint `2d2b65c` created after the full green gate, final native build and staged review.
+- Normal push to `origin/dev/dev-01-pdf-viewer` succeeded; remote source SHA matched. Main remains `a69fbff`.
+- DEV-01 changed to DONE only after the tested checkpoint existed. This final documentation commit records
+  verified completion, limitations, PDFNeko follow-up and DEV-02 readiness. Final remote/clean-tree check follows.

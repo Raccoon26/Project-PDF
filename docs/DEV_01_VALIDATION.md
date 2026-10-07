@@ -1,7 +1,8 @@
 # DEV-01 validation and self review
 
 Date: 2026-10-07. Base `f20596c` contains the complete verified DEV-00 foundation.
-Branch `dev/dev-01-pdf-viewer`; main and DEV-00 remote history were preserved.
+Branch `dev/dev-01-pdf-viewer`; source checkpoint `2d2b65c` pushed and remote verified.
+Main and DEV-00 remote history were preserved. Final documentation checkpoint follows it.
 
 ## Executed gates
 
