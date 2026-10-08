@@ -8,9 +8,12 @@ DEV-03 **IN PROGRESS** on `dev/dev-03-merge-split`, base `4c1fe3a`.
 Scope: `docs/dev/DEV-03_REQUEST.md` (original sections 0–64). Baseline fully passed, including native offline.
 Implemented/tested first slice: pure multi-source plans/Split parser, bounded compatibility inspection,
 real object composition with link/outline/label remapping and output content/order verification.
-Latest `pnpm check` PASS: 147 TypeScript tests, format/lint/boundaries/types and both frontend builds.
-These adapters are not yet connected to end-user workflows. Remaining: Worker integration, intake registry,
-Merge/Split UI/preview/i18n, ZIP/native folder saves, cancellation/resource tests, complete native/offline
+Latest `pnpm check:all` PASS: 164 TypeScript / 9 Rust / 18 browser tests, format/lint/boundaries/types
+and both frontend builds. New native bundled build/offline runtime validation remains pending.
+The shared serializer is now connected to existing page management, with detailed JA/EN/KO capability
+reasons and link policy. Composition Worker/controller have focused lifecycle tests; Merge/Split UI is
+not yet connected. Remaining: multiple intake adapters, Merge/Split UI/preview/i18n, ZIP/native folder
+saves, complete native/offline
 and benchmarks, historical audit and final delivery. DEV-03 is not DONE. Preserve DEV-02 below.
 
 DEV-02 **DONE** on `dev/dev-02-page-management`, based on verified DEV-01 `5e59bcd`.
@@ -60,8 +63,8 @@ The requirement-by-requirement audit is in `docs/DEV_02_VALIDATION.md`.
 
 DEV-02 is a development foundation, not a production release approval. Viewer cap remains 512 MiB;
 mutation uses whole-buffer parsing with 64 MiB input / 128 MiB output / 20,000 pages / 120s limits.
-Lightweight synthetic tests do not prove scanned/GB capacity. Nonempty annotations/links, forms,
-bookmarks, tagged/layered/unknown catalog structures and encryption are view-only with a clear reason;
+Lightweight synthetic tests do not prove scanned/GB capacity. DEV-03 now preserves supported annotations/links and basic bookmarks/page labels. Forms,
+tagged/layered/unknown catalog structures, signatures and encryption remain view-only with a clear reason;
 unsupported structures are refused rather than silently flattened or damaged. pdf-lib releases are
 infrequent; adapter boundaries and audits are deliberate. Passwords never enter the mutation backend.
 
@@ -70,7 +73,8 @@ leave a private temporary file; automatic crash recovery is not implemented. Bro
 means handoff, not proof of disk persistence. OS save dialogs require user dismissal when canceled.
 Windows/macOS GUI/signing/installers, physical native OS drop and hosted CI results remain release
 matrix checks. Canvas labels do not provide full PDF text accessibility/PDF-UA; text selection/search,
-full Merge/Split, OCR/conversion/editors, real ads/updater, mobile and offline Web PWA are future scope.
+Merge/Split is current unfinished DEV-03 work. OCR/conversion/editors, real ads/updater, mobile and
+offline Web PWA remain future scope.
 No production domain or final distribution identity is configured. Preview remains noindex.
 
 ## DEV-03 resume

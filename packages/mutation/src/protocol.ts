@@ -1,4 +1,10 @@
-import type { LogicalPage, MutationErrorCode } from '@pdf/pdf-core';
+import type {
+  LogicalPage,
+  MutationErrorCode,
+  CapabilityReason,
+  CompatibilitySummary,
+  CompatibilityWarning,
+} from '@pdf/pdf-core';
 export type WorkerInput =
   | {
       kind: 'start';
@@ -10,6 +16,15 @@ export type WorkerInput =
 export type WorkerOutput =
   | { kind: 'read'; offset: number; length: number }
   | { kind: 'progress'; value: number }
-  | { kind: 'inspection'; pageCount: number; fingerprint: string }
-  | { kind: 'result'; bytes: Uint8Array<ArrayBuffer> }
-  | { kind: 'error'; code: MutationErrorCode };
+  | {
+      kind: 'inspection';
+      pageCount: number;
+      fingerprint: string;
+      compatibility?: CompatibilitySummary;
+    }
+  | {
+      kind: 'result';
+      bytes: Uint8Array<ArrayBuffer>;
+      warnings?: readonly CompatibilityWarning[];
+    }
+  | { kind: 'error'; code: MutationErrorCode; reason?: CapabilityReason };

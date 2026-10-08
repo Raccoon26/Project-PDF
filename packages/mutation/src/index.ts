@@ -1,6 +1,8 @@
 import type { JobContext } from '@pdf/core';
 import {
   MutationError,
+  CompatibilityError,
+  type CompatibilityWarning,
   mutationPolicy,
   type LogicalPage,
   type MutationInspection,
@@ -10,6 +12,7 @@ import {
 import type { WorkerInput, WorkerOutput } from './protocol';
 /** One short-lived local Worker per inspection/export. Abort/timeout forcibly releases parser memory. */
 export class WorkerMutationEngine implements PdfMutationEngine {
+  warnings: readonly CompatibilityWarning[] = [];
   private fingerprints = new WeakMap<PdfDocumentSource, string>();
   inspect(
     source: PdfDocumentSource,
@@ -19,7 +22,12 @@ export class WorkerMutationEngine implements PdfMutationEngine {
       if (result.kind !== 'inspection')
         throw new MutationError('invalid-output');
       this.fingerprints.set(source, result.fingerprint);
-      return { pageCount: result.pageCount };
+      return {
+        pageCount: result.pageCount,
+        ...(result.compatibility
+          ? { compatibility: result.compatibility }
+          : {}),
+      };
     });
   }
   export(
@@ -28,10 +36,12 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     context: JobContext,
     progress: (value: number) => void,
   ): Promise<Uint8Array<ArrayBuffer>> {
+    this.warnings = [];
     if (!this.fingerprints.has(source))
       return Promise.reject(new MutationError('invalid-operation'));
     return this.run(source, context, pages, progress).then((result) => {
       if (result.kind !== 'result') throw new MutationError('invalid-output');
+      this.warnings = result.warnings ?? [];
       return result.bytes;
     });
   }
@@ -104,7 +114,12 @@ export class WorkerMutationEngine implements PdfMutationEngine {
             );
         } else if (message.kind === 'progress') progress(message.value);
         else if (message.kind === 'error')
-          finish(undefined, new MutationError(message.code));
+          finish(
+            undefined,
+            message.reason
+              ? new CompatibilityError(message.reason)
+              : new MutationError(message.code),
+          );
         else finish(message);
       };
       send({
@@ -117,3 +132,5 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     });
   }
 }
+
+export { WorkerCompositionEngine } from './composition-engine';

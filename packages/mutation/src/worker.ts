@@ -1,9 +1,13 @@
 import {
   MutationError,
+  CompatibilityError,
+  type CompatibilityWarning,
   mutationErrorCode,
   mutationPolicy,
 } from '@pdf/pdf-core';
-import { exportPages, loadEditable } from './backend';
+import { exportPages } from './backend';
+import { loadLocalPdf } from './load-pdf';
+import { inspectCompatibility } from './compatibility';
 import type { WorkerInput, WorkerOutput } from './protocol';
 let source: Uint8Array<ArrayBuffer> | undefined;
 let start: Extract<WorkerInput, { kind: 'start' }> | undefined;
@@ -28,16 +32,31 @@ async function next(): Promise<void> {
     if (start.fingerprint && start.fingerprint !== fingerprint)
       throw new MutationError('invalid-pdf');
     if (start.pages) {
-      const bytes = await exportPages(source, start.pages, (value) =>
-        send({ kind: 'progress', value }),
+      let warnings: readonly CompatibilityWarning[] = [];
+      const bytes = await exportPages(
+        source,
+        start.pages,
+        (value) => send({ kind: 'progress', value }),
+        (value) => {
+          warnings = value;
+        },
       );
-      send({ kind: 'result', bytes }, [bytes.buffer]);
+      send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {
-      const pdf = await loadEditable(source);
-      send({ kind: 'inspection', pageCount: pdf.getPageCount(), fingerprint });
+      const pdf = await loadLocalPdf(source);
+      send({
+        kind: 'inspection',
+        pageCount: pdf.getPageCount(),
+        fingerprint,
+        compatibility: inspectCompatibility(pdf).summary,
+      });
     }
   } catch (error) {
-    send({ kind: 'error', code: mutationErrorCode(error) });
+    send({
+      kind: 'error',
+      code: mutationErrorCode(error),
+      ...(error instanceof CompatibilityError ? { reason: error.reason } : {}),
+    });
   } finally {
     source = undefined;
     start = undefined;

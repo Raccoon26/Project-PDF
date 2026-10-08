@@ -1,7 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
-import { PDFDocument } from 'pdf-lib';
+import { PDFDocument, PDFName } from 'pdf-lib';
 const fixture = (name: string) => resolve('tests/fixtures/generated', name);
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -156,21 +156,20 @@ test('structure preservation gates leave viewer available; password regression a
   page,
 }) => {
   await page.goto('/en/');
-  for (const name of [
-    'annotations.pdf',
-    'links.pdf',
-    'forms.pdf',
-    'outlines.pdf',
-  ]) {
-    await page.locator('input[type=file]').setInputFiles(fixture(name));
-    await expect(page.getByRole('alert')).toContainText(
-      'cannot yet preserve safely',
-    );
-    await expect(button(page, 'Save a copy')).toBeDisabled();
-    await expect(
-      page.locator('.pdf-page [data-render-state=ready]').first(),
-    ).toBeVisible();
+  for (const name of ['annotations.pdf', 'links.pdf', 'outlines.pdf']) {
+    await open(page, name);
+    const result = await download(page, 'Save a copy');
+    const reopened = await PDFDocument.load(result.bytes);
+    expect(reopened.getPageCount()).toBe(1);
+    if (name !== 'outlines.pdf')
+      expect(reopened.getPage(0).node.has(PDFName.of('Annots'))).toBe(true);
   }
+  await page.locator('input[type=file]').setInputFiles(fixture('forms.pdf'));
+  await expect(page.getByRole('alert')).toContainText('forms');
+  await expect(button(page, 'Save a copy')).toBeDisabled();
+  await expect(
+    page.locator('.pdf-page [data-render-state=ready]').first(),
+  ).toBeVisible();
   await page
     .locator('input[type=file]')
     .setInputFiles(resolve('tests/fixtures/source/password.pdf'));

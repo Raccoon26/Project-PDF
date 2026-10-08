@@ -116,7 +116,33 @@
         "invalid-operation": "Choose a valid page position."
       },
       "selectedOne": "1 page selected",
-      "deleteConfirmOne": "Remove the selected page? You can undo this."
+      "deleteConfirmOne": "Remove the selected page? You can undo this.",
+      "capabilities": {
+        "annotation-unsupported": "This annotation type cannot yet be preserved safely.",
+        "annotation-relationship": "These annotation relationships cannot yet be preserved safely.",
+        "action-unsafe": "This PDF contains actions that cannot be safely exported.",
+        "uri-unsafe": "This PDF contains a link type that cannot be safely exported.",
+        "catalog-unknown": "This PDF contains a document structure that is not yet supported.",
+        "catalog-conflict": "These documents have color profiles that cannot yet be merged safely.",
+        "forms-simple": "This PDF has form fields. Viewing is available; form preservation is not yet supported.",
+        "forms-complex": "This PDF has complex forms or missing field appearances. Editing is unavailable.",
+        "forms-xfa": "XFA forms are currently view-only.",
+        "signature-signed": "This PDF is digitally signed. Editing would invalidate its signature.",
+        "signature-certified": "This PDF is certified. Editing is disabled to protect its certification.",
+        "signature-field": "This PDF contains signature fields. Signature preservation is not yet supported.",
+        "tagged": "Tagged PDF structures cannot yet be preserved safely during editing.",
+        "attachment": "Embedded attachments cannot yet be preserved safely during editing.",
+        "layered": "PDF layers cannot yet be preserved safely during editing.",
+        "destination-invalid": "This PDF contains an invalid or unsupported link destination.",
+        "outline-invalid": "This PDF contains an invalid or unsupported bookmark structure.",
+        "page-label-invalid": "This PDF contains invalid or unsupported page labels.",
+        "structure-limit": "This PDF exceeds the safe document-structure processing budget."
+      },
+      "linkPolicy": "Links to omitted pages will be removed. Links to duplicated pages go to the first copy.",
+      "warnings": {
+        "removed-destination": "Links to omitted pages were removed from the saved PDF.",
+        "merge-metadata": "The merged PDF uses the output filename as its title; source authors and document metadata are not combined."
+      }
     }
   }
 }

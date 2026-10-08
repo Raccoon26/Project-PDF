@@ -59,3 +59,21 @@ D absent, E confirmed regression/blocker. Helper verification does not imply a s
 Resume Git: branch dev/dev-03-merge-split, HEAD 4c1fe3a, 16 staged source/docs files,
 no unstaged edits, no DEV-03 remote branch yet. Remote DEV-02 remains 4c1fe3a.
 Remote main is 32aac6f (PR #1 merged externally); no rebase/reset is needed or performed.
+
+## Runtime integration slice
+
+- b5a91a98fcaa576feb0c7045747abe9549747998 is now pushed and verified as the first foundation checkpoint.
+- Composition Worker transport performs sequential bounded reads, inspected-source SHA-256 checks,
+  one-output acknowledgment/backpressure, typed capability errors, timeout/abort termination.
+  Nine transport tests use the real parser/serializer with asynchronous transferred-buffer ports.
+  Real browser composition Worker activation remains pending the Merge/Split UI.
+- Existing page-management Worker now uses the shared compatibility/serialization adapter.
+  Safe ordinary annotations/URI links/basic outlines are enabled; existing safety refusals remain.
+  Detailed JA/EN/KO reasons and internal-link omission/duplicate-target policy are shown in the UI.
+- Current browser regression: 18 PASS including safe annotation/link export and reopen, password
+  refusal for editing, viewer virtualization, dirty flows, undo/redo and Worker cleanup.
+- Composition controller owns sources and save transaction; ten tests cover source/page changes,
+  mixed safe/unsupported intake, aggregate limits, cancellation, rejected/removed source cleanup,
+  delayed commit, failed write/commit rollback, stale output prevention and borrowed preview ownership.
+- Remaining C/D groups: Merge/Split UI and multiple-picker/drop adapters, browser ZIP/native folder
+  targets, real composition E2E/native/offline tests, benchmarks/stress and final acceptance audit.

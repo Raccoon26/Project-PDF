@@ -116,7 +116,33 @@
         "invalid-operation": "올바른 페이지 위치를 지정해 주세요."
       },
       "selectedOne": "1개 페이지 선택됨",
-      "deleteConfirmOne": "선택한 페이지를 삭제할까요? 실행 취소로 복구할 수 있습니다."
+      "deleteConfirmOne": "선택한 페이지를 삭제할까요? 실행 취소로 복구할 수 있습니다.",
+      "capabilities": {
+        "annotation-unsupported": "이 주석 유형은 아직 안전하게 보존할 수 없습니다.",
+        "annotation-relationship": "이 주석의 연결 관계는 아직 안전하게 보존할 수 없습니다.",
+        "action-unsafe": "안전하게 내보낼 수 없는 동작이 포함된 PDF입니다.",
+        "uri-unsafe": "안전하게 내보낼 수 없는 링크 유형이 포함되어 있습니다.",
+        "catalog-unknown": "아직 지원하지 않는 문서 구조가 포함되어 있습니다.",
+        "catalog-conflict": "이 문서들의 색상 프로필은 아직 안전하게 결합할 수 없습니다.",
+        "forms-simple": "양식 필드가 있는 PDF입니다. 열람은 가능하지만 양식 보존은 아직 지원하지 않습니다.",
+        "forms-complex": "복잡한 양식 또는 표시 정보가 없는 필드가 있어 편집할 수 없습니다.",
+        "forms-xfa": "XFA 양식은 현재 열람만 지원합니다.",
+        "signature-signed": "전자 서명된 PDF입니다. 편집하면 서명이 무효가 되므로 편집할 수 없습니다.",
+        "signature-certified": "인증된 PDF입니다. 인증을 보호하기 위해 편집할 수 없습니다.",
+        "signature-field": "서명 필드 보존은 아직 지원하지 않습니다.",
+        "tagged": "편집 시 태그 구조 보존은 아직 지원하지 않습니다.",
+        "attachment": "편집 시 첨부 파일 보존은 아직 지원하지 않습니다.",
+        "layered": "편집 시 PDF 레이어 보존은 아직 지원하지 않습니다.",
+        "destination-invalid": "잘못되었거나 지원하지 않는 링크 대상이 포함되어 있습니다.",
+        "outline-invalid": "잘못되었거나 지원하지 않는 책갈피 구조가 포함되어 있습니다.",
+        "page-label-invalid": "잘못되었거나 지원하지 않는 페이지 레이블이 포함되어 있습니다.",
+        "structure-limit": "문서 구조가 안전하게 처리할 수 있는 범위를 초과합니다."
+      },
+      "linkPolicy": "제외한 페이지를 가리키는 링크는 삭제됩니다. 복제한 페이지의 링크는 첫 번째 사본을 가리킵니다.",
+      "warnings": {
+        "removed-destination": "제외한 페이지를 가리키는 링크를 저장한 PDF에서 삭제했습니다.",
+        "merge-metadata": "결합한 PDF의 제목은 출력 파일명입니다. 원본 작성자와 문서 메타데이터는 합치지 않습니다."
+      }
     }
   }
 }

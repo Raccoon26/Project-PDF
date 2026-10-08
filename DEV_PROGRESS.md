@@ -243,3 +243,24 @@ The logs below are historical milestones; the latest DEV-02 entry supersedes ear
   Native/Rust/browser evidence remains baseline only. New workflow tests are unimplemented.
 - Next: green foundation checkpoint + normal push, then composition Worker transport, runtime
   compatibility integration, controller/intake, batch save targets and UI. No owned servers running.
+
+### DEV-03 runtime integration checkpoint preparation — 2026-10-08 JST
+
+- Foundation commit b5a91a98fcaa576feb0c7045747abe9549747998 pushed normally; remote matched,
+  working tree was clean at that checkpoint. Main/DEV-02 history untouched.
+- Continued only unfinished items: new bounded composition Worker/session/transport, source-owning
+  composition controller, and shared compatibility serializer wired to existing page management.
+- Added detailed localized capability refusals and internal-link policy/warnings; no PDF bytes reach UI.
+- New tests: nine actual-parser transport tests, ten controller transaction/ownership tests.
+  Existing browser suite: 18 PASS with supported links/annotations saved/reopened and password regression.
+- Working files: mutation composition-{protocol,session,worker,engine}, load-pdf/backend/worker;
+  viewer composition-controller/management, pdf-core mutation contracts, i18n JA/EN/KO and PageTools;
+  integration/browser regressions and status docs. No Rust source changes in this slice.
+- Next: finish running check:all (dev03-runtime-check-all.log), inspect staged diff, checkpoint this
+  integrated slice; implement real browser ZIP/native folder targets and multiple intake, then Merge/Split UI.
+- No known failing test; DEV-03 IN PROGRESS. Native composition/offline/benchmarks and final docs pending.
+
+- Runtime slice full gate finished: `pnpm check:all` PASS (164 TS / 9 Rust / 18 browser),
+  format/lint/boundaries/types, Rust fmt/clippy/test/check and Web/Desktop production builds.
+  Log: /workspace/.cache/dev03-runtime-check-all.log. No failing checks or owned servers remain.
+  This is an intermediate checkpoint, not DEV-03 completion.

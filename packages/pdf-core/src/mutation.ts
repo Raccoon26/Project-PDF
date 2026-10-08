@@ -1,3 +1,5 @@
+import type { CompatibilityWarning } from './composition';
+import type { CompatibilitySummary } from './compatibility';
 import type { JobContext } from '@pdf/core';
 import type { PdfDocumentSource } from './viewer';
 
@@ -31,9 +33,11 @@ export function mutationErrorCode(error: unknown): MutationErrorCode {
 }
 export interface MutationInspection {
   readonly pageCount: number;
+  readonly compatibility?: CompatibilitySummary;
 }
 /** Adapter may reject unsupported structures before any editing; no password API. */
 export interface PdfMutationEngine {
+  readonly warnings?: readonly CompatibilityWarning[];
   inspect(
     source: PdfDocumentSource,
     context: JobContext,

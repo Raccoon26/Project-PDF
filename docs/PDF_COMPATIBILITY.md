@@ -1,8 +1,9 @@
 # PDF compatibility — DEV-03 work in progress
 
-The new inspector/composition serializer is under test and is **not connected to the existing
-single-document export/UI yet**. DEV-02's conservative runtime gate remains until that integration.
-This table describes the tested backend direction; it must not be advertised as a shipped workflow.
+The shared inspector/serializer is connected to existing single-document page management.
+Browser regression verifies supported annotations/links export and password editing refusal.
+The Merge/Split production UI and native composition acceptance remain unfinished; this table is
+a preservation policy, not a claim that those workflows are complete.
 
 | Structure                                         | Phase 1 policy / implementation                                                                                                                                                           |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -32,7 +33,7 @@ Graph inspection is iterative and bounded (100,000 objects, nested direct-object
 name trees/outline hierarchy are bounded and cycle-checked. Whole-buffer parsers still need Worker
 termination and aggregate input limits; these checks are not a proof against every decompression bomb.
 Malformed structures fail before saving. No diagnostic contains document text, field values, URLs,
-paths or passwords. Reason codes are separate from future localized friendly explanations.
+paths or passwords. Reason codes are mapped to JA/EN/KO friendly explanations without exposing PDF field values.
 
 Backend tests: tests/integration/{compatibility,composition}.test.ts. Complete browser/native/UI
 coverage, unsafe-structure adversarial review and final supported matrix remain DEV-03 work.

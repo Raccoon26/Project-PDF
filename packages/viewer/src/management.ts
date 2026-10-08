@@ -1,5 +1,8 @@
 import {
   MutationError,
+  CompatibilityError,
+  type CapabilityReason,
+  type CompatibilityWarning,
   mutationErrorCode,
   type MutationErrorCode,
   type PdfMutationEngine,
@@ -10,6 +13,9 @@ import { exportFilename, type PageCommand } from './editor';
 export interface ManagementState {
   readonly phase: 'idle' | 'checking' | 'ready' | 'unavailable' | 'exporting';
   readonly error: MutationErrorCode | null;
+  readonly reason: CapabilityReason | null;
+  readonly warnings: readonly CompatibilityWarning[];
+  readonly internalLinks: boolean;
   readonly progress: number;
   readonly feedback:
     | 'none'
@@ -25,6 +31,9 @@ export interface ManagementState {
 const initial = (): ManagementState => ({
   phase: 'idle',
   error: null,
+  reason: null,
+  warnings: [],
+  internalLinks: false,
   progress: 0,
   feedback: 'none',
 });
@@ -78,7 +87,14 @@ export class PageManagementController {
   private async inspect(generation: number): Promise<void> {
     const abort = new AbortController();
     this.abort = abort;
-    this.set({ phase: 'checking', error: null, feedback: 'none' });
+    this.set({
+      phase: 'checking',
+      error: null,
+      reason: null,
+      warnings: [],
+      internalLinks: false,
+      feedback: 'none',
+    });
     try {
       const engine = await this.createEngine();
       if (abort.signal.aborted) return;
@@ -90,10 +106,17 @@ export class PageManagementController {
       if (abort.signal.aborted || this.generation !== generation) return;
       if (inspected.pageCount !== this.viewer.editor.getSnapshot().pages.length)
         throw new MutationError('invalid-pdf');
-      this.set({ phase: 'ready' });
+      this.set({
+        phase: 'ready',
+        internalLinks: (inspected.compatibility?.internalLinks ?? 0) > 0,
+      });
     } catch (error) {
       if (!abort.signal.aborted && this.generation === generation)
-        this.set({ phase: 'unavailable', error: mutationErrorCode(error) });
+        this.set({
+          phase: 'unavailable',
+          error: mutationErrorCode(error),
+          reason: error instanceof CompatibilityError ? error.reason : null,
+        });
     }
   }
   apply(command: PageCommand): void {
@@ -133,6 +156,7 @@ export class PageManagementController {
       engine = this.engine;
     this.set({
       phase: 'exporting',
+      warnings: [],
       progress: 0,
       error: null,
       feedback: 'none',
@@ -157,6 +181,7 @@ export class PageManagementController {
         phase: 'ready',
         progress: 1,
         feedback: extract ? 'extracted' : 'saved',
+        warnings: engine.warnings ?? [],
       });
       return true;
     } catch (error) {
@@ -164,6 +189,7 @@ export class PageManagementController {
         this.set({
           phase: 'ready',
           error: abort.signal.aborted ? 'cancelled' : mutationErrorCode(error),
+          reason: error instanceof CompatibilityError ? error.reason : null,
         });
       return false;
     }

@@ -116,7 +116,33 @@
         "invalid-operation": "有効なページ位置を指定してください。"
       },
       "selectedOne": "1 ページを選択中",
-      "deleteConfirmOne": "選択したページを削除しますか？後で元に戻せます。"
+      "deleteConfirmOne": "選択したページを削除しますか？後で元に戻せます。",
+      "capabilities": {
+        "annotation-unsupported": "この種類の注釈はまだ安全に保持できません。",
+        "annotation-relationship": "この注釈の関連付けはまだ安全に保持できません。",
+        "action-unsafe": "安全に書き出せないアクションが含まれています。",
+        "uri-unsafe": "安全に書き出せない種類のリンクが含まれています。",
+        "catalog-unknown": "未対応の文書構造が含まれています。",
+        "catalog-conflict": "これらの文書のカラープロファイルはまだ安全に結合できません。",
+        "forms-simple": "フォーム付きPDFです。閲覧できますが、フォームの保持には未対応です。",
+        "forms-complex": "複雑なフォームまたは表示情報のないフィールドがあるため編集できません。",
+        "forms-xfa": "XFAフォームは現在閲覧のみ対応しています。",
+        "signature-signed": "電子署名付きPDFです。編集すると署名が無効になるため編集できません。",
+        "signature-certified": "認証済みPDFです。認証を保護するため編集できません。",
+        "signature-field": "署名フィールドの保持にはまだ対応していません。",
+        "tagged": "編集時のタグ構造の保持にはまだ対応していません。",
+        "attachment": "編集時の添付ファイルの保持にはまだ対応していません。",
+        "layered": "編集時のPDFレイヤーの保持にはまだ対応していません。",
+        "destination-invalid": "無効または未対応のリンク先が含まれています。",
+        "outline-invalid": "無効または未対応のしおり構造が含まれています。",
+        "page-label-invalid": "無効または未対応のページラベルが含まれています。",
+        "structure-limit": "文書構造が安全に処理できる範囲を超えています。"
+      },
+      "linkPolicy": "除外したページへのリンクは削除されます。複製したページへのリンクは最初のコピーを参照します。",
+      "warnings": {
+        "removed-destination": "除外したページへのリンクを保存したPDFから削除しました。",
+        "merge-metadata": "結合PDFのタイトルには出力名を使用します。元の作成者や文書メタデータは統合しません。"
+      }
     }
   }
 }

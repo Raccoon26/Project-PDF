@@ -116,7 +116,7 @@ await save('metadata.pdf', metadata);
 for (const subtype of ['Text', 'Link']) {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage();
-  page.drawText('Unsupported annotation fixture');
+  page.drawText('Synthetic annotation preservation fixture');
   const annotation = {
     Type: 'Annot',
     Subtype: subtype,
