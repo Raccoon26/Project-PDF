@@ -4,9 +4,11 @@ Updated: 2026-10-08 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
-DEV-02 **IN PROGRESS** on `dev/dev-02-page-management`, based on verified DEV-01 `5e59bcd`.
-Implementation and functional validation are complete; final documentation/Git delivery remains.
-No DEV-02 source commit or push yet. Do not mark DONE before tested checkpoints and remote verification.
+DEV-02 **DONE** on `dev/dev-02-page-management`, based on verified DEV-01 `5e59bcd`.
+Implementation, self review, integration/regression, security/resource validation and documentation are complete.
+Tested source checkpoint `3875a1be80815fd105209b3bf733732ad7797e3b` was pushed normally; remote SHA matched
+and the working tree was clean. This final documentation checkpoint records completion; Git log is
+authoritative for its hash and final delivery verifies its remote tip. No unresolved DEV-02 blocker.
 DEV-00 and DEV-01 remain DONE. Main remains `a69fbff`; no reset, history rewrite or force push.
 The requirement-by-requirement audit is in `docs/DEV_02_VALIDATION.md`.
 
@@ -71,6 +73,7 @@ Broader toolbar density/design changes can follow without reimplementing working
 Activate `. /workspace/.toolchains/activate.sh`; this snapshot uses system Chromium via its activation
 script. No app secrets/services are required. Native GUI setup is in `docs/NATIVE_TESTING.md`.
 Processes do not survive snapshots. Follow `docs/RESUME.md` and the latest DEV_PROGRESS entry.
-Current HEAD remains `5e59bcd261313b737c30e53ca2a0693749d28688`; changes are uncommitted pending
-reviewed source checkpoint. Updated reusable environment configuration remains an unpublished draft;
+Verified source checkpoint: `3875a1be80815fd105209b3bf733732ad7797e3b`. No partial implementation or
+uncommitted source work remains. The final handoff commit follows this checkpoint; inspect Git HEAD
+and remote when resuming rather than treating historical log entries as current work. Updated reusable environment configuration remains an unpublished draft;
 publication/fresh-task restoration is not claimed and is not a code-validation blocker.

@@ -1,4 +1,4 @@
-# DEV-02 validation — final gates / Git delivery pending
+# DEV-02 validation — DONE
 
 ## Historical resume audit — 2026-10-08 JST (before final verification)
 
@@ -55,8 +55,8 @@ full check:all and native gate; reviewed logical commits, normal push, remote SH
 ## Final implementation audit — 2026-10-08 JST
 
 The preceding table records the actual resume state, not the current remaining work. Every
-functional row is now **A (implemented and verified)**. Documentation is complete; Git checkpoint /
-push remains **D until the delivery record below is filled**. No E product regression remains.
+functional row is now **A (implemented and verified)**. Documentation and Git source checkpoint/push are complete (A); see the delivery record below.
+No E product regression remains.
 
 | Current verification | Result / evidence                                                                                                                                                                     |
 | -------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -110,5 +110,9 @@ actual ad/updater/mobile implementation or production domain is claimed.
 
 ### Delivery
 
-Pending reviewed source checkpoint, normal DEV branch push, remote SHA and clean-tree verification.
-DEV-02 is not DONE until this record and PROJECT_STATUS/DEV_PROGRESS are finalized.
+Final `pnpm check:all` PASS: 110 TypeScript, 9 Rust, 18 browser tests plus all format/lint/type/build
+gates. Native build and offline GUI suites, two resource benchmarks and staged review PASS.
+Source checkpoint `3875a1be80815fd105209b3bf733732ad7797e3b` pushed to `origin/dev/dev-02-page-management`;
+remote SHA verified and working tree clean. Main unchanged. DEV-02 DONE. This final documentation
+handoff follows that source checkpoint; the final report verifies its exact Git HEAD against origin.
+Hosted GitHub Actions execution is not claimed; the same local gates were executed successfully.
