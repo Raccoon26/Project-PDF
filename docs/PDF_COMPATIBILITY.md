@@ -1,0 +1,38 @@
+# PDF compatibility — DEV-03 work in progress
+
+The new inspector/composition serializer is under test and is **not connected to the existing
+single-document export/UI yet**. DEV-02's conservative runtime gate remains until that integration.
+This table describes the tested backend direction; it must not be advertised as a shipped workflow.
+
+| Structure                                         | Phase 1 policy / implementation                                                                                                                                                           |
+| ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Page content/fonts/vectors/geometry               | Copy objects without rasterization; reparse count/dimensions/rotation and compare per-page stream hashes for exact order; independent PDF.js text checks                                  |
+| URI Link                                          | Preserve HTTP/HTTPS/mailto action and rectangle; no action is executed; reject unsafe scheme/control characters/chained actions                                                           |
+| Internal/named destinations                       | Resolve source page identity; remap surviving destinations; duplicate target chooses first surviving instance; remove absent-target link and report warning                               |
+| Text/Highlight/Underline/StrikeOut/FreeText/Popup | Preserve page-local dictionaries/resources; remap P and local Parent/Popup references; reject unknown subtype, cross-page relationship, reply chain or extra action                       |
+| ViewerPreferences                                 | Preserve scalar recognized preferences; PrintPageRange remains specifically unsupported until remapped                                                                                    |
+| PageLayout/PageMode/Version                       | Require PDF name values; preserve first-source display policy; missing outlines disable UseOutlines                                                                                       |
+| Names/Dests                                       | Only destination trees; bounded traversal and duplicate/cycle detection, namespaced keys for merged sources; links/outlines use explicit targets                                          |
+| Outlines                                          | Basic bounded GoTo hierarchy; group merge roots by source; prune destinations outside output while retaining parents with surviving children                                              |
+| PageLabels                                        | Materialize each original displayed Roman/decimal/alphabetic/prefix label as output per-page prefix; duplicated labels may remain duplicated and are not page IDs                         |
+| OutputIntents                                     | Preserve single-source validated intent dictionaries/profile streams; mixed-source intent combination is specifically rejected                                                            |
+| MarkInfo                                          | Preserve untagged scalar information; true Marked/StructTreeRoot/StructParents remain view-only pending structure-tree remap                                                              |
+| Info/XMP/Lang                                     | Single-source split preserves metadata; multi-source merge uses filename-derived title, no synthesized author/dates and no conflicting source XMP; issue merge-metadata notice            |
+| AcroForm                                          | View-only; classify terminal known fields with normal appearance stream as simple, hierarchical/missing-appearance as complex, XFA separately; no field values are flattened or discarded |
+| Signatures                                        | View-only for signature fields, signature dictionaries/ByteRange and certification Perms; no silent signature invalidation                                                                |
+| Attachments/layers/unknown structures             | Specific capability reason; no silent removal or execution                                                                                                                                |
+| Unsafe actions                                    | JavaScript/Launch/remote GoTo/form submission/etc rejected; output never executes PDF actions                                                                                             |
+
+Forms follow-up (DEV-04+): resolve inherited field type/flags, widget-page ownership and normal/state
+appearance streams; remap fields to surviving pages; namespace colliding field names in merges;
+validate saved values in independent viewers. No full form editor or signature workflow in DEV-03.
+The simple classification is an inspection distinction, not permission to edit forms.
+
+Graph inspection is iterative and bounded (100,000 objects, nested direct-object depth 64);
+name trees/outline hierarchy are bounded and cycle-checked. Whole-buffer parsers still need Worker
+termination and aggregate input limits; these checks are not a proof against every decompression bomb.
+Malformed structures fail before saving. No diagnostic contains document text, field values, URLs,
+paths or passwords. Reason codes are separate from future localized friendly explanations.
+
+Backend tests: tests/integration/{compatibility,composition}.test.ts. Complete browser/native/UI
+coverage, unsafe-structure adversarial review and final supported matrix remain DEV-03 work.

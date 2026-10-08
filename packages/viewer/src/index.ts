@@ -5,3 +5,4 @@ export * from './validation';
 export * from './controller';
 export * from './editor';
 export * from './management';
+export * from './composition-plan';

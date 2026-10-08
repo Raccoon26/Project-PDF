@@ -4,12 +4,22 @@ Updated: 2026-10-08 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
+DEV-03 **IN PROGRESS** on `dev/dev-03-merge-split`, base `4c1fe3a`.
+Scope: `docs/dev/DEV-03_REQUEST.md` (original sections 0–64). Baseline fully passed, including native offline.
+Implemented/tested first slice: pure multi-source plans/Split parser, bounded compatibility inspection,
+real object composition with link/outline/label remapping and output content/order verification.
+Latest `pnpm check` PASS: 147 TypeScript tests, format/lint/boundaries/types and both frontend builds.
+These adapters are not yet connected to end-user workflows. Remaining: Worker integration, intake registry,
+Merge/Split UI/preview/i18n, ZIP/native folder saves, cancellation/resource tests, complete native/offline
+and benchmarks, historical audit and final delivery. DEV-03 is not DONE. Preserve DEV-02 below.
+
 DEV-02 **DONE** on `dev/dev-02-page-management`, based on verified DEV-01 `5e59bcd`.
 Implementation, self review, integration/regression, security/resource validation and documentation are complete.
 Tested source checkpoint `3875a1be80815fd105209b3bf733732ad7797e3b` was pushed normally; remote SHA matched
 and the working tree was clean. This final documentation checkpoint records completion; Git log is
 authoritative for its hash and final delivery verifies its remote tip. No unresolved DEV-02 blocker.
-DEV-00 and DEV-01 remain DONE. Main remains `a69fbff`; no reset, history rewrite or force push.
+DEV-00 and DEV-01 remain DONE. At DEV-02 completion main was `a69fbff`. On DEV-03 resume,
+remote main is `32aac6f` (external PR #1 merge of DEV-02); DEV-03 retains its verified base without history changes.
 The requirement-by-requirement audit is in `docs/DEV_02_VALIDATION.md`.
 
 ## Implemented
@@ -28,7 +38,7 @@ The requirement-by-requirement audit is in `docs/DEV_02_VALIDATION.md`.
   narrow-layout behavior, subtle PDFNeko cat mark. Existing static SEO/noindex/CI preserved.
 - Ads/updater/network remain independent placeholders; future native/mobile engine boundaries intact.
 
-## Verified current revision
+## Verified DEV-02 baseline
 
 - Frozen install PASS; format/lint/boundaries/types PASS; **110 TypeScript / 9 Rust / 18 browser tests PASS**.
 - Web static and Desktop frontend production builds PASS; Rust fmt/clippy/test/check PASS;
@@ -63,17 +73,15 @@ matrix checks. Canvas labels do not provide full PDF text accessibility/PDF-UA; 
 full Merge/Split, OCR/conversion/editors, real ads/updater, mobile and offline Web PWA are future scope.
 No production domain or final distribution identity is configured. Preview remains noindex.
 
-## DEV-03 and resume
+## DEV-03 resume
 
-Shared editor/selection/history/export contracts are ready for the next agreed DEV scope; do not infer
-its feature set. Preserve the current limitation gates until an engine safely supports more structures.
+Shared editor/selection/history/export contracts remain the verified DEV-02 foundation. Preserve the current limitation gates until an engine safely supports more structures.
 Read page management/mutation/validation/benchmark docs and `docs/PDFNEKO_FOLLOWUP.md` first.
 Broader toolbar density/design changes can follow without reimplementing working domain logic.
 
 Activate `. /workspace/.toolchains/activate.sh`; this snapshot uses system Chromium via its activation
 script. No app secrets/services are required. Native GUI setup is in `docs/NATIVE_TESTING.md`.
 Processes do not survive snapshots. Follow `docs/RESUME.md` and the latest DEV_PROGRESS entry.
-Verified source checkpoint: `3875a1be80815fd105209b3bf733732ad7797e3b`. No partial implementation or
-uncommitted source work remains. The final handoff commit follows this checkpoint; inspect Git HEAD
-and remote when resuming rather than treating historical log entries as current work. Updated reusable environment configuration remains an unpublished draft;
+DEV-02 final checkpoint: `4c1fe3a6c6fce1d907fa0a47f6d304e9f335b4f3`. DEV-03 source changes are
+partial implementation, recorded in DEV_PROGRESS and DEV_03_VALIDATION; inspect actual Git state. Updated reusable environment configuration remains an unpublished draft;
 publication/fresh-task restoration is not claimed and is not a code-validation blocker.

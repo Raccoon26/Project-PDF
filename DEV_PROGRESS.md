@@ -2,11 +2,12 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                     |
-| ------ | ----- | --------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete |
-| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer            |
-| DEV-02 | DONE  | Page management, bounded undo, local export and UX        |
+| DEV    | State       | Scope                                                      |
+| ------ | ----------- | ---------------------------------------------------------- |
+| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete  |
+| DEV-01 | DONE        | Local file pipeline and virtualized PDF Viewer             |
+| DEV-02 | DONE        | Page management, bounded undo, local export and UX         |
+| DEV-03 | IN PROGRESS | Merge/Split production workflows and compatibility Phase 1 |
 
 ## DEV-00 log — 2026-10-06
 
@@ -184,3 +185,61 @@ The logs below are historical milestones; the latest DEV-02 entry supersedes ear
   install_script retained. Draft save does not publish or prove fresh-task restoration.
 - No owned server is required/running. Next: start the user's agreed DEV-03 after the standard audit;
   do not recreate DEV-02 selection/editor/export. Future feature scope needs its own request.
+
+## DEV-03 start — 2026-10-08 JST
+
+- Verified clean local/remote DEV-02 tip 4c1fe3a6c6fce1d907fa0a47f6d304e9f335b4f3 and source 3875a1be.
+- Created dev/dev-03-merge-split from that exact tip; original instruction retained in docs/dev/DEV-03_REQUEST.md.
+- Required docs and Git audit complete. Frozen install succeeded; full baseline and native build running.
+- No DEV-03 feature implementation yet. Next: complete baseline incl native offline save regression, then additive composition model and compatibility adapters.
+- Logs: /workspace/.cache/dev03-baseline-{install,all,native-build}.log; activate /workspace/.toolchains/activate.sh.
+
+### DEV-03 baseline and first implementation slice — 2026-10-08 JST
+
+- Baseline PASS: frozen install, full check:all (110 TS / 9 Rust / 18 browser), both frontend builds,
+  native bundled Tauri build, actual Linux offline viewer + page-management GUI flows.
+- Added independent composition contracts and pure source/page plan + strict Split parser/filename
+  logic; 20 focused tests initially passed. Source/page reorder, duplicates, aggregate limits, overlap
+  policy and Unicode naming are explicit. Existing single-document editor is unchanged.
+- Implementing bounded PDF compatibility inspection: annotations/actions/catalog/named destinations,
+  outlines/page labels, detailed forms/signature capability reasons. Not connected to export yet:
+  DEV-02 preservation gates must stay until destination/annotation copy/remap is tested.
+- First compatibility run exposed a missing class brace (no tests executed); corrected immediately,
+  focused tests/types currently rerunning. Do not treat that initial run as evidence.
+- Remaining: remapping/composition serializer + Worker/backpressure transport, Web ZIP/native folder
+  transactions, shared Merge/Split UI/preview/i18n, full regression/native/performance/docs/Git delivery.
+- Current HEAD 4c1fe3a; all DEV-03 edits uncommitted. Active files: pdf-core/{composition,compatibility},
+  viewer/composition-plan, mutation/compatibility, integration/compatibility.test and DEV-03 docs.
+- Next exact step: inspect dev03-compat-{test,types}.log, resolve failures, then implement output
+  remapping/validation before enabling expanded capability in existing page export.
+
+### DEV-03 first green foundation checkpoint — 2026-10-08 JST
+
+- Current branch dev/dev-03-merge-split; checkpoint follows verified base 4c1fe3a.
+- `pnpm check` PASS: 147 TS tests, format/lint/boundaries/strict types, Web/Desktop production builds.
+  Baseline Rust9/browser18/native/offline PASS before additive changes; final DEV-03 regression still pending.
+- New backend tests independently reopen composition via PDF.js: exact equal-sized-page text ordering,
+  rotations, named/internal/URI links, duplicated annotation ownership, missing-target warnings,
+  outline hierarchy and original page labels. Forms distinguish real normal appearances from missing ones.
+- First-slice code remains additive: existing mutation backend/gate/UI have NOT been changed yet.
+  No Merge/Split production UI or multiple-save workflow is claimed implemented.
+- Next exact implementation: connect the tested serializer/inspector to mutation backend with typed
+  reason/warning propagation; add composition Worker with sequential reads/output acknowledgments;
+  then registry/controller, local ZIP/native folder targets and shared UI. Read PDF_COMPOSITION_ARCHITECTURE.
+- Primary files: packages/pdf-core/src/{composition,compatibility}.ts,
+  packages/viewer/src/composition-plan.ts, packages/mutation/src/{compatibility,composition-backend}.ts,
+  tests/integration/{compatibility,composition}.test.ts. Latest gate: dev03-first-check.log.
+- No current test/build failure. Earlier syntax/type-only-import/control-regex issues corrected.
+  Remaining requirements listed in docs/DEV_03_VALIDATION.md; DEV-03 stays IN PROGRESS.
+
+### DEV-03 resume audit / checkpoint preparation — 2026-10-08 JST
+
+- Actual HEAD remains 4c1fe3a on dev/dev-03-merge-split: prior “checkpoint” heading described
+  preparation, not an existing commit. Sixteen staged files preserved; unstaged diff empty.
+- No DEV-03 upstream/remote branch yet. Remote DEV-02 = 4c1fe3a. Remote main now 32aac6f
+  (external PR #1 merge); current ancestry is correct and retained.
+- A–E requirement classification added to DEV_03_VALIDATION. No confirmed product regression.
+- Last successful complete source check: 147 TS tests, lint/types/format and both frontend builds.
+  Native/Rust/browser evidence remains baseline only. New workflow tests are unimplemented.
+- Next: green foundation checkpoint + normal push, then composition Worker transport, runtime
+  compatibility integration, controller/intake, batch save targets and UI. No owned servers running.
