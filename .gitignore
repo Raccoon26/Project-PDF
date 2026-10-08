@@ -1,0 +1,22 @@
+node_modules/
+.pnpm-store/
+.turbo/
+.astro/
+dist/
+target/
+coverage/
+playwright-report/
+test-results/
+.env
+.env.*
+!.env.example
+*.log
+.DS_Store
+apps/desktop/src-tauri/gen/
+
+apps/*/public/pdf-assets/
+tests/fixtures/generated/
+
+# Python native integration helpers
+__pycache__/
+*.pyc

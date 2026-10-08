@@ -1,0 +1,39 @@
+---
+import { locales, messages } from '@pdf/i18n';
+import '@pdf/ui/styles.css';
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="robots" content="noindex, nofollow" />
+    <title>{messages.en.seoTitle}</title>
+    <script>
+      import { readLocale } from '@pdf/i18n';
+      let storage: Storage | undefined;
+      try {
+        storage = localStorage;
+      } catch {
+        /* Storage can be disabled. */
+      }
+      const locale = readLocale(storage, navigator.languages);
+      location.replace(`/${locale}/`);
+    </script>
+  </head>
+  <body>
+    <main class="language-entry">
+      <h1>{messages.en.chooseLanguage}</h1>
+      <ul>
+        {locales.map((locale) => (
+          <li>
+            <a lang={locale} href={`/${locale}/`}>
+              {messages[locale].languages[locale]}
+            </a>
+          </li>
+        ))}
+      </ul>
+    </main>
+  </body>
+</html>

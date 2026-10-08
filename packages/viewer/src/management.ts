@@ -1,0 +1,171 @@
+import {
+  MutationError,
+  mutationErrorCode,
+  type MutationErrorCode,
+  type PdfMutationEngine,
+  type PdfSaveTarget,
+} from '@pdf/pdf-core';
+import type { ViewerController } from './controller';
+import { exportFilename, type PageCommand } from './editor';
+export interface ManagementState {
+  readonly phase: 'idle' | 'checking' | 'ready' | 'unavailable' | 'exporting';
+  readonly error: MutationErrorCode | null;
+  readonly progress: number;
+  readonly feedback:
+    | 'none'
+    | 'reorder'
+    | 'delete'
+    | 'rotate'
+    | 'duplicate'
+    | 'undo'
+    | 'redo'
+    | 'saved'
+    | 'extracted';
+}
+const initial = (): ManagementState => ({
+  phase: 'idle',
+  error: null,
+  progress: 0,
+  feedback: 'none',
+});
+/** Domain orchestration owns bytes, inspection, cancellation and saves. UI only issues commands. */
+export class PageManagementController {
+  private state = initial();
+  private listeners = new Set<() => void>();
+  private generation = -1;
+  private abort: AbortController | undefined;
+  private engine: PdfMutationEngine | undefined;
+  constructor(
+    private readonly viewer: ViewerController,
+    private readonly createEngine: () => Promise<PdfMutationEngine>,
+    private readonly target: PdfSaveTarget,
+  ) {}
+  getSnapshot = (): ManagementState => this.state;
+  subscribe = (listener: () => void): (() => void) => {
+    this.listeners.add(listener);
+    return () => {
+      this.listeners.delete(listener);
+    };
+  };
+  private set(update: Partial<ManagementState>): void {
+    this.state = { ...this.state, ...update };
+    for (const listener of this.listeners) listener();
+  }
+  start(): () => void {
+    const sync = () => {
+      const view = this.viewer.getSnapshot();
+      if (view.phase !== 'ready') {
+        if (this.state.phase !== 'idle') {
+          this.abort?.abort();
+          this.generation = -1;
+          this.state = initial();
+          this.set({});
+        }
+        return;
+      }
+      if (view.generation === this.generation) return;
+      this.generation = view.generation;
+      void this.inspect(view.generation);
+    };
+    const stop = this.viewer.subscribe(sync);
+    sync();
+    return () => {
+      stop();
+      this.abort?.abort();
+      this.generation = -1;
+    };
+  }
+  private async inspect(generation: number): Promise<void> {
+    const abort = new AbortController();
+    this.abort = abort;
+    this.set({ phase: 'checking', error: null, feedback: 'none' });
+    try {
+      const engine = await this.createEngine();
+      if (abort.signal.aborted) return;
+      this.engine = engine;
+      const inspected = await this.viewer.runLocal(
+        (source, context) => engine.inspect(source, context),
+        abort.signal,
+      );
+      if (abort.signal.aborted || this.generation !== generation) return;
+      if (inspected.pageCount !== this.viewer.editor.getSnapshot().pages.length)
+        throw new MutationError('invalid-pdf');
+      this.set({ phase: 'ready' });
+    } catch (error) {
+      if (!abort.signal.aborted && this.generation === generation)
+        this.set({ phase: 'unavailable', error: mutationErrorCode(error) });
+    }
+  }
+  apply(command: PageCommand): void {
+    if (this.state.phase !== 'ready') return;
+    try {
+      if (this.viewer.editor.apply(command))
+        this.set({ feedback: command.kind, error: null });
+    } catch (error) {
+      this.set({ error: mutationErrorCode(error) });
+    }
+  }
+  undo(): void {
+    if (this.state.phase === 'ready' && this.viewer.editor.undo())
+      this.set({ feedback: 'undo', error: null });
+  }
+  redo(): void {
+    if (this.state.phase === 'ready' && this.viewer.editor.redo())
+      this.set({ feedback: 'redo', error: null });
+  }
+  cancel(): void {
+    this.abort?.abort();
+  }
+  async export(extract: boolean, title: string): Promise<boolean> {
+    if (this.state.phase !== 'ready' || !this.engine) return false;
+    const snapshot = this.viewer.editor.getSnapshot();
+    const pages = extract ? this.viewer.editor.selectedPages() : snapshot.pages;
+    if (!pages.length) return false;
+    const indices = extract
+      ? snapshot.pages.flatMap((page, index) =>
+          snapshot.selected.has(page.id) ? [index] : [],
+        )
+      : undefined;
+    const name = exportFilename(this.viewer.getSnapshot().name, indices);
+    const abort = new AbortController();
+    this.abort = abort;
+    const generation = this.generation,
+      engine = this.engine;
+    this.set({
+      phase: 'exporting',
+      progress: 0,
+      error: null,
+      feedback: 'none',
+    });
+    try {
+      await this.viewer.runLocal(async (source, context) => {
+        const bytes = await engine.export(
+          source,
+          pages,
+          context,
+          (progress) => {
+            if (!abort.signal.aborted && this.generation === generation)
+              this.set({ progress: progress * 0.9 });
+          },
+        );
+        if (context.signal.aborted) throw new MutationError('cancelled');
+        await this.target.save(bytes, name, title, context);
+      }, abort.signal);
+      if (abort.signal.aborted || this.generation !== generation) return false;
+      if (!extract) this.viewer.editor.markSaved(pages);
+      this.set({
+        phase: 'ready',
+        progress: 1,
+        feedback: extract ? 'extracted' : 'saved',
+      });
+      return true;
+    } catch (error) {
+      if (this.generation === generation)
+        this.set({
+          phase: 'ready',
+          error: abort.signal.aborted ? 'cancelled' : mutationErrorCode(error),
+        });
+      return false;
+    }
+  }
+}

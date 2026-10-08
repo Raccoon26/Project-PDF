@@ -1,0 +1,11 @@
+:root {
+  color-scheme: light;
+  --surface: #faf9f6;
+  --panel: #ffffff;
+  --ink: #222c29;
+  --muted: #58635e;
+  --line: #dce2dc;
+  --accent: #266349;
+  --accent-soft: #e7f1e9;
+  --ad-slot-height: 90px;
+}

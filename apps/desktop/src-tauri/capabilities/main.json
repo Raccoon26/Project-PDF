@@ -1,0 +1,17 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "main",
+  "description": "Local PDF read grants, native Save As output grants and guarded window close; no arbitrary paths or network.",
+  "windows": ["main"],
+  "permissions": [
+    "allow-choose-pdf",
+    "allow-read-pdf-range",
+    "allow-close-pdf",
+    "core:event:allow-listen",
+    "core:event:allow-unlisten",
+    "allow-choose-output",
+    "allow-write-output",
+    "allow-finish-output",
+    "core:window:allow-destroy"
+  ]
+}

@@ -1,0 +1,452 @@
+@import url('./tokens.css');
+* {
+  box-sizing: border-box;
+}
+body {
+  margin: 0;
+  background: var(--surface);
+  color: var(--ink);
+  font-family:
+    system-ui,
+    -apple-system,
+    BlinkMacSystemFont,
+    'Segoe UI',
+    sans-serif;
+  line-height: 1.6;
+}
+button,
+select {
+  font: inherit;
+}
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 4px;
+}
+.app-shell {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+}
+.site-header,
+.site-footer {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  padding: 1.5rem max(1.5rem, calc((100vw - 1120px) / 2));
+}
+.site-header {
+  border-bottom: 1px solid var(--line);
+}
+.wordmark {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.1rem;
+  font-weight: 750;
+  letter-spacing: -0.03em;
+}
+.brand-icon {
+  display: grid;
+  place-items: center;
+  width: 2rem;
+  height: 2rem;
+  border-radius: 0.65rem;
+  background: var(--ink);
+  color: var(--surface);
+}
+.locale-picker {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  font-size: 0.85rem;
+}
+select {
+  background: var(--surface);
+  color: var(--ink);
+  border: 1px solid var(--line);
+  border-radius: 0.5rem;
+  padding: 0.45rem;
+}
+.workspace {
+  flex: 1;
+  width: min(1120px, calc(100% - 3rem));
+  margin: 0 auto;
+}
+.hero {
+  max-width: 850px;
+  padding: clamp(3rem, 8vw, 6rem) 0 3rem;
+}
+.eyebrow {
+  color: var(--accent);
+  font-size: 0.85rem;
+  font-weight: 700;
+  letter-spacing: 0.04em;
+}
+h1 {
+  margin: 1rem 0 1.5rem;
+  font-size: clamp(2.2rem, 5.3vw, 4.4rem);
+  line-height: 1.18;
+  letter-spacing: -0.045em;
+  text-wrap: balance;
+}
+.intro {
+  max-width: 650px;
+  font-size: 1.15rem;
+  color: var(--muted);
+}
+.offline-note {
+  color: var(--accent);
+}
+.preview-card {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: 1rem;
+  padding: 1.5rem;
+  margin-top: 2.5rem;
+}
+.badge {
+  display: inline-block;
+  color: var(--accent);
+  background: var(--accent-soft);
+  border-radius: 2rem;
+  padding: 0.2rem 0.65rem;
+  font-size: 0.75rem;
+  font-weight: 650;
+}
+h2 {
+  font-size: 1.15rem;
+  letter-spacing: -0.02em;
+}
+.preview-card p,
+.principles p {
+  color: var(--muted);
+  margin-bottom: 0;
+}
+.principles {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 2rem;
+  padding: 1rem 0 4rem;
+}
+.principles article {
+  border-top: 2px solid var(--line);
+  padding-top: 0.75rem;
+}
+.site-footer {
+  font-size: 0.8rem;
+  color: var(--muted);
+  border-top: 1px solid var(--line);
+}
+.ad-slot:not([hidden]) {
+  flex-shrink: 0;
+  min-height: var(--ad-slot-height);
+  position: sticky;
+  bottom: 0;
+}
+.language-entry {
+  max-width: 44rem;
+  margin: 4rem auto;
+  padding: 1.5rem;
+}
+.language-entry a {
+  color: var(--accent);
+}
+@media (max-width: 620px) {
+  .principles {
+    grid-template-columns: 1fr;
+    gap: 1rem;
+  }
+  .locale-picker {
+    flex-direction: column;
+    gap: 0.1rem;
+    align-items: flex-end;
+  }
+}
+/* Shared read-only viewer; document surface owns the available space. */
+.workspace {
+  max-width: none;
+  padding: 0.75rem 1rem;
+  flex: 1;
+  min-width: 0;
+}
+.workspace > h1 {
+  font-size: 1.1rem;
+  line-height: 1.4;
+  margin: 0.25rem 0 0.75rem;
+}
+.site-header,
+.site-footer {
+  padding: 0.65rem 1rem;
+}
+.offline-note {
+  margin: 0.25rem 0;
+  font-size: 0.85rem;
+}
+.viewer {
+  min-width: 0;
+}
+.viewer-toolbar {
+  display: flex;
+  gap: 0.35rem;
+  align-items: center;
+  flex-wrap: wrap;
+  border-bottom: 1px solid #ccd1d8;
+  padding-bottom: 0.6rem;
+}
+.viewer button,
+.viewer input {
+  font: inherit;
+  min-height: 40px;
+  border: 1px solid #bcc4ce;
+  border-radius: 5px;
+  background: #fff;
+  color: #202833;
+  padding: 0.45rem 0.65rem;
+}
+.viewer button {
+  cursor: pointer;
+}
+.viewer button:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+.viewer button[aria-pressed='true'],
+.thumbnail[aria-current='page'] {
+  border-color: #2363bd;
+  background: #e8f0ff;
+}
+:focus-visible {
+  outline: 3px solid #246aca;
+  outline-offset: 2px;
+}
+.page-form,
+.page-form label {
+  display: flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.page-form input {
+  width: 4.5rem;
+}
+.document-name {
+  margin: 0.4rem 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  font-size: 0.85rem;
+}
+.document-layout {
+  display: flex;
+  height: max(320px, calc(100dvh - 245px));
+  border: 1px solid #c6ccd4;
+}
+.pdf-viewport {
+  overflow: auto;
+  flex: 1;
+  min-width: 0;
+  background: #e1e4e8;
+  overscroll-behavior: contain;
+  position: relative;
+}
+.page-spacer {
+  position: relative;
+}
+.pdf-page {
+  position: absolute;
+  background: white;
+  box-shadow: 0 1px 4px #0003;
+}
+.canvas-surface {
+  position: relative;
+  background: white;
+}
+.canvas-surface canvas {
+  display: block;
+}
+.page-status {
+  position: absolute;
+  inset: 0.5rem;
+  font-size: 0.8rem;
+  color: #3f4853;
+  overflow: hidden;
+}
+.thumbnail-sidebar {
+  width: 144px;
+  flex-shrink: 0;
+  overflow: auto;
+  background: #f0f2f5;
+}
+.viewer .thumbnail {
+  position: absolute;
+  left: 5px;
+  width: 124px;
+  height: 150px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 4px;
+}
+.file-welcome {
+  min-height: 260px;
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  text-align: center;
+  border: 1px dashed #aab4c2;
+  margin-top: 1rem;
+  padding: 1.5rem;
+}
+.file-welcome p {
+  margin: 0.5rem;
+}
+.viewer-notice,
+.viewer-error,
+.load-state {
+  padding: 0.65rem;
+  background: #fff4d8;
+}
+.viewer-error {
+  background: #fff0ed;
+  color: #852715;
+}
+.shortcut-help {
+  font-size: 0.75rem;
+  color: #505b6b;
+  margin: 0.5rem 0;
+}
+.viewer dialog {
+  border: 1px solid #8c98a7;
+  border-radius: 8px;
+  max-width: min(420px, 90vw);
+  padding: 1.5rem;
+}
+.viewer dialog::backdrop {
+  background: #18233380;
+}
+.viewer dialog label {
+  display: grid;
+  gap: 0.5rem;
+}
+.dialog-actions {
+  display: flex;
+  gap: 0.5rem;
+  margin-top: 1rem;
+}
+.sr-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+  white-space: nowrap;
+}
+@media (max-width: 700px) {
+  .workspace {
+    padding: 0.5rem;
+  }
+  .viewer button,
+  .viewer input {
+    min-height: 44px;
+    font-size: 0.8rem;
+  }
+  .document-layout {
+    height: max(300px, calc(100dvh - 300px));
+  }
+  .thumbnail-sidebar {
+    width: 132px;
+  }
+  .site-footer,
+  .shortcut-help {
+    display: none;
+  }
+}
+
+.workspace {
+  width: 100%;
+}
+.pdf-viewport,
+.thumbnail-sidebar {
+  overflow-anchor: none;
+}
+
+.page-tools {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.page-actions strong {
+  margin-right: 0.5rem;
+  font-size: 0.85rem;
+}
+.page-actions input {
+  width: 5rem;
+}
+.page-tools p {
+  margin: 0.35rem 0;
+  font-size: 0.85rem;
+}
+.page-tools summary {
+  cursor: pointer;
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+}
+.viewer .primary-action {
+  background: #23599e;
+  color: white;
+  border-color: #23599e;
+}
+.thumbnail-sidebar {
+  position: relative;
+}
+.thumbnail[aria-pressed='true'] {
+  outline: 2px solid #23599e;
+  outline-offset: -3px;
+}
+.insertion-marker {
+  position: absolute;
+  height: 4px;
+  background: #23599e;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.export-progress {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.document-name strong {
+  margin-left: 0.5rem;
+}
+.dialog-actions {
+  flex-wrap: wrap;
+}
+@media (forced-colors: active) {
+  .thumbnail[aria-pressed='true'] {
+    outline: 3px solid Highlight;
+  }
+  .insertion-marker {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+.viewer[data-empty='true'] .viewer-toolbar button:first-child {
+  background: #23599e;
+  color: white;
+  font-size: 1.1rem;
+  padding: 0.7rem 1.5rem;
+}

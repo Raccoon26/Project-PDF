@@ -1,0 +1,14 @@
+pnpm-lock.yaml
+Cargo.lock
+node_modules/
+dist/
+target/
+.astro/
+.turbo/
+coverage/
+test-results/
+playwright-report/
+apps/desktop/src-tauri/gen/
+
+apps/*/public/pdf-assets/
+tests/fixtures/generated/

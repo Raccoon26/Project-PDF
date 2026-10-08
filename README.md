@@ -1,2 +1,147 @@
-# Project-PDF
-Project PDF
+# Project PDF
+
+A multilingual, free, local-processing PDF platform for Web and Desktop.
+
+**Your files never leave your device.**
+
+**ファイルは端末から外に出ません。**
+
+**파일은 사용자의 기기에서만 처리됩니다.**
+
+DEV-01 adds a **read-only local PDF viewer**: virtualized pages/thumbnails, navigation, zoom,
+password-protected files and local error handling. No accounts, servers, API keys, ads or uploads.
+Editing, Merge/Split, OCR and other tools remain future work. See [viewer design](docs/PDF_VIEWER.md).
+
+## Requirements
+
+- Node **24.19.0** (`.node-version` / `.nvmrc`, supported range 24.19+ within major 24).
+- pnpm **11.19.0** (`packageManager`); install with your Node package tooling, e.g.
+  `npm install --global pnpm@11.19.0`.
+- For native Desktop: Rust **1.94.0** via rustup (`rust-toolchain.toml` installs fmt/clippy).
+- Linux: C/C++ toolchain, pkg-config, GTK 3, WebKitGTK 4.1 and related development libraries.
+  Debian/Ubuntu: `sudo apt-get install build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
+- Windows: MSVC C++ build tools and WebView2; macOS: Xcode command-line tools.
+  See the [official Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+
+## Quick start
+
+```sh
+git clone https://github.com/Raccoon26/Project-PDF.git
+cd Project-PDF
+# Until the viewer branch is merged:
+git switch dev/dev-01-pdf-viewer
+pnpm install --frozen-lockfile
+pnpm dev
+```
+
+The Astro development server prints its local port (default 4321). `/` detects browser language;
+`/ja/`, `/en/`, `/ko/` are explicit localized pages. Stop foreground development servers with Ctrl+C. If Astro starts in background mode
+(noninteractive agent shells), use `pnpm --filter @pdf/web exec astro dev stop`.
+No environment variables are needed for local work. Existing cloud checkout users should use
+that checkout rather than create a worktree. Cloud tool activation is in `docs/CLOUD_ENVIRONMENT.md`.
+
+```sh
+pnpm dev:desktop       # Native Tauri window; requires OS build libraries/display
+pnpm dev:desktop-ui    # Shared Desktop frontend only (Vite, port 1420)
+```
+
+Native Desktop uses a native picker/OS drop and scoped read-only range grants; renderer/font/Worker
+assets are bundled. `dev:desktop-ui` previews the shared interface; native file commands require
+`dev:desktop`. The Web app provides browser file input/drop. Language preferences use local storage;
+documents and passwords are never persisted. A graphical session is needed for native interaction.
+
+## Commands
+
+| Command                             | Purpose                                                        |
+| ----------------------------------- | -------------------------------------------------------------- |
+| `pnpm dev` / `pnpm dev:web`         | Astro Web development                                          |
+| `pnpm dev:desktop`                  | Tauri development (starts Vite itself)                         |
+| `pnpm dev:desktop-ui`               | Desktop frontend development without native shell              |
+| `pnpm build`                        | Static Web and Desktop frontend production builds              |
+| `pnpm test` / `pnpm test:watch`     | Unit, integration, component, security regressions             |
+| `pnpm lint`                         | ESLint + local core/network boundary checks                    |
+| `pnpm typecheck`                    | Shared packages, Astro, Desktop and root test types            |
+| `pnpm format` / `pnpm format:check` | Prettier write / check                                         |
+| `pnpm check`                        | Format, lint, types, tests, both frontend builds               |
+| `pnpm check:rust`                   | Rust fmt, clippy (warnings fail), tests and native check       |
+| `pnpm test:e2e`                     | Built static Web CSP/SEO/locale + offline Desktop UI           |
+| `pnpm bench:viewer`                 | Real PDF viewer performance and cleanup baseline (build first) |
+| `pnpm fixtures:generate`            | Regenerate the synthetic fixture corpus locally                |
+| `pnpm test:bench`                   | Foundation policy microbenchmark only                          |
+| `pnpm check:all`                    | Full foundation gate (JS, Rust, browser)                       |
+| `pnpm audit:deps`                   | JavaScript dependency advisory check                           |
+
+Before browser tests, run `pnpm build` and `pnpm exec playwright install chromium`.
+Linux CI uses `pnpm exec playwright install --with-deps chromium`.
+For a native executable without a release installer:
+
+```sh
+pnpm --filter @pdf/desktop tauri build --debug --no-bundle --ci
+```
+
+Cargo uses the root workspace/lockfile. Direct native checks are also available:
+
+```sh
+cargo fmt --all -- --check
+cargo check --workspace --all-targets --locked
+cargo clippy --workspace --all-targets --locked -- -D warnings
+cargo test --workspace --locked
+```
+
+Cargo dependency advisories can be reviewed with `cargo install cargo-audit --locked` then
+`cargo audit` (not required to install for every edit). Review findings and licenses before release;
+never silence actionable vulnerabilities just to mark a DEV done.
+
+## Workspace
+
+```text
+apps/web          Astro static multilingual pages + React shared UI
+apps/desktop      Vite React UI + Tauri 2 Rust shell
+packages/         core, pdf-core, ui, i18n, network, seo, config, testing
+crates/pdf-domain dependency-free native domain contracts
+tests/            integration, security, e2e, fixture policy, benchmarks
+docs/             design, resume, testing, validation and release guidance
+```
+
+PDF.js, worker/WASM engines, native I/O, OCR, cache/service worker, real ads and updater integration
+are future work. Interfaces are not claims that those features already function.
+
+## Static hosting and SEO
+
+Set `SITE_URL` to your owned HTTPS origin when building production assets. Without it,
+`CF_PAGES_URL` supplies Cloudflare preview origin; otherwise localhost is used. Copy
+`apps/web/.env.example` only if needed; never put secrets in frontend variables.
+Cloudflare Pages: repository root, install locked dependencies, build
+`pnpm --filter @pdf/web build`, output `apps/web/dist`. Generated `_headers` contains strict
+CSP hashes and other security headers. Other static hosts must serve equivalent headers.
+There is no runtime server. DEV-00 pages/robots remain noindex until actual launch content exists.
+Do not publish a skeleton as functioning PDF tools.
+
+## Continue development
+
+Start with [AGENTS.md](AGENTS.md), [master spec](PROJECT_MASTER_SPEC.md),
+[architecture](ARCHITECTURE.md), [status](PROJECT_STATUS.md) and [DEV progress](DEV_PROGRESS.md).
+If interrupted, follow [the resume protocol](docs/RESUME.md) before changing files.
+See [testing](docs/TESTING.md), [requirements coverage](docs/REQUIREMENTS_COVERAGE.md),
+[validation evidence](docs/VALIDATION.md) and [release checklist](RELEASE_CHECKLIST.md).
+
+Use conventional commits and a DEV branch. Keep main stable; never force push main.
+Before DONE: self-review, required builds/tests/regressions, status updates and final Git diff review.
+The repository has no project-wide distribution license yet; choose one before public distribution.
+
+### DEV-02 page management
+
+Open a local PDF, select thumbnail pages (Shift range, Ctrl/Cmd toggle), organize pages and save a
+new copy. Extra move controls provide a keyboard alternative to drag. Unsupported structures and
+encryption remain view-only with an explanation; original files are never overwritten. See
+[Page management](docs/PDF_PAGE_MANAGEMENT.md) and [mutation design](docs/PDF_MUTATION_ARCHITECTURE.md).
+
+- `pnpm check:all`: current TS/Rust/browser correctness and build gates.
+- `pnpm bench:pages`: real 100/500/1000-page operation/export/resource measurements.
+- `pnpm bench:viewer`: preserved real viewer baseline; `pnpm bench:all` runs both.
+- `python3 tests/native/viewer.py` and `python3 tests/native/page_management.py`: opt-in real Linux
+  GUI suites, each with a fresh driver process. See [native validation setup](docs/NATIVE_TESTING.md)
+  for Xvfb, offline isolation and the direct WebKit transport used on this runner. These do not
+  establish Windows/macOS release readiness.
+
+No new service, credential, account, processing API or production domain is required.

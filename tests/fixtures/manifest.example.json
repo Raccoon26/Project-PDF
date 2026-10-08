@@ -1,0 +1,13 @@
+{
+  "schemaVersion": 1,
+  "fixtures": [],
+  "requiredFieldsForFutureEntries": [
+    "id",
+    "sourceOrGenerator",
+    "license",
+    "sha256",
+    "sizeBytes",
+    "features",
+    "expectedOutcome"
+  ]
+}

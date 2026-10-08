@@ -1,0 +1,27 @@
+{
+  "name": "@pdf/web",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node ../../scripts/pdf-assets.mjs && astro dev --host 127.0.0.1",
+    "build": "node ../../scripts/pdf-assets.mjs && astro build && node ../../scripts/web-headers.mjs",
+    "preview": "astro preview --host 127.0.0.1",
+    "typecheck": "astro check"
+  },
+  "dependencies": {
+    "astro": "7.3.5",
+    "@astrojs/react": "7.0.0",
+    "oxc-transform-react": "0.145.0",
+    "react": "19.3.0",
+    "react-dom": "19.3.0",
+    "@pdf/ui": "workspace:*",
+    "@pdf/i18n": "workspace:*",
+    "@pdf/seo": "workspace:*",
+    "vite": "8.3.3",
+    "@pdf/pdfjs": "workspace:*",
+    "@pdf/platform-browser": "workspace:*",
+    "@pdf/viewer": "workspace:*",
+    "@pdf/mutation": "workspace:*"
+  }
+}

@@ -1,0 +1,65 @@
+import type { JobContext } from '@pdf/core';
+import type { PdfDocumentSource } from './viewer';
+
+/** Stable logical instance, separate from the original zero-based source page. */
+export interface LogicalPage {
+  readonly id: string;
+  readonly sourceIndex: number;
+  readonly rotation: number;
+}
+export type MutationErrorCode =
+  | 'invalid-pdf'
+  | 'unsupported-feature'
+  | 'encrypted'
+  | 'memory-pressure'
+  | 'export-failed'
+  | 'write-failed'
+  | 'cancelled'
+  | 'permission-denied'
+  | 'storage-full'
+  | 'invalid-output'
+  | 'last-page'
+  | 'invalid-operation';
+export class MutationError extends Error {
+  constructor(readonly code: MutationErrorCode) {
+    super(code);
+    this.name = 'MutationError';
+  }
+}
+export function mutationErrorCode(error: unknown): MutationErrorCode {
+  return error instanceof MutationError ? error.code : 'export-failed';
+}
+export interface MutationInspection {
+  readonly pageCount: number;
+}
+/** Adapter may reject unsupported structures before any editing; no password API. */
+export interface PdfMutationEngine {
+  inspect(
+    source: PdfDocumentSource,
+    context: JobContext,
+  ): Promise<MutationInspection>;
+  export(
+    source: PdfDocumentSource,
+    pages: readonly LogicalPage[],
+    context: JobContext,
+    progress: (fraction: number) => void,
+  ): Promise<Uint8Array<ArrayBuffer>>;
+}
+/** Platform owns destination choice, write/commit, cancellation and output release. */
+export interface PdfSaveTarget {
+  save(
+    bytes: Uint8Array<ArrayBuffer>,
+    name: string,
+    title: string,
+    context: JobContext,
+  ): Promise<void>;
+}
+export const mutationPolicy = Object.freeze({
+  maxSourceBytes: 64 * 1024 * 1024,
+  maxOutputBytes: 128 * 1024 * 1024,
+  maxPages: 20_000,
+  maxHistory: 50,
+  maxHistoryReferences: 200_000,
+  chunkBytes: 256 * 1024,
+  timeoutMs: 120_000,
+});

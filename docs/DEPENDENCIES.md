@@ -1,0 +1,44 @@
+# Dependency decisions
+
+DEV-00 installs only shell/build/test dependencies; no PDF parser, OCR model, ad SDK, updater
+plugin, HTTP client or cloud service dependency is added to local domain packages.
+
+| Dependency group                         | Reason                                                                                                                |
+| ---------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| Astro + @astrojs/react                   | Static, localized SEO pages with a shared React island; no server adapter                                             |
+| React / React DOM                        | Shared Web/Desktop presentation and accessible language controls                                                      |
+| Vite                                     | Desktop bundling/HMR; Web environment loading before Astro site configuration                                         |
+| oxc-transform-react                      | Explicit peer required by the pinned Astro React integration                                                          |
+| @tauri-apps/cli, tauri, tauri-build      | Real native Desktop shell/configuration/build without privileged plugins                                              |
+| TypeScript 6.0.3                         | Strict public contracts; compatible with Astro check and typescript-eslint (TS 7 is outside their current peer range) |
+| pnpm / Turbo                             | Locked workspace dependencies and small task graph/cache; no remote cache configured                                  |
+| ESLint / typescript-eslint / react-hooks | TypeScript and React correctness, explicit imports and lifecycle rules                                                |
+| Prettier / Astro plugin                  | Consistent source/docs/config formatting including Astro templates                                                    |
+| Vitest / jsdom / Testing Library         | Unit, integration, security and shared UI behavior tests                                                              |
+| Playwright                               | Real Chromium hydration/CSP/locale/static SEO and offline frontend checks                                             |
+| @types packages / @astrojs/check         | Node/React/Astro compile-time validation                                                                              |
+
+Direct JavaScript versions and package manager are pinned; `pnpm-lock.yaml` and root `Cargo.lock`
+fix transitive resolution. Rust toolchain is pinned to 1.94.0; Tauri 2 semver declarations are
+resolved through the committed lockfile and `--locked` checks. Rust domain has zero dependencies.
+
+Add dependencies only for an identified capability, considering maintenance, size, local/offline
+support, licensing and security. Engine selection must include a license/redistribution review
+before shipping; do not assume every engine supports every planned feature.
+Dependabot prepares npm/Cargo/action updates for review; it does not authorize automatic merge.
+GitHub Actions are pinned to inspected tag commit SHAs. Audit commands and release gates are
+in README and RELEASE_CHECKLIST. Build-time tooling network access is separate from product
+runtime/document data flow. DEV-00 JavaScript audit reported no known vulnerabilities.
+
+## DEV-01 additions
+
+- pdfjs-dist 6.4.299 (Apache-2.0): isolated Worker/canvas PDF renderer with bundled decoder/font assets.
+  Its LICENSE and per-asset notices are retained in copied public assets; no CDN or cloud parser.
+- @tauri-apps/api 2.12.1 and tauri-plugin-dialog 2.8.1 (MIT/Apache-2.0): local IPC/events and native picker.
+  serde 1 (MIT/Apache-2.0) serializes grant descriptors. The dialog's transitive fs crate grants no
+  application filesystem access; custom range commands are the only read surface.
+- pdf-lib 1.17.1 and @pdf-lib/fontkit 1.1.1 (MIT), development only: synthetic fixture generation.
+- Tiny renamed Noto CJK subset (SIL OFL): fixture glyphs; license/provenance retained with fixture.
+
+PDF.js was selected for rendering only; this does not select editing/OCR/conversion engines.
+The new viewer domain imports only core/pdf-core, and UI imports no PDF.js/native implementation.
