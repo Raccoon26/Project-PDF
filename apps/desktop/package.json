@@ -18,7 +18,8 @@
     "@pdf/viewer": "workspace:*",
     "@pdf/pdf-core": "workspace:*",
     "@pdf/core": "workspace:*",
-    "@tauri-apps/api": "2.12.1"
+    "@tauri-apps/api": "2.12.1",
+    "@pdf/mutation": "workspace:*"
   },
   "devDependencies": {
     "@tauri-apps/cli": "2.12.1",

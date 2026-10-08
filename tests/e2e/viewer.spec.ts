@@ -18,7 +18,9 @@ test('real Worker renders local pages; navigation, zoom, thumbnails, replacement
   const workers: string[] = [];
   const errors: string[] = [];
   const external: string[] = [];
-  page.on('worker', (worker) => workers.push(worker.url()));
+  page.on('worker', (worker) => {
+    if (/pdf.worker/.test(worker.url())) workers.push(worker.url());
+  });
   page.on('pageerror', (error) => errors.push(error.message));
   page.on('request', (request) => {
     if (

@@ -128,3 +128,20 @@ See [testing](docs/TESTING.md), [requirements coverage](docs/REQUIREMENTS_COVERA
 Use conventional commits and a DEV branch. Keep main stable; never force push main.
 Before DONE: self-review, required builds/tests/regressions, status updates and final Git diff review.
 The repository has no project-wide distribution license yet; choose one before public distribution.
+
+### DEV-02 page management
+
+Open a local PDF, select thumbnail pages (Shift range, Ctrl/Cmd toggle), organize pages and save a
+new copy. Extra move controls provide a keyboard alternative to drag. Unsupported structures and
+encryption remain view-only with an explanation; original files are never overwritten. See
+[Page management](docs/PDF_PAGE_MANAGEMENT.md) and [mutation design](docs/PDF_MUTATION_ARCHITECTURE.md).
+
+- `pnpm check:all`: current TS/Rust/browser correctness and build gates.
+- `pnpm bench:pages`: real 100/500/1000-page operation/export/resource measurements.
+- `pnpm bench:viewer`: preserved real viewer baseline; `pnpm bench:all` runs both.
+- `python3 tests/native/viewer.py` and `python3 tests/native/page_management.py`: opt-in real Linux
+  GUI suites, each with a fresh driver process. See [native validation setup](docs/NATIVE_TESTING.md)
+  for Xvfb, offline isolation and the direct WebKit transport used on this runner. These do not
+  establish Windows/macOS release readiness.
+
+No new service, credential, account, processing API or production domain is required.

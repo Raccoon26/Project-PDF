@@ -6,7 +6,7 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 | ------ | ----------- | --------------------------------------------------------- |
 | DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete |
 | DEV-01 | DONE        | Local file pipeline and virtualized PDF Viewer            |
-| DEV-02 | NOT STARTED | Scope to be supplied; verified Viewer baseline ready      |
+| DEV-02 | IN PROGRESS | Page management, bounded undo, local export and UX        |
 
 ## DEV-00 log — 2026-10-06
 
@@ -26,7 +26,7 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 - Normal push to `origin/dev/dev-00-foundation` succeeded; remote SHA matched the source checkpoint.
 - DEV-00 marked DONE only after successful checks and checkpoint. Final documentation records delivery/DEV-01 handoff.
 
-## Interruption checkpoint / completed handoff
+## Historical DEV-01 completed handoff
 
 DEV-01 **DONE** on `dev/dev-01-pdf-viewer`. Verified source checkpoint:
 `2d2b65ce0663c8591c1496ea463c54da66ed9706`, pushed to origin and remote SHA matched.
@@ -38,7 +38,7 @@ No unfinished DEV-01 implementation or failing required check. No owned developm
 Next: audit Git/docs normally and start only the next agreed DEV-02 scope. Preserve the completed viewer.
 Cloud startup instructions now select the available Chromium; saved environment draft is not yet published.
 
-The logs below are historical milestones, superseded by this completed handoff.
+The logs below are historical milestones; the latest DEV-02 entry supersedes earlier handoffs.
 
 ## DEV-01 log — 2026-10-07
 
@@ -89,3 +89,78 @@ The logs below are historical milestones, superseded by this completed handoff.
 - Normal push to `origin/dev/dev-01-pdf-viewer` succeeded; remote source SHA matched. Main remains `a69fbff`.
 - DEV-01 changed to DONE only after the tested checkpoint existed. This final documentation commit records
   verified completion, limitations, PDFNeko follow-up and DEV-02 readiness. Final remote/clean-tree check follows.
+
+## DEV-02 log — 2026-10-07
+
+- Audited clean DEV-01 HEAD `5e59bcd261313b737c30e53ca2a0693749d28688`, both required commits, remote and all required documents.
+- Re-ran baseline: 78 TS / 5 Rust / 12 browser tests, Web/Desktop frontend builds, native Tauri build PASS.
+- Created `dev/dev-02-page-management` from that exact HEAD; main/history unchanged.
+- Scope is the user's DEV-02 sections 0–40: actual local page management and export, bounded undo, dirty protection, preservation gates, native offline parity, JA/EN/KO UX, security/performance and historical regression audit.
+- Next: implement pure page model/contracts and isolated export adapter, then shared UI/native Save As.
+- DEV-02 checks not run yet; no DEV-02 completion claim. Last verified checkpoint remains `5e59bcd`.
+
+## DEV-02 resume audit — 2026-10-08 JST
+
+- Branch `dev/dev-02-page-management`; HEAD `5e59bcd261313b737c30e53ca2a0693749d28688`.
+  Remote DEV-01 matches; no remote DEV-02 yet. Work is uncommitted, retained and audited.
+- A: pure logical model selection/range/reorder/delete/rotate/duplicate/history/dirty/name tests passed.
+  Resume gates: 87 TS, strict typecheck, clippy, 8 Rust tests. DEV-01 full baseline was green before changes.
+- B: Worker adapter and native output grants now have real preservation/no-clobber tests; latest TS suite 98 PASS.
+  Fixed empty annotation-array rejection and early encrypted-object-stream error classification.
+- C: shared management controller, toolbar, selection/DnD, unsaved modal and browser/native output adapters
+  added to existing viewer. Integration/browser/native checks pending; do not assume production behavior.
+- D: expanded fixtures, E2E export/reopen, native offline Save As, stress/resources, security/historical audit,
+  documentation finalization and all final gates, commit/push/clean tree remain.
+- Intermediate filename sanitization lint/types failure corrected; latest rerun is in progress.
+- Key files: packages/viewer/src/{editor,management,controller}.ts, packages/mutation/src/_,
+  packages/ui/src/viewer/_, apps/desktop/src/{native-output,main}.tsx/ts, src-tauri/src/output.rs.
+- Next exact step: inspect /workspace/.cache/dev02-ui-{types,lint,build}.log, restore any failures;
+  run current real adapter tests and browser regression; then add focused page-management E2E.
+- Current environment: activate /workspace/.toolchains/activate.sh; no owned persistent server required.
+  Four DEV-02 docs now exist as explicit work-in-progress, benchmarks not yet measured. No DONE claim.
+
+## DEV-02 second interruption recovery — 2026-10-08 JST
+
+- Current branch `dev/dev-02-page-management`; HEAD `5e59bcd261313b737c30e53ca2a0693749d28688`.
+  Git status: modified tracked sources/docs plus new mutation/editor/output/test/docs files; none discarded.
+  No DEV-02 commit or remote branch. Origin DEV-01 still matches; main unchanged.
+- Read all required docs, detailed changed UI/controller/native code and current log files. Reconciled
+  outdated handoff claims into docs/DEV_02_VALIDATION.md with each requested item classified A–E.
+- Verified records: latest pnpm check passed 108 TS + format/lint/types + Web/Desktop builds;
+  six page-management browser cases pass; original viewer regression passes; both benchmarks pass;
+  actual Linux loopback-only edit/extract/native Save As/qpdf/original protection/reopen passed.
+- E/B: last extended native run failed with WebDriver connection reset before OS window-close assertion.
+  Do not call the new native-close test passed. No demonstrated app-close regression yet; investigate.
+- C: benchmark report and status/progress/historical coverage still need final synchronization/retained results.
+  D: final checkpoint commits, remote push/SHA, clean tree. No missing page operation is being reimplemented.
+- New current reruns: /workspace/.cache/dev02-resume3-{tests,types,rust}.log and native-build.log.
+- Exact next step: read rerun results; run freshly built native tests in existing offline namespace harness,
+  diagnose any disconnect; then visual/coverage review and final validation/Git delivery.
+- Relevant implementation: packages/viewer/src/{editor,management,controller}.ts, packages/mutation/src/_,
+  packages/ui/src/viewer/_, apps/desktop/src/native-output.ts, src-tauri/src/output.rs.
+- Current incomplete evidence: tests/native/page_management.py OS close/exact output order extension;
+  docs/PAGE_MANAGEMENT_BENCHMARK.md final results. Latest native failure log: dev02-native-offline.log.
+
+## DEV-02 final verification / source checkpoint preparation — 2026-10-08 JST
+
+- Branch dev/dev-02-page-management; HEAD still 5e59bcd261313b737c30e53ca2a0693749d28688.
+  Work remains uncommitted; no original changes discarded, no main/history rewrite.
+- All requested page operations, guards, isolated real export and Web/native parity are implemented
+  and tested. No partial/unimplemented DEV-02 functional operation or product regression remains.
+- New edge regressions: suffix deletion, base negative/multi-turn rotations, combined undo/redo
+  memory bound, retained drag source while virtual scrolling. 110 TS / 9 Rust / 18 browser PASS.
+- Frozen install, format/lint/types, Web/Desktop production builds, Rust checks and native Tauri
+  bundled executable PASS. Audit reports no known JS vulnerabilities. Current native build is final.
+- Both actual Linux offline GUI suites PASS, including exact output order/count/rotation, native
+  Save As/extract/qpdf/reopen/original preservation, password, OS window-close cancel and dirty close.
+  Test proxy connection resets resolved by direct WebKit backend transport; no application-security change.
+- Both real benchmarks PASS; retained docs/benchmarks/dev-02-* reports and synthetic fixture hashes.
+  1000-page edit-ready 851.7ms/export1132.4ms; not a scan-heavy capacity claim. Visual review completed.
+- Required docs and historical coverage updated; preservation/platform/resource limits explicit.
+- Exact next step: format final docs, rerun assembled check:all, inspect staged diff/artifacts/secrets,
+  create tested source checkpoint, normal push/remote verification, then DONE documentation checkpoint.
+  Relevant files: docs/DEV_02_VALIDATION.md, PROJECT_STATUS.md, DEV_PROGRESS.md and staged DEV-02 sources.
+- Last failed gate was only port4321 occupied by our screenshot server; stopped it and reran browser
+  suite successfully. No failing product test remains. No owned persistent server is required.
+- Native reports retained in docs/validation; harness /workspace/.cache/dev02-offline-run.sh is tested.
+  Current native tests also document the optional direct backend flag in docs/NATIVE_TESTING.md.

@@ -88,3 +88,4 @@ export interface OcrEngine {
 }
 
 export * from './viewer';
+export * from './mutation';

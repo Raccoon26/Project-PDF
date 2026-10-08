@@ -48,3 +48,14 @@ DEV-00 is a foundation preview, **not a production release**. Unchecked items ar
 - [ ] Status, DEV progress, requirements coverage, changelog and release notes match the exact commit.
 - [ ] Human review/publish step and tagged immutable artifacts complete; hosted CI results recorded.
 - [ ] Mobile remains out of scope unless separately authorized and tested.
+
+## DEV-02 additional release matrix
+
+- [ ] Validate page operations/Save As/close guard on Windows and macOS, including volume/filesystem variants.
+- [ ] Verify native no-clobber save behavior on filesystems without hard links; provide a clear safe failure.
+- [ ] Review abandoned private temp files after hard process termination/power loss; crash recovery is not automatic yet.
+- [ ] Review pdf-lib's slow release cadence and restricted preservation policy before broad product launch.
+- [ ] Extend annotation/link/form/outline/tagged-PDF remapping with real preservation tests before enabling those files.
+- [ ] Test scan-heavy/compressed-object/adversarial workloads; lightweight 1000-page tests do not establish GB capacity.
+- [ ] Validate browser-controlled download outcomes and explain download initiation versus native committed save.
+- [ ] Review PDF text/PDF-UA accessibility and touch-first multi-selection in their future feature DEVs.

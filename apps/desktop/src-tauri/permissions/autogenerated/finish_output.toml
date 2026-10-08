@@ -1,0 +1,11 @@
+# Automatically generated - DO NOT EDIT!
+
+[[permission]]
+identifier = "allow-finish-output"
+description = "Enables the finish_output command without any pre-configured scope."
+commands.allow = ["finish_output"]
+
+[[permission]]
+identifier = "deny-finish-output"
+description = "Denies the finish_output command without any pre-configured scope."
+commands.deny = ["finish_output"]

@@ -42,3 +42,5 @@ export class BrowserFileSource implements PdfDocumentSource {
     return Promise.resolve();
   }
 }
+
+export { browserSaveTarget } from './save';

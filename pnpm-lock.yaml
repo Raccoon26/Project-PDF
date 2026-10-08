@@ -110,6 +110,9 @@ importers:
       '@pdf/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@pdf/mutation':
+        specifier: workspace:*
+        version: link:../../packages/mutation
       '@pdf/pdf-core':
         specifier: workspace:*
         version: link:../../packages/pdf-core
@@ -147,6 +150,9 @@ importers:
       '@pdf/i18n':
         specifier: workspace:*
         version: link:../../packages/i18n
+      '@pdf/mutation':
+        specifier: workspace:*
+        version: link:../../packages/mutation
       '@pdf/pdfjs':
         specifier: workspace:*
         version: link:../../packages/pdfjs
@@ -183,6 +189,18 @@ importers:
   packages/core: {}
 
   packages/i18n: {}
+
+  packages/mutation:
+    dependencies:
+      '@pdf/core':
+        specifier: workspace:*
+        version: link:../core
+      '@pdf/pdf-core':
+        specifier: workspace:*
+        version: link:../pdf-core
+      pdf-lib:
+        specifier: 1.17.1
+        version: 1.17.1
 
   packages/network: {}
 

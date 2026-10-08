@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from 'vitest';
 import {
   PdfError,
+  MutationError,
+  type PdfMutationEngine,
   type PdfDocumentSource,
   type PdfViewerDocument,
   type PdfViewerEngine,
@@ -9,6 +11,7 @@ import {
 } from '@pdf/pdf-core';
 import {
   ViewerController,
+  PageManagementController,
   RenderScheduler,
   clampZoom,
   parsePageInput,
@@ -364,5 +367,149 @@ describe('controller ownership and state', () => {
     } finally {
       vi.useRealTimers();
     }
+  });
+});
+
+describe('page management orchestration and viewer mapping', () => {
+  it('maps logical pages to original render indices and composes rotated dimensions', async () => {
+    const fake = fakeEngine();
+    const viewer = new ViewerController(async () => fake.engine, {
+      platform: 'web',
+    });
+    await viewer.open(source());
+    viewer.editor.select(0);
+    viewer.editor.apply({ kind: 'reorder', before: 3 });
+    expect(viewer.getSnapshot().currentPage).toBe(3);
+    viewer.editor.apply({ kind: 'rotate', degrees: 90 });
+    expect(viewer.getSnapshot().pages[2]).toEqual({
+      width: 800,
+      height: 600,
+      rotation: 90,
+    });
+    await viewer.render(2, {} as HTMLCanvasElement, 1, 1, 'page', 0).promise;
+    expect(fake.pdf.renderPage).toHaveBeenCalledWith(
+      expect.objectContaining({ pageIndex: 0, rotation: 90 }),
+      expect.anything(),
+    );
+    viewer.editor.undo();
+    expect(viewer.getSnapshot().pages[2]).toEqual(page);
+    await viewer.close();
+    expect(viewer.editor.getSnapshot().pages).toEqual([]);
+  });
+  it('checks capability, exports a snapshot and only full successful save clears dirty', async () => {
+    const fake = fakeEngine(),
+      viewer = new ViewerController(async () => fake.engine, {
+        platform: 'web',
+      });
+    const mutation: PdfMutationEngine = {
+      inspect: vi.fn(async () => ({ pageCount: 3 })),
+      export: vi.fn(async (_source, pages, _context, progress) => {
+        progress(1);
+        return new Uint8Array([pages.length]);
+      }),
+    };
+    const save = vi.fn(async () => {});
+    const manager = new PageManagementController(viewer, async () => mutation, {
+      save,
+    });
+    const stop = manager.start();
+    await viewer.open(source());
+    await flush();
+    expect(manager.getSnapshot().phase).toBe('ready');
+    viewer.editor.select(0);
+    manager.apply({ kind: 'duplicate' });
+    expect(viewer.editor.getSnapshot().dirty).toBe(true);
+    expect(await manager.export(true, 'Save')).toBe(true);
+    expect(viewer.editor.getSnapshot().dirty).toBe(true);
+    expect(save).toHaveBeenCalledWith(
+      new Uint8Array([1]),
+      'local-pages-2.pdf',
+      'Save',
+      expect.anything(),
+    );
+    expect(await manager.export(false, 'Save')).toBe(true);
+    expect(viewer.editor.getSnapshot().dirty).toBe(false);
+    manager.undo();
+    expect(viewer.editor.getSnapshot().dirty).toBe(true);
+    manager.redo();
+    expect(viewer.editor.getSnapshot().dirty).toBe(false);
+    stop();
+    await viewer.close();
+  });
+  it('keeps view and original intact on unsupported inspection and storage errors', async () => {
+    const fake = fakeEngine(),
+      viewer = new ViewerController(async () => fake.engine, {
+        platform: 'desktop',
+      });
+    const mutation: PdfMutationEngine = {
+      inspect: vi.fn(async () => {
+        throw new MutationError('encrypted');
+      }),
+      export: vi.fn(async () => new Uint8Array([1])),
+    };
+    const save = vi.fn(async () => {
+      throw new MutationError('storage-full');
+    });
+    const manager = new PageManagementController(viewer, async () => mutation, {
+      save,
+    });
+    const stop = manager.start();
+    await viewer.open(source());
+    await flush();
+    expect(manager.getSnapshot()).toMatchObject({
+      phase: 'unavailable',
+      error: 'encrypted',
+    });
+    viewer.editor.select(0);
+    manager.apply({ kind: 'delete' });
+    expect(viewer.editor.getSnapshot().pages).toHaveLength(3);
+    expect(viewer.getSnapshot().phase).toBe('ready');
+    expect(await manager.export(false, 'Save')).toBe(false);
+    vi.mocked(mutation.inspect).mockResolvedValue({ pageCount: 3 });
+    await viewer.open(source());
+    await flush();
+    viewer.editor.select(0);
+    manager.apply({ kind: 'rotate', degrees: 90 });
+    expect(await manager.export(false, 'Save')).toBe(false);
+    expect(manager.getSnapshot().error).toBe('storage-full');
+    expect(viewer.editor.getSnapshot().dirty).toBe(true);
+    stop();
+    await viewer.close();
+  });
+  it('cancels pending export and prevents a late output from being saved after replacement', async () => {
+    const fake = fakeEngine(),
+      viewer = new ViewerController(async () => fake.engine, {
+        platform: 'web',
+      });
+    let release: () => void = () => {};
+    let signal: AbortSignal | undefined;
+    const mutation: PdfMutationEngine = {
+      inspect: async () => ({ pageCount: 3 }),
+      export: async (_source, _pages, context) => {
+        signal = context.signal;
+        await new Promise<void>((resolve) => {
+          release = resolve;
+        });
+        return new Uint8Array([1]);
+      },
+    };
+    const save = vi.fn(async () => {});
+    const manager = new PageManagementController(viewer, async () => mutation, {
+      save,
+    });
+    const stop = manager.start();
+    await viewer.open(source());
+    await flush();
+    const exporting = manager.export(false, 'Save');
+    await flush();
+    manager.cancel();
+    expect(await exporting).toBe(false);
+    expect(signal?.aborted).toBe(true);
+    release();
+    await flush();
+    expect(save).not.toHaveBeenCalled();
+    expect(manager.getSnapshot().error).toBe('cancelled');
+    stop();
+    await viewer.close();
   });
 });

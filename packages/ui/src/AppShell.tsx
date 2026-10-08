@@ -52,7 +52,17 @@ export function AppShell({
       <header className="site-header">
         <span className="wordmark">
           <span className="brand-icon" aria-hidden="true">
-            P
+            <svg
+              viewBox="0 0 24 24"
+              width="24"
+              height="24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="1.5"
+            >
+              <path d="M4 9V3l6 4h4l6-4v6c2 2 2 8-1 10s-11 2-14 0S2 11 4 9Z" />
+              <path d="M8 12h1m6 0h1m-5 4h2" />
+            </svg>
           </span>
           {text.brand}
         </span>

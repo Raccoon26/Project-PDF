@@ -178,3 +178,11 @@ The read-only Viewer slice is specified in `docs/dev/DEV-01_REQUEST.md`. It adds
 virtualized canvas pages/thumbnails, navigation/zoom, password handling and safe lifecycle boundaries.
 It does not authorize editing/Merge/Split/OCR/mobile work or reduce the complete feature inventory above.
 Implementation and current verification status live in `PROJECT_STATUS.md` and `docs/PDF_VIEWER.md`.
+
+## DEV-02 implementation record
+
+The page-management slice is indexed in `docs/dev/DEV-02_REQUEST.md`: selection, reorder/delete/rotate/
+duplicate/extract, bounded undo/redo, dirty protection, local export/Save As and incremental PDFNeko UX.
+Detected unsupported PDF structures remain viewable and are never silently damaged by export.
+Full Merge/Split and all remaining tools/mobile/ads/updater execution remain future requirements.
+Current completion evidence belongs to PROJECT_STATUS.md and docs/DEV_02_VALIDATION.md.

@@ -16,3 +16,7 @@ apps/desktop/src-tauri/gen/
 
 apps/*/public/pdf-assets/
 tests/fixtures/generated/
+
+# Python native integration helpers
+__pycache__/
+*.pyc

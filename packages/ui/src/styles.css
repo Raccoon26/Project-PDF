@@ -371,3 +371,82 @@ h2 {
 .thumbnail-sidebar {
   overflow-anchor: none;
 }
+
+.page-tools {
+  border-bottom: 1px solid var(--line);
+  padding: 0.5rem 0;
+}
+.page-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem;
+}
+.page-actions strong {
+  margin-right: 0.5rem;
+  font-size: 0.85rem;
+}
+.page-actions input {
+  width: 5rem;
+}
+.page-tools p {
+  margin: 0.35rem 0;
+  font-size: 0.85rem;
+}
+.page-tools summary {
+  cursor: pointer;
+  padding: 0.25rem 0;
+  font-size: 0.85rem;
+}
+.viewer .primary-action {
+  background: #23599e;
+  color: white;
+  border-color: #23599e;
+}
+.thumbnail-sidebar {
+  position: relative;
+}
+.thumbnail[aria-pressed='true'] {
+  outline: 2px solid #23599e;
+  outline-offset: -3px;
+}
+.insertion-marker {
+  position: absolute;
+  height: 4px;
+  background: #23599e;
+  left: 0;
+  right: 0;
+  z-index: 2;
+  pointer-events: none;
+}
+.export-progress {
+  display: flex;
+  gap: 0.5rem;
+  align-items: center;
+}
+.document-name strong {
+  margin-left: 0.5rem;
+}
+.dialog-actions {
+  flex-wrap: wrap;
+}
+@media (forced-colors: active) {
+  .thumbnail[aria-pressed='true'] {
+    outline: 3px solid Highlight;
+  }
+  .insertion-marker {
+    background: Highlight;
+    forced-color-adjust: none;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  * {
+    scroll-behavior: auto !important;
+  }
+}
+.viewer[data-empty='true'] .viewer-toolbar button:first-child {
+  background: #23599e;
+  color: white;
+  font-size: 1.1rem;
+  padding: 0.7rem 1.5rem;
+}

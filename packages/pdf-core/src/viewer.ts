@@ -30,6 +30,8 @@ export interface PdfPageMetrics {
   readonly rotation: number;
 }
 export interface PdfCanvasRequest {
+  /** Additional clockwise rotation of a logical page instance. */
+  readonly rotation?: number;
   readonly pageIndex: number;
   readonly canvas: HTMLCanvasElement;
   readonly scale: number;

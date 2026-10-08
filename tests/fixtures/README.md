@@ -21,3 +21,9 @@ and Debian copyright notices are in `source/FONT_LICENSE.txt`. No proprietary fo
 Keep committed fixtures tiny, generated or licensed and attributable. Never commit customer PDFs.
 Heavy/scanned/GB-scale corpora require separate opt-in download, license, hash and storage budget
 per `docs/TESTING.md`. Lightweight 1000-page fixtures prove bounded rendering, not GB-scale capacity.
+
+DEV-02 adds synthetic metadata, text/link annotations, AcroForm, outline, repeated content and
+Unicode/long filename fixtures. Preservation-capable cases keep text/vector/geometry/metadata;
+unsupported structures must be detected and left view-only, never silently dropped. JA/KO embedded
+font round-trip is independently decoded with PDF.js in integration tests. Generated binaries and
+manifest stay ignored; only tiny licensed source inputs and generators are versioned.

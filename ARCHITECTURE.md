@@ -1,6 +1,6 @@
 # Architecture
 
-Status: DEV-00 foundation plus DEV-01 local read-only viewer. Later obligations are distinguished
+Status: DEV-00 foundation, DEV-01 viewer and DEV-02 local page-management integration. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 
 ## Repository and dependency direction
@@ -173,3 +173,29 @@ bounded canvas views. Native dialog/OS drop → Rust read-only grant → binary 
 controller/renderer. Ads/updater receive none of these references. Local asset reads contain no PDF data.
 PDF actions/scripts are never executed, annotation links are not activated, and originals are opened
 read-only. There are no remote document routes, server fallback, document telemetry or mobile targets.
+
+## DEV-02 mutation and local output boundary
+
+See `docs/PDF_MUTATION_ARCHITECTURE.md` and `docs/PDF_PAGE_MANAGEMENT.md`.
+`PageEditor` owns stable page instances, selection and bounded command history. `ViewerController`
+maps logical pages to original source indices/rotations; source bytes remain read-only.
+`PageManagementController` owns capability inspection, cancellation, export progress and save completion.
+`packages/mutation` implements `PdfMutationEngine` with a short-lived pdf-lib module Worker.
+Inspection records a SHA-256 fingerprint; export refuses a source changed since inspection.
+No PDF library or platform filesystem import enters shared UI. Future native/mobile adapters can
+reuse the logical commands and replace the engine or save target. No mobile app is implemented.
+
+The mutation adapter reads 256 KiB chunks into Worker-owned memory; pdf-lib requires a full parsed
+graph and does not provide streaming serialization. Editing is conservatively limited to 64 MiB
+input/128 MiB output and 20,000 pages; the viewer's 512 MiB source limit is unchanged. History holds
+at most 50 snapshots/200,000 page references. Rendering still uses the existing page/thumbnail caps.
+
+Native DEV-02 adds only choose-output/write-output/finish-output grants and guarded window destroy
+to the main window's exact capability allowlist. The OS chooses the destination; JS receives no path.
+Private create-new temporary output is synced and published without clobbering an existing path.
+Ads/updater views receive no grants. Web Blob download URLs are revoked after handoff.
+
+Unsafe-to-remap document structures are detected and explained as view-only; original content is
+never silently flattened. Native offline save/reopen and browser preservation/cleanup tests are
+recorded in `docs/DEV_02_VALIDATION.md`. All launch/indexability/signing/ad/updater obligations above
+remain; production `SITE_URL` can later be set to pdfneko.com without a code-level default.

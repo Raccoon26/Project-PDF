@@ -14,7 +14,7 @@ it('rejects network entry points and dependencies in local core', () => {
   expect(boundaryViolations("import('node:https')")).toHaveLength(1);
   expect(checkRepositoryBoundaries()).toEqual([]);
 });
-it('restricts native privileges to read-only grants and keeps executable CSP strict', () => {
+it('restricts native privileges to local input/output grants and keeps executable CSP strict', () => {
   const capability = JSON.parse(
     readFileSync('apps/desktop/src-tauri/capabilities/main.json', 'utf8'),
   );
@@ -27,6 +27,10 @@ it('restricts native privileges to read-only grants and keeps executable CSP str
     'allow-close-pdf',
     'core:event:allow-listen',
     'core:event:allow-unlisten',
+    'allow-choose-output',
+    'allow-write-output',
+    'allow-finish-output',
+    'core:window:allow-destroy',
   ]);
   expect(capability.remote).toBeUndefined();
   expect(config.app.security.csp).not.toMatch(

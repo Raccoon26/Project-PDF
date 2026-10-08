@@ -106,6 +106,54 @@ await save('actions.pdf', malicious);
 const huge = await PDFDocument.create();
 huge.addPage([20000, 20000]);
 await save('dimensions.pdf', huge);
+// DEV-02: synthetic preservation and filename cases, no customer documents.
+const metadata = await PDFDocument.create();
+metadata.setTitle('PDFNeko synthetic metadata');
+metadata.setAuthor('Local test corpus');
+metadata.setKeywords(['local', 'preservation']);
+metadata.addPage().drawText('Preserve text and vector content.');
+await save('metadata.pdf', metadata);
+for (const subtype of ['Text', 'Link']) {
+  const pdf = await PDFDocument.create();
+  const page = pdf.addPage();
+  page.drawText('Unsupported annotation fixture');
+  const annotation = {
+    Type: 'Annot',
+    Subtype: subtype,
+    Rect: [20, 20, 120, 60],
+    Contents: PDFString.of('Synthetic annotation'),
+  };
+  if (subtype === 'Link')
+    annotation.A = {
+      S: 'URI',
+      URI: PDFString.of('https://example.test/never-open'),
+    };
+  page.node.set(PDFName.of('Annots'), pdf.context.obj([annotation]));
+  await save(subtype === 'Link' ? 'links.pdf' : 'annotations.pdf', pdf);
+}
+const form = await PDFDocument.create();
+const formPage = form.addPage();
+form
+  .getForm()
+  .createTextField('synthetic')
+  .addToPage(formPage, { x: 20, y: 20, width: 100, height: 30 });
+await save('forms.pdf', form);
+const outlined = await PDFDocument.create();
+outlined.addPage();
+outlined.catalog.set(
+  PDFName.of('Outlines'),
+  outlined.context.obj({ Type: 'Outlines', Count: 0 }),
+);
+await save('outlines.pdf', outlined);
+const repeated = await PDFDocument.create();
+for (let i = 0; i < 3; i++)
+  repeated.addPage().drawText('Identical synthetic content');
+await save('duplicate-content.pdf', repeated);
+await save('報告서.pdf', await readFile(new URL('pages-12.pdf', output)));
+await save(
+  `${'long-name-'.repeat(20)}.pdf`,
+  await readFile(new URL('pages-1.pdf', output)),
+);
 await writeFile(
   new URL('manifest.json', output),
   JSON.stringify(manifest, null, 2) + '\n',

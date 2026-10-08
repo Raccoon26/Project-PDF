@@ -1,6 +1,13 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import {
   ViewerController,
+  PageManagementController,
   parsePageInput,
   pageScale,
   viewerPolicy,
@@ -9,11 +16,18 @@ import {
   pdfErrorCode,
   type PdfDocumentSource,
   type PdfViewerEngine,
+  type PdfMutationEngine,
+  type PdfSaveTarget,
+  type PdfErrorCode,
 } from '@pdf/pdf-core';
 import type { Messages } from '@pdf/i18n';
 import { DocumentView } from './DocumentView';
+import { Modal, PageTools } from './PageTools';
 export interface ViewerRuntime {
   createEngine(): Promise<PdfViewerEngine>;
+  createMutationEngine(): Promise<PdfMutationEngine>;
+  saveTarget: PdfSaveTarget;
+  listenClose?(guard: (close: () => void) => void): Promise<() => void>;
   fromFile?(file: File): PdfDocumentSource;
   choose?(title: string): Promise<PdfDocumentSource | null>;
   listenDrops?(
@@ -44,6 +58,81 @@ export function Viewer({
     controller.getSnapshot,
     controller.getSnapshot,
   );
+  const [manager] = useState(
+    () =>
+      new PageManagementController(
+        controller,
+        runtime.createMutationEngine,
+        runtime.saveTarget,
+      ),
+  );
+  const edit = useSyncExternalStore(
+    controller.editor.subscribe,
+    controller.editor.getSnapshot,
+    controller.editor.getSnapshot,
+  );
+  const management = useSyncExternalStore(
+    manager.subscribe,
+    manager.getSnapshot,
+    manager.getSnapshot,
+  );
+  type Pending = { action: () => void; cancel: () => void };
+  const pendingRef = useRef<Pending | null>(null);
+  const [pending, setPending] = useState<Pending | null>(null);
+  const request = useCallback(
+    (action: () => void, cancel: () => void = () => {}) => {
+      if (pendingRef.current || manager.getSnapshot().phase === 'exporting') {
+        cancel();
+        return;
+      }
+      if (controller.editor.getSnapshot().dirty) {
+        const next = { action, cancel };
+        pendingRef.current = next;
+        setPending(next);
+      } else action();
+    },
+    [controller, manager],
+  );
+  function resolvePending(proceed: boolean) {
+    const current = pendingRef.current;
+    pendingRef.current = null;
+    setPending(null);
+    if (proceed) current?.action();
+    else current?.cancel();
+  }
+  useEffect(() => manager.start(), [manager]);
+  useEffect(() => {
+    const unload = (event: BeforeUnloadEvent) => {
+      if (controller.editor.getSnapshot().dirty) {
+        event.preventDefault();
+        event.returnValue = '';
+      }
+    };
+    window.addEventListener('beforeunload', unload);
+    let active = true;
+    let stop: (() => void) | undefined;
+    runtime
+      .listenClose?.((action) => request(action))
+      .then((unsubscribe) => {
+        if (active) stop = unsubscribe;
+        else unsubscribe();
+      });
+    return () => {
+      active = false;
+      stop?.();
+      window.removeEventListener('beforeunload', unload);
+      pendingRef.current?.cancel();
+      pendingRef.current = null;
+    };
+  }, [controller, runtime, request]);
+  const [inputError, setInputError] = useState<PdfErrorCode | null>(null);
+  const reportInputError = useCallback(
+    (code: PdfErrorCode) => {
+      if (controller.getSnapshot().phase === 'ready') setInputError(code);
+      else controller.reportInputError(code);
+    },
+    [controller],
+  );
   const fileInput = useRef<HTMLInputElement>(null);
   const chooseButton = useRef<HTMLButtonElement>(null);
   const choosing = useRef(false);
@@ -71,11 +160,19 @@ export function Viewer({
         (source) => {
           if (active) {
             inputSequence.current++;
-            void controller.open(source);
+            request(
+              () => {
+                setInputError(null);
+                void controller.open(source);
+              },
+              () => {
+                void source.close();
+              },
+            );
           } else void source.close();
         },
         () => {
-          if (active) controller.reportInputError('file-read');
+          if (active) reportInputError('file-read');
         },
       )
       .then((unsubscribe) => {
@@ -83,13 +180,13 @@ export function Viewer({
         else unsubscribe();
       })
       .catch(() => {
-        if (active) controller.reportInputError('file-read');
+        if (active) reportInputError('file-read');
       });
     return () => {
       active = false;
       stop?.();
     };
-  }, [runtime, controller]);
+  }, [runtime, controller, request, reportInputError]);
   useEffect(() => {
     if (state.phase === 'password') {
       dialog.current?.showModal();
@@ -112,12 +209,21 @@ export function Viewer({
     try {
       const source = await runtime.choose(text.choose);
       if (source) {
-        if (sequence === inputSequence.current) void controller.open(source);
+        if (sequence === inputSequence.current)
+          request(
+            () => {
+              setInputError(null);
+              void controller.open(source);
+            },
+            () => {
+              void source.close();
+            },
+          );
         else void source.close();
       }
     } catch (error) {
       if (sequence === inputSequence.current)
-        controller.reportInputError(pdfErrorCode(error, 'file-read'));
+        reportInputError(pdfErrorCode(error, 'file-read'));
     } finally {
       choosing.current = false;
       setPickerOpen(false);
@@ -126,10 +232,20 @@ export function Viewer({
   function openFile(file: File | undefined) {
     if (file && runtime.fromFile) {
       inputSequence.current++;
-      void controller.open(runtime.fromFile(file));
+      const source = runtime.fromFile(file);
+      request(
+        () => {
+          setInputError(null);
+          void controller.open(source);
+        },
+        () => {
+          void source.close();
+        },
+      );
     }
   }
   function close() {
+    setInputError(null);
     inputSequence.current++;
     void controller.close();
     setPageInput(null);
@@ -150,6 +266,7 @@ export function Viewer({
     <section
       ref={view}
       className="viewer"
+      data-empty={state.phase === 'idle'}
       onDragOver={(event) => {
         if (runtime.fromFile) event.preventDefault();
       }}
@@ -164,9 +281,29 @@ export function Viewer({
           return;
         const command = event.ctrlKey || event.metaKey;
         if (command && event.key.toLowerCase() === 'o') {
+          if (management.phase === 'exporting') {
+            event.preventDefault();
+            return;
+          }
           event.preventDefault();
           void choose();
         } else if (state.phase === 'ready') {
+          if (command && event.key.toLowerCase() === 'z') {
+            event.preventDefault();
+            if (event.shiftKey) manager.redo();
+            else manager.undo();
+            return;
+          }
+          if (command && event.key.toLowerCase() === 'y') {
+            event.preventDefault();
+            manager.redo();
+            return;
+          }
+          if (command && event.key.toLowerCase() === 'a') {
+            event.preventDefault();
+            if (management.phase === 'ready') controller.editor.selectAll();
+            return;
+          }
           if (command && ['+', '=', '-', '0'].includes(event.key)) {
             event.preventDefault();
             if (event.key === '0')
@@ -189,7 +326,7 @@ export function Viewer({
       <div className="viewer-toolbar" role="group" aria-label={text.workspace}>
         <button
           ref={chooseButton}
-          disabled={pickerOpen}
+          disabled={pickerOpen || management.phase === 'exporting'}
           type="button"
           onClick={() => void choose()}
         >
@@ -209,7 +346,11 @@ export function Viewer({
           />
         )}
         {state.phase !== 'idle' && (
-          <button type="button" onClick={close}>
+          <button
+            type="button"
+            disabled={management.phase === 'exporting'}
+            onClick={() => request(close)}
+          >
             {text.close}
           </button>
         )}
@@ -310,8 +451,23 @@ export function Viewer({
           </>
         )}
       </div>
+      {inputError && <p role="alert">{text.errors[inputError]}</p>}
       {invalidPage && <p role="alert">{text.invalidPage}</p>}
-      {state.name && <p className="document-name">{state.name}</p>}
+      {state.name && (
+        <p className="document-name">
+          {state.name}
+          {edit.dirty && <strong> ● {text.management.dirty}</strong>}
+        </p>
+      )}
+      {state.phase === 'ready' && (
+        <PageTools
+          editor={controller.editor}
+          edit={edit}
+          manager={manager}
+          management={management}
+          text={text.management}
+        />
+      )}
       {state.large && (
         <p className="viewer-notice" role="status">
           {text.large}
@@ -339,6 +495,9 @@ export function Viewer({
         <DocumentView
           key={state.generation}
           controller={controller}
+          edit={edit}
+          manager={manager}
+          editable={management.phase === 'ready'}
           state={state}
           text={text}
           thumbnails={thumbnails}
@@ -370,12 +529,69 @@ export function Viewer({
           </label>
           <div className="dialog-actions">
             <button type="submit">{text.unlock}</button>
-            <button type="button" onClick={close}>
+            <button
+              type="button"
+              disabled={management.phase === 'exporting'}
+              onClick={() => request(close)}
+            >
               {text.cancel}
             </button>
           </div>
         </form>
       </dialog>
+      {pending && (
+        <Modal
+          label={text.management.dirty}
+          cancel={() => {
+            manager.cancel();
+            resolvePending(false);
+          }}
+        >
+          <p>{text.management.unsaved}</p>
+          <div className="dialog-actions">
+            <button
+              type="button"
+              autoFocus
+              disabled={management.phase === 'exporting'}
+              onClick={() => resolvePending(false)}
+            >
+              {text.management.cancel}
+            </button>
+            <button
+              type="button"
+              disabled={management.phase === 'exporting'}
+              onClick={() => resolvePending(true)}
+            >
+              {text.management.discard}
+            </button>
+            <button
+              type="button"
+              disabled={management.phase !== 'ready'}
+              onClick={() =>
+                void manager
+                  .export(false, text.management.saveTitle)
+                  .then((saved) => {
+                    if (saved) resolvePending(true);
+                  })
+              }
+            >
+              {text.management.save}
+            </button>
+          </div>
+          {management.phase === 'exporting' && (
+            <div role="status">
+              <p>{text.management.exporting}</p>
+              <progress value={management.progress} max={1} />
+              <button type="button" onClick={() => manager.cancel()}>
+                {text.management.cancelExport}
+              </button>
+            </div>
+          )}
+          {management.error && (
+            <p role="alert">{text.management.errors[management.error]}</p>
+          )}
+        </Modal>
+      )}
       <p className="shortcut-help">{text.shortcut}</p>
     </section>
   );

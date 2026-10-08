@@ -3,7 +3,12 @@ import { createRoot } from 'react-dom/client';
 import { AppShell, type ViewerRuntime } from '@pdf/ui';
 import { isTauri } from '@tauri-apps/api/core';
 import { chooseNative, listenNativeDrops } from './native-source';
+import { nativeSaveTarget, listenNativeClose } from './native-output';
 const runtime: ViewerRuntime = {
+  saveTarget: nativeSaveTarget,
+  createMutationEngine: async () =>
+    new (await import('@pdf/mutation')).WorkerMutationEngine(),
+  ...(isTauri() ? { listenClose: listenNativeClose } : {}),
   choose: chooseNative,
   ...(isTauri() ? { listenDrops: listenNativeDrops } : {}),
   createEngine: async () => {

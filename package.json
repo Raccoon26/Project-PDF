@@ -26,7 +26,9 @@
     "check:all": "pnpm check && pnpm check:rust && pnpm test:e2e",
     "audit:deps": "pnpm audit --audit-level high",
     "fixtures:generate": "node scripts/generate-fixtures.mjs",
-    "bench:viewer": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts"
+    "bench:viewer": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts viewer.benchmark.ts",
+    "bench:pages": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts page-management.benchmark.ts",
+    "bench:all": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts"
   },
   "devDependencies": {
     "@astrojs/check": "0.9.10",

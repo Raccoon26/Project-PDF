@@ -119,7 +119,6 @@ export class PdfJsEngine implements PdfViewerEngine {
     });
     const worker = PDFWorker.create({ port: nativeWorker });
     // Initialized after cleanup closures so synchronous engine failure can terminate its worker.
-    // eslint-disable-next-line prefer-const
     let loading: PDFDocumentLoadingTask | undefined;
     let passwordCallback: ((password: string) => void) | undefined;
     let destroyed = false;
@@ -272,7 +271,10 @@ export class PdfJsEngine implements PdfViewerEngine {
       throwIfCancelled(signal);
       const page = await proxy.getPage(request.pageIndex + 1);
       throwIfCancelled(signal);
-      const viewport = page.getViewport({ scale: request.scale });
+      const viewport = page.getViewport({
+        scale: request.scale,
+        rotation: (page.rotate + (request.rotation ?? 0)) % 360,
+      });
       const ratio = Math.min(
         request.pixelRatio,
         Math.sqrt(request.maxPixels / (viewport.width * viewport.height)),

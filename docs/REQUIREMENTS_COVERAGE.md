@@ -67,3 +67,30 @@ Native file permissions are the intentional minimal expansion of DEV-00's empty 
 by explicit allowlist/Rust validation tests. No server PDF processing, external document data flow,
 ad/updater coupling or arbitrary path/shell command was introduced. Unexecuted release matrix checks
 are listed as limitations, not silently passed. DEV-01 completion requires the final Git checkpoint.
+
+## DEV-02 historical audit — 2026-10-08 JST
+
+The accepted original request is indexed in `dev/DEV-02_REQUEST.md` (all sections 0–40 and resume
+requirements). DEV-00 R00–R27 and DEV-01 groups were reviewed again. Shared core/network isolation,
+static SEO/noindex/env origins, native least privilege, password viewing, 512 MiB source policy,
+virtualization/scheduler/cancellation and packaged offline assets remain. No historical feature
+was removed and no future master requirement was marked implemented by a placeholder.
+
+| DEV-02 requirements                    | Implementation and evidence                                                                                                                       |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–2 base/local/baseline                | Verified 5e59bcd ancestry and remote; prior full gate/native baseline before code; no main rewrite                                                |
+| 3–5 architecture/non-destructive       | pdf-core mutation contracts; pure editor/management; Worker adapter; original read-only source                                                    |
+| 6–11 selection/operations/extract      | editor unit tests; labeled toolbar, modifier/keyboard/DnD tests; real download/reopen and native output                                           |
+| 12–14 history/dirty/save               | bounded 50/200000 references, semantic saved snapshot; Cancel/Discard/Save; native/browser targets; cancellation tests                            |
+| 15–17 preservation/password/errors     | PDF.js independent embedded-text reopen; geometry/rotation/metadata tests; safe unsupported gates; localized safe error taxonomy                  |
+| 18–19 UX/a11y                          | incremental PDFNeko branding, primary open, icon+text, contextual disabled states, extra move disclosure, dialogs/keyboard/contrast/narrow screen |
+| 20–21 performance/resources            | 100/500/1000 real benchmark, UI latency/process RSS caveats, pinned drag source within cap, worker lifecycle tests                                |
+| 22–24 parity/offline/security          | actual loopback-only Linux native picker/edit/Save As/reopen; read/output grants, no-clobber race tests, CSP and boundary regression              |
+| 25–29 fixture/test levels              | synthetic generator + unit/integration/18 browser/native/benchmark suites; independent PDF.js/qpdf validation                                     |
+| 30–34 historical/i18n/SEO/mobile/scope | this audit, JA/EN/KO catalogs, unchanged static SEO tests, no mobile/ad/updater/other-tool implementation                                         |
+| 35–40 docs/resume/Git/DONE             | four DEV-02 docs, accurate progress/status, final gates and delivery checkpoints (Git log/validation record authoritative)                        |
+
+Known release boundaries: Windows/macOS GUI/signing/installers; heavyweight/scanned/GB capacity;
+PDF-UA/text-layer accessibility; automatic hard-crash temp recovery; currently unsupported PDF
+structure remapping. These do not masquerade as completed functionality. R03 remaining tools,
+R07 AdSense/Playwire isolation and R08 GitHub Releases signed updater from v1.0 are unchanged.

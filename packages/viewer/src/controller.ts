@@ -20,6 +20,7 @@ import {
 } from './policy';
 import { RenderScheduler, type ScheduledTask } from './scheduler';
 import { validatePdf } from './validation';
+import { PageEditor } from './editor';
 
 export interface ViewerState {
   readonly phase: 'idle' | 'loading' | 'password' | 'ready' | 'error';
@@ -94,10 +95,53 @@ export class ViewerController {
     viewerPolicy.maxQueuedRenders,
   );
   metrics = freshMetrics();
+  readonly editor = new PageEditor();
+  private originalPages: readonly PdfPageMetrics[] = [];
+  private logicalPages = this.editor.getSnapshot().pages;
   constructor(
     private readonly engine: () => Promise<PdfViewerEngine>,
     private readonly device: DeviceContext,
-  ) {}
+  ) {
+    this.editor.subscribe(() => {
+      const pages = this.editor.getSnapshot().pages;
+      if (pages === this.logicalPages) return;
+      const activeId = this.logicalPages[this.state.currentPage - 1]?.id;
+      this.logicalPages = pages;
+      if (this.state.phase !== 'ready') return;
+      const currentIndex = pages.findIndex((page) => page.id === activeId);
+      this.set({
+        pages: pages.map((page) => {
+          const original = this.originalPages[page.sourceIndex]!;
+          return {
+            width: page.rotation % 180 ? original.height : original.width,
+            height: page.rotation % 180 ? original.width : original.height,
+            rotation: (original.rotation + page.rotation) % 360,
+          };
+        }),
+        currentPage:
+          currentIndex >= 0
+            ? currentIndex + 1
+            : Math.max(1, Math.min(this.state.currentPage, pages.length)),
+        navigation: this.state.navigation + 1,
+      });
+    });
+  }
+  /** Local capability scoped to this session; replacement/close aborts all consumers. */
+  async runLocal<T>(
+    operation: (source: PdfDocumentSource, context: JobContext) => Promise<T>,
+    signal?: AbortSignal,
+  ): Promise<T> {
+    const session = this.session;
+    if (!session?.pdf || this.state.phase !== 'ready')
+      throw new PdfError('cancelled');
+    const combined = signal
+      ? AbortSignal.any([signal, session.abort.signal])
+      : session.abort.signal;
+    return abortable(
+      operation(session.source, this.context(combined)),
+      combined,
+    );
+  }
   getSnapshot = (): ViewerState => this.state;
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
@@ -209,6 +253,8 @@ export class ViewerController {
       if (!this.current(session)) return;
       clearTimeout(session.timer);
       this.metrics.loadMs = performance.now() - session.startedAt;
+      this.originalPages = pages;
+      this.editor.reset(count);
       this.set({
         phase: 'ready',
         pages,
@@ -272,6 +318,7 @@ export class ViewerController {
     priority: number,
   ): ScheduledTask {
     const session = this.session;
+    const logical = this.logicalPages[pageIndex];
     return this.scheduler.schedule(priority, async (queueSignal) => {
       if (!session?.pdf || !this.current(session))
         throw new PdfError('cancelled');
@@ -291,7 +338,8 @@ export class ViewerController {
       try {
         const render = session.pdf.renderPage(
           {
-            pageIndex,
+            pageIndex: logical?.sourceIndex ?? pageIndex,
+            rotation: logical?.rotation ?? 0,
             canvas,
             scale,
             pixelRatio: Math.min(viewerPolicy.maxPixelRatio, pixelRatio),
@@ -334,6 +382,8 @@ export class ViewerController {
     this.session = undefined;
     this.scheduler.cancelAll();
     this.state = emptyState(this.state.generation + 1);
+    this.originalPages = [];
+    this.editor.reset(0);
     for (const listener of this.listeners) listener();
     if (old) {
       old.abort.abort();

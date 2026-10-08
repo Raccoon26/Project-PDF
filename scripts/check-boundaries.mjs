@@ -81,7 +81,7 @@ export function checkRepositoryBoundaries(root = process.cwd()) {
     errors.push('network: dependency additions require isolation review');
   for (const file of sources(join(root, 'packages/network/src'))) {
     if (
-      /@pdf\/(core|pdf-core|viewer|platform-browser|pdfjs)|@tauri-apps|node:fs/.test(
+      /@pdf\/(core|pdf-core|viewer|mutation|platform-browser|pdfjs)|@tauri-apps|node:fs/.test(
         readFileSync(file, 'utf8'),
       )
     )
@@ -89,7 +89,7 @@ export function checkRepositoryBoundaries(root = process.cwd()) {
   }
   for (const file of sources(join(root, 'packages/ui/src'))) {
     if (
-      /from\s+['"](?:pdfjs-dist|@pdf\/pdfjs|@tauri-apps)/.test(
+      /from\s+['"](?:pdfjs-dist|pdf-lib|@pdf\/(?:pdfjs|mutation)|@tauri-apps)/.test(
         readFileSync(file, 'utf8'),
       )
     )
