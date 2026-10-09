@@ -2,12 +2,12 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State       | Scope                                                      |
-| ------ | ----------- | ---------------------------------------------------------- |
-| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete  |
-| DEV-01 | DONE        | Local file pipeline and virtualized PDF Viewer             |
-| DEV-02 | DONE        | Page management, bounded undo, local export and UX         |
-| DEV-03 | IN PROGRESS | Merge/Split production workflows and compatibility Phase 1 |
+| DEV    | State | Scope                                                      |
+| ------ | ----- | ---------------------------------------------------------- |
+| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete  |
+| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer             |
+| DEV-02 | DONE  | Page management, bounded undo, local export and UX         |
+| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1 |
 
 ## DEV-00 log — 2026-10-06
 
@@ -376,3 +376,28 @@ The logs below are historical milestones; the latest DEV-02 entry supersedes ear
   only documentation changed afterward. Precommit format check passed. No running test/server needed.
 - Next: format/boundary/docs check, staged secret/artifact/large-file review, tested source checkpoint,
   normal push/SHA, final status checkpoint and clean equality verification. DEV-03 not yet DONE.
+
+### DEV-03 DONE / final handoff — 2026-10-09 JST
+
+- Source checkpoint `957def22f039bbc55c63cd17e0ecf4f1f6b1df78` (`feat(composition): add local-only merge and split workflows`)
+  committed after full green gates and staged review. Normal push succeeded; local HEAD == upstream ==
+  actual origin/dev/dev-03-merge-split SHA verified and working tree clean at this checkpoint.
+- DEV-03 all functional DONE criteria satisfied: Merge/Split end-user flows, exact output/preservation,
+  Web/native outputs, cancellation/cleanup, existing regression, actual offline, performance, privacy,
+  accessibility/localization, historical requirements and LOCAL-ONLY architecture review. Audit table:
+  docs/DEV_03_VALIDATION.md. No C/D/E required item remains; no failing tests or unresolved blocker.
+- Last successful gate: frozen install; format/lint/boundaries/types; 175 TS / 14 Rust / 26 browser;
+  Web/Desktop builds; bundled native build; actual offline Viewer10/Page16/Composition15. Benchmark
+  and independent PDF.js/qpdf/Python ZIP results retained. No source changed after those gates.
+- Source-stage review: 64 files / ~394 KB total, no >1 MiB file, no secret-pattern finding, no compiled
+  artifact/customer PDF/build directory. Generated small Tauri ACL text files are intentional source.
+- This final documentation checkpoint synchronizes DONE/status/coverage/benchmark references. Recheck
+  format and staged diff, commit and normal-push it; final Git SHA is obtained from Git (not embedded
+  in its own content). Delivery verifies HEAD == upstream == actual remote SHA and clean tree again.
+- Branch remains dev/dev-03-merge-split; main remains 32aac6f; DEV-02 final 4c1fe3a remains ancestor.
+  No PR/merge/history rewrite. No owned servers/tests remain running.
+- Next exact step for a future session: audit Git/status/docs, then start the user's DEV-04 scope from
+  this final DEV-03 tip. Do not reimplement Merge/Split or repeat existing benchmarks without cause.
+  Keep documented form/signature/tagged/large-file/filesystem/OS release limits and local-only policy.
+- DEV-04 ready as a development baseline; production signing/installers/updater/ads/mobile are not
+  claimed complete. User review/Publish of saved environment configuration is separate from Git.

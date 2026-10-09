@@ -11,7 +11,7 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 **파일은 사용자의 기기에서만 처리됩니다.**
 
 Local PDF viewing and non-destructive page management are implemented. DEV-03 adds shared Merge/Split
-workflows, local ZIP/native folder saving and compatibility expansion; acceptance status is recorded in
+workflows, local ZIP/native folder saving and compatibility expansion; completion evidence is recorded in
 [PROJECT_STATUS.md](PROJECT_STATUS.md). No accounts, servers, API keys, ads or uploads. OCR, conversion
 and content editing remain future work. See [Merge/Split](docs/PDF_MERGE_SPLIT.md).
 

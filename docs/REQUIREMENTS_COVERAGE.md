@@ -143,3 +143,8 @@ DEV-04 automatic PR + conditional merge policy is not retroactively applied to D
   not inert UI. Settings persistence is only promised where documented; no PDF persistence was added.
 - Rechecked code for PDF upload/API/network entry points and broad native permissions; no new route,
   processing server or document network path found. Existing boundary/CSP/privacy tests stay enforced.
+
+DEV-03 final acceptance: DONE. Source 957def2 pushed with remote SHA equality and clean tree; full
+175 TS/14 Rust/26 browser gate, bundled native build, actual offline 10/16/15 checks and composition
+benchmarks PASS. Final documentation checkpoint records completion without changing tested source.
+No unresolved DEV-03 requirement blocker; the explicit future/release obligations above are preserved.

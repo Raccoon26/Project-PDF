@@ -1,7 +1,7 @@
 # Merge and Split — DEV-03
 
-Implementation is present in the current DEV branch. Acceptance is still IN PROGRESS; consult
-DEV_03_VALIDATION.md for current checks and unresolved items. Existing View / Edit remains available.
+DEV-03 is complete on its development branch. Consult DEV_03_VALIDATION.md for executed checks and
+release limitations. Existing View / Edit remains available; this is not a production release announcement.
 
 ## Workflows
 

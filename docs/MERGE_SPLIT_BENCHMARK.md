@@ -1,6 +1,7 @@
 # DEV-03 Merge / Split benchmark
 
-Executed 2026-10-09 JST on the current uncommitted workflow slice above checkpoint 279cd53.
+Executed 2026-10-09 JST on the workflow slice above 279cd53, subsequently checkpointed as 957def2.
+Later UX/validation/docs fixes did not change the measured serializer/ZIP workload. No repeat was needed.
 Runner: `pnpm fixtures:generate && pnpm exec playwright test --config playwright.benchmark.config.ts composition.benchmark.ts`.
 Result: PASS. Raw aggregate evidence: `benchmarks/dev-03-composition.json` (host/browser metadata included).
 No customer document or PDF binary is included in this report.

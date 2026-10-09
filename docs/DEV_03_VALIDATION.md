@@ -1,4 +1,4 @@
-# DEV-03 validation — final delivery IN PROGRESS
+# DEV-03 validation — DONE
 
 Reviewed 2026-10-09 JST. Branch `dev/dev-03-merge-split`; verified DEV-02 base
 `4c1fe3a6c6fce1d907fa0a47f6d304e9f335b4f3` is an ancestor. Original accepted scope:
@@ -43,7 +43,7 @@ C = partial; D = absent; E = regression/blocker. No A is inferred solely from a 
 | Security/privacy                                     | A (reviewed scope)     | no PDF network flow; CSP/exact ACL/boundary tests; original/no-clobber/path/resource gates; JS advisory audit clean                           |
 | Historical requirements/docs                         | A                      | REQUIREMENTS_COVERAGE, master/follow-up/architecture/release/testing/workflow/benchmark documents                                             |
 | Final native build offline rerun                     | A                      | actual isolated Linux: Viewer 10 / page management 16 / composition 15 checks PASS, including folder cancel; retained validation JSON reports |
-| Final checkpoint/push/SHA/clean tree                 | B                      | pending source and final documentation delivery; never mark DONE before equality/clean checks                                                 |
+| Final checkpoint/push/SHA/clean tree                 | A                      | Source 957def2 pushed, actual remote equality and clean tree verified; final docs checkpoint follows same normal delivery checks              |
 | Partial/absent required implementation               | None identified        | Future/release obligations below remain explicit, not silently dropped                                                                        |
 | Current regression/external blocker                  | None known             | Failed intermediate checks diagnosed and corrected, final gates below PASS                                                                    |
 
@@ -117,3 +117,12 @@ Master/architecture/AGENTS/coverage/release docs now explicitly prohibit remote 
 ad viewing/feature gating/free-user watermark; future signatures remain local within supported scope.
 Settings effectiveness is covered by language/zoom and actual Split mode/range/count/name output tests.
 These doc clarifications do not change the source that passed the final full gate above.
+
+## Final source and delivery ledger
+
+Source checkpoint: `957def22f039bbc55c63cd17e0ecf4f1f6b1df78`. Normal push succeeded, remote and upstream
+matched HEAD and working tree was clean. Source is the implementation exercised by the recorded full
+final gate and offline runs; subsequent edits are documentation only. Prior checkpoints b5a91a9 and
+279cd53 remain in history. Final documentation commit records DONE and is delivered with format/diff
+checks, normal push and equality/clean-tree verification; its exact SHA comes from the branch tip.
+No unresolved DEV-03 blocker; production release limitations above remain explicit.
