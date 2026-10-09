@@ -4,6 +4,15 @@ Updated: 2026-10-09 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
+DEV-04 **IN PROGRESS** on `dev/dev-04-page-geometry`, starting from verified merged main
+`da738fe5ba7a716016de67efad70cf4f69a74430` (PR #8). Original request: docs/dev/DEV-04_REQUEST.md.
+Clean DEV-03 source was preserved; baseline full gate PASS (175 TS/14 Rust/26 browser and all builds).
+The first geometry utility/inheritance slice passed pnpm check (201 TS, format/lint/types/both builds);
+independent PDF.js verifies rotation/nonzero origin/UserUnit. This is a partial domain foundation, not
+a finished Crop/Resize/Blank workflow. Scope: page
+geometry, Crop/Resize/generated blank pages, exact preservation/validation and automatic PR/conditional
+merge. DEV-03 completion below is historical; it must not be reimplemented.
+
 DEV-03 **DONE** on `dev/dev-03-merge-split`, verified DEV-02 base `4c1fe3a`.
 Scope: `docs/dev/DEV-03_REQUEST.md` (sections 0–64), with the confirmed **LOCAL-ONLY PDF PROCESSING** policy.
 Source checkpoint `957def22f039bbc55c63cd17e0ecf4f1f6b1df78` passed all final gates, was pushed normally,

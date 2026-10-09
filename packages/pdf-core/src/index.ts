@@ -93,3 +93,5 @@ export * from './composition';
 export * from './compatibility';
 
 export * from './output-names';
+
+export * from './geometry';

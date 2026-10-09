@@ -9,6 +9,8 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 | DEV-02 | DONE  | Page management, bounded undo, local export and UX         |
 | DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1 |
 
+| DEV-04 | IN PROGRESS | Page geometry, Crop/Resize/blank, preservation and automatic delivery |
+
 ## DEV-00 log — 2026-10-06
 
 - Audited clean README-only repository at `a69fbff`, branch `work`; created `dev/dev-00-foundation`.
@@ -401,3 +403,43 @@ The logs below are historical milestones; the latest DEV-02 entry supersedes ear
   Keep documented form/signature/tagged/large-file/filesystem/OS release limits and local-only policy.
 - DEV-04 ready as a development baseline; production signing/installers/updater/ads/mobile are not
   claimed complete. User review/Publish of saved environment configuration is separate from Git.
+
+### DEV-04 starting audit — 2026-10-09 JST
+
+- Clean starting DEV-03 HEAD 49631e0. Fetched origin; main is da738fe5ba7a716016de67efad70cf4f69a74430,
+  merge of PR #8, with an identical tree to verified DEV-03 final. No previous DEV-04 changes existed.
+- Created local main tracking origin/main (no local main existed), then dev/dev-04-page-geometry from it.
+  HEAD da738fe; DEV-04 has not yet been pushed. No reset/rebase/force operation.
+- Read complete original request and required architecture/status/history/compatibility/testing docs.
+  DEV-02 historical docs still describe old conservative gates; update their current-scope pointers
+  during DEV-04 documentation, preserving history and the newer authoritative compatibility matrix.
+- Baseline frozen install/full check:all/native build executing sequentially. Logs:
+  /workspace/.cache/dev04-baseline-{install,check-all,native-build}.log. No feature code started yet.
+- GitHub CLI read access verified: no open DEV-04 PR exists. User explicitly authorizes automatic PR
+  and merge-commit only after all gates/checks/expected-head/mergeability pass; no protection bypass.
+- Next: finish baseline; add canonical physical-point/page-box/coordinate utilities and bounded PDF
+  dictionary resolver tests, then connect logical edits/generated pages to history/render/export.
+
+### DEV-04 geometry foundation checkpoint — 2026-10-09 JST
+
+- Baseline completed PASS: frozen install, full check:all 175 TS/14 Rust/26 browser, both builds and
+  bundled native build. Initial main is da738fe; working branch dev/dev-04-page-geometry.
+- Added physical-point units/presets, all Page Boxes and explicit/default optional-box provenance,
+  nonzero-origin/UserUnit/rotation mapper, validated crop margins and fit/canvas affine plans.
+  Bounded PDF inheritance resolver handles MediaBox/CropBox/Rotate separately from non-inherited fields.
+- New focused geometry tests: 26 PASS, including independent PDF.js viewport checks. Full pnpm check:
+  201 TS / 22 test files PASS, format/lint/boundaries/types and both frontend builds PASS.
+  Logs dev04-geometry-{tests,types,check}.log. No production UI/engine behavior has been changed yet.
+- Initial test failures were incorrect manually calculated 90/270 expected margins; exact equations and
+  independent PDF.js validated the corrected expectations. A test-only tuple spread type error fixed.
+- A: latest-main base/baseline; implemented geometry utilities/resolver validation.
+  C: overall geometry feature (domain foundation only). D: generated-page/history integration,
+  actual geometry serialization/rendering, annotation/destination transforms, UI/i18n/a11y, geometry
+  E2E/native offline/performance/final gates and automatic PR/merge. E: no current failing check.
+- Files: packages/pdf-core/src/geometry{,.test}.ts/index.ts; mutation/src/page-geometry.ts;
+  tests/integration/page-geometry.test.ts; original DEV-04 request and geometry/validation/status docs.
+- Next exact step: add explicit source/generatedBlank logical-page variants and geometry inspection
+  payload, preserve history/dirty semantics, then integrate shared serializer and Viewer preview.
+  Do not reimplement the validated coordinate helpers; use them for content/annotation transforms.
+- This is a green intermediate checkpoint, NOT DEV-04 DONE. Normal branch push follows; PR/merge
+  must wait until all actual feature and final acceptance criteria are satisfied. No outside blocker.
