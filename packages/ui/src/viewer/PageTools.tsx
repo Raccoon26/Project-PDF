@@ -180,7 +180,19 @@ export function PageTools({
       </details>
       {management.phase === 'checking' && <p role="status">{text.checking}</p>}
       {management.phase === 'unavailable' && <p>{text.readOnly}</p>}
-      {management.error && <p role="alert">{text.errors[management.error]}</p>}
+      {management.error && (
+        <p role="alert">
+          {management.reason
+            ? text.capabilities[management.reason]
+            : text.errors[management.error]}
+        </p>
+      )}
+      {management.internalLinks && <p>{text.linkPolicy}</p>}
+      {management.warnings.map((warning) => (
+        <p role="status" key={warning}>
+          {text.warnings[warning]}
+        </p>
+      ))}
       {management.feedback !== 'none' && (
         <p role="status">{text.feedback[management.feedback]}</p>
       )}

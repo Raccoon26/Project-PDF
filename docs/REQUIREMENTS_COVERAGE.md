@@ -94,3 +94,57 @@ Known release boundaries: Windows/macOS GUI/signing/installers; heavyweight/scan
 PDF-UA/text-layer accessibility; automatic hard-crash temp recovery; currently unsupported PDF
 structure remapping. These do not masquerade as completed functionality. R03 remaining tools,
 R07 AdSense/Playwire isolation and R08 GitHub Releases signed updater from v1.0 are unchanged.
+
+## DEV-03 historical audit — 2026-10-09 JST
+
+Original accepted request: `dev/DEV-03_REQUEST.md`, sections 0–64. This audit preserves DEV-00 R00–R27
+and DEV-01/02 obligations. Final executed gate/delivery state is authoritative in DEV_03_VALIDATION
+and DEV_PROGRESS; this mapping alone is not a DONE claim.
+
+| DEV-03 sections                                   | Implementation / acceptance evidence                                                                                                                                   |
+| ------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–2 privacy/base/baseline                         | 4c1fe3a ancestor; baseline 110 TS/9 Rust/18 browser plus real offline; no history rewrite                                                                              |
+| 3–7 architecture/intake/Merge                     | pdf-core composition contracts, CompositionPlan/Controller, Workspace/PagePlan; multiple picker/drop, source/page reorder/add/remove, save/reopen E2E                  |
+| 8–10 Split/presets/preview                        | strict custom grammar, per-page/every-N/selected modes, output counts/names, pagination and high-output warning; planner/E2E/stress                                    |
+| 11–16 output/naming/jobs/validation               | Worker-based local ZIP or native scoped folder; portable names/collisions; progress/cancel, fingerprints, output reparsing/hash validation; exact PDF.js/qpdf reopen   |
+| 17–23 compatibility/catalog/links/outlines/labels | compatibility inspector and composition serializer; Office-like fixture, exact destinations/annotations/labels/hierarchy tests; absent target warning                  |
+| 24–29 forms/signatures/reasons/password/metadata  | explicit capability codes, AP presence/classification, signature/ByteRange/Perms safety, JA/EN/KO explanations; existing password viewer remains; Info/XMP policy      |
+| 30–34 everyday UX/notifications                   | primary open then save, simple source flow, advanced page disclosure, labeled controls, contextual states, no promotional/rating/review/login modal                    |
+| 35–37 Actual Size/autostart/distribution          | Viewer zoom regression retained; Actual Print Size future, autostart OFF, associations explicit opt-in, Setup.exe + Portable in master/follow-up/release gates         |
+| 38–43 a11y/responsive/performance/limits          | keyboard reorder/selection, focus/dialogs/contrast/reduced motion, 390px layout test; 2/10/50-source and 100/500/1000-page benchmarks, Worker cleanup; limits retained |
+| 44–45 security/attachments                        | CSP/exact native ACL/boundary checks; bounded malformed traversal, unsafe action/attachment refusal, no-overwrite private staging; no document network data            |
+| 46–49 fixtures/unit/integration/Office            | generated public corpus + parser/controller/ZIP tests; Office-like common catalog/link regression, independent content/destination mapping                             |
+| 50–53 browser/native/offline/i18n                 | real Worker E2E, native multi-picker/Save As/folder/qpdf/collision/cancel; actual isolated Linux network; JA/EN/KO typed catalogs                                      |
+| 54–56 SEO/claims/recovery                         | static env-derived localized SEO/noindex unchanged; no launch claim, no fake Desktop URL; crash recovery explicitly future                                             |
+| 57–61 audit/scope/docs/resume/Git                 | this coverage map, five DEV-03 docs, accurate interruption log; tested normal DEV branch checkpoints; no main changes                                                  |
+| 62–64 acceptance/report/quality                   | final gate and delivery ledger in DEV_03_VALIDATION/DEV_PROGRESS; no DONE before all criteria                                                                          |
+
+No core entitlement limits, cloud fallback, document upload, ad/updater coupling, mobile app, auto-start,
+file association, unsolicited popup or automatic watermark was introduced. Future watermark is explicit
+user action only. Ordinary usefulness/clarity better than Acrobat is a design objective, not a measured
+marketing claim. AdSense/Playwire isolation and signed GitHub Releases updater from v1.0 remain required.
+
+Forms remain view-only until widget/page/inherited-field remapping, appearance streams and field-name
+collision handling are independently verified. Tagged PDFs, layers/attachments, complex catalog features,
+heavy scans/GB/native streaming, print calibration, crash recovery and Win/macOS distribution remain
+explicit future work. The supported compatibility range expanded without deleting earlier functionality.
+DEV-04 automatic PR + conditional merge policy is not retroactively applied to DEV-03.
+
+### Confirmed local-only/settings audit — 2026-10-09 JST
+
+- R01/R05/R06: **LOCAL-ONLY PDF PROCESSING** is explicit in master/architecture/AGENTS/workflow docs.
+  No processing backend, document upload/storage server, PDF-job database, external OCR/Office API or
+  remote signing fallback. Future engines remain local; own processing-server cost target is zero.
+- R07/R15: network providers have no document imports/handles; no PDF bytes/objects/content/filename/
+  metadata/thumbnail access, no ad-view requirement, feature gate or free-user watermark. Current
+  providers are inert; network failures cannot block the actual offline Desktop tests.
+- Current controls are functional: locale detection/switch/persistence, zoom and Split mode/ranges/
+  count/name are tested through resulting behavior/output. Future settings require equivalent tests,
+  not inert UI. Settings persistence is only promised where documented; no PDF persistence was added.
+- Rechecked code for PDF upload/API/network entry points and broad native permissions; no new route,
+  processing server or document network path found. Existing boundary/CSP/privacy tests stay enforced.
+
+DEV-03 final acceptance: DONE. Source 957def2 pushed with remote SHA equality and clean tree; full
+175 TS/14 Rust/26 browser gate, bundled native build, actual offline 10/16/15 checks and composition
+benchmarks PASS. Final documentation checkpoint records completion without changing tested source.
+No unresolved DEV-03 requirement blocker; the explicit future/release obligations above are preserved.

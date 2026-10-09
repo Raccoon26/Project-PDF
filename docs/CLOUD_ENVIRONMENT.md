@@ -36,3 +36,7 @@ overlay (no system-file changes), and a separate network namespace with loopback
 Inside it: start Xvfb and tauri-driver, then `python3 tests/native/viewer.py`. The script waits for
 native chooser visibility/focus; a fixed startup sleep was insufficient on this cloud host.
 This optional runtime setup is separate from ordinary CI/native compile prerequisites.
+
+DEV-03 validators need Python 3 and qpdf. This snapshot exposes the verified sysroot qpdf through
+`/workspace/.toolchains/bin/qpdf`, included by activation; ordinary system installs use PATH directly.
+Do not omit the independent validation because a tool is missing from PATH.

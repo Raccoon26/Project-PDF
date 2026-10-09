@@ -42,3 +42,15 @@ runtime/document data flow. DEV-00 JavaScript audit reported no known vulnerabil
 
 PDF.js was selected for rendering only; this does not select editing/OCR/conversion engines.
 The new viewer domain imports only core/pdf-core, and UI imports no PDF.js/native implementation.
+
+## DEV-02/03 mutation and composition
+
+pdf-lib 1.17.1 (MIT) is now a runtime adapter dependency isolated in packages/mutation, not just a
+fixture generator. Its release cadence is slow; preservation and encrypted/form limitations are
+explicit in PDF_MUTATION_ARCHITECTURE/PDF_COMPATIBILITY. It parses whole documents; Worker isolation,
+aggregate limits and future engine substitution are necessary. No server fallback exists.
+
+DEV-03 adds no npm/Cargo PDF/ZIP dependency. The small ZIP store writer uses CRC32/UTF-8 and bounded
+Worker transfer; Python standard zipfile independently verifies its output. qpdf (Apache-2.0 since
+v7) is a development-only independent PDF validator, not shipped or invoked by the application.
+Python/qpdf are installed in CI; their licenses do not change application runtime dependencies.

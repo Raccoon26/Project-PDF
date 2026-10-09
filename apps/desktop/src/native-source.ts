@@ -68,12 +68,12 @@ export async function chooseNative(
     );
   }
 }
-export async function listenNativeDrops(
-  receive: (source: PdfDocumentSource) => void,
+export async function listenNativeManyDrops(
+  receive: (sources: readonly PdfDocumentSource[]) => void,
   fail: () => void,
 ): Promise<() => void> {
-  const stop = await listen<Descriptor>('pdf-drop', (event) =>
-    receive(new NativeSource(event.payload)),
+  const stop = await listen<Descriptor[]>('pdf-drop', (event) =>
+    receive(event.payload.map((descriptor) => new NativeSource(descriptor))),
   );
   try {
     const stopError = await listen('pdf-drop-error', fail);
@@ -85,4 +85,29 @@ export async function listenNativeDrops(
     stop();
     throw error;
   }
+}
+
+export async function chooseNativeMany(
+  title: string,
+): Promise<readonly PdfDocumentSource[]> {
+  try {
+    return (await invoke<Descriptor[]>('choose_pdfs', { title })).map(
+      (descriptor) => new NativeSource(descriptor),
+    );
+  } catch (error) {
+    throw new PdfError(
+      error === 'resource-limit' ? 'resource-limit' : 'file-read',
+    );
+  }
+}
+export function listenNativeDrops(
+  receive: (source: PdfDocumentSource) => void,
+  fail: () => void,
+): Promise<() => void> {
+  return listenNativeManyDrops((sources) => {
+    if (sources.length !== 1) {
+      void Promise.allSettled(sources.map((source) => source.close()));
+      fail();
+    } else receive(sources[0]!);
+  }, fail);
 }

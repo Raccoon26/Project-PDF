@@ -23,7 +23,7 @@ async function save(name, document) {
     sha256: createHash('sha256').update(bytes).digest('hex'),
   });
 }
-for (const count of [1, 12, 100, 500, 1000]) {
+for (const count of [1, 12, 20, 50, 100, 500, 1000]) {
   const pdf = await PDFDocument.create();
   const font = await pdf.embedFont(StandardFonts.Helvetica);
   for (let index = 0; index < count; index++) {
@@ -116,7 +116,7 @@ await save('metadata.pdf', metadata);
 for (const subtype of ['Text', 'Link']) {
   const pdf = await PDFDocument.create();
   const page = pdf.addPage();
-  page.drawText('Unsupported annotation fixture');
+  page.drawText('Synthetic annotation preservation fixture');
   const annotation = {
     Type: 'Annot',
     Subtype: subtype,
@@ -145,6 +145,63 @@ outlined.catalog.set(
   outlined.context.obj({ Type: 'Outlines', Count: 0 }),
 );
 await save('outlines.pdf', outlined);
+// Office-like object structures, generated here rather than claiming Microsoft
+// Office provenance. Reusable copyright-free regression corpus.
+const office = await PDFDocument.create();
+office.setTitle('Synthetic Office-like report');
+office.setAuthor('PDFNeko test corpus');
+for (let i = 0; i < 3; i++)
+  office.addPage([595, 842]).drawText(`Office-like chapter ${i + 1}`);
+office.catalog.set(PDFName.of('Lang'), PDFString.of('en-US'));
+office.catalog.set(
+  PDFName.of('ViewerPreferences'),
+  office.context.obj({ DisplayDocTitle: true }),
+);
+office.catalog.set(PDFName.of('PageMode'), PDFName.of('UseOutlines'));
+office.catalog.set(
+  PDFName.of('PageLabels'),
+  office.context.obj({ Nums: [0, { S: 'r' }] }),
+);
+office.catalog.set(
+  PDFName.of('Names'),
+  office.context.obj({
+    Dests: {
+      Names: [PDFString.of('chapter3'), [office.getPage(2).ref, 'Fit']],
+    },
+  }),
+);
+const outlineRoot = office.context.obj({ Type: 'Outlines' });
+const outlineRootRef = office.context.register(outlineRoot);
+const outlineItem = office.context.register(
+  office.context.obj({
+    Title: PDFString.of('Chapter 3'),
+    Parent: outlineRootRef,
+    Dest: PDFString.of('chapter3'),
+  }),
+);
+outlineRoot.set(PDFName.of('First'), outlineItem);
+outlineRoot.set(PDFName.of('Last'), outlineItem);
+outlineRoot.set(PDFName.of('Count'), office.context.obj(1));
+office.catalog.set(PDFName.of('Outlines'), outlineRootRef);
+office.getPage(0).node.set(
+  PDFName.of('Annots'),
+  office.context.obj([
+    {
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [20, 20, 120, 40],
+      P: office.getPage(0).ref,
+      Dest: PDFString.of('chapter3'),
+    },
+    {
+      Type: 'Annot',
+      Subtype: 'Link',
+      Rect: [20, 45, 120, 65],
+      A: { S: 'URI', URI: PDFString.of('https://example.test/reference') },
+    },
+  ]),
+);
+await save('office-like.pdf', office);
 const repeated = await PDFDocument.create();
 for (let i = 0; i < 3; i++)
   repeated.addPage().drawText('Identical synthetic content');

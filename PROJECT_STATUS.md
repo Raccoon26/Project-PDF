@@ -1,15 +1,35 @@
 # Project status
 
-Updated: 2026-10-08 JST. Repository state and executed checks are authoritative.
+Updated: 2026-10-09 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV
+
+DEV-03 **DONE** on `dev/dev-03-merge-split`, verified DEV-02 base `4c1fe3a`.
+Scope: `docs/dev/DEV-03_REQUEST.md` (sections 0–64), with the confirmed **LOCAL-ONLY PDF PROCESSING** policy.
+Source checkpoint `957def22f039bbc55c63cd17e0ecf4f1f6b1df78` passed all final gates, was pushed normally,
+and local HEAD == actual remote SHA with a clean working tree was verified. This final documentation
+checkpoint records completion; its exact final hash is authoritative in Git and verified after delivery.
+
+- Merge multiple picker/drop, add/remove/source reorder, cross-document page order/removal and bounded preview.
+- Split ranges/per-page/every-N/custom/selected pages, output preview, local Web ZIP and native folder save.
+- Validated output before success, exact content/reference remapping, explicit unsupported reasons,
+  progress/cancel/cleanup, dirty guards and JA/EN/KO. Existing Viewer/page management/Undo remain intact.
+- Frozen install/full final gate PASS: **175 TS / 14 Rust / 26 browser**, format/lint/boundaries/types,
+  Web/Desktop production builds and bundled Tauri Linux native build. JS advisory audit clean.
+- Actual offline native PASS: **Viewer 10 / Page 16 / Composition 15** checks, including folder cancel,
+  collisions, original protection and qpdf/reopen. No external network routes.
+- Benchmark PASS: Merge 2/10/50 sources and Split 100/500/1000 pages, including per-page outputs,
+  bounded DOM and zero Workers after clear. Independent PDF.js/qpdf Office-like output checks PASS.
+- Local-only/security/privacy/historical requirements audits and all DEV-03 documents synchronized.
+  No unresolved DEV-03 blocker. Production release limitations remain below; DONE is not release approval.
 
 DEV-02 **DONE** on `dev/dev-02-page-management`, based on verified DEV-01 `5e59bcd`.
 Implementation, self review, integration/regression, security/resource validation and documentation are complete.
 Tested source checkpoint `3875a1be80815fd105209b3bf733732ad7797e3b` was pushed normally; remote SHA matched
 and the working tree was clean. This final documentation checkpoint records completion; Git log is
 authoritative for its hash and final delivery verifies its remote tip. No unresolved DEV-02 blocker.
-DEV-00 and DEV-01 remain DONE. Main remains `a69fbff`; no reset, history rewrite or force push.
+DEV-00 and DEV-01 remain DONE. At DEV-02 completion main was `a69fbff`. On DEV-03 resume,
+remote main is `32aac6f` (external PR #1 merge of DEV-02); DEV-03 retains its verified base without history changes.
 The requirement-by-requirement audit is in `docs/DEV_02_VALIDATION.md`.
 
 ## Implemented
@@ -28,7 +48,7 @@ The requirement-by-requirement audit is in `docs/DEV_02_VALIDATION.md`.
   narrow-layout behavior, subtle PDFNeko cat mark. Existing static SEO/noindex/CI preserved.
 - Ads/updater/network remain independent placeholders; future native/mobile engine boundaries intact.
 
-## Verified current revision
+## Verified DEV-02 baseline
 
 - Frozen install PASS; format/lint/boundaries/types PASS; **110 TypeScript / 9 Rust / 18 browser tests PASS**.
 - Web static and Desktop frontend production builds PASS; Rust fmt/clippy/test/check PASS;
@@ -48,10 +68,10 @@ The requirement-by-requirement audit is in `docs/DEV_02_VALIDATION.md`.
 
 ## Known limitations / release readiness
 
-DEV-02 is a development foundation, not a production release approval. Viewer cap remains 512 MiB;
+DEV-03 is a tested development milestone, not a production release approval. Viewer cap remains 512 MiB;
 mutation uses whole-buffer parsing with 64 MiB input / 128 MiB output / 20,000 pages / 120s limits.
-Lightweight synthetic tests do not prove scanned/GB capacity. Nonempty annotations/links, forms,
-bookmarks, tagged/layered/unknown catalog structures and encryption are view-only with a clear reason;
+Lightweight synthetic tests do not prove scanned/GB capacity. DEV-03 now preserves supported annotations/links and basic bookmarks/page labels. Forms,
+tagged/layered/unknown catalog structures, signatures and encryption remain view-only with a clear reason;
 unsupported structures are refused rather than silently flattened or damaged. pdf-lib releases are
 infrequent; adapter boundaries and audits are deliberate. Passwords never enter the mutation backend.
 
@@ -59,21 +79,31 @@ Native Save As requires a new destination and a filesystem supporting hard links
 leave a private temporary file; automatic crash recovery is not implemented. Browser download success
 means handoff, not proof of disk persistence. OS save dialogs require user dismissal when canceled.
 Windows/macOS GUI/signing/installers, physical native OS drop and hosted CI results remain release
-matrix checks. Canvas labels do not provide full PDF text accessibility/PDF-UA; text selection/search,
-full Merge/Split, OCR/conversion/editors, real ads/updater, mobile and offline Web PWA are future scope.
+matrix checks. Canvas labels do not provide full PDF text accessibility/PDF-UA. Text selection/search,
+OCR/conversion/editors, real ads/updater, mobile and
+offline Web PWA remain future scope.
 No production domain or final distribution identity is configured. Preview remains noindex.
 
-## DEV-03 and resume
+## DEV-04 readiness / resumption
 
-Shared editor/selection/history/export contracts are ready for the next agreed DEV scope; do not infer
-its feature set. Preserve the current limitation gates until an engine safely supports more structures.
+Shared editor/selection/history/export contracts remain the verified DEV-02 foundation. Preserve the current limitation gates until an engine safely supports more structures.
 Read page management/mutation/validation/benchmark docs and `docs/PDFNEKO_FOLLOWUP.md` first.
 Broader toolbar density/design changes can follow without reimplementing working domain logic.
 
 Activate `. /workspace/.toolchains/activate.sh`; this snapshot uses system Chromium via its activation
 script. No app secrets/services are required. Native GUI setup is in `docs/NATIVE_TESTING.md`.
 Processes do not survive snapshots. Follow `docs/RESUME.md` and the latest DEV_PROGRESS entry.
-Verified source checkpoint: `3875a1be80815fd105209b3bf733732ad7797e3b`. No partial implementation or
-uncommitted source work remains. The final handoff commit follows this checkpoint; inspect Git HEAD
-and remote when resuming rather than treating historical log entries as current work. Updated reusable environment configuration remains an unpublished draft;
+DEV-02 final checkpoint: `4c1fe3a6c6fce1d907fa0a47f6d304e9f335b4f3`. DEV-03 is complete; do not
+reimplement it on the next resume. Read the final validation/coverage and the next DEV instruction before
+branching. Future priorities include safe AcroForm appearances/widget remap/name collisions, broader
+compatibility, physical print calibration and crash recovery; none is implicitly implemented here.
+Apply the agreed automatic PR/conditional merge policy starting with DEV-04 only.
+Updated reusable environment configuration remains an unpublished draft;
 publication/fresh-task restoration is not claimed and is not a code-validation blocker.
+
+Native multi-output publication is atomic per file, not per batch. A late collision reports partial-output
+and preserves already published validated files; staging is cleaned without unsafe deletion rollback.
+Composition limits: 100 sources, aggregate 64 MiB input / 128 MiB output, 20,000 page references,
+2,000 outputs. Office-like synthetic evidence is not universal Office/Acrobat/Preview certification.
+There is no PDF backend, user-document server/database or external OCR/Office fallback. Ads/updater/
+analytics cannot access document data or gate core work; no forced viewing or automatic watermark.

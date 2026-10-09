@@ -1,3 +1,4 @@
+import type { RegisterGuard, CompositionRuntime } from '../composition/runtime';
 import {
   useCallback,
   useEffect,
@@ -24,6 +25,7 @@ import type { Messages } from '@pdf/i18n';
 import { DocumentView } from './DocumentView';
 import { Modal, PageTools } from './PageTools';
 export interface ViewerRuntime {
+  composition?: CompositionRuntime;
   createEngine(): Promise<PdfViewerEngine>;
   createMutationEngine(): Promise<PdfMutationEngine>;
   saveTarget: PdfSaveTarget;
@@ -39,7 +41,9 @@ export function Viewer({
   runtime,
   platform,
   text,
+  registerGuard,
 }: {
+  registerGuard?: RegisterGuard;
   runtime: ViewerRuntime;
   platform: 'web' | 'desktop';
   text: Messages['viewer'];
@@ -101,6 +105,7 @@ export function Viewer({
     else current?.cancel();
   }
   useEffect(() => manager.start(), [manager]);
+  useEffect(() => registerGuard?.(request), [registerGuard, request]);
   useEffect(() => {
     const unload = (event: BeforeUnloadEvent) => {
       if (controller.editor.getSnapshot().dirty) {

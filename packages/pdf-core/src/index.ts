@@ -89,3 +89,7 @@ export interface OcrEngine {
 
 export * from './viewer';
 export * from './mutation';
+export * from './composition';
+export * from './compatibility';
+
+export * from './output-names';

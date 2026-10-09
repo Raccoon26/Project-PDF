@@ -450,3 +450,118 @@ h2 {
   font-size: 1.1rem;
   padding: 0.7rem 1.5rem;
 }
+
+.tool-navigation {
+  display: flex;
+  gap: 0.5rem;
+  margin-block: 1rem;
+  flex-wrap: wrap;
+}
+.tool-navigation [aria-pressed='true'] {
+  background: var(--accent, #315c55);
+  color: white;
+}
+.composition-workspace {
+  min-width: 0;
+}
+.composition-drop-zone {
+  border: 2px dashed currentColor;
+  padding: 2rem;
+  text-align: center;
+  margin-block: 1rem;
+}
+.composition-sources {
+  padding-inline-start: 1.5rem;
+}
+.composition-sources li {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  padding: 0.5rem;
+  border-bottom: 1px solid #aaa;
+}
+.composition-sources li span {
+  flex: 1;
+  overflow-wrap: anywhere;
+  min-width: 8rem;
+}
+.composition-content {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(200px, 320px);
+  gap: 1rem;
+}
+.composition-content fieldset {
+  min-width: 0;
+}
+.composition-content label,
+.composition-content small {
+  display: block;
+  margin-block: 0.5rem;
+}
+.composition-content input:not([type='checkbox']) {
+  max-width: 100%;
+}
+.composition-page-list {
+  height: 320px;
+  overflow: auto;
+  border: 1px solid #aaa;
+}
+.composition-page-row {
+  display: flex;
+  align-items: center;
+  gap: 0.4rem;
+  box-sizing: border-box;
+  border-bottom: 1px solid #aaa;
+}
+.composition-page-row button {
+  text-align: start;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  flex: 1;
+}
+.composition-page-row input {
+  margin-inline-start: 0.5rem;
+}
+[data-drop='before'] {
+  border-top: 3px solid currentColor !important;
+}
+.composition-preview {
+  margin: 0;
+  text-align: center;
+  min-height: 200px;
+}
+.composition-preview canvas {
+  max-width: 100%;
+  height: auto;
+  border: 1px solid #aaa;
+  background: white;
+}
+.composition-outputs {
+  overflow-wrap: anywhere;
+}
+.composition-outputs li {
+  margin-block: 0.4rem;
+}
+.composition-outputs small {
+  display: block;
+}
+.composition-workspace input {
+  min-width: 0;
+  max-width: 100%;
+  box-sizing: border-box;
+}
+@media (max-width: 700px) {
+  .composition-content {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .composition-preview {
+    order: 2;
+  }
+}
+@media (forced-colors: active) {
+  .tool-navigation [aria-pressed='true'] {
+    outline: 2px solid Highlight;
+  }
+}

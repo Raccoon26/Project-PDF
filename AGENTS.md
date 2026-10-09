@@ -12,12 +12,16 @@
 
 ## Product invariants
 
-- Never work around a problem with server PDF processing, cloud OCR, uploads or server GPU.
+- Enforce **LOCAL-ONLY PDF PROCESSING**: user file → user device → user result file.
+- Never add a PDF processing backend, user-document storage server or PDF-job database. OCR, Office
+  conversion and supported signing stay local; no paid external API/server fallback or server GPU.
 - Never transmit user documents or derived content/paths/names to an external service.
 - All core PDF tools remain free, no signup or usage limits. Do not shrink requirements or delete
   existing features without user direction. Preserve the complete historical feature inventory.
 - Prefer architecture improvements for performance issues, not feature removal.
 - Desktop local work must remain independent of ads, updates and network availability.
+- Never require ad viewing, restrict core tools due to ads, automatically watermark output, or introduce
+  rating/review/share/promotion/login-request modals. All exposed settings must actually work.
 - Ads/updater belong to `packages/network` and platform adapters, never PDF core. No sponsor ads.
 - Official Desktop distribution/update channel is GitHub Releases; updater required from v1.0.
 - No mobile implementation until separately requested. Do not introduce a production domain default.

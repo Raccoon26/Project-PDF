@@ -1,4 +1,6 @@
-import { useEffect, useState } from 'react';
+import { useCallback, useEffect, useRef, useState } from 'react';
+import { CompositionWorkspace } from './composition/Workspace';
+import type { LeaveGuard, RegisterGuard } from './composition/runtime';
 import { Viewer, type ViewerRuntime } from './viewer/Viewer';
 import {
   isLocale,
@@ -36,6 +38,20 @@ export function AppShell({
     document.title = messages[locale].seoTitle;
   }, [locale]);
   const text = messages[locale];
+  const [tool, setTool] = useState<'viewer' | 'merge' | 'split'>('viewer');
+  const leave = useRef<LeaveGuard | null>(null);
+  const registerGuard: RegisterGuard = useCallback((guard) => {
+    leave.current = guard;
+    return () => {
+      if (leave.current === guard) leave.current = null;
+    };
+  }, []);
+  const changeTool = (next: typeof tool) => {
+    if (next === tool) return;
+    const change = () => setTool(next);
+    if (leave.current) leave.current(change);
+    else change();
+  };
   function changeLocale(value: string) {
     if (!isLocale(value)) return;
     saveLocale(browserStorage(), value);
@@ -86,7 +102,41 @@ export function AppShell({
           <p className="offline-note">{text.offline}</p>
         )}
         {runtime ? (
-          <Viewer runtime={runtime} platform={platform} text={text.viewer} />
+          <>
+            {runtime.composition && (
+              <nav
+                className="tool-navigation"
+                aria-label={text.composition.tools}
+              >
+                {(['viewer', 'merge', 'split'] as const).map((value) => (
+                  <button
+                    key={value}
+                    aria-pressed={tool === value}
+                    onClick={() => changeTool(value)}
+                  >
+                    {text.composition[value]}
+                  </button>
+                ))}
+              </nav>
+            )}
+            {tool === 'viewer' || !runtime.composition ? (
+              <Viewer
+                runtime={runtime}
+                platform={platform}
+                text={text.viewer}
+                registerGuard={registerGuard}
+              />
+            ) : (
+              <CompositionWorkspace
+                key={tool}
+                runtime={runtime}
+                mode={tool}
+                platform={platform}
+                text={text}
+                registerGuard={registerGuard}
+              />
+            )}
+          </>
         ) : (
           <p>{text.foundationBody}</p>
         )}

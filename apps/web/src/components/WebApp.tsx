@@ -1,7 +1,16 @@
 import { AppShell, type ViewerRuntime } from '@pdf/ui';
-import { BrowserFileSource, browserSaveTarget } from '@pdf/platform-browser';
+import {
+  BrowserFileSource,
+  browserSaveTarget,
+  browserBatchSaveTarget,
+} from '@pdf/platform-browser';
 import type { Locale } from '@pdf/i18n';
 const runtime: ViewerRuntime = {
+  composition: {
+    batchSaveTarget: browserBatchSaveTarget,
+    createCompositionEngine: async () =>
+      new (await import('@pdf/mutation')).WorkerCompositionEngine(),
+  },
   saveTarget: browserSaveTarget,
   createMutationEngine: async () =>
     new (await import('@pdf/mutation')).WorkerMutationEngine(),

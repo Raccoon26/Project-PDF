@@ -1,7 +1,8 @@
 # Project PDF — Master Specification
 
 Source of truth for product requirements. Version 1, established in DEV-00 (2026-10-06).
-The working brand **PDF Platform** is a placeholder; no production domain or final application identity has been chosen.
+The working product brand is **PDFNeko**. Native bundle identity/signing remains provisional;
+production origins are configured through environment settings, never hardcoded.
 Implementation evidence lives in `PROJECT_STATUS.md`; a requirement here is not a shipped feature.
 Changes require explicit user agreement when they remove features or weaken guarantees.
 
@@ -11,7 +12,8 @@ One brand, two products: Web App and Desktop App. All core PDF features are free
 accounts or usage limits. User documents and their contents stay on the user's device.
 No PDF upload/storage/processing service, cloud OCR, server GPU, server conversion fallback
 or document-processing backend may be introduced. Processing happens in the browser or PC.
-Privacy, performance, multilingual access and near-zero server operating cost are priorities.
+The binding policy is **LOCAL-ONLY PDF PROCESSING**, not local-first with a remote fallback.
+Privacy, performance, multilingual access and near-zero own PDF-processing-server cost are priorities.
 Static hosting, ad delivery, signed software updates and optional future opt-in telemetry are
 separate network concerns; none may carry document contents, paths, names, thumbnails or extracted text.
 
@@ -59,7 +61,14 @@ PDF.js rendering, WASM/Workers, local browser storage, native Rust I/O and compu
 Contracts: `PdfEngine`, `PdfRenderer`, `PdfEditor`, `PdfConverter`, `OcrEngine`.
 Mobile reuse must remain possible without embedding desktop assumptions into core APIs.
 
-## R05–R06 — Local processing and offline operation
+## R05–R06 — LOCAL-ONLY PDF PROCESSING and offline operation
+
+The only PDF processing path is **user file → user's device → user result file**. No PDFNeko
+processing backend, user-document storage server or PDF-job database may be created. OCR and Office
+conversion must not use paid external APIs or any server; future signatures are processed locally
+within supported capabilities. Web uses browser/Workers/WASM and optional WebGPU; Desktop uses
+Tauri/Rust, local CPU/GPU and filesystem. Missing capabilities fail clearly or await a local engine,
+never upload a document. Local cache/recovery policy does not authorize a server-side document store.
 
 Document bytes, edits, OCR outputs and metadata flow only through local sources, workers/native
 engines and local output sinks. Network services receive no document handles or buffers.
@@ -76,6 +85,10 @@ DEV-00 ships only `NullAdProvider` and lifecycle contracts: initialize/load/refr
 Desktop's future fixed bottom ad region must reserve layout space and never cover document work.
 Third-party scripts must not execute with access to document UI or privileged native APIs.
 Provider approval, isolated rendering, privacy/consent review and failure tests precede integration.
+Core functions cannot require ad viewing or be restricted when ads are blocked/unavailable. No free-user
+watermark is imposed. Ads, updates and any future analytics cannot access PDF bytes, objects, metadata,
+filenames, content or thumbnails. Processing-server infrastructure cost target is zero; static hosting
+and separate optional network-service costs do not authorize a processing backend.
 
 ## R08 — Desktop distribution and updates
 
@@ -186,3 +199,32 @@ duplicate/extract, bounded undo/redo, dirty protection, local export/Save As and
 Detected unsupported PDF structures remain viewable and are never silently damaged by export.
 Full Merge/Split and all remaining tools/mobile/ads/updater execution remain future requirements.
 Current completion evidence belongs to PROJECT_STATUS.md and docs/DEV_02_VALIDATION.md.
+
+## DEV-03 scope and durable product decisions
+
+`docs/dev/DEV-03_REQUEST.md` defines local Merge/Split and Phase 1 compatibility expansion.
+Implementation evidence is separate from these requirements. Existing feature inventory remains intact.
+
+- Prioritize everyday usefulness and zero-learning UX, aiming to exceed Acrobat for common local tasks;
+  this is a product objective, not a current claim of feature parity or measured superiority.
+- Never add rating/review/share solicitation, other-app promotion, login nudges or promotional modals.
+- Never automatically watermark user output. A future watermark tool applies only at explicit user request.
+- Future Windows distribution requires both Setup.exe and Portable options. Auto-start defaults OFF;
+  PDF file association requires explicit opt-in. These are release/future scope, not DEV-03 installer work.
+- Future Actual Print Size requires physical display/DPI calibration and clear units; do not fake it by
+  renaming the current zoom percentage. Keep normal fit/zoom behavior intact until that DEV.
+- Crash recovery must protect originals, require renewed local access where necessary, avoid unwanted
+  persistent document storage, and cover abandoned staging files. DEV-03 does not claim crash recovery.
+- Forms need correct normal/state Appearance Streams, widget/page ownership, inherited attributes and
+  field-name collision policies before mutation is enabled. Signatures/certification must never be
+  silently invalidated. Broader compatibility grows through tested preservation, not flattening.
+- Output reparse and cross-viewer interoperability remain mandatory for every new mutation workflow.
+- Automatic PR/conditional merge starts with the agreed DEV-04 process; do not retroactively alter
+  DEV-03 Git history, main, or delivery policy.
+
+## DEV-03 confirmed settings and local-only clarification — 2026-10-09 JST
+
+All exposed settings must actually change the stated behavior, survive relevant lifecycle transitions
+as documented, and be tested. Never show decorative or silently ineffective settings. Current language,
+Split mode/ranges/count/output-name and Viewer zoom controls have behavior tests; future settings need
+new functional coverage. Historical references to local-first mean the stricter LOCAL-ONLY policy above.

@@ -28,6 +28,7 @@
     "fixtures:generate": "node scripts/generate-fixtures.mjs",
     "bench:viewer": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts viewer.benchmark.ts",
     "bench:pages": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts page-management.benchmark.ts",
+    "bench:composition": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts composition.benchmark.ts",
     "bench:all": "pnpm fixtures:generate && playwright test --config playwright.benchmark.config.ts"
   },
   "devDependencies": {

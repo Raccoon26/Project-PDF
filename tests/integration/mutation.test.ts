@@ -67,21 +67,17 @@ describe('real PDF structure-preserving local adapter', () => {
     ).toBe(1);
     expect(pdf.getPageCount()).toBe(3);
   });
-  it.each([
-    'Outlines',
-    'AcroForm',
-    'StructTreeRoot',
-    'OCProperties',
-    'Names',
-    'OpenAction',
-  ])('safely rejects unsupported catalog %s', async (key) => {
-    const pdf = await sample();
-    pdf.catalog.set(PDFName.of(key), pdf.context.obj({}));
-    await expect(loadEditable(await pdf.save())).rejects.toMatchObject({
-      code: 'unsupported-feature',
-    });
-  });
-  it('rejects annotations and links instead of silently losing or retargeting them', async () => {
+  it.each(['AcroForm', 'StructTreeRoot', 'OCProperties', 'OpenAction'])(
+    'safely rejects unsupported catalog %s',
+    async (key) => {
+      const pdf = await sample();
+      pdf.catalog.set(PDFName.of(key), pdf.context.obj({}));
+      await expect(loadEditable(await pdf.save())).rejects.toMatchObject({
+        code: 'unsupported-feature',
+      });
+    },
+  );
+  it('preserves ordinary URI annotations in the page-management serializer', async () => {
     const pdf = await sample();
     pdf.getPage(0).node.set(
       PDFName.of('Annots'),
@@ -94,9 +90,9 @@ describe('real PDF structure-preserving local adapter', () => {
         },
       ]),
     );
-    await expect(loadEditable(await pdf.save())).rejects.toMatchObject({
-      code: 'unsupported-feature',
-    });
+    const bytes = await exportPages(await pdf.save(), [logical(0)], () => {});
+    const reopened = await PDFDocument.load(bytes);
+    expect(reopened.getPage(0).node.has(PDFName.of('Annots'))).toBe(true);
   });
   it('rejects encryption and malformed input with safe typed diagnostics', async () => {
     const encrypted = await readFile('tests/fixtures/source/password.pdf');

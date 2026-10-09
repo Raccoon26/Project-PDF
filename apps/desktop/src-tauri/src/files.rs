@@ -43,7 +43,7 @@ impl Files {
             return Err("resource-limit");
         }
         let mut grants = self.grants.lock().map_err(|_| "internal")?;
-        if grants.len() >= 4 {
+        if grants.len() >= 104 {
             return Err("resource-limit");
         }
         let id = self
@@ -146,21 +146,61 @@ pub fn close_pdf(
     authorize(&window)?;
     state.close(&id)
 }
+#[tauri::command]
+pub async fn choose_pdfs(
+    window: WebviewWindow,
+    state: State<'_, Files>,
+    title: String,
+) -> Result<Vec<Descriptor>, &'static str> {
+    authorize(&window)?;
+    let dialog = window
+        .dialog()
+        .file()
+        .set_title(title)
+        .add_filter("PDF", &["pdf"]);
+    let selected = tauri::async_runtime::spawn_blocking(move || dialog.blocking_pick_files())
+        .await
+        .map_err(|_| "file-read")?;
+    let paths = selected
+        .unwrap_or_default()
+        .into_iter()
+        .map(|file| file.into_path().map_err(|_| "file-read"))
+        .collect::<Result<Vec<_>, _>>()?;
+    open_many(&state, &paths)
+}
+fn open_many(state: &Files, paths: &[PathBuf]) -> Result<Vec<Descriptor>, &'static str> {
+    if paths.len() > 100 {
+        return Err("resource-limit");
+    }
+    let mut opened = Vec::new();
+    for path in paths {
+        match state.open(path.clone()) {
+            Ok(descriptor) => opened.push(descriptor),
+            Err(error) => {
+                for descriptor in &opened {
+                    let _ = state.close(&descriptor.id);
+                }
+                return Err(error);
+            }
+        }
+    }
+    Ok(opened)
+}
 pub fn dropped(window: &tauri::Window, paths: &[PathBuf]) {
     if window.label() != "main" {
         return;
     }
-    if let Some(path) = paths.first() {
-        let state = window.state::<Files>();
-        match state.open(path.clone()) {
-            Ok(descriptor) => {
-                if window.emit("pdf-drop", &descriptor).is_err() {
+    let state = window.state::<Files>();
+    match open_many(&state, paths) {
+        Ok(descriptors) => {
+            if window.emit("pdf-drop", &descriptors).is_err() {
+                for descriptor in descriptors {
                     let _ = state.close(&descriptor.id);
                 }
             }
-            Err(_) => {
-                let _ = window.emit("pdf-drop-error", ());
-            }
+        }
+        Err(_) => {
+            let _ = window.emit("pdf-drop-error", ());
         }
     }
 }
