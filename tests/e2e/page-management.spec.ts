@@ -127,6 +127,9 @@ test('real drag reorder, keyboard undo, all-page delete protection and Worker cl
   });
   await page.goto('/en/');
   await open(page);
+  // Show both endpoints before pointer-down; scrolling the outer document in
+  // the middle of a native drag changes its screen coordinates.
+  await button(page, 'Page 3').scrollIntoViewIfNeeded();
   await button(page, 'Page 1').dragTo(button(page, 'Page 3'), {
     targetPosition: { x: 60, y: 15 },
   });

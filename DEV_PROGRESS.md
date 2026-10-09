@@ -264,3 +264,115 @@ The logs below are historical milestones; the latest DEV-02 entry supersedes ear
   format/lint/boundaries/types, Rust fmt/clippy/test/check and Web/Desktop production builds.
   Log: /workspace/.cache/dev03-runtime-check-all.log. No failing checks or owned servers remain.
   This is an intermediate checkpoint, not DEV-03 completion.
+
+### DEV-03 recovered interruption — 2026-10-09 JST
+
+- Branch dev/dev-03-merge-split; HEAD and actual remote both
+  279cd538a47e352a138c72a77cc553cca4247ff1. Previous source foundation b5a91a9.
+  Verified DEV-02 final 4c1fe3a is an ancestor; main remains external merge 32aac6f.
+- Twenty tracked files modified plus new batch/output/UI/test/ACL files; nothing staged.
+  All interrupted edits preserved. Remote tracking fetch mapping needs repair (no history rewrite).
+- Implemented since HEAD: real Merge/Split shared UI, one-canvas preview/virtual page list,
+  multiple native picker/drop, browser ZIP Worker, native staged folder outputs/no-clobber/partial-output
+  error, JA/EN/KO and tool-switch dirty guards. These are not yet a completed DEV-03 checkpoint.
+- Last checks: pnpm check 175 TS PASS (dev03-ui-check.log), Rust fmt/clippy/test/check 14 PASS
+  (dev03-intake-rust.log), new composition browser suite 4 PASS (dev03-composition-browser.log),
+  bundled Tauri native build PASS (dev03-native-build.log). Later UI fixes were built and the four
+  browser tests rerun; final full gate remains required. No tests were disabled.
+- E: actual offline native composition suite failed at tests/native/composition.py:71, waiting
+  for Split success after folder selection. Earlier native multi-picker/Merge Save As/reopen
+  assertions passed in that same incomplete run. Determine whether the folder chooser was
+  actually accepted before modifying product logic. Log: dev03-offline-composition.log.
+- A: backend preservation/content validation and checkpoint runtime tests; new Web Merge/Split
+  focused scenarios and ZIP independent CRC/name/content tests passed.
+- B: integrated UI/platform paths need final full regression, native offline acceptance, expanded
+  cancellation/cleanup/DnD/locale/a11y cases and exact independent content mapping evidence.
+- C: native offline test diagnosis, compatibility corpus coverage, full UX/security review and docs.
+- D: DEV-03 performance/stress runner/results (2/10/50 files, 100/500/1000 pages), complete
+  PDF_MERGE_SPLIT and MERGE_SPLIT_BENCHMARK docs, final requirements audit and delivery.
+- Active file groups: apps/desktop native-source/native-batch/main, src-tauri batch/files/lib/build/ACL;
+  packages/platform-browser batch-save/zip/save, pdf-core output-names; shared UI composition/*,
+  AppShell/Viewer/styles, composition-controller dirty tracking, JA/EN/KO, fixture generator,
+  tests/e2e/composition, integration/zip, native/composition and security boundaries.
+- Next exact step: diagnose native folder selection in tests/native/composition.py, using
+  /workspace/.cache/dev03-offline-run.sh (composition only) and screenshot/window evidence.
+  Then checkpoint only when relevant gates are green; continue remaining scope without reimplementation.
+- No known external blocker. Offline harness ended and cleaned owned Xvfb/driver processes.
+  Status remains IN PROGRESS; no claim of offline Split success or DEV-03 DONE.
+
+### DEV-03 recovered benchmark evidence — 2026-10-09 JST
+
+- New real composition benchmark PASS: 2/10/50 files with 100/500/1000 pages, plus every-10/custom/
+  per-page Split at 100/500/1000 pages, ZIP CRC/output reopen, bounded DOM, zero Workers after clear.
+  Raw evidence preserved at docs/benchmarks/dev-03-composition.json and reviewed in MERGE_SPLIT_BENCHMARK.
+  Do not recreate this benchmark. This changes performance/stress from D to A for these measured cases.
+- Native folder automation still under diagnosis; screenshot proves GTK chooser remained open.
+  Removing a trailing slash alone did not resolve it. Current test exits Recent mode before location
+  entry and uses the Open mnemonic. Product save code is unchanged by this diagnosis.
+- Remote tracking fetch mapping repaired additively; HEAD == upstream == actual remote 279cd53.
+- Added accurate workflow/save/collision/limits documentation and durable historical product obligations.
+
+### Native blocker resolved — 2026-10-09 JST
+
+- Actual Linux offline composition GUI PASS (14 checks): multiple picker, source reorder, Merge
+  Save As, exact output/qpdf and Viewer reopen; Split folder selection, five outputs, cleanup,
+  collision refusal, originals unchanged and ungranted write rejection. Route table has no external route.
+- Cause was GTK chooser automation staying in Recent mode. Alt+Home before location entry and
+  Alt+O to confirm resolved it; no PDF/native-save product code workaround or weakened assertion.
+- Evidence: docs/validation/dev-03-native-composition.json and dev03-offline-composition.log.
+  E entry is resolved. Final full gate and all native regression suites run next.
+
+### DEV-03 final acceptance gate — 2026-10-09 JST
+
+- Preserved HEAD/remote 279cd538a47e352a138c72a77cc553cca4247ff1 on dev/dev-03-merge-split;
+  verified 4c1fe3a ancestor and unchanged remote main 32aac6f. All workflow edits retained.
+- Fixed final-suite native HTML drag test positioning: reveal both endpoints before pointer-down,
+  avoiding outer-page auto-scroll changing screen coordinates. Exact output order/Undo assertions
+  remain. Focused test PASS, then complete browser suite PASS; no Viewer rewrite or weakened check.
+- Self review: retain the native drag source within the virtual page-list bound while scrolling;
+  clamp the virtual range after source removal; clear/prune stale selections; one primary action;
+  distinct local native save vs browser download feedback and localized folder chooser title.
+- Added Office-like generated fixture and real UI Merge/Split independent PDF.js content/link/outline/
+  label validation plus qpdf checks. The fixture is synthetic, not a Microsoft Office export.
+  Added multi-file drop/native HTML page drag/add-remove/scrolled-list, cancel-without-download and
+  PDF/ZIP Worker cleanup, Japanese/Korean mixed unsupported/password intake and keyboard-save tests.
+- Expanded tests initially found a qpdf PATH setup omission (verified existing binary exposed) and
+  an incorrect simple-form expectation (pdf-lib fixture has hierarchical Kids, correctly classified
+  complex). Corrected the environment/fixture expectation without weakening capability detection.
+- Full final gate: frozen install PASS; format/lint/boundaries/strict types PASS; 175 TS / 14 Rust /
+  26 browser PASS; Web/Desktop builds PASS; bundled Tauri native build PASS; pnpm audit:deps clean.
+  Logs: dev03-final-install.log, dev03-final-check-all.log, dev03-final-native-build.log,
+  dev03-final-audit.log under /workspace/.cache. No failing test remains at this point.
+- Prior actual offline run passed Viewer10/Page16/Composition14. The final bundled build is now
+  rerunning all three suites with the new native folder-cancel case (dev03-final-offline.log).
+- Benchmark already PASS with retained raw evidence; serializer/export algorithm unchanged by the
+  later UX/tests/docs. Do not recreate the measured workload. Current page-list cap is 12+1 pinned drag.
+- Historical coverage, architecture, workflow, compatibility, release, README and testing docs updated.
+  No processing/network fallback, source overwrite, automatic watermark or promotional modal added.
+- Next exact step: finish current offline validation, retain JSON reports, review/stage workflow slice,
+  create a tested source checkpoint and normal push; then final status/documentation checkpoint.
+  DEV-03 remains IN PROGRESS until final Git delivery. No known product/external blocker.
+- Current changes are unstaged tracked/untracked code/docs/tests/ACL files (git status authoritative).
+  No binaries/build outputs/customer fixtures are intended for commit. Main and DEV-02 unchanged.
+
+- Final native offline run completed PASS: Viewer10 + Page16 + Composition15 (including native
+  folder cancellation). Fresh bundled executable; no external routes. Retained reports refreshed in
+  docs/validation/dev-03-native-{viewer,pages,composition}.json. All owned GUI/driver processes exited.
+  Full gates are green; source checkpoint and final delivery are next. No unresolved DEV-03 product blocker.
+
+### Latest resume / LOCAL-ONLY clarification — 2026-10-09 JST
+
+- Rechecked actual branch/HEAD/upstream/remote: dev/dev-03-merge-split, all 279cd538a47e352a138c72a77cc553cca4247ff1.
+  main 32aac6f, DEV-02 4c1fe3a ancestor unchanged. All code/docs were unstaged; nothing discarded.
+- A: complete workflows/compatibility, 175 TS/14 Rust/26 browser, both frontend/native builds,
+  actual offline Viewer10/Page16/Composition15, independent output validation and benchmarks PASS.
+- B: final source/documentation commits, normal push, remote SHA and clean-tree delivery. C/D/E: no
+  remaining required implementation or known failure; only these delivery steps remain.
+- New user clarification applied to master/architecture/AGENTS/workflow/coverage/release docs:
+  LOCAL-ONLY processing; no PDF backend/storage server/job DB/external OCR or Office API; no forced
+  ads, ad feature gates/free-user watermark; functional settings required. Reviewed existing code/data
+  boundaries; no implementation change or reimplementation needed. Original request kept intact.
+- Last full gate remains current: dev03-final-check-all.log (175/14/26), native-build/offline logs;
+  only documentation changed afterward. Precommit format check passed. No running test/server needed.
+- Next: format/boundary/docs check, staged secret/artifact/large-file review, tested source checkpoint,
+  normal push/SHA, final status checkpoint and clean equality verification. DEV-03 not yet DONE.

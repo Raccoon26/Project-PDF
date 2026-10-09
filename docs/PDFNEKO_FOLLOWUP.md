@@ -30,3 +30,17 @@ ad SDK. Open is the dominant empty-state button; local privacy remains visible.
 The earlier note about the missing detailed agreement was accurate for DEV-01 and is superseded
 for these supplied principles. Final production identity/signing/marketing artwork and a broader
 responsive layout redesign remain separate work. Do not rebuild completed core logic for design changes.
+
+## DEV-03 incremental application / future obligations
+
+Merge/Split use labeled tools, primary open/save actions, optional page arrangement, bounded preview,
+output names/counts and cancel/error feedback. The working viewer is retained. No promotional/rating/
+review/share/login modal or automatic watermark is allowed. Assess toolbar density and physical-size
+zoom in later DEVs without rebuilding domain logic. Actual Print Size, crash recovery, Windows Setup.exe
+plus Portable, auto-start OFF and explicit file-association opt-in are preserved in the master spec.
+The everyday UX/utility target is better than Acrobat for ordinary tasks, not an assertion of current parity.
+
+Local-only is now explicit: every PDF operation stays on the user's device, never a processing server.
+Core work cannot require ad viewing or gain a watermark due to free use/ad failure. Settings must
+actually work and have functional tests; do not add decorative settings. These obligations apply to
+future designs without rebuilding the working DEV-03 composition core.

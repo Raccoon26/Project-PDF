@@ -16,6 +16,7 @@ export type MutationErrorCode =
   | 'memory-pressure'
   | 'export-failed'
   | 'write-failed'
+  | 'partial-output'
   | 'cancelled'
   | 'permission-denied'
   | 'storage-full'

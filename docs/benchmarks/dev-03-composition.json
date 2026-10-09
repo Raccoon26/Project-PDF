@@ -1,0 +1,167 @@
+{
+  "date": "2026-10-09T00:48:39.964Z",
+  "browser": "151.0.7922.173",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "mode": "merge",
+      "files": 2,
+      "pages": 100,
+      "intakeReadyMs": 244.725502,
+      "previewReadyMs": 455.6578750000001,
+      "interactionMs": 4.199999995529652,
+      "exportMs": 201.63419699999986,
+      "outputBytes": 36461,
+      "activeMainHeapBytes": 4462116,
+      "closedMainHeapBytes": 4373608,
+      "workersAfterClear": 0
+    },
+    {
+      "mode": "merge",
+      "files": 10,
+      "pages": 500,
+      "intakeReadyMs": 858.102347,
+      "previewReadyMs": 861.0879690000002,
+      "interactionMs": 5.5,
+      "exportMs": 513.3684360000007,
+      "outputBytes": 180483,
+      "activeMainHeapBytes": 4534020,
+      "closedMainHeapBytes": 4419000,
+      "workersAfterClear": 0
+    },
+    {
+      "mode": "merge",
+      "files": 50,
+      "pages": 1000,
+      "intakeReadyMs": 2374.0554439999996,
+      "previewReadyMs": 2377.5150510000003,
+      "interactionMs": 16.399999998509884,
+      "exportMs": 909.7500550000004,
+      "outputBytes": 358123,
+      "activeMainHeapBytes": 4827756,
+      "closedMainHeapBytes": 4547072,
+      "workersAfterClear": 0
+    },
+    {
+      "mode": "split",
+      "method": "every",
+      "pages": 100,
+      "outputs": 10,
+      "intakeReadyMs": 121.13536300000123,
+      "previewReadyMs": 318.2997540000015,
+      "exportMs": 177.83299699999952,
+      "outputBytes": 43317,
+      "activeMainHeapBytes": 4483228
+    },
+    {
+      "mode": "split",
+      "method": "ranges",
+      "pages": 100,
+      "outputs": 2,
+      "intakeReadyMs": 121.13536300000123,
+      "previewReadyMs": 318.2997540000015,
+      "exportMs": 164.592392999999,
+      "outputBytes": 37440,
+      "activeMainHeapBytes": 4507744
+    },
+    {
+      "mode": "split",
+      "method": "page",
+      "pages": 100,
+      "outputs": 100,
+      "intakeReadyMs": 121.13536300000123,
+      "previewReadyMs": 318.2997540000015,
+      "exportMs": 454.6071039999988,
+      "outputBytes": 112006,
+      "activeMainHeapBytes": 4787280
+    },
+    {
+      "mode": "split-cleanup",
+      "pages": 100,
+      "workers": 0,
+      "closedMainHeapBytes": 4652656
+    },
+    {
+      "mode": "split",
+      "method": "every",
+      "pages": 500,
+      "outputs": 50,
+      "intakeReadyMs": 125.7353949999997,
+      "previewReadyMs": 349.15273799999704,
+      "exportMs": 440.8946790000009,
+      "outputBytes": 217091,
+      "activeMainHeapBytes": 4616020
+    },
+    {
+      "mode": "split",
+      "method": "ranges",
+      "pages": 500,
+      "outputs": 2,
+      "intakeReadyMs": 125.7353949999997,
+      "previewReadyMs": 349.15273799999704,
+      "exportMs": 479.54881100000057,
+      "outputBytes": 181949,
+      "activeMainHeapBytes": 4601440
+    },
+    {
+      "mode": "split",
+      "method": "page",
+      "pages": 500,
+      "outputs": 500,
+      "intakeReadyMs": 125.7353949999997,
+      "previewReadyMs": 349.15273799999704,
+      "exportMs": 1399.592316000002,
+      "outputBytes": 560477,
+      "activeMainHeapBytes": 5081132
+    },
+    {
+      "mode": "split-cleanup",
+      "pages": 500,
+      "workers": 0,
+      "closedMainHeapBytes": 4876664
+    },
+    {
+      "mode": "split",
+      "method": "every",
+      "pages": 1000,
+      "outputs": 100,
+      "intakeReadyMs": 225.48861699999907,
+      "previewReadyMs": 417.59974599999987,
+      "exportMs": 699.3396070000017,
+      "outputBytes": 434238,
+      "activeMainHeapBytes": 4697640
+    },
+    {
+      "mode": "split",
+      "method": "ranges",
+      "pages": 1000,
+      "outputs": 2,
+      "intakeReadyMs": 225.48861699999907,
+      "previewReadyMs": 417.59974599999987,
+      "exportMs": 883.3775989999995,
+      "outputBytes": 361946,
+      "activeMainHeapBytes": 4672892
+    },
+    {
+      "mode": "split",
+      "method": "page",
+      "pages": 1000,
+      "outputs": 1000,
+      "intakeReadyMs": 225.48861699999907,
+      "previewReadyMs": 417.59974599999987,
+      "exportMs": 2785.0906509999986,
+      "outputBytes": 1122802,
+      "activeMainHeapBytes": 5186948
+    },
+    {
+      "mode": "split-cleanup",
+      "pages": 1000,
+      "workers": 0,
+      "closedMainHeapBytes": 4975476
+    }
+  ],
+  "peakBrowserProcessRssSumBytes": 736317440,
+  "limits": "Synthetic lightweight PDFs; one local Chromium run. Process RSS sum double-counts shared mappings and includes browser/GPU/Workers. Main JS heap excludes Worker/native memory. Download timing measures validated handoff, not disk persistence. This does not establish scanned/GB or Windows/macOS capacity."
+}

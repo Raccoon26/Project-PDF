@@ -1,6 +1,8 @@
-# Project PDF
+# PDFNeko
 
-A multilingual, free, local-processing PDF platform for Web and Desktop.
+A multilingual, free PDF platform for Web and Desktop. **LOCAL-ONLY PDF PROCESSING**:
+user file → user device → user result file. No PDF processing backend, document upload/storage server
+or PDF-job database. Ads/updates never receive document data or gate core features.
 
 **Your files never leave your device.**
 
@@ -8,9 +10,10 @@ A multilingual, free, local-processing PDF platform for Web and Desktop.
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
-DEV-01 adds a **read-only local PDF viewer**: virtualized pages/thumbnails, navigation, zoom,
-password-protected files and local error handling. No accounts, servers, API keys, ads or uploads.
-Editing, Merge/Split, OCR and other tools remain future work. See [viewer design](docs/PDF_VIEWER.md).
+Local PDF viewing and non-destructive page management are implemented. DEV-03 adds shared Merge/Split
+workflows, local ZIP/native folder saving and compatibility expansion; acceptance status is recorded in
+[PROJECT_STATUS.md](PROJECT_STATUS.md). No accounts, servers, API keys, ads or uploads. OCR, conversion
+and content editing remain future work. See [Merge/Split](docs/PDF_MERGE_SPLIT.md).
 
 ## Requirements
 
@@ -28,8 +31,8 @@ Editing, Merge/Split, OCR and other tools remain future work. See [viewer design
 ```sh
 git clone https://github.com/Raccoon26/Project-PDF.git
 cd Project-PDF
-# Until the viewer branch is merged:
-git switch dev/dev-01-pdf-viewer
+# For the current DEV-03 development work:
+git switch dev/dev-03-merge-split
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -72,7 +75,9 @@ documents and passwords are never persisted. A graphical session is needed for n
 | `pnpm audit:deps`                   | JavaScript dependency advisory check                           |
 
 Before browser tests, run `pnpm build` and `pnpm exec playwright install chromium`.
-Linux CI uses `pnpm exec playwright install --with-deps chromium`.
+Tests also require Python 3 and qpdf for independent ZIP/PDF validation (Debian/Ubuntu:
+`sudo apt-get install python3 qpdf`). Linux CI installs these and uses
+`pnpm exec playwright install --with-deps chromium`.
 For a native executable without a release installer:
 
 ```sh
@@ -103,8 +108,8 @@ tests/            integration, security, e2e, fixture policy, benchmarks
 docs/             design, resume, testing, validation and release guidance
 ```
 
-PDF.js, worker/WASM engines, native I/O, OCR, cache/service worker, real ads and updater integration
-are future work. Interfaces are not claims that those features already function.
+PDF.js viewing, Worker-based page composition and scoped native I/O are implemented. Native Rust PDF
+engines, OCR, cache/service worker, real ads and updater execution remain future work.
 
 ## Static hosting and SEO
 
@@ -138,10 +143,21 @@ encryption remain view-only with an explanation; original files are never overwr
 
 - `pnpm check:all`: current TS/Rust/browser correctness and build gates.
 - `pnpm bench:pages`: real 100/500/1000-page operation/export/resource measurements.
-- `pnpm bench:viewer`: preserved real viewer baseline; `pnpm bench:all` runs both.
+- `pnpm bench:viewer`: preserved real viewer baseline; `pnpm bench:all` also includes composition.
 - `python3 tests/native/viewer.py` and `python3 tests/native/page_management.py`: opt-in real Linux
   GUI suites, each with a fresh driver process. See [native validation setup](docs/NATIVE_TESTING.md)
   for Xvfb, offline isolation and the direct WebKit transport used on this runner. These do not
   establish Windows/macOS release readiness.
 
 No new service, credential, account, processing API or production domain is required.
+
+### DEV-03 Merge and Split
+
+- Merge: open/drop files, review/reorder sources, optionally arrange individual pages, save.
+- Split: choose ranges, every N, per-page or selected pages; review outputs, save one PDF or one ZIP.
+- Desktop multi-output uses one native folder chooser and no-overwrite staging.
+- `pnpm bench:composition`: 2/10/50 sources and 100/500/1000-page Split/stress.
+- `python3 tests/native/composition.py`: actual Linux offline multi-picker/Save As/folder/collision checks.
+
+See [composition architecture](docs/PDF_COMPOSITION_ARCHITECTURE.md),
+[compatibility policy](docs/PDF_COMPATIBILITY.md) and [validation](docs/DEV_03_VALIDATION.md).

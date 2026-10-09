@@ -1,9 +1,9 @@
-# PDF compatibility — DEV-03 work in progress
+# PDF compatibility — DEV-03 Phase 1
 
 The shared inspector/serializer is connected to existing single-document page management.
 Browser regression verifies supported annotations/links export and password editing refusal.
-The Merge/Split production UI and native composition acceptance remain unfinished; this table is
-a preservation policy, not a claim that those workflows are complete.
+Merge/Split uses the same adapter. Current workflow acceptance and release limits are recorded in
+DEV_03_VALIDATION.md; this matrix does not promise compatibility with every Office-produced PDF.
 
 | Structure                                         | Phase 1 policy / implementation                                                                                                                                                           |
 | ------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
@@ -35,5 +35,7 @@ termination and aggregate input limits; these checks are not a proof against eve
 Malformed structures fail before saving. No diagnostic contains document text, field values, URLs,
 paths or passwords. Reason codes are mapped to JA/EN/KO friendly explanations without exposing PDF field values.
 
-Backend tests: tests/integration/{compatibility,composition}.test.ts. Complete browser/native/UI
-coverage, unsafe-structure adversarial review and final supported matrix remain DEV-03 work.
+Backend tests: tests/integration/{compatibility,composition}.test.ts. Browser workflows include a generated Office-like fixture containing text, URI/internal named links,
+metadata, ViewerPreferences, Lang, outlines and Roman page labels. It is synthetic, not an actual
+Microsoft Office export. Independent PDF.js checks exact content/destinations/labels and qpdf checks
+output structure; Linux native offline workflows also reopen outputs. See DEV_03_VALIDATION.md.

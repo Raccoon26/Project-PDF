@@ -12,6 +12,10 @@
     "allow-choose-output",
     "allow-write-output",
     "allow-finish-output",
-    "core:window:allow-destroy"
+    "core:window:allow-destroy",
+    "allow-choose-batch",
+    "allow-write-batch",
+    "allow-finish-batch",
+    "allow-choose-pdfs"
   ]
 }

@@ -1,6 +1,6 @@
 # Architecture
 
-Status: DEV-00 foundation, DEV-01 viewer and DEV-02 local page-management integration. Later obligations are distinguished
+Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management and DEV-03 composition. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 
 ## Repository and dependency direction
@@ -31,7 +31,7 @@ Native DEV-01 IPC has choose/read/close commands with Rust argument validation a
 Native GUI tests exercise the actual descriptor and binary range protocol; no generated schema is claimed.
 See `docs/PDF_VIEWER.md` for ownership, specific bounds and engine limitations.
 
-## Document boundary (non-negotiable)
+## LOCAL-ONLY PDF PROCESSING boundary (non-negotiable)
 
 ```mermaid
 flowchart LR
@@ -43,6 +43,13 @@ flowchart LR
   Shell --> Optional[Optional service supervisor]
   Optional --> Network[Ads / GitHub update metadata and assets]
 ```
+
+The invariant is **user file → processing on the user's device → user result file**. Local-only is
+absolute, not a preference or fallback ordering. No PDF processing backend, user-document storage
+server or PDF-job database exists or may be introduced. OCR, Office conversion and future signing
+stay within local browser/WASM/Worker/optional WebGPU or Tauri/Rust/CPU/GPU/filesystem adapters.
+Unsupported local operations must fail clearly; they never fall back to an external paid API/server.
+Own PDF processing-server cost target is zero. Static hosting/GitHub Releases/ad traffic is separate.
 
 There is deliberately no edge from documents/core to network. No upload, cloud OCR, server GPU,
 remote storage or conversion fallback. Network APIs accept placement/version metadata only,
@@ -62,7 +69,9 @@ ad or updater SDK, and the UI uses only packaged assets/fonts. `NullAdProvider` 
 `runOptionalService` bounds asynchronous failures/timeouts and aborts its signal; callers must
 start it after local UI readiness, never inside a PDF job or on the UI thread with synchronous
 CPU work. An SDK that ignores abort may continue internally: its future adapter must clean up
-or be terminated in a separate view/worker. No shared job queue or semaphore with PDF work.
+or be terminated in a separate view/worker. No shared job queue or semaphore with PDF work. Ad viewing is never required to unlock or continue
+PDF work; blocked ads cannot restrict features. Optional analytics must never access document objects
+or any derived filename/content/metadata/thumbnail. No analytics implementation is shipped.
 
 Future offline features include open/edit/save/merge/split/compress/convert/OCR/batch. Package
 required WASM, codecs, fonts and models or provide an explicit verified local model installation
@@ -199,3 +208,32 @@ Unsafe-to-remap document structures are detected and explained as view-only; ori
 never silently flattened. Native offline save/reopen and browser preservation/cleanup tests are
 recorded in `docs/DEV_02_VALIDATION.md`. All launch/indexability/signing/ad/updater obligations above
 remain; production `SITE_URL` can later be set to pdfneko.com without a code-level default.
+
+## DEV-03 multi-document composition
+
+`CompositionPlan` holds stable source/page identities and pure reorder/remove/range operations.
+`CompositionController` owns read grants, sequential capability inspection, dirty settings and the
+begin/write/commit/abort output transaction. `PdfCompositionEngine` is implemented in an isolated
+pdf-lib Worker; UI knows only contracts. The same serializer now serves DEV-02 page export.
+Supported links, page-local annotations, destination trees, basic outlines and page labels are
+remapped by source identity; unsupported structures produce specific localized reasons.
+
+Multiple intake is capped at 100 sources and 64 MiB total compressed input. Export uses bounded
+256 KiB reads, SHA-256 source consistency, sequential serialization, independent reparsing/content
+hash validation and one-output acknowledgment. Limits: 20,000 logical page references, 2,000 outputs,
+128 MiB aggregate output and a 120s Worker deadline. These are operational guards, not a hard cap on
+parser/decompressed heap. One preview renderer and at most 12 visible page rows (13 while pinning a
+native drag source) retain bounded DOM/canvas use. Split output rows are paginated by 20.
+
+Browser multi-output packaging uses a separate local ZIP Worker (UTF-8/store/CRC32), with transferred
+buffers, backpressure and cancellation. Native grants add only multiple-PDF selection and scoped
+choose/write/finish-batch commands. Rust privately stages/syncs outputs, then publishes without
+clobbering. Publication is atomic per file; later failures report partial-output and preserve already
+published validated files. Aborting cleans only owned staging entries, never recursive arbitrary paths.
+Paths remain native; no generic filesystem or shell permission is introduced. Originals stay read-only.
+
+Tool switches/replacement/clear/native close protect dirty composition plans with Cancel/Discard/Save;
+browser unload never attempts async saving. Existing Viewer/history semantics remain independent.
+Ads/updater/network have no new access. No external processing, automatic document persistence or
+mobile implementation is added. See docs/PDF_COMPOSITION_ARCHITECTURE.md for ownership details and
+PDF_COMPATIBILITY.md for the tested Phase 1 limits.

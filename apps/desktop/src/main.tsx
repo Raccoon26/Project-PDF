@@ -1,10 +1,23 @@
+import { nativeBatchSaveTarget } from './native-batch';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppShell, type ViewerRuntime } from '@pdf/ui';
 import { isTauri } from '@tauri-apps/api/core';
-import { chooseNative, listenNativeDrops } from './native-source';
+import {
+  chooseNative,
+  listenNativeDrops,
+  chooseNativeMany,
+  listenNativeManyDrops,
+} from './native-source';
 import { nativeSaveTarget, listenNativeClose } from './native-output';
 const runtime: ViewerRuntime = {
+  composition: {
+    batchSaveTarget: nativeBatchSaveTarget,
+    createCompositionEngine: async () =>
+      new (await import('@pdf/mutation')).WorkerCompositionEngine(),
+    chooseMany: chooseNativeMany,
+    ...(isTauri() ? { listenManyDrops: listenNativeManyDrops } : {}),
+  },
   saveTarget: nativeSaveTarget,
   createMutationEngine: async () =>
     new (await import('@pdf/mutation')).WorkerMutationEngine(),

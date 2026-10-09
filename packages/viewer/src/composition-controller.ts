@@ -173,6 +173,10 @@ export class CompositionController {
       this.set({ error: mutationErrorCode(error), reason: null });
     }
   }
+  markChanged(): void {
+    if (!this.busy && !this.disposed && this.sources.size)
+      this.set({ dirty: true, saved: false, warnings: [] });
+  }
   reorderSource(id: string, before: number): void {
     this.change(() => this.plan.reorderSource(id, before));
   }

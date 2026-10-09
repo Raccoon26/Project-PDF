@@ -1,3 +1,4 @@
+mod batch;
 mod files;
 mod output;
 use tauri::Manager;
@@ -6,21 +7,27 @@ pub fn run() {
         .plugin(tauri_plugin_dialog::init())
         .manage(files::Files::default())
         .manage(output::Outputs::default())
+        .manage(batch::Batches::default())
         .on_page_load(|webview, payload| {
             if webview.label() == "main"
                 && matches!(payload.event(), tauri::webview::PageLoadEvent::Started)
             {
                 webview.state::<files::Files>().clear();
                 webview.state::<output::Outputs>().clear();
+                webview.state::<batch::Batches>().clear();
             }
         })
         .invoke_handler(tauri::generate_handler![
             files::choose_pdf,
+            files::choose_pdfs,
             files::read_pdf_range,
             files::close_pdf,
             output::choose_output,
             output::write_output,
-            output::finish_output
+            output::finish_output,
+            batch::choose_batch,
+            batch::write_batch,
+            batch::finish_batch
         ])
         .on_window_event(|window, event| {
             if let tauri::WindowEvent::DragDrop(tauri::DragDropEvent::Drop { paths, .. }) = event {

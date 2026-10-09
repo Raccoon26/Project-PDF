@@ -57,3 +57,20 @@ It writes `test-results/viewer-benchmark.json`; see `docs/VIEWER_BENCHMARK.md` f
 It selects synthetic files through the real OS dialog, verifies range IPC/render/password/replacement
 and close. Run the driver/test with loopback-only networking to prove packaged offline behavior.
 Windows/macOS native GUI and physical OS drag/drop remain release matrix checks.
+
+## DEV-03 composition and output interoperability
+
+`pnpm check:all` includes the full strict TS/Rust/browser gates. Python 3 and qpdf are required by
+independent ZIP/PDF validators; CI installs both. Browser tests verify exact PDF.js page content,
+links/destinations/outlines/labels, ZIP CRC/reopen, native HTML drag, multiple file drop, cancellation
+without download, live Worker cleanup, supported mixed intake, localized errors and narrow layout.
+Synthetic Office-like fixtures reproduce common structures; they are not claimed to be Word exports.
+
+`pnpm bench:composition` exercises 2/10/50 sources and 100/500/1000-page Split, including one-file-per-page.
+The opt-in benchmark is separate from timing-sensitive ordinary CI. Reports distinguish main heap,
+process RSS, renderer/Worker memory and download handoff. See MERGE_SPLIT_BENCHMARK.md.
+`python3 tests/native/composition.py` adds real Linux picker/folder/Save As/ZIP-free local output/qpdf
+checks; use the documented offline namespace and a fresh driver for each native suite.
+
+On resumption, inspect current log timestamps/source revision before rerunning. Historical success
+is not proof of later code; preserve reviewed aggregate evidence before Playwright clears test-results.

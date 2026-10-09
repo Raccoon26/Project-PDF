@@ -1,20 +1,20 @@
 # Project status
 
-Updated: 2026-10-08 JST. Repository state and executed checks are authoritative.
+Updated: 2026-10-09 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
 DEV-03 **IN PROGRESS** on `dev/dev-03-merge-split`, base `4c1fe3a`.
-Scope: `docs/dev/DEV-03_REQUEST.md` (original sections 0–64). Baseline fully passed, including native offline.
-Implemented/tested first slice: pure multi-source plans/Split parser, bounded compatibility inspection,
-real object composition with link/outline/label remapping and output content/order verification.
-Latest `pnpm check:all` PASS: 164 TypeScript / 9 Rust / 18 browser tests, format/lint/boundaries/types
-and both frontend builds. New native bundled build/offline runtime validation remains pending.
-The shared serializer is now connected to existing page management, with detailed JA/EN/KO capability
-reasons and link policy. Composition Worker/controller have focused lifecycle tests; Merge/Split UI is
-not yet connected. Remaining: multiple intake adapters, Merge/Split UI/preview/i18n, ZIP/native folder
-saves, complete native/offline
-and benchmarks, historical audit and final delivery. DEV-03 is not DONE. Preserve DEV-02 below.
+Scope: `docs/dev/DEV-03_REQUEST.md` (original sections 0–64), with the confirmed LOCAL-ONLY policy. Baseline fully passed, including native offline.
+Committed foundation/runtime checkpoint: `279cd538a47e352a138c72a77cc553cca4247ff1`, matching remote.
+Current workflow implementation includes Merge/Split UI, bounded preview, multiple intake, local ZIP and
+native folder save. Final frozen install/check:all PASS: **175 TS / 14 Rust / 26 browser**, format,
+lint/boundaries/types and Web/Desktop builds. Bundled Tauri native build and JS advisory audit PASS.
+Viewer drag automation was corrected without weakening order/Undo/output assertions; no known failing test.
+Final Linux offline suites PASS: Viewer10/Page16/Composition15, including native folder cancellation. Composition benchmark PASS: 2/10/50 inputs and 100/500/1000-page Split,
+including per-page ZIP and zero Workers after clear. Exact PDF.js/qpdf Office-like output checks PASS.
+Remaining: stage/review source checkpoint, synchronize final completion
+records and normal push/SHA/clean-tree delivery. DEV-03 is NOT DONE until these steps complete.
 
 DEV-02 **DONE** on `dev/dev-02-page-management`, based on verified DEV-01 `5e59bcd`.
 Implementation, self review, integration/regression, security/resource validation and documentation are complete.

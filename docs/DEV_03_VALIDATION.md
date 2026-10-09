@@ -1,79 +1,119 @@
-# DEV-03 validation — IN PROGRESS
+# DEV-03 validation — final delivery IN PROGRESS
 
-Base: local/remote DEV-02 final `4c1fe3a6c6fce1d907fa0a47f6d304e9f335b4f3` verified clean.
-Branch: `dev/dev-03-merge-split`. Original source of truth: `dev/DEV-03_REQUEST.md` sections 0–64.
+Reviewed 2026-10-09 JST. Branch `dev/dev-03-merge-split`; verified DEV-02 base
+`4c1fe3a6c6fce1d907fa0a47f6d304e9f335b4f3` is an ancestor. Original accepted scope:
+`dev/DEV-03_REQUEST.md`, sections 0–64. main remains externally merged `32aac6f`;
+no reset, rebase, main mutation or force push was performed.
 
-## Baseline (before DEV-03 feature code)
+## Recovery and verified history
 
-Frozen install, format/lint/boundaries/types, 110 TypeScript / 9 Rust / 18 browser tests,
-Web/Desktop frontend builds and bundled Tauri native build PASS. Actual Linux native viewer and
-page-management suites PASS with no external network routes, including password, Save As and reopen.
-Logs retained locally at /workspace/.cache/dev03-baseline-*.log. No baseline product blocker.
+- Baseline before DEV-03: frozen install, full 110 TS/9 Rust/18 browser, both frontend builds,
+  bundled native build and actual offline Viewer/page management PASS.
+- `b5a91a9`: tested planner and compatibility-preserving serializer checkpoint.
+- `279cd53`: bounded Worker/controller and compatibility runtime; 164 TS/9 Rust/18 browser PASS.
+- Interrupted workflow edits were preserved and completed, not recreated. Earlier intermediate A–E
+  classifications and failures remain in DEV_PROGRESS. The table below supersedes them.
 
-## Current evidence
+## Current requirement audit
 
-- Pure multi-source plans, ordered/duplicate source identities, cross-source page move/removal,
-  strict split parser/overlap policy, every-N/every-page planning and Unicode filenames: focused tests.
-- New backend capability classifier and real page-object composition: 37 focused tests passed; full `pnpm check` PASS with 147 tests after self-review
-  bounds, format/lint/types and both frontend builds. No current UI activation claim.
-- Independent PDF.js verifies exact A/B interleaved text order, labels, URI links, outlines and rotations.
-- Output serializer reparses and verifies per-page content-stream SHA-256, count/geometry/rotation
-  and reference validity. Missing internal targets are removed with a returned warning.
-- First syntax/lint issues were corrected (missing class brace, control-character regex); first failed
-  run executed zero tests and is not counted as validation. No assertions were disabled.
+A = implemented and verified; B = implementation complete, remaining final delivery check;
+C = partial; D = absent; E = regression/blocker. No A is inferred solely from a helper interface.
 
-## Remaining acceptance groups
+| Requirement                                          | State                  | Evidence                                                                                                                                      |
+| ---------------------------------------------------- | ---------------------- | --------------------------------------------------------------------------------------------------------------------------------------------- |
+| Verified DEV-02 ancestry, unchanged earlier features | A                      | Git ancestry; full prior baseline and final Viewer/page-management regression                                                                 |
+| Multiple picker/drop, duplicate input identities     | A                      | planner/controller tests, multi-file drop E2E, native multiple picker                                                                         |
+| Merge source reorder/add/remove                      | A                      | pure model, labeled keyboard buttons/drag, actual UI save/reopen                                                                              |
+| Cross-document page reorder/remove/preview           | A                      | stable page/source identities, exact PDF.js content mapping, native HTML drag and keyboard alternative, bounded preview                       |
+| Merge local export/original protection               | A                      | validated Worker output, Web download and native Save As/qpdf/original byte comparison                                                        |
+| Range/per-page/every-N/custom/selected Split         | A                      | strict parser tests, all modes in browser; native per-page folder flow                                                                        |
+| Output names/counts/preview/warnings                 | A                      | preview pagination, invalid-range rejection, Unicode ZIP names, 1000-output stress                                                            |
+| Safe Web multi-output                                | A                      | separate ZIP Worker; independent Python CRC/exact bytes + reopen every stress output                                                          |
+| Native multi-output/collisions                       | A                      | scoped folder/private staging, Rust transaction tests and actual offline folder/collision flow                                                |
+| Progress/cancel/cleanup                              | A                      | controller/transport tests; real browser cancel without download and Worker termination; native staging cleanup                               |
+| Exact output validation                              | A                      | reparse count/geometry/rotation/content-stream SHA-256; independent PDF.js source-page text/destination mapping                               |
+| Cross-viewer interoperability                        | A (tested engines)     | PDF.js + qpdf + actual WebKit/PDF.js native reopen; proprietary viewer matrix remains release scope                                           |
+| Word/Office-like compatibility                       | A                      | generated office-like.pdf with catalog, metadata, links, outlines and labels through real Merge/Split; not an actual Office export            |
+| URI/internal links, annotations, catalogs            | A                      | allowlisted safe actions, source-based target remap; removed-target warning; ownership/resource integration tests                             |
+| Bookmarks/labels Phase 1                             | A                      | hierarchy roots/pruning/destination remap and displayed-label policy; independent PDF.js assertions                                           |
+| Forms/signature safety/reason codes                  | A                      | simple/complex/XFA/AP classification, Sig/ByteRange/Perms refusal, typed localized reasons; forms remain view-only                            |
+| Password/viewer/page management/history              | A                      | complete browser/native regression; encrypted intake is explicit and existing password-open flow retained                                     |
+| JA/EN/KO, keyboard/responsive/accessibility          | A (scope)              | complete typed resources, keyboard save/reorder, labeled controls, focus/dirty dialogs, 390px test; PDF-UA text layer remains future          |
+| Performance/resources                                | A (measured workloads) | 2/10/50 sources, 100/500/1000 pages, every-N/custom/per-page stress; bounded DOM and zero Workers after clear                                 |
+| Security/privacy                                     | A (reviewed scope)     | no PDF network flow; CSP/exact ACL/boundary tests; original/no-clobber/path/resource gates; JS advisory audit clean                           |
+| Historical requirements/docs                         | A                      | REQUIREMENTS_COVERAGE, master/follow-up/architecture/release/testing/workflow/benchmark documents                                             |
+| Final native build offline rerun                     | A                      | actual isolated Linux: Viewer 10 / page management 16 / composition 15 checks PASS, including folder cancel; retained validation JSON reports |
+| Final checkpoint/push/SHA/clean tree                 | B                      | pending source and final documentation delivery; never mark DONE before equality/clean checks                                                 |
+| Partial/absent required implementation               | None identified        | Future/release obligations below remain explicit, not silently dropped                                                                        |
+| Current regression/external blocker                  | None known             | Failed intermediate checks diagnosed and corrected, final gates below PASS                                                                    |
 
-Runtime Worker/backpressure integration, detailed localized capability messages, multi-input registry,
-Merge/Split production UI and bounded preview, browser local ZIP/native folder outputs and rollback,
-progress/cancel/dirty handling, all browser/native/offline flows, cross-viewer qpdf checks, 2/10/50-file
-and 100/500/1000-page benchmarks, accessibility/security/historical audit, final docs and Git delivery.
-DEV-03 is not DONE; standalone helper tests do not satisfy end-user workflow requirements.
+## Final automated gate
 
-## Resume audit — 2026-10-08 JST
+| Command                                                         | Executed result                                                                       |
+| --------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| pnpm install --frozen-lockfile                                  | PASS                                                                                  |
+| pnpm format:check / lint / typecheck                            | PASS; network boundaries included, strict TS, no source lint warning                  |
+| pnpm test                                                       | 20 files, **175 tests PASS**                                                          |
+| pnpm check:rust                                                 | fmt, clippy -D warnings, locked test/check PASS; **14 tests** (11 Desktop + 3 domain) |
+| pnpm test:e2e                                                   | **26 PASS** (8 composition + 6 foundation + 6 page management + 6 viewer)             |
+| pnpm build                                                      | Web static production and Desktop frontend PASS                                       |
+| pnpm --filter @pdf/desktop tauri build --debug --no-bundle --ci | Linux native executable with bundled assets PASS                                      |
+| pnpm audit:deps                                                 | No known vulnerabilities reported                                                     |
+| composition benchmark                                           | PASS; retained raw measurements and limits in MERGE_SPLIT_BENCHMARK                   |
 
-A means implementation **and** checks, B implemented with checks remaining, C partial,
-D absent, E confirmed regression/blocker. Helper verification does not imply a shipped workflow.
+Local evidence: `/workspace/.cache/dev03-final-{install,check-all,native-build,audit,offline}.log`.
+No skipped/disabled tests or empty-suite substitutes. Rust binary/doc targets have zero tests;
+those are not added to the 14 executed-test count. Hosted GitHub Actions is configured, not claimed
+executed by this local evidence. Chromium 151/system executable and WebKitGTK on Linux were used.
 
-| Requirement group                                              | Classification       | Evidence / remaining work                                                     |
-| -------------------------------------------------------------- | -------------------- | ----------------------------------------------------------------------------- |
-| DEV-02 ancestry and regression baseline                        | A                    | Exact 4c1fe3a ancestor; baseline checks above                                 |
-| Multi-source identities, source/page reorder, removal          | C                    | Pure planner tested; intake/controller/UI absent                              |
-| Merge export                                                   | C                    | Real serializer and PDF.js reopen tested; runtime/save workflow absent        |
-| Range/per-page/every-N/custom Split                            | C                    | Parser/plans tested; UI/preview/batch output absent                           |
-| Hyperlinks, internal targets, safe catalog, outlines, labels   | C                    | Standalone adapter verified; existing runtime still conservative              |
-| Forms/signature safety and reason codes                        | C                    | Backend classification tested; localized runtime propagation absent           |
-| Output order/count/rotation/content validation                 | A (backend only)     | SHA-256 reparse plus independent PDF.js assertions                            |
-| Cross-viewer compatibility                                     | B                    | PDF.js tests passed; new qpdf and native workflow checks remain               |
-| Filename generation/collisions                                 | C                    | Sanitization tested; native folder collision/transaction absent               |
-| Multi-input picker/drop, add/remove UI, bounded preview        | D                    | Existing single-document viewer only                                          |
-| Browser multi-output ZIP / native folder save                  | D                    | Contracts only                                                                |
-| Composition progress/cancel/Worker cleanup                     | D                    | Contracts only; single-document baseline preserved                            |
-| Merge/Split JA/EN/KO, responsive/a11y/UX                       | D                    | Existing viewer UX retained; new workflows absent                             |
-| Password/viewer/page-management regressions                    | A baseline / B final | Baseline passed; rerun after runtime changes                                  |
-| DEV-03 offline/native, 100/500/1000 pages, multi-source stress | D                    | Baseline evidence is not DEV-03 evidence                                      |
-| Security/privacy and historical coverage                       | C                    | Bounded local adapter review/tests; final audit/coverage mapping remains      |
-| Documentation and Git delivery                                 | C                    | Original request/design/validation preserved; first source checkpoint pending |
-| Confirmed product regressions / external blockers              | E: none known        | Required unfinished implementation prevents DONE                              |
+## Corrections found by validation
 
-Resume Git: branch dev/dev-03-merge-split, HEAD 4c1fe3a, 16 staged source/docs files,
-no unstaged edits, no DEV-03 remote branch yet. Remote DEV-02 remains 4c1fe3a.
-Remote main is 32aac6f (PR #1 merged externally); no rebase/reset is needed or performed.
+- GTK folder automation stayed in Recent mode; actual folder save resumed after navigating out of
+  Recent and confirming the real chooser. No product filesystem bypass.
+- New tool navigation moved thumbnail coordinates; Playwright auto-scrolled the outer page mid-drag.
+  Show both endpoints before pointer-down, keep actual native drag plus exact output/Undo assertions.
+- Review pinned the composition drag source across virtual scrolling, clamped the visible range
+  after removal, pruned selection and separated native save/browser handoff feedback.
+- qpdf was installed but absent from PATH; verified local binary was exposed and CI now installs it.
+- The generated form has hierarchical Kids: its expected reason is forms-complex, not forms-simple.
+  Both classifications and AP presence are separately tested; no capability refusal was relaxed.
 
-## Runtime integration slice
+## Security, preservation and release limits
 
-- b5a91a98fcaa576feb0c7045747abe9549747998 is now pushed and verified as the first foundation checkpoint.
-- Composition Worker transport performs sequential bounded reads, inspected-source SHA-256 checks,
-  one-output acknowledgment/backpressure, typed capability errors, timeout/abort termination.
-  Nine transport tests use the real parser/serializer with asynchronous transferred-buffer ports.
-  Real browser composition Worker activation remains pending the Merge/Split UI.
-- Existing page-management Worker now uses the shared compatibility/serialization adapter.
-  Safe ordinary annotations/URI links/basic outlines are enabled; existing safety refusals remain.
-  Detailed JA/EN/KO reasons and internal-link omission/duplicate-target policy are shown in the UI.
-- Current browser regression: 18 PASS including safe annotation/link export and reopen, password
-  refusal for editing, viewer virtualization, dirty flows, undo/redo and Worker cleanup.
-- Composition controller owns sources and save transaction; ten tests cover source/page changes,
-  mixed safe/unsupported intake, aggregate limits, cancellation, rejected/removed source cleanup,
-  delayed commit, failed write/commit rollback, stale output prevention and borrowed preview ownership.
-- Remaining C/D groups: Merge/Split UI and multiple-picker/drop adapters, browser ZIP/native folder
-  targets, real composition E2E/native/offline tests, benchmarks/stress and final acceptance audit.
+User sources remain local/read-only; UI imports contracts rather than pdf-lib/raw filesystem APIs.
+PDF bytes, metadata, filenames, passwords and preview data never enter ads/updater/network. No
+telemetry or PDF processing endpoint was introduced. No rating/review/share/promotion/login modal or
+automatic watermark exists. Unknown/unsafe structures fail before saving, with specific safe reasons.
+
+Native batch publication is atomic per file, not globally atomic. Preflight collision writes nothing;
+a late race can retain earlier validated files and reports partial-output. Never delete those through
+unsafe path rollback. Staging cleanup only removes owned names. Hard links are required. Disk-full/
+permission errors are mapped, but physical full-disk/power-loss/unusual filesystem tests remain release
+matrix work. No arbitrary shell or generic filesystem plugin is exposed.
+
+Supported structures/metadata policies are in PDF_COMPATIBILITY. Forms, tags, layers, attachments,
+complex/unknown catalogs, encryption and signatures remain specifically reasoned refusals. No image
+flattening. Office-like synthetic success does not certify all Word/Office/Acrobat/Preview documents.
+Future forms need inherited fields, widget ownership, AP/state correctness and name-collision handling.
+
+Input/output/page/time limits remain; pdf-lib parses whole graphs and compressed input caps do not
+hard-bound decompressed memory. Synthetic lightweight timings do not establish scanned/GB/low-memory
+capacity. Browser success is validated download handoff, not disk-persistence proof. Native dialogs
+must be dismissed before cancellation completes; publication already begun cannot reliably be undone.
+
+Windows/macOS native GUI, signing/Setup.exe/Portable, physical OS drop, proprietary viewer matrix,
+Actual Print Size, crash recovery, native streaming kernels, PDF-UA/text accessibility, launch SEO,
+ads/updater execution and mobile remain explicit later work. They are not represented as completed
+DEV-03 functionality. See master spec and RELEASE_CHECKLIST for durable requirements.
+
+## LOCAL-ONLY processing audit — confirmed 2026-10-09 JST
+
+Read the current core/controller/engine/browser/native/network adapters, manifests, permissions and
+boundary checks. No processing API, upload, document-storage service, PDF-job database or remote
+OCR/Office fallback exists. Optional network contracts accept placement/version information only;
+no PDF objects/bytes/names/metadata/thumbnails enter them. Actual Linux offline suites passed with no
+external routes. Static worker/font/decoder assets are packaged resources, not document uploads.
+Master/architecture/AGENTS/coverage/release docs now explicitly prohibit remote processing and forced
+ad viewing/feature gating/free-user watermark; future signatures remain local within supported scope.
+Settings effectiveness is covered by language/zoom and actual Split mode/range/count/name output tests.
+These doc clarifications do not change the source that passed the final full gate above.

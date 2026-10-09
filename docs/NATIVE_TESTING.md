@@ -46,3 +46,16 @@ exact page order/dimensions/rotation, original protection and OS close cancellat
 
 Linux GUI validation is real, but physical native file drag/drop, Windows/macOS GUI,
 installers/signing, unusual filesystems and crash/power-loss recovery remain release checks.
+
+## DEV-03 composition
+
+Run `python3 tests/native/composition.py` with the same bundled native executable/driver prerequisites.
+The actual GTK multiple picker selects two generated PDFs, the UI changes order, native Save As writes
+Merge output, qpdf/reopen validates it, then Split uses a folder chooser and validates every output.
+Collision/cancel cases leave existing files unchanged; ungranted batch writes fail and staging cleans up.
+The GTK folder harness exits Recent mode with Alt+Home before entering a location and confirming Open;
+that is an automation navigation detail, not a product filesystem bypass.
+
+Reviewed route/check evidence lives in `validation/dev-03-native-{viewer,pages,composition}.json`.
+Current cloud runner: `/workspace/.cache/dev03-offline-all.sh` starts fresh drivers for all three suites.
+Its network namespace has loopback only; no Internet route. A new snapshot must recreate processes.

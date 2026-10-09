@@ -13,7 +13,8 @@ change between regenerations; provenance is the generator, dependency lock and l
 qpdf --encrypt viewer-test owner-test 256 -- tests/fixtures/generated/pages-1.pdf tests/fixtures/source/password.pdf
 ```
 
-Both passwords are public test data. This small committed binary avoids a qpdf CI dependency.
+Both passwords are public test data. This small committed binary keeps password fixture generation out of ordinary tests. DEV-03 CI
+installs qpdf separately for independent output validation.
 `source/PDFTestSubset.otf` is a renamed subset of Debian fonts-noto-cjk's NotoSansCJK-Regular.ttc,
 font index 0, limited to the generator's sample text with fontTools subset. The upstream SIL OFL
 and Debian copyright notices are in `source/FONT_LICENSE.txt`. No proprietary fonts are included.
@@ -27,3 +28,9 @@ Unicode/long filename fixtures. Preservation-capable cases keep text/vector/geom
 unsupported structures must be detected and left view-only, never silently dropped. JA/KO embedded
 font round-trip is independently decoded with PDF.js in integration tests. Generated binaries and
 manifest stay ignored; only tiny licensed source inputs and generators are versioned.
+
+DEV-03 adds 20/50-page workload sizes and `office-like.pdf`: generated text/metadata, ViewerPreferences,
+Lang, named internal destination, URI link, basic outline and Roman labels. It is not a proprietary
+Word/Office export. Browser tests validate Merge and reordered Split content/reference mapping with
+PDF.js, plus qpdf syntax checks. Existing integration fixtures cover additional unsafe catalog,
+AcroForm appearance/signature classifications, malformed graphs and annotation relationships.

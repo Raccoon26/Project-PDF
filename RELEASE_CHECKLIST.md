@@ -59,3 +59,22 @@ DEV-00 is a foundation preview, **not a production release**. Unchecked items ar
 - [ ] Test scan-heavy/compressed-object/adversarial workloads; lightweight 1000-page tests do not establish GB capacity.
 - [ ] Validate browser-controlled download outcomes and explain download initiation versus native committed save.
 - [ ] Review PDF text/PDF-UA accessibility and touch-first multi-selection in their future feature DEVs.
+
+## Durable UX / DEV-03 compatibility obligations
+
+- [ ] First-use open/drop and Merge/Split source → preview → save flows remain self-explanatory.
+- [ ] No rating/review/share/promotion/login-request modal; no automatic watermark insertion.
+- [ ] Windows provides Setup.exe and Portable; auto-start defaults OFF and PDF association is explicit opt-in.
+- [ ] Actual Print Size supports calibrated physical size before claiming print accuracy.
+- [ ] Crash recovery preserves originals, renews input permissions and cleans only owned temporary data.
+- [ ] Output reparsing and independent viewer checks cover exact page content/order/rotation and links/outlines/labels.
+- [ ] Broader Office/Acrobat/Preview/Chromium corpus is exercised on supported release OS versions.
+- [ ] Form values have correct appearance streams/widget ownership/inheritance/name collision policy before editing is enabled.
+- [ ] Signed/certified/encrypted documents cannot be silently rewritten or lose security guarantees.
+- [ ] Native batch late collisions report partial output; unusual filesystem, disk-full and power-loss behavior reviewed.
+- [ ] Current safe limits and benchmark caveats remain visible; synthetic lightweight tests are not GB/scanned PDF guarantees.
+
+- [ ] LOCAL-ONLY PDF PROCESSING audit: no PDF backend, document storage server, PDF-job database or external OCR/Office conversion API.
+- [ ] Ads/updater/analytics cannot access PDF bytes/objects/metadata/names/thumbnails; offline or blocked networks never gate core tools.
+- [ ] No forced ad viewing, ad-dependent feature limits or free-user watermark; own processing-server cost target remains zero.
+- [ ] Every visible setting demonstrably changes its advertised behavior and has a functional regression test.
