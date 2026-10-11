@@ -1,14 +1,24 @@
+import type { PageGeometryEdit, PdfPageGeometry } from './geometry';
 import type { CompatibilityWarning } from './composition';
 import type { CompatibilitySummary } from './compatibility';
 import type { JobContext } from '@pdf/core';
 import type { PdfDocumentSource } from './viewer';
 
 /** Stable logical instance, separate from the original zero-based source page. */
-export interface LogicalPage {
+export interface SourceLogicalPage {
+  readonly kind: 'source';
   readonly id: string;
   readonly sourceIndex: number;
   readonly rotation: number;
+  readonly edit?: PageGeometryEdit;
 }
+export interface GeneratedBlankPage {
+  readonly kind: 'generatedBlank';
+  readonly id: string;
+  readonly rotation: number;
+  readonly edit: PageGeometryEdit;
+}
+export type LogicalPage = SourceLogicalPage | GeneratedBlankPage;
 export type MutationErrorCode =
   | 'invalid-pdf'
   | 'unsupported-feature'
@@ -34,6 +44,7 @@ export function mutationErrorCode(error: unknown): MutationErrorCode {
 }
 export interface MutationInspection {
   readonly pageCount: number;
+  readonly geometries?: readonly PdfPageGeometry[];
   readonly compatibility?: CompatibilitySummary;
 }
 /** Adapter may reject unsupported structures before any editing; no password API. */

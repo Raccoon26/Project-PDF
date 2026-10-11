@@ -1,6 +1,6 @@
 # Architecture
 
-Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management and DEV-03 composition. Later obligations are distinguished
+Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition and DEV-04 geometry. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 
 ## Repository and dependency direction
@@ -237,3 +237,20 @@ browser unload never attempts async saving. Existing Viewer/history semantics re
 Ads/updater/network have no new access. No external processing, automatic document persistence or
 mobile implementation is added. See docs/PDF_COMPOSITION_ARCHITECTURE.md for ownership details and
 PDF_COMPATIBILITY.md for the tested Phase 1 limits.
+
+## DEV-04 geometry and generated pages
+
+Library-neutral physical-point geometry/box/matrix utilities live in pdf-core. The mutation adapter
+resolves inherited raw page dictionaries and supplies geometry alongside the source fingerprint.
+PageEditor discriminates source pages from generatedBlank pages and composes immutable affine edits
+through the existing bounded history. Viewer metrics, thumbnails and dialog previews use the same
+transform; generated pages render without asking PDF.js for a nonexistent source page.
+
+The shared composer used by page export/Merge/Split materializes valid page boxes, preserves streams
+and resources, wraps resized content with a graphics state/clip and transforms supported annotations
+and coordinate destinations. Unsafe geometry fails with a localized capability reason before output.
+Reparse checks exact content hashes and geometry/annotation values; PDF.js/qpdf independent fixtures
+and preview/output pixel comparisons cover all four rotations and nonzero origins/UserUnit.
+
+The native/browser output adapters and native permissions are unchanged. No backend, upload, new
+dependency, persistence or network path exists. Full details and boundaries: docs/PDF_PAGE_GEOMETRY.md.

@@ -1,4 +1,4 @@
-# PDF compatibility — DEV-03 Phase 1
+# PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
 The shared inspector/serializer is connected to existing single-document page management.
 Browser regression verifies supported annotations/links export and password editing refusal.
@@ -39,3 +39,18 @@ Backend tests: tests/integration/{compatibility,composition}.test.ts. Browser wo
 metadata, ViewerPreferences, Lang, outlines and Roman page labels. It is synthetic, not an actual
 Microsoft Office export. Independent PDF.js checks exact content/destinations/labels and qpdf checks
 output structure; Linux native offline workflows also reopen outputs. See DEV_03_VALIDATION.md.
+
+## DEV-04 geometry additions
+
+Crop preserves MediaBox/content/resources and adjusts the visible CropBox. Resize preserves vector/text/
+image objects with a uniform affine wrapper and retained original crop clip. All Page Boxes, origin,
+rotation, UserUnit and explicit/missing optional-box semantics are independently tested. Blank pages
+are valid empty page dictionaries with shared document metadata, no fake source or rasterized content.
+
+Supported annotations and XYZ/FitH/FitV/FitBH/FitBV/FitR bookmark/link destinations transform together
+with content; URI strings and first-surviving-duplicate target policy remain. Appearance streams remain
+Form objects. Fixed-appearance flags, unknown/border-effect geometry, unsafe appearance states and
+annotations intersecting the retained crop boundary are explicitly refused for affine resize. Existing
+non-geometry export is preserved. See PDF_PAGE_GEOMETRY.md for the exact conservative policy and
+DEV_04_VALIDATION.md for executed output/browser/native evidence. Forms/signatures are still protected;
+DEV-04 is not authorization to enable form rewriting.

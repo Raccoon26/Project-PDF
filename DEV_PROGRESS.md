@@ -443,3 +443,51 @@ The logs below are historical milestones; the latest DEV-02 entry supersedes ear
   Do not reimplement the validated coordinate helpers; use them for content/annotation transforms.
 - This is a green intermediate checkpoint, NOT DEV-04 DONE. Normal branch push follows; PR/merge
   must wait until all actual feature and final acceptance criteria are satisfied. No outside blocker.
+
+## DEV-03 download report update — 2026-10-11 JST
+
+The user confirmed that DEV-03 Merge and download work on another physical PC. The earlier
+Chrome/Edge report from one PC (localhost or local IP) is unconfirmed and is not a mandatory
+DEV-04 release blocker. Browser settings, download policies, extensions or the local environment
+are possible causes; the cause is unknown. Existing automated Merge download/reopen regression
+passed on resume. No download redesign is justified by this report. Any independently reproducible
+defect remains a separate issue to diagnose and fix.
+
+### DEV-04 resumed workflow checkpoint — 2026-10-11 JST
+
+- Branch dev/dev-04-page-geometry, current HEAD and last remote checkpoint
+  2770611786c36267484537e037179d669baceb3a; origin/main da738fe5ba7a716016de67efad70cf4f69a74430.
+  Current source/docs are uncommitted; no resets/discards/force pushes. Existing foundation reused.
+- Implemented Crop handles/numeric/multi/all, exact Resize modes/presets/units/orientation, generated
+  blanks, preview/thumbnail/history/dirty and shared local output. Original streams/resources remain;
+  annotation/appearance/destination geometry transforms have conservative localized refusals.
+- Verified before final gate: 212 TS/full JS gate; latest geometry integration 12 PASS; 6 initial geometry
+  E2E PASS plus five rotation/appearance pixel comparisons and export cancellation PASS. Native bundled
+  build and actual offline Linux Viewer10/Page16/Composition15/Geometry15 PASS. 100/500/1000 benchmark
+  PASS with zero Workers/canvases after close. Raw reviewed aggregates retained under docs/.
+- Fixed test-only exact label selectors, small canvas text-outside expectations and excessive pixel-array
+  transport; fixed actual rounded annotation-border radius axis mapping. No assertions disabled.
+- User confirmed DEV-03 download on another PC; original report is not a mandatory blocker. Download
+  implementation unchanged. Native setup needed a temporary helper-path overlay and Tauri's direct
+  WebView automation flag; no app security settings/permissions were relaxed.
+- Current remaining work: final pnpm check:all, final native rebuild/regression after review changes,
+  advisory/security/final diff review, docs final counts, conventional commit/normal push/exact SHA,
+  PR + GitHub check evaluation + conditional merge commit + final main verification.
+- Logs in /workspace/.toolchains/dev04-*.log. Activate . /workspace/.toolchains/activate.sh each shell.
+  Final gate log dev04-final-gate.log; current offline helper dev04-offline.sh. No external blocker known.
+- Next exact step: read final-gate log and active process state before retrying anything. Repair any actual
+  failures, finish documentation, then checkpoint/push. Windows/macOS GUI not run and must remain explicit.
+
+### DEV-04 final local gate / source delivery checkpoint — 2026-10-11 JST
+
+- Final pnpm check:all PASS: 213 TS / 14 Rust / 37 browser, format/lint/types/Web/Desktop builds.
+  Bundled native final build PASS; final offline Viewer10/Page16/Composition15/Geometry15 PASS;
+  JS dependency audit no known vulnerabilities. Reports/docs synchronized after actual exits.
+- All requested local implementation and validation criteria complete; no known unresolved local blocker.
+  Actual Windows/macOS release GUI remains documented per request section 34. No DEV-05 additions.
+- Source checkpoint is the conventional feature commit containing this entry; read its exact hash from
+  Git. Previous HEAD/remote 2770611, starting main da738fe. Next: stage review, commit, normal push,
+  verify actual remote SHA, create/check single PR, evaluate hosted checks/protection/mergeability.
+  Use expected head SHA and merge commit only if every gate passes. Do not reset/force/delete branch.
+- If GitHub fails or remains pending, keep DEV-04 IN PROGRESS and record the exact outside blocker;
+  the verified source must remain safely pushed for the next session. No test/build processes remain.

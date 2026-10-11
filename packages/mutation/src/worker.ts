@@ -1,10 +1,12 @@
 import {
   MutationError,
+  GeometryError,
   CompatibilityError,
   type CompatibilityWarning,
   mutationErrorCode,
   mutationPolicy,
 } from '@pdf/pdf-core';
+import { readPageGeometry } from './page-geometry';
 import { exportPages } from './backend';
 import { loadLocalPdf } from './load-pdf';
 import { inspectCompatibility } from './compatibility';
@@ -47,6 +49,7 @@ async function next(): Promise<void> {
       send({
         kind: 'inspection',
         pageCount: pdf.getPageCount(),
+        geometries: pdf.getPages().map(readPageGeometry),
         fingerprint,
         compatibility: inspectCompatibility(pdf).summary,
       });
@@ -55,7 +58,11 @@ async function next(): Promise<void> {
     send({
       kind: 'error',
       code: mutationErrorCode(error),
-      ...(error instanceof CompatibilityError ? { reason: error.reason } : {}),
+      ...(error instanceof CompatibilityError
+        ? { reason: error.reason }
+        : error instanceof GeometryError
+          ? { reason: 'page-geometry-invalid' as const }
+          : {}),
     });
   } finally {
     source = undefined;

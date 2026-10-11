@@ -46,6 +46,7 @@ export class CompositionPlan {
         ...this.state.pages,
         ...Array.from({ length: pageCount }, (_, sourceIndex) => ({
           id: `${id}:page-${sourceIndex}`,
+          kind: 'source' as const,
           sourceId: id,
           sourceIndex,
           rotation: 0,

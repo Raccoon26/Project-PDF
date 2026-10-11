@@ -1,17 +1,20 @@
 # Project status
 
-Updated: 2026-10-09 JST. Repository state and executed checks are authoritative.
+Updated: 2026-10-11 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
 DEV-04 **IN PROGRESS** on `dev/dev-04-page-geometry`, starting from verified merged main
 `da738fe5ba7a716016de67efad70cf4f69a74430` (PR #8). Original request: docs/dev/DEV-04_REQUEST.md.
-Clean DEV-03 source was preserved; baseline full gate PASS (175 TS/14 Rust/26 browser and all builds).
-The first geometry utility/inheritance slice passed pnpm check (201 TS, format/lint/types/both builds);
-independent PDF.js verifies rotation/nonzero origin/UserUnit. This is a partial domain foundation, not
-a finished Crop/Resize/Blank workflow. Scope: page
-geometry, Crop/Resize/generated blank pages, exact preservation/validation and automatic PR/conditional
-merge. DEV-03 completion below is historical; it must not be reimplemented.
+Resumed actual remote checkpoint 2770611786c36267484537e037179d669baceb3a; existing partial edits preserved.
+Crop (visual/numeric/multiple/all), Fit/canvas Resize, generated Blank, history/dirty, shared rendering,
+vector-safe output, annotation/destination transforms and JA/EN/KO are implemented. Focused output
+12 tests and browser geometry/preview/cancellation checks pass; earlier full JS gate passed 212 tests.
+Actual offline Linux Viewer10/Page16/Composition15/Geometry15 and geometry benchmark 100/500/1000 pass.
+Final full gate PASS: **213 TS / 14 Rust / 37 browser**, format/lint/types/both builds, bundled native
+build, final actual offline 56 checks and JS dependency audit. No local DEV-04 blocker. Implementation
+and local acceptance are complete; Git delivery/hosted CI/conditional merge remain in progress.
+Details: docs/DEV_04_VALIDATION.md and latest DEV_PROGRESS entry.
 
 DEV-03 **DONE** on `dev/dev-03-merge-split`, verified DEV-02 base `4c1fe3a`.
 Scope: `docs/dev/DEV-03_REQUEST.md` (sections 0–64), with the confirmed **LOCAL-ONLY PDF PROCESSING** policy.
@@ -116,3 +119,12 @@ Composition limits: 100 sources, aggregate 64 MiB input / 128 MiB output, 20,000
 2,000 outputs. Office-like synthetic evidence is not universal Office/Acrobat/Preview certification.
 There is no PDF backend, user-document server/database or external OCR/Office fallback. Ads/updater/
 analytics cannot access document data or gate core work; no forced viewing or automatic watermark.
+
+## DEV-03 download report update — 2026-10-11 JST
+
+The user confirmed that DEV-03 Merge and download work on another physical PC. The earlier
+Chrome/Edge report from one PC (localhost or local IP) is unconfirmed and is not a mandatory
+DEV-04 release blocker. Browser settings, download policies, extensions or the local environment
+are possible causes; the cause is unknown. Existing automated Merge download/reopen regression
+passed on resume. No download redesign is justified by this report. Any independently reproducible
+defect remains a separate issue to diagnose and fix.

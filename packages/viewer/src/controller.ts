@@ -1,9 +1,11 @@
 import type { JobContext } from '@pdf/core';
 import {
   PdfError,
+  visibleSize,
   pdfErrorCode,
   throwIfCancelled,
   type PdfDocumentSource,
+  type PageGeometryEdit,
   type PdfErrorCode,
   type PdfLoadTask,
   type PdfPageMetrics,
@@ -111,7 +113,13 @@ export class ViewerController {
       const currentIndex = pages.findIndex((page) => page.id === activeId);
       this.set({
         pages: pages.map((page) => {
-          const original = this.originalPages[page.sourceIndex]!;
+          if (page.edit) {
+            const geometry = this.editor.geometry(page).geometry;
+            const [width, height] = visibleSize(geometry);
+            return { width, height, rotation: geometry.rotation };
+          }
+          const original =
+            this.originalPages[page.kind === 'source' ? page.sourceIndex : 0]!;
           return {
             width: page.rotation % 180 ? original.height : original.width,
             height: page.rotation % 180 ? original.width : original.height,
@@ -316,6 +324,7 @@ export class ViewerController {
     pixelRatio: number,
     kind: 'page' | 'thumbnail',
     priority: number,
+    preview?: PageGeometryEdit,
   ): ScheduledTask {
     const session = this.session;
     const logical = this.logicalPages[pageIndex];
@@ -336,10 +345,38 @@ export class ViewerController {
         if (this.current(session)) this.reportInputError('resource-limit');
       }, viewerPolicy.renderTimeoutMs);
       try {
+        if (logical?.kind === 'generatedBlank') {
+          const [width, height] = visibleSize(
+            (preview ?? this.editor.geometry(logical)).geometry,
+          );
+          const maxPixels =
+            kind === 'page'
+              ? viewerPolicy.maxPagePixels
+              : viewerPolicy.maxThumbnailPixels;
+          const ratio = Math.min(
+            viewerPolicy.maxPixelRatio,
+            pixelRatio,
+            Math.sqrt(maxPixels / (width * height * scale * scale)),
+            8192 / (Math.max(width, height) * scale),
+          );
+          canvas.width = Math.max(1, Math.floor(width * scale * ratio));
+          canvas.height = Math.max(1, Math.floor(height * scale * ratio));
+          const drawing = canvas.getContext('2d');
+          if (!drawing) throw new PdfError('render-failed');
+          drawing.fillStyle = '#ffffff';
+          drawing.fillRect(0, 0, canvas.width, canvas.height);
+          throwIfCancelled(signal);
+          return;
+        }
         const render = session.pdf.renderPage(
           {
             pageIndex: logical?.sourceIndex ?? pageIndex,
             rotation: logical?.rotation ?? 0,
+            ...(preview
+              ? { edit: preview }
+              : logical?.edit
+                ? { edit: this.editor.geometry(logical) }
+                : {}),
             canvas,
             scale,
             pixelRatio: Math.min(viewerPolicy.maxPixelRatio, pixelRatio),

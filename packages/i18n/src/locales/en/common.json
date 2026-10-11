@@ -99,7 +99,10 @@
         "undo": "Undo completed.",
         "redo": "Redo completed.",
         "saved": "PDF copy saved or handed to your browser for download.",
-        "extracted": "Selected pages exported."
+        "extracted": "Selected pages exported.",
+        "crop": "Page crop applied.",
+        "resize": "Page size changed.",
+        "insertBlank": "Blank pages inserted."
       },
       "errors": {
         "invalid-pdf": "The PDF is damaged or changed on disk. Open it again.",
@@ -137,12 +140,55 @@
         "destination-invalid": "This PDF contains an invalid or unsupported link destination.",
         "outline-invalid": "This PDF contains an invalid or unsupported bookmark structure.",
         "page-label-invalid": "This PDF contains invalid or unsupported page labels.",
-        "structure-limit": "This PDF exceeds the safe document-structure processing budget."
+        "structure-limit": "This PDF exceeds the safe document-structure processing budget.",
+        "page-geometry-invalid": "This PDF has invalid or unsupported page dimensions. It remains available for viewing.",
+        "annotation-geometry": "These annotation appearances or coordinates cannot be resized safely. The original document is unchanged.",
+        "destination-geometry": "These link or bookmark coordinates cannot be resized safely. The original document is unchanged."
       },
       "linkPolicy": "Links to omitted pages will be removed. Links to duplicated pages go to the first copy.",
       "warnings": {
         "removed-destination": "Links to omitted pages were removed from the saved PDF.",
         "merge-metadata": "The merged PDF uses the output filename as its title; source authors and document metadata are not combined."
+      },
+      "geometry": {
+        "crop": "Crop",
+        "resize": "Resize page",
+        "insertBlank": "Insert blank page",
+        "width": "Width",
+        "height": "Height",
+        "unit": "Units",
+        "pt": "pt",
+        "mm": "mm",
+        "inch": "inch",
+        "size": "Page size",
+        "current": "Current page size",
+        "custom": "Custom",
+        "orientation": "Orientation",
+        "portrait": "Portrait",
+        "landscape": "Landscape",
+        "top": "Top",
+        "bottom": "Bottom",
+        "left": "Left",
+        "right": "Right",
+        "margins": "Margins",
+        "reset": "Reset adjustment",
+        "apply": "Apply",
+        "cancel": "Cancel",
+        "all": "Apply to all pages",
+        "selected": "Apply to selected pages",
+        "fit": "Fit content to new page",
+        "canvas": "Change canvas size only",
+        "mode": "Resize mode",
+        "position": "Insert position",
+        "before": "Before selected page",
+        "after": "After selected page",
+        "start": "Document start",
+        "end": "Document end",
+        "count": "Number of pages",
+        "preview": "Page preview",
+        "invalid": "Enter valid dimensions and margins within every target page. No pages have been changed.",
+        "notice": "Crop hides content; it does not erase or redact it.",
+        "drag": "Drag a corner or use arrow keys. Numeric margins provide the same controls."
       }
     }
   },

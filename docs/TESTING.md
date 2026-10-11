@@ -74,3 +74,12 @@ checks; use the documented offline namespace and a fresh driver for each native 
 
 On resumption, inspect current log timestamps/source revision before rerunning. Historical success
 is not proof of later code; preserve reviewed aggregate evidence before Playwright clears test-results.
+
+## DEV-04 geometry
+
+Focused domain/output: `pnpm exec vitest run packages/pdf-core/src/geometry.test.ts tests/integration/page-geometry.test.ts tests/integration/geometry-output.test.ts`.
+Built browser: `pnpm exec playwright test tests/e2e/geometry.spec.ts`.
+Benchmark: `pnpm exec playwright test --config playwright.benchmark.config.ts geometry.benchmark.ts`.
+Native: `tests/native/geometry.py` under the documented offline harness. Full acceptance still requires
+`pnpm check:all` and bundled native build. Baseline/regression counts and actual platform limitations
+are recorded in DEV_04_VALIDATION.md.

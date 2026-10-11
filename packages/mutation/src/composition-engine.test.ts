@@ -73,7 +73,15 @@ async function source(name: string, text: string): Promise<PdfDocumentSource> {
 function plan(id: string, index = 0): OutputPlan {
   return {
     name: `part-${index}.pdf`,
-    pages: [{ id: `${id}:0`, sourceId: id, sourceIndex: 0, rotation: 0 }],
+    pages: [
+      {
+        kind: 'source',
+        id: `${id}:0`,
+        sourceId: id,
+        sourceIndex: 0,
+        rotation: 0,
+      },
+    ],
   };
 }
 function setup() {

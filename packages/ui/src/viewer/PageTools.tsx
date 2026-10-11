@@ -1,50 +1,28 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { GeometryTools } from './GeometryTools';
+import { useState } from 'react';
+import { Modal } from './Modal';
+export { Modal } from './Modal';
 import type { Messages } from '@pdf/i18n';
 import type {
   EditorState,
   ManagementState,
   PageManagementController,
   PageEditor,
+  ViewerController,
 } from '@pdf/viewer';
 type Text = Messages['viewer']['management'];
-export function Modal({
-  label,
-  children,
-  cancel,
-}: {
-  label: string;
-  children: ReactNode;
-  cancel: () => void;
-}) {
-  const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
-    const previous = document.activeElement as HTMLElement | null;
-    ref.current?.showModal();
-    return () => {
-      if (previous?.isConnected) previous.focus();
-    };
-  }, []);
-  return (
-    <dialog
-      ref={ref}
-      aria-label={label}
-      onCancel={(event) => {
-        event.preventDefault();
-        cancel();
-      }}
-    >
-      {children}
-    </dialog>
-  );
-}
 export function PageTools({
   editor,
   edit,
   manager,
   management,
   text,
+  controller,
+  viewerText,
 }: {
   editor: PageEditor;
+  controller: ViewerController;
+  viewerText: Messages['viewer'];
   edit: EditorState;
   manager: PageManagementController;
   management: ManagementState;
@@ -117,6 +95,13 @@ export function PageTools({
           <span aria-hidden="true">⇥ </span>
           {text.extract}
         </button>
+        <GeometryTools
+          editor={editor}
+          manager={manager}
+          controller={controller}
+          text={viewerText}
+          ready={ready}
+        />
         <button
           type="button"
           disabled={!ready || !edit.canUndo}

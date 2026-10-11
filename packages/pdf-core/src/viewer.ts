@@ -1,3 +1,4 @@
+import type { PageGeometryEdit } from './geometry';
 import type { JobContext } from '@pdf/core';
 import type { LocalDocumentSource, PdfDocument, PdfEngine } from './index';
 
@@ -32,6 +33,7 @@ export interface PdfPageMetrics {
 export interface PdfCanvasRequest {
   /** Additional clockwise rotation of a logical page instance. */
   readonly rotation?: number;
+  readonly edit?: PageGeometryEdit;
   readonly pageIndex: number;
   readonly canvas: HTMLCanvasElement;
   readonly scale: number;

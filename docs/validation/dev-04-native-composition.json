@@ -1,0 +1,26 @@
+{
+  "native": "Tauri bundled debug / WebKitGTK",
+  "passed": [
+    "native multiple PDF chooser",
+    "source reorder",
+    "native Merge Save As",
+    "exact order/count/rotation",
+    "qpdf reopen",
+    "native Viewer reopens merged output",
+    "Split per-page preview",
+    "native folder chooser",
+    "five validated local writes",
+    "exact Split reopen",
+    "temporary cleanup",
+    "existing destination collision refused without overwrite",
+    "native folder cancellation leaves existing files unchanged",
+    "original sources unchanged",
+    "ungranted batch write rejected"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "limitations": [
+    "Linux only; Windows/macOS release GUI checks pending",
+    "physical OS drop not automated",
+    "batch publication atomic per file, partial failures explicitly reported"
+  ]
+}

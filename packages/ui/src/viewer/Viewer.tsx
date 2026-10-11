@@ -466,6 +466,8 @@ export function Viewer({
       )}
       {state.phase === 'ready' && (
         <PageTools
+          controller={controller}
+          viewerText={text}
           editor={controller.editor}
           edit={edit}
           manager={manager}

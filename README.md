@@ -11,9 +11,10 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 **파일은 사용자의 기기에서만 처리됩니다.**
 
 Local PDF viewing and non-destructive page management are implemented. DEV-03 adds shared Merge/Split
-workflows, local ZIP/native folder saving and compatibility expansion; completion evidence is recorded in
+workflows, local ZIP/native folder saving and compatibility expansion. DEV-04 adds visual/numeric Crop,
+Fit/canvas Resize and blank-page insertion with local save/reopen validation; evidence is recorded in
 [PROJECT_STATUS.md](PROJECT_STATUS.md). No accounts, servers, API keys, ads or uploads. OCR, conversion
-and content editing remain future work. See [Merge/Split](docs/PDF_MERGE_SPLIT.md).
+and content editing remain future work. See [Merge/Split](docs/PDF_MERGE_SPLIT.md) and [page geometry](docs/PDF_PAGE_GEOMETRY.md).
 
 ## Requirements
 
@@ -31,8 +32,6 @@ and content editing remain future work. See [Merge/Split](docs/PDF_MERGE_SPLIT.m
 ```sh
 git clone https://github.com/Raccoon26/Project-PDF.git
 cd Project-PDF
-# For the current DEV-03 development work:
-git switch dev/dev-03-merge-split
 pnpm install --frozen-lockfile
 pnpm dev
 ```
@@ -161,3 +160,11 @@ No new service, credential, account, processing API or production domain is requ
 
 See [composition architecture](docs/PDF_COMPOSITION_ARCHITECTURE.md),
 [compatibility policy](docs/PDF_COMPATIBILITY.md) and [validation](docs/DEV_03_VALIDATION.md).
+
+## Page geometry validation
+
+`pnpm check:all` includes Crop/Resize/Blank output, history, browser and existing Merge/Split regressions.
+For geometry throughput/cleanup, build first, generate fixtures and run
+`pnpm exec playwright test --config playwright.benchmark.config.ts geometry.benchmark.ts`.
+Actual offline Linux Save As tests and prerequisites are in [Native testing](docs/NATIVE_TESTING.md).
+Windows/macOS GUI results are not implied by shared frontend or Linux tests.

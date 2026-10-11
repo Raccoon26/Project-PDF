@@ -1,8 +1,8 @@
 import type { JobContext } from '@pdf/core';
-import type { LogicalPage, MutationInspection } from './mutation';
+import type { SourceLogicalPage, MutationInspection } from './mutation';
 import type { PdfDocumentSource } from './viewer';
 
-export interface CompositionPage extends LogicalPage {
+export interface CompositionPage extends SourceLogicalPage {
   readonly sourceId: string;
 }
 export interface CompositionSource {
