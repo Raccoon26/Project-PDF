@@ -196,7 +196,7 @@ deferred image-conversion/design/adaptive-policy scope, not Office/OCR/compressi
 | Adaptive performance               | Bounded scheduler/queue/cache/prefetch, first preview, serial decode, pressure reduction, unchanged-page reuse, explicit resource errors       | A, five benchmarks and matched before/after |
 | Security/privacy                   | Local engine boundaries, no runtime dependency/ad SDK/telemetry, narrow blob preview CSP and native picker grant, no document network requests | A, boundaries/offline/advisory audit        |
 | Existing features                  | Viewer/password/history/page tools/Merge/Split/geometry preserved; legacy suite retained, drag automation updated for taller toolbar           | A, 227 TS / 16 Rust / 53 browser            |
-| Delivery                           | Checkpoint 56f40f5 normally pushed and remote verified; final docs/checks/PR/CI/merge conditional                                              | C                                           |
+| Delivery                           | Source 452cc1e / docs 0cb5a77 pushed/verified; four hosted checks pass, PR #10 CLEAN; final documentation CI and merge checked at delivery     | C                                           |
 | Physical Windows/HiDPI/low-RAM     | No suitable Windows GUI supplied; reproducible manual matrix in TESTING.md and RELEASE_CHECKLIST.md                                            | D release hardware gate                     |
 
 The audit found and corrected partial image-intake rollback, image-workspace OS close confirmation

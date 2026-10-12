@@ -4,10 +4,10 @@ Updated: 2026-10-13 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV — DEV-05
 
-DEV-05 implementation and local validation complete; Git delivery **IN PROGRESS** on
+DEV-05 **DONE (implementation and validation)** on
 `dev/dev-05-image-conversion-design`, based on merged main/PR #9 `15ff40d`. First implementation
 checkpoint `56f40f5894dc956821df65f7d039d0a7fe93ccf2` is pushed and remote verified; corrective
-changes address its CI failures without dropping assertions. Exact new HEAD is authoritative in Git.
+changes address its CI failures without dropping assertions. Validated source: `452cc1ecb5a0bf862bf81278cf272651bfc61961`. Hosted push/PR CI at `0cb5a77c42aef3187e322204116078cd9e2a9022` is fully green; final delivery is tracked in [PR #10](https://github.com/Raccoon26/Project-PDF/pull/10).
 
 - Local JPG/PNG/WebP → PDF: picker/drop/order/add/remove, EXIF, supported color/alpha, exact
   paper/margins/orientation/fit/cover preview, progress/cancel and real validated Save As/download.
@@ -19,13 +19,13 @@ changes address its CI failures without dropping assertions. Exact new HEAD is a
   Same-host/identical-input benchmarks record both increases and reductions, not a universal speedup.
 - Latest full local gate: **227 TS / 16 Rust / 53 browser**, frozen install/format/lint/boundaries/types,
   Web/Desktop builds and bundled Tauri native build PASS. Dependency audit: no known vulnerabilities.
-- Final actual offline Linux suite **69 checks** (10/16/15/15/13) PASS; reports preserved in docs/validation. Hosted exact-head CI remains required. Actual Windows/WebView2/low-spec hardware is unverified.
+- Final actual offline Linux suite **69 checks** (10/16/15/15/13) PASS; reports preserved in docs/validation. Hosted Web/shared and Rust/Desktop checks passed on both push and PR. Actual Windows/WebView2/low-spec hardware is unverified.
 - CI at 56f40f5 failed drag viewport and off-screen-page assumptions, plus an early pre-hydration task
   click. Fixes preserve actual output/drag/geometry checks; latest local suite passes all 53 tests.
 
 Evidence: [validation](docs/DEV_05_VALIDATION.md), [architecture](docs/DEV_05_ARCHITECTURE.md),
 [benchmarks](docs/DEV_05_BENCHMARK.md), [conversion guide](docs/PDF_IMAGE_CONVERSION.md),
-[UI comparison](docs/design/evidence/README.md). No DEV-06 started. Do not merge until final CI passes.
+[UI comparison](docs/design/evidence/README.md). No DEV-06 started. The final documentation commit must also pass CI before merge-commit delivery; PR/Git are authoritative for the eventual merge SHA.
 
 Merge is a milestone, not permanent feature retirement. Required safety/functionality/CI are pre-merge
 gates; nonblocking color compatibility, large-image soak, usability and physical Windows refinements
@@ -179,5 +179,5 @@ defect remains a separate issue to diagnose and fix.
 
 `452cc1ecb5a0bf862bf81278cf272651bfc61961` contains the final source/test corrections. Full local gate, native build,
 69 offline native checks and matched benchmarks passed against this source. Later documentation-only
-commits do not change that source evidence. The current remote may still be the earlier 56f40f5 until
-the following normal push; verify Git/PR exact-head CI before merging.
+commits do not change that source evidence. Remote checkpoint 0cb5a77 was verified and its four hosted checks passed. The final documentation
+checkpoint records that evidence; verify its exact-head CI and PR/Git merge state during delivery.

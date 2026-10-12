@@ -2,14 +2,26 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State       | Scope                                                                        |
-| ------ | ----------- | ---------------------------------------------------------------------------- |
-| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete                    |
-| DEV-01 | DONE        | Local file pipeline and virtualized PDF Viewer                               |
-| DEV-02 | DONE        | Page management, bounded undo, local export and UX                           |
-| DEV-03 | DONE        | Merge/Split production workflows and compatibility Phase 1                   |
-| DEV-05 | IN PROGRESS | Image conversion/shared design/adaptive safeguards; final delivery pending   |
-| DEV-04 | DONE        | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9 |
+| DEV    | State | Scope                                                                                       |
+| ------ | ----- | ------------------------------------------------------------------------------------------- |
+| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                                   |
+| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                                              |
+| DEV-02 | DONE  | Page management, bounded undo, local export and UX                                          |
+| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                                  |
+| DEV-05 | DONE  | Image conversion/shared design/adaptive safeguards; validation complete, delivery in PR #10 |
+| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9                |
+
+## DEV-05 final hosted validation — 2026-10-13 JST
+
+Implementation and validation DONE. Source 452cc1ecb5a0bf862bf81278cf272651bfc61961; pushed docs
+checkpoint 0cb5a77c42aef3187e322204116078cd9e2a9022, remote SHA verified. PR #10 is mergeable/CLEAN.
+Hosted push run 38320125968 and PR run 38320169097 both PASS Web/shared and Rust/Desktop;
+PR browser result **53 passed, 0 failed/flaky**. First-head 56f40f5 failures are resolved without
+weakening checks. Local 227 TS / 16 Rust / 53 browser, native builds, 69 offline GUI checks, audit
+and five real workload benchmarks PASS. The final commit after this entry changes documentation only.
+Next delivery action: verify final doc HEAD CI/remote, merge PR #10 using merge commit with matching
+head, verify main ancestry/merge SHA and retain DEV branch. No implementation blocker remains.
+Windows/physical low-RAM/HiDPI release checks are explicitly unverified. DEV-06 is not authorized.
 
 ## DEV-05 final validation — 2026-10-13 JST
 
@@ -542,5 +554,5 @@ defect remains a separate issue to diagnose and fix.
 
 `452cc1ecb5a0bf862bf81278cf272651bfc61961` contains the final source/test corrections. Full local gate, native build,
 69 offline native checks and matched benchmarks passed against this source. Later documentation-only
-commits do not change that source evidence. The current remote may still be the earlier 56f40f5 until
-the following normal push; verify Git/PR exact-head CI before merging.
+commits do not change that source evidence. Remote 0cb5a77 is verified and hosted checks passed; final documentation and merge metadata are
+authoritative in Git/PR #10.

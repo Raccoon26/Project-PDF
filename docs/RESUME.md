@@ -39,26 +39,22 @@ Update both status/progress before interruptions and at logical checkpoints. Sto
 or in ignored output directories, with sanitized summaries in `docs/VALIDATION.md`. Do not claim
 remote CI, publishing, release signing or fresh-machine restoration without evidence.
 
-## Active DEV-05 checkpoint — 2026-10-13 JST
+## Latest DEV-05 handoff — 2026-10-13 JST
 
-Branch `dev/dev-05-image-conversion-design`, pushed checkpoint 56f40f5, main 15ff40d. Use actual Git
-HEAD/remote/status and latest DEV_PROGRESS before acting. Corrections and documents are preserved;
-DO NOT restart conversion/design work. Last local full gate: 227 TS / 16 Rust / 53 Browser PASS;
-both production builds/native bundled build PASS. Five benchmarks passed with matching baseline data.
-Final rebuilt 69 native checks passed in `/workspace/.toolchains/dev05-native-final.log`; preserve
-`test-results/native-*.json` before any Playwright invocation. Then commit/push reviewed corrections,
-verify remote SHA, create/find PR and require final-head CI before merge. First-head failed Actions
-38286310182 is diagnosed in DEV_05_VALIDATION.md, not evidence against a later corrective SHA.
+DEV-05 implementation/validation DONE. Source checkpoint 452cc1ecb5a0bf862bf81278cf272651bfc61961;
+remote 0cb5a77c42aef3187e322204116078cd9e2a9022 was verified and all four hosted push/PR checks passed.
+PR #10: https://github.com/Raccoon26/Project-PDF/pull/10. First inspect whether it is already MERGED;
+if so do not duplicate the PR or restart DEV-05. Verify merge SHA/main ancestry and preserve DEV branch.
+If still open, the final documentation checkpoint follows 0cb5a77: check its exact-head CI, remote SHA
+and mergeability before the already-authorized merge commit. No force push/reset/rebase.
+
+Executed: frozen install, format/lint/boundaries/types, 227 TS / 16 Rust / 53 Browser, both frontend
+builds, bundled Tauri native build, 69 actual offline Linux GUI checks, dependency/local-only audit,
+four same-host baseline and five final benchmarks. Raw reports in docs/benchmarks and docs/validation.
+Actual Windows/WebView2/low-spec hardware remains unverified; manual release plan is in TESTING.md.
 
 Activate `. /workspace/.toolchains/activate.sh`. Processes do not survive snapshots. Serialize
-Playwright runners (ports 4321/1420 and test-results cleanup). Logs live outside Git under
-`/workspace/.toolchains/dev05-*.log`; raw matched benchmark reports are also committed in docs/benchmarks.
-Windows hardware/GUI remains an explicit release gate. Nonblocking continuing improvements are tracked
-in PDFNEKO_FOLLOWUP.md; safety regressions merit immediate fix/hotfix, no DEV-06 without instruction.
-
-## Verified DEV-05 source checkpoint
-
-`452cc1ecb5a0bf862bf81278cf272651bfc61961` contains the final source/test corrections. Full local gate, native build,
-69 offline native checks and matched benchmarks passed against this source. Later documentation-only
-commits do not change that source evidence. The current remote may still be the earlier 56f40f5 until
-the following normal push; verify Git/PR exact-head CI before merging.
+Playwright runners; they share ports and clean test-results. Source evidence is preserved; repeat checks
+only for changed source or a new concern. Runtime logs are `/workspace/.toolchains/dev05-*.log`.
+No DEV-06 without separate instruction. Merged features remain maintained under the new policy;
+nonblocking improvements in PDFNEKO_FOLLOWUP.md cannot excuse a mandatory safety/functionality/CI failure.
