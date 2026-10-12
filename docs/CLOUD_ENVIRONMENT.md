@@ -40,3 +40,8 @@ This optional runtime setup is separate from ordinary CI/native compile prerequi
 DEV-03 validators need Python 3 and qpdf. This snapshot exposes the verified sysroot qpdf through
 `/workspace/.toolchains/bin/qpdf`, included by activation; ordinary system installs use PATH directly.
 Do not omit the independent validation because a tool is missing from PATH.
+
+DEV-05 adds test-only Pillow 12.3.0 in `/workspace/.toolchains/python`, exposed through activation's
+PYTHONPATH. It independently decodes native saved images and generates synthetic ICC fixtures.
+Installation/start instructions were saved to the environment configuration draft; this does not
+claim publication or a fresh-machine restore. Current native five-suite offline execution passed.

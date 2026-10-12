@@ -1,0 +1,108 @@
+{
+  "date": "2026-10-12T17:54:11.130Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "pages": 100,
+      "firstDisplayMs": 282.56584699999803,
+      "editingReadyMs": 398.9613759999993,
+      "interactions": [
+        {
+          "label": "Select all",
+          "ms": 3.5
+        },
+        {
+          "label": "Rotate right",
+          "ms": 17.300000000046566
+        },
+        {
+          "label": "Undo",
+          "ms": 9.600000000093132
+        },
+        {
+          "label": "Redo",
+          "ms": 8.200000000186265
+        },
+        {
+          "label": "Clear selection",
+          "ms": 5.300000000046566
+        }
+      ],
+      "exportMs": 223.63898999999947,
+      "outputBytes": 36680,
+      "activeMainHeapBytes": 5172684,
+      "closedMainHeapBytes": 5028128
+    },
+    {
+      "pages": 500,
+      "firstDisplayMs": 348.84618399999454,
+      "editingReadyMs": 353.46335199999885,
+      "interactions": [
+        {
+          "label": "Select all",
+          "ms": 3.7999999998137355
+        },
+        {
+          "label": "Rotate right",
+          "ms": 14.300000000046566
+        },
+        {
+          "label": "Undo",
+          "ms": 11.600000000093132
+        },
+        {
+          "label": "Redo",
+          "ms": 9.299999999813735
+        },
+        {
+          "label": "Clear selection",
+          "ms": 5.199999999953434
+        }
+      ],
+      "exportMs": 540.8685379999952,
+      "outputBytes": 181277,
+      "activeMainHeapBytes": 5791112,
+      "closedMainHeapBytes": 5256884
+    },
+    {
+      "pages": 1000,
+      "firstDisplayMs": 853.9094350000014,
+      "editingReadyMs": 857.5721820000035,
+      "interactions": [
+        {
+          "label": "Select all",
+          "ms": 2.199999999953434
+        },
+        {
+          "label": "Rotate right",
+          "ms": 11.299999999813735
+        },
+        {
+          "label": "Undo",
+          "ms": 9.399999999906868
+        },
+        {
+          "label": "Redo",
+          "ms": 9.100000000093132
+        },
+        {
+          "label": "Clear selection",
+          "ms": 10
+        }
+      ],
+      "exportMs": 936.4936269999962,
+      "outputBytes": 362416,
+      "activeMainHeapBytes": 6388924,
+      "closedMainHeapBytes": 5415524
+    }
+  ],
+  "peakBrowserProcessRssSumBytes": 646086656,
+  "heartbeat": {
+    "p95Ms": 18.699999999953434,
+    "maxMs": 43.9000000001397
+  },
+  "limits": "Synthetic lightweight PDFs. Process RSS sum includes renderer/Worker/GPU/browser and double-counts shared mappings; not a precise private-memory or per-document allocation figure. JS heap excludes Worker/native/GPU. One local run, not cross-platform or scan-heavy capacity."
+}

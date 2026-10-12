@@ -60,3 +60,12 @@ current DEV/state, branch, completed changes, failing/unrun checks, running proc
 concrete next commands, blockers and the last verified checkpoint. Do not write secrets.
 On “이어서 해줘”, follow `docs/RESUME.md` in order. Inspect before trusting old summaries.
 Partial edits must be reviewed, preserved and continued rather than blindly replaced.
+
+## Continuing maintenance after merge
+
+A merged DEV is a completed milestone, not permanent feature retirement. Reproduce and assess new
+issues, record impact in an issue/progress document, and use a normal fix/hotfix branch with regression
+checks and a reviewed PR. Prioritize security, document corruption and data loss without waiting for
+another DEV. Required current-DEV behavior, save safety, privacy, regressions and CI are pre-merge gates;
+never defer them as “future polish”. Track nonblocking UX/performance/compatibility improvements
+separately. Completion does not authorize starting the next DEV or publishing a release.

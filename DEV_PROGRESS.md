@@ -1,21 +1,28 @@
-> DEV-05 IN PROGRESS — 2026-10-13 JST. Branch `dev/dev-05-image-conversion-design`.
-> Base/remote main: `15ff40dbb74b58b425b8d89fbc781c9a3d369b8e`. Image conversions,
-> shared design and adaptive safeguards are implemented. Focused checks: 226 TS,
-> 10 conversion + 3 localized design browser tests pass. Final full/native/benchmark
-> gates and Git delivery remain; see [DEV-05 validation](docs/DEV_05_VALIDATION.md).
-> DEV-04 statements below are historical, its PR #9 is merged. Do not restart DEV-05.
-
 # Development progress
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                                        |
-| ------ | ----- | ---------------------------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                    |
-| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                               |
-| DEV-02 | DONE  | Page management, bounded undo, local export and UX                           |
-| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                   |
-| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9 |
+| DEV    | State       | Scope                                                                        |
+| ------ | ----------- | ---------------------------------------------------------------------------- |
+| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint complete                    |
+| DEV-01 | DONE        | Local file pipeline and virtualized PDF Viewer                               |
+| DEV-02 | DONE        | Page management, bounded undo, local export and UX                           |
+| DEV-03 | DONE        | Merge/Split production workflows and compatibility Phase 1                   |
+| DEV-05 | IN PROGRESS | Image conversion/shared design/adaptive safeguards; final delivery pending   |
+| DEV-04 | DONE        | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9 |
+
+## DEV-05 final validation — 2026-10-13 JST
+
+Branch `dev/dev-05-image-conversion-design`; pushed/verified checkpoint 56f40f5. Main still 15ff40d.
+Current corrective work is preserved in Git diff: hydration guard, original-size landscape, drag/viewer
+regression corrections, extra drop/password/quality/alpha/HiDPI tests, native cancel/close checks and
+full docs/evidence. Latest full gate PASS 227 TS / 16 Rust / 53 browser; both production builds and
+bundled native build PASS. Frozen install/advisory audit PASS. Matched before(4)/after(5) workloads PASS.
+Final rebuilt native rerun passed all 69 checks; raw reports are preserved in docs/validation. Hosted first checkpoint
+CI failed 2 + 1 flaky browser cases; causes/fixes are detailed in DEV_05_VALIDATION.md. No assertion disabled.
+Next: inspect final native log, preserve reports, commit/push corrections/docs, verify remote SHA,
+create/find PR, wait exact-head CI, then conditional merge commit. Actual Windows release checks remain
+unverified. Follow-up policy now in AGENTS/master/request/release docs; DEV-06 remains unauthorized.
 
 ## DEV-05 recovery — 2026-10-13 JST
 
@@ -530,3 +537,10 @@ defect remains a separate issue to diagnose and fix.
   local main only if safe. Preserve the DEV branch. Never force push, rewrite history or bypass rules.
 - If a final-head check or merge fails, record the precise blocker and do not report DONE + MERGED.
   GitHub PR state and final command results are authoritative for delivery, not an anticipated merge.
+
+## Verified DEV-05 source checkpoint
+
+`452cc1ecb5a0bf862bf81278cf272651bfc61961` contains the final source/test corrections. Full local gate, native build,
+69 offline native checks and matched benchmarks passed against this source. Later documentation-only
+commits do not change that source evidence. The current remote may still be the earlier 56f40f5 until
+the following normal push; verify Git/PR exact-head CI before merging.

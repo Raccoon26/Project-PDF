@@ -228,3 +228,13 @@ All exposed settings must actually change the stated behavior, survive relevant 
 as documented, and be tested. Never show decorative or silently ineffective settings. Current language,
 Split mode/ranges/count/output-name and Viewer zoom controls have behavior tests; future settings need
 new functional coverage. Historical references to local-first mean the stricter LOCAL-ONLY policy above.
+
+## Development milestone and continuing-maintenance policy — 2026-10-13
+
+Completing and merging a DEV does not end maintenance of its features. Every milestone must satisfy
+its own mandatory requirements, output/document safety, privacy, regression and CI gates before merge.
+It need not wait for every possible future optimization or expanded compatibility target. Record
+nonblocking improvements in status/follow-up/release documents without relabeling required work as
+optional. Reproduce post-merge issues, assess severity/impact, record them, implement a fix/hotfix with
+regression coverage, and merge through ordinary PR/CI checks. Security, corruption or data-loss risks
+are urgent maintenance; do not postpone them until the next DEV. No force push or protection bypass.

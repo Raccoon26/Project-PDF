@@ -96,3 +96,22 @@ Report added functionality and limitations; UI reference matching and deliberate
 Accepted on 2026-10-12 JST. User supplied PDFNeko_DEV05_Reference_Pack.zip, including the above detailed instruction, the canonical design system and five conceptual references. These are requirements authorized by the DEV-05 request, not evidence of implementation.
 
 Baseline main: `15ff40dbb74b58b425b8d89fbc781c9a3d369b8e` (PR #9 merge). Branch: `dev/dev-05-image-conversion-design`. Preserve DEV-00–04 behavior, complete both image conversion directions and shared design, adaptive bounded performance, historical audits and all mandatory checks before conditional merge-commit delivery. No DEV-06, live ad SDK, forced promotion or watermark. Unknown original-PC DEV-03 download report is not a release blocker without a current reproduction; another actual PC was confirmed working. Real Windows GUI evidence must be distinguished from Linux and constrained-resource tests. No time-based quality reduction. Retain DEV branch after delivery.
+
+## User follow-up — 2026-10-13: CI repair and continuing maintenance
+
+Preserve existing DEV-05 work. Diagnose Actions run
+[38286310182](https://github.com/Raccoon26/Project-PDF/actions/runs/38286310182)
+at `56f40f5894dc956821df65f7d039d0a7fe93ccf2`: Rust/Desktop and Web/shared checks passed;
+Browser E2E had 47 passed, 2 failed, 1 flaky. Investigate actual Page Management dirty-state/drag,
+Viewer missing second rendered size and Image→PDF missing Create PDF button; distinguish product
+bugs from unsafe test assumptions. Keep real-user assertions, rerun affected regression and require
+all final-head CI before merge. No test disablement or reduced validation.
+
+After merge, existing features remain eligible for improvements. Current mandatory correctness,
+actual saving, document preservation, security/privacy, regression and CI issues must be fixed before
+merge. Additional UX, memory/speed refinements, expanded compatibility/design/a11y/tests can be
+tracked as subsequent work only when outside current mandatory requirements. For a post-merge issue:
+reproduce → severity/impact → issue/progress record → fix/hotfix branch → regression → PR/CI → main.
+Security, document corruption or data-loss issues take priority without waiting for another DEV.
+Milestone completion is distinct from ultimate product completeness. Preserve DEV branches, normal
+pushes and merge commits; DEV-06 still requires a separate instruction.

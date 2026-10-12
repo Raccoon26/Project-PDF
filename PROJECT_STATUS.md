@@ -1,15 +1,38 @@
-> DEV-05 IN PROGRESS — 2026-10-13 JST. Branch `dev/dev-05-image-conversion-design`.
-> Base/remote main: `15ff40dbb74b58b425b8d89fbc781c9a3d369b8e`. Image conversions,
-> shared design and adaptive safeguards are implemented. Focused checks: 226 TS,
-> 10 conversion + 3 localized design browser tests pass. Final full/native/benchmark
-> gates and Git delivery remain; see [DEV-05 validation](docs/DEV_05_VALIDATION.md).
-> DEV-04 statements below are historical, its PR #9 is merged. Do not restart DEV-05.
-
 # Project status
 
-Updated: 2026-10-12 JST. Repository state and executed checks are authoritative.
+Updated: 2026-10-13 JST. Repository state and executed checks are authoritative.
 
-## Current DEV
+## Current DEV — DEV-05
+
+DEV-05 implementation and local validation complete; Git delivery **IN PROGRESS** on
+`dev/dev-05-image-conversion-design`, based on merged main/PR #9 `15ff40d`. First implementation
+checkpoint `56f40f5894dc956821df65f7d039d0a7fe93ccf2` is pushed and remote verified; corrective
+changes address its CI failures without dropping assertions. Exact new HEAD is authoritative in Git.
+
+- Local JPG/PNG/WebP → PDF: picker/drop/order/add/remove, EXIF, supported color/alpha, exact
+  paper/margins/orientation/fit/cover preview, progress/cancel and real validated Save As/download.
+- PDF → PNG/JPEG/WebP: page scopes, quality/DPI, Crop/Rotate/UserUnit, transparent output, local
+  ZIP/native folder, original/history preservation and existing password flow.
+- Official shared design on Home/Viewer/Merge/Split/conversion/Desktop; actual before/after images,
+  JA/EN/KO narrow/keyboard/HiDPI/forced-colors verification; isolated hidden NullAdProvider slot.
+- Adaptive bounded cache/queue/prefetch and image workers; first preview priority; pressure and cleanup.
+  Same-host/identical-input benchmarks record both increases and reductions, not a universal speedup.
+- Latest full local gate: **227 TS / 16 Rust / 53 browser**, frozen install/format/lint/boundaries/types,
+  Web/Desktop builds and bundled Tauri native build PASS. Dependency audit: no known vulnerabilities.
+- Final actual offline Linux suite **69 checks** (10/16/15/15/13) PASS; reports preserved in docs/validation. Hosted exact-head CI remains required. Actual Windows/WebView2/low-spec hardware is unverified.
+- CI at 56f40f5 failed drag viewport and off-screen-page assumptions, plus an early pre-hydration task
+  click. Fixes preserve actual output/drag/geometry checks; latest local suite passes all 53 tests.
+
+Evidence: [validation](docs/DEV_05_VALIDATION.md), [architecture](docs/DEV_05_ARCHITECTURE.md),
+[benchmarks](docs/DEV_05_BENCHMARK.md), [conversion guide](docs/PDF_IMAGE_CONVERSION.md),
+[UI comparison](docs/design/evidence/README.md). No DEV-06 started. Do not merge until final CI passes.
+
+Merge is a milestone, not permanent feature retirement. Required safety/functionality/CI are pre-merge
+gates; nonblocking color compatibility, large-image soak, usability and physical Windows refinements
+remain tracked in PDFNEKO_FOLLOWUP.md and RELEASE_CHECKLIST.md. Urgent post-merge safety issues use
+fix/hotfix reproduction, impact analysis, regression and PR/CI without waiting for a future DEV.
+
+## Historical DEV-04 completion record
 
 DEV-04 **DONE (implementation and validation)** on `dev/dev-04-page-geometry`, based on verified
 merged DEV-03 main `da738fe5ba7a716016de67efad70cf4f69a74430` (PR #8). Original request:
@@ -115,7 +138,7 @@ leave a private temporary file; automatic crash recovery is not implemented. Bro
 means handoff, not proof of disk persistence. OS save dialogs require user dismissal when canceled.
 Windows/macOS GUI/signing/installers, physical native OS drop and hosted CI results remain release
 matrix checks. Canvas labels do not provide full PDF text accessibility/PDF-UA. Text selection/search,
-OCR/conversion/editors, real ads/updater, mobile and
+OCR/Office conversion/editors, real ads/updater, mobile and
 offline Web PWA remain future scope.
 No production domain or final distribution identity is configured. Preview remains noindex.
 
@@ -151,3 +174,10 @@ DEV-04 release blocker. Browser settings, download policies, extensions or the l
 are possible causes; the cause is unknown. Existing automated Merge download/reopen regression
 passed on resume. No download redesign is justified by this report. Any independently reproducible
 defect remains a separate issue to diagnose and fix.
+
+## Verified DEV-05 source checkpoint
+
+`452cc1ecb5a0bf862bf81278cf272651bfc61961` contains the final source/test corrections. Full local gate, native build,
+69 offline native checks and matched benchmarks passed against this source. Later documentation-only
+commits do not change that source evidence. The current remote may still be the earlier 56f40f5 until
+the following normal push; verify Git/PR exact-head CI before merging.

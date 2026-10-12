@@ -1,6 +1,6 @@
 # Architecture
 
-Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition and DEV-04 geometry. Later obligations are distinguished
+Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition, DEV-04 geometry and DEV-05 image conversion/shared adaptive UI. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 
 ## Repository and dependency direction
@@ -254,3 +254,10 @@ and preview/output pixel comparisons cover all four rotations and nonzero origin
 
 The native/browser output adapters and native permissions are unchanged. No backend, upload, new
 dependency, persistence or network path exists. Full details and boundaries: docs/PDF_PAGE_GEOMETRY.md.
+
+## DEV-05 additive architecture
+
+See [DEV-05 architecture](docs/DEV_05_ARCHITECTURE.md) for image Worker ownership, exact raster
+exports, original preservation, color policy, bounded caches, device hints and scoped image I/O.
+The official [design system](docs/design/PDFNEKO_DESIGN_SYSTEM.md) now governs both shared frontends.
+No runtime dependency, upload path, ad SDK or separate Windows PDF engine was added.

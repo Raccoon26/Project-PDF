@@ -13,8 +13,8 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 Local PDF viewing and non-destructive page management are implemented. DEV-03 adds shared Merge/Split
 workflows, local ZIP/native folder saving and compatibility expansion. DEV-04 adds visual/numeric Crop,
 Fit/canvas Resize and blank-page insertion with local save/reopen validation; evidence is recorded in
-[PROJECT_STATUS.md](PROJECT_STATUS.md). No accounts, servers, API keys, ads or uploads. OCR, conversion
-and content editing remain future work. See [Merge/Split](docs/PDF_MERGE_SPLIT.md) and [page geometry](docs/PDF_PAGE_GEOMETRY.md).
+[PROJECT_STATUS.md](PROJECT_STATUS.md). No accounts, servers, API keys, ads or uploads. DEV-05 adds local JPG/PNG/WebP ↔ PDF conversion, shared Web/Desktop design and bounded adaptive processing. OCR, Office conversion
+and content editing remain future work. See [image conversion](docs/PDF_IMAGE_CONVERSION.md). See [Merge/Split](docs/PDF_MERGE_SPLIT.md) and [page geometry](docs/PDF_PAGE_GEOMETRY.md).
 
 ## Requirements
 

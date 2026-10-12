@@ -19,3 +19,11 @@ promotional overlays were added. The generic synthetic fixture content is not pr
 
 Localized 390px screenshots are produced by `tests/e2e/design.spec.ts`; keyboard, no horizontal
 page overflow, actual previews and no external document requests are asserted for JA/EN/KO.
+
+| Concept                                                   | Actual comparison                                             | Intentional adaptation                                                                                                |
+| --------------------------------------------------------- | ------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------- |
+| [Web Home](../references/01_Web_Home.png)                 | [Before](before-home.png) → [After](after-home.png)           | Obvious chooser/drop and privacy retained; supported tools are compact labeled navigation rather than mock tool cards |
+| [PDF Workspace](../references/02_PDF_Workspace.png)       | [Before](before-workspace.png) → [After](after-workspace.png) | Same bounded thumbnail rail/canvas, blue save; existing accessible Crop/Resize dialogs retained                       |
+| [Merge/Split](../references/03_Merge_Split_Workspace.png) | [Before](before-merge.png) → [After](after-merge.png)         | Source/content/output columns with existing virtualized page order and real output preview                            |
+| [Windows concept](../references/04_Windows_Desktop.png)   | [Shared desktop shell](after-desktop-shell.png)               | Shared tokens, denser header/toolbar, native dialogs in actual Linux evidence; no invented Windows execution claim    |
+| New conversion workspace                                  | [Images](after-images.png)                                    | Same source/preview/options language, ordered files and exact paper/margin preview                                    |

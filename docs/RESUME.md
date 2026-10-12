@@ -41,11 +41,24 @@ remote CI, publishing, release signing or fresh-machine restoration without evid
 
 ## Active DEV-05 checkpoint — 2026-10-13 JST
 
-Use `dev/dev-05-image-conversion-design`, not a fresh branch. Main baseline is 15ff40d.
-Read DEV_05_VALIDATION.md and the latest progress entry. All prior code is preserved.
-Activate `. /workspace/.toolchains/activate.sh`. Processes do not survive a snapshot.
-Logs: `/workspace/.toolchains/dev05-*.log`; benchmark/native evidence must be copied before
-Playwright cleans `test-results`. Serialize Playwright runners (shared ports/output directory).
-Next concrete commands after reviewing active logs: `pnpm check:all`, native bundled build,
-`/workspace/.toolchains/dev04-offline.sh viewer page_management composition geometry conversion`,
-then `pnpm bench:all`. Do not pre-claim completion or merge; check exact-head CI and requirements.
+Branch `dev/dev-05-image-conversion-design`, pushed checkpoint 56f40f5, main 15ff40d. Use actual Git
+HEAD/remote/status and latest DEV_PROGRESS before acting. Corrections and documents are preserved;
+DO NOT restart conversion/design work. Last local full gate: 227 TS / 16 Rust / 53 Browser PASS;
+both production builds/native bundled build PASS. Five benchmarks passed with matching baseline data.
+Final rebuilt 69 native checks passed in `/workspace/.toolchains/dev05-native-final.log`; preserve
+`test-results/native-*.json` before any Playwright invocation. Then commit/push reviewed corrections,
+verify remote SHA, create/find PR and require final-head CI before merge. First-head failed Actions
+38286310182 is diagnosed in DEV_05_VALIDATION.md, not evidence against a later corrective SHA.
+
+Activate `. /workspace/.toolchains/activate.sh`. Processes do not survive snapshots. Serialize
+Playwright runners (ports 4321/1420 and test-results cleanup). Logs live outside Git under
+`/workspace/.toolchains/dev05-*.log`; raw matched benchmark reports are also committed in docs/benchmarks.
+Windows hardware/GUI remains an explicit release gate. Nonblocking continuing improvements are tracked
+in PDFNEKO_FOLLOWUP.md; safety regressions merit immediate fix/hotfix, no DEV-06 without instruction.
+
+## Verified DEV-05 source checkpoint
+
+`452cc1ecb5a0bf862bf81278cf272651bfc61961` contains the final source/test corrections. Full local gate, native build,
+69 offline native checks and matched benchmarks passed against this source. Later documentation-only
+commits do not change that source evidence. The current remote may still be the earlier 56f40f5 until
+the following normal push; verify Git/PR exact-head CI before merging.
