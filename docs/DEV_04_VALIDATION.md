@@ -1,4 +1,4 @@
-# DEV-04 validation — IN PROGRESS
+# DEV-04 validation — local and hosted source acceptance PASS
 
 Starting main: da738fe5ba7a716016de67efad70cf4f69a74430, verified PR #8 merge with tree identical to
 DEV-03 final 49631e0. Branch dev/dev-04-page-geometry. Original request: dev/DEV-04_REQUEST.md.
@@ -100,3 +100,22 @@ persistence. Native no-clobber and private temporary-file behavior remain unchan
   generated fixture PDFs, compiled assets, credentials and environment/toolchain files.
 - Local functional criteria are complete. Git delivery/hosted CI/merge are still pending; actual SHA,
   PR/check/merge state must be checked before calling DEV-04 DONE + MERGED.
+
+## Hosted source acceptance and final handoff — 2026-10-12 JST
+
+Source checkpoint: `84d2f0e457d5cba89fe11aa7505169649bfa98f2`.
+Normal push verified HEAD == upstream == actual remote, clean working tree. Existing
+[PR #9](https://github.com/Raccoon26/Project-PDF/pull/9) is the sole DEV-04 PR.
+
+- [Push CI 38140537921](https://github.com/Raccoon26/Project-PDF/actions/runs/38140537921): SUCCESS,
+  Web/shared 3m32s and Rust/Desktop 1m44s.
+- [PR CI 38140572225](https://github.com/Raccoon26/Project-PDF/actions/runs/38140572225): SUCCESS,
+  Web/shared 3m02s and Rust/Desktop 1m49s.
+- Both hosted workflows execute the actual full required checks, browser suite and bundled native build.
+  No failed, pending or skipped check remained on the source commit. PR mergeability was CLEAN/MERGEABLE.
+- Final changes after source gates are documentation only. Check formatting/diff, commit/push normally,
+  and require final-head hosted checks again before the authorized merge commit with expected head SHA.
+  PR state, final merge SHA and fetched main are verified after merge; no merge is pre-claimed here.
+
+DEV-04 implementation/validation is complete. No new feature or policy from DEV-05 is authorized.
+The preserved Windows/macOS release limitations and unknown original-PC download cause above remain.

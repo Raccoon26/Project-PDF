@@ -2,14 +2,13 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                      |
-| ------ | ----- | ---------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete  |
-| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer             |
-| DEV-02 | DONE  | Page management, bounded undo, local export and UX         |
-| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1 |
-
-| DEV-04 | IN PROGRESS | Page geometry, Crop/Resize/blank, preservation and automatic delivery |
+| DEV    | State | Scope                                                                        |
+| ------ | ----- | ---------------------------------------------------------------------------- |
+| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                    |
+| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                               |
+| DEV-02 | DONE  | Page management, bounded undo, local export and UX                           |
+| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                   |
+| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9 |
 
 ## DEV-00 log — 2026-10-06
 
@@ -491,3 +490,24 @@ defect remains a separate issue to diagnose and fix.
   Use expected head SHA and merge commit only if every gate passes. Do not reset/force/delete branch.
 - If GitHub fails or remains pending, keep DEV-04 IN PROGRESS and record the exact outside blocker;
   the verified source must remain safely pushed for the next session. No test/build processes remain.
+
+### DEV-04 final documentation and delivery — 2026-10-12 JST
+
+- Resume audit: clean dev/dev-04-page-geometry at 84d2f0e457d5cba89fe11aa7505169649bfa98f2,
+  HEAD == upstream == actual remote; main da738fe5ba7a716016de67efad70cf4f69a74430. No edits lost.
+  Existing PR #9 is OPEN, MERGEABLE, CLEAN; no duplicate PR is needed.
+- Source implementation, local acceptance and hosted source CI are complete. Push run 38140537921
+  and PR run 38140572225 both SUCCESS: Web/shared and Rust/Desktop, all four check runs passed.
+  Existing final evidence remains 213 TS / 14 Rust / 37 browser / 56 actual offline native checks,
+  both frontend/native builds, independent output checks, benchmark and dependency/local-only audits.
+- No remaining implementation or required local verification. Windows/macOS GUI and the documented
+  broader production release matrix are explicitly unrun; request section 34 leaves them for release.
+  DEV-05 remains NOT STARTED. No new investigation of the unconfirmed one-PC download report.
+- This documentation-only checkpoint records implementation/validation DONE without pre-claiming
+  GitHub merge. Its exact SHA is obtained from Git; no application source has changed since 84d2f0e.
+- Exact next step: normal push, verify final HEAD against actual remote, update existing PR #9 body,
+  await final-head hosted checks (no failed/pending), recheck mergeability/expected head, then perform
+  MERGE COMMIT. Fetch origin/main, confirm merged PR/merge SHA/two parents and source ancestry; fast-forward
+  local main only if safe. Preserve the DEV branch. Never force push, rewrite history or bypass rules.
+- If a final-head check or merge fails, record the precise blocker and do not report DONE + MERGED.
+  GitHub PR state and final command results are authoritative for delivery, not an anticipated merge.

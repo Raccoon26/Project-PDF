@@ -1,20 +1,36 @@
 # Project status
 
-Updated: 2026-10-11 JST. Repository state and executed checks are authoritative.
+Updated: 2026-10-12 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV
 
-DEV-04 **IN PROGRESS** on `dev/dev-04-page-geometry`, starting from verified merged main
-`da738fe5ba7a716016de67efad70cf4f69a74430` (PR #8). Original request: docs/dev/DEV-04_REQUEST.md.
-Resumed actual remote checkpoint 2770611786c36267484537e037179d669baceb3a; existing partial edits preserved.
-Crop (visual/numeric/multiple/all), Fit/canvas Resize, generated Blank, history/dirty, shared rendering,
-vector-safe output, annotation/destination transforms and JA/EN/KO are implemented. Focused output
-12 tests and browser geometry/preview/cancellation checks pass; earlier full JS gate passed 212 tests.
-Actual offline Linux Viewer10/Page16/Composition15/Geometry15 and geometry benchmark 100/500/1000 pass.
-Final full gate PASS: **213 TS / 14 Rust / 37 browser**, format/lint/types/both builds, bundled native
-build, final actual offline 56 checks and JS dependency audit. No local DEV-04 blocker. Implementation
-and local acceptance are complete; Git delivery/hosted CI/conditional merge remain in progress.
-Details: docs/DEV_04_VALIDATION.md and latest DEV_PROGRESS entry.
+DEV-04 **DONE (implementation and validation)** on `dev/dev-04-page-geometry`, based on verified
+merged DEV-03 main `da738fe5ba7a716016de67efad70cf4f69a74430` (PR #8). Original request:
+docs/dev/DEV-04_REQUEST.md. Source checkpoint `84d2f0e457d5cba89fe11aa7505169649bfa98f2` is committed,
+normally pushed and verified against the actual remote SHA. The foundation `2770611` and all prior work
+were preserved. Final Git delivery is tracked in [PR #9](https://github.com/Raccoon26/Project-PDF/pull/9);
+this document does not pre-claim a merge. Final-head CI and merge-commit verification remain mandatory.
+
+- Visual/keyboard/numeric Crop for current/selected/multiple/all pages; non-destructive content/MediaBox.
+- Exact A3/A4/A5/Letter/Legal/custom Resize, mm/in/pt and orientation; uniform Fit or centered canvas-only.
+- Generated blanks at before/after/start/end; shared reorder/rotate/extract/history/Undo/Redo/dirty guards.
+- All Page Boxes, inherited defaults, nonzero origins, every rotation and UserUnit; vector-safe output,
+  supported annotation/appearance/link/bookmark transforms and localized refusals for unsafe structures.
+- JA/EN/KO accessible/responsive controls, local Web download and native Save As, output reparse,
+  independent PDF.js/qpdf and preview/output pixel comparisons.
+- Final local gate PASS: **213 TS / 14 Rust / 37 browser**, format/lint/types/Web/Desktop builds,
+  bundled Tauri native build and JavaScript advisory audit with no known vulnerabilities.
+- Actual offline Linux **56 checks**: Viewer10/Page16/Composition15/Geometry15. Real chooser, Save As,
+  cancellation, qpdf, reopen and original protection. Actual Windows/macOS GUI remains unverified.
+- Real 100/500/1000-page geometry benchmark PASS; bounded DOM, no Workers/canvases after close.
+  Synthetic measurements and memory caveats are retained in docs/PAGE_GEOMETRY_BENCHMARK.md.
+- Hosted CI for source 84d2f0e: both push/PR Web/shared and Rust/Desktop jobs PASS; no local blocker.
+  Source did not change after those gates. This final documentation checkpoint records the result.
+- DEV-03 download works on another physical PC according to the user; original one-PC cause remains
+  unknown, not a mandatory DEV-04 blocker. Working download adapters were not rewritten.
+
+No DEV-05 implementation has started. Await its separate instruction after safe PR/main delivery.
+Detailed evidence and remaining release-platform limits: docs/DEV_04_VALIDATION.md.
 
 DEV-03 **DONE** on `dev/dev-03-merge-split`, verified DEV-02 base `4c1fe3a`.
 Scope: `docs/dev/DEV-03_REQUEST.md` (sections 0–64), with the confirmed **LOCAL-ONLY PDF PROCESSING** policy.
