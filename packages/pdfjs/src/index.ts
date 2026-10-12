@@ -11,6 +11,10 @@ import {
 import workerUrl from 'pdfjs-dist/build/pdf.worker.min.mjs?url';
 import {
   PdfError,
+  visibleSize,
+  pdfToVisible,
+  multiplyMatrices,
+  transformBox,
   throwIfCancelled,
   type PdfDocumentSource,
   type PdfLoadEvents,
@@ -275,6 +279,20 @@ export class PdfJsEngine implements PdfViewerEngine {
         scale: request.scale,
         rotation: (page.rotate + (request.rotation ?? 0)) % 360,
       });
+      if (request.edit) {
+        const [width, height] = visibleSize(request.edit.geometry);
+        viewport.width = width * request.scale;
+        viewport.height = height * request.scale;
+        viewport.transform = [
+          ...multiplyMatrices(
+            [request.scale, 0, 0, request.scale, 0, 0],
+            multiplyMatrices(
+              pdfToVisible(request.edit.geometry),
+              request.edit.transform,
+            ),
+          ),
+        ];
+      }
       const ratio = Math.min(
         request.pixelRatio,
         Math.sqrt(request.maxPixels / (viewport.width * viewport.height)),
@@ -282,6 +300,27 @@ export class PdfJsEngine implements PdfViewerEngine {
       );
       request.canvas.width = Math.max(1, Math.floor(viewport.width * ratio));
       request.canvas.height = Math.max(1, Math.floor(viewport.height * ratio));
+      const drawing = request.canvas.getContext('2d');
+      if (!drawing) throw new PdfError('render-failed');
+      drawing.save();
+      drawing.fillStyle = '#ffffff';
+      drawing.fillRect(0, 0, request.canvas.width, request.canvas.height);
+      if (request.edit?.clip) {
+        const pixelTransform = multiplyMatrices(
+          [ratio * request.scale, 0, 0, ratio * request.scale, 0, 0],
+          multiplyMatrices(
+            pdfToVisible(request.edit.geometry),
+            request.edit.transform,
+          ),
+        );
+        const [x0, y0, x1, y1] = transformBox(
+          pixelTransform,
+          request.edit.clip,
+        );
+        drawing.beginPath();
+        drawing.rect(x0, y0, x1 - x0, y1 - y0);
+        drawing.clip();
+      }
       const onAbort = () => task?.cancel();
       signal.addEventListener('abort', onAbort, { once: true });
       try {
@@ -295,6 +334,7 @@ export class PdfJsEngine implements PdfViewerEngine {
         throwIfCancelled(signal);
       } finally {
         signal.removeEventListener('abort', onAbort);
+        drawing.restore();
         page.cleanup();
       }
     })().catch((error: unknown) => {

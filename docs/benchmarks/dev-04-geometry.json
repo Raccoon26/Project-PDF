@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-11T12:36:12.594Z",
+  "browser": "154.0.8037.57",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "pages": 100,
+      "firstDisplayMs": 494.512604,
+      "geometryReadyMs": 589.0499070000001,
+      "interactions": [
+        {
+          "label": "Crop",
+          "ms": 122.44226600000002
+        },
+        {
+          "label": "Resize page",
+          "ms": 90.46698400000014
+        }
+      ],
+      "exportMs": 343.57113100000015,
+      "reopenMs": 1313.6270080000004,
+      "outputBytes": 60226,
+      "activeMainHeapBytes": 5448496,
+      "closedMainHeapBytes": 5258276
+    },
+    {
+      "pages": 500,
+      "firstDisplayMs": 344.2257930000005,
+      "geometryReadyMs": 586.105885,
+      "interactions": [
+        {
+          "label": "Crop",
+          "ms": 96.7086930000005
+        },
+        {
+          "label": "Resize page",
+          "ms": 80.39126899999974
+        }
+      ],
+      "exportMs": 968.8919720000004,
+      "reopenMs": 1330.5396140000003,
+      "outputBytes": 300229,
+      "activeMainHeapBytes": 6284492,
+      "closedMainHeapBytes": 5622944
+    },
+    {
+      "pages": 1000,
+      "firstDisplayMs": 851.1811320000006,
+      "geometryReadyMs": 860.5508760000002,
+      "interactions": [
+        {
+          "label": "Crop",
+          "ms": 98.67338399999971
+        },
+        {
+          "label": "Resize page",
+          "ms": 97.13369299999977
+        }
+      ],
+      "exportMs": 1857.3011530000003,
+      "reopenMs": 888.1630220000006,
+      "outputBytes": 600666,
+      "activeMainHeapBytes": 7162772,
+      "closedMainHeapBytes": 5988700
+    }
+  ],
+  "peakBrowserProcessRssSumBytes": 699584512,
+  "heartbeat": {
+    "p95Ms": 30.700000002980232,
+    "maxMs": 77.29999999701977
+  },
+  "limits": "Synthetic lightweight PDFs. Process RSS sum includes renderer/Worker/GPU/browser and double-counts shared mappings; not a precise private-memory or per-document allocation figure. JS heap excludes Worker/native/GPU. One local run, not cross-platform or scan-heavy capacity."
+}

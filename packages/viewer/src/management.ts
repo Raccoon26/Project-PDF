@@ -1,5 +1,6 @@
 import {
   MutationError,
+  GeometryError,
   CompatibilityError,
   type CapabilityReason,
   type CompatibilityWarning,
@@ -26,7 +27,10 @@ export interface ManagementState {
     | 'undo'
     | 'redo'
     | 'saved'
-    | 'extracted';
+    | 'extracted'
+    | 'crop'
+    | 'resize'
+    | 'insertBlank';
 }
 const initial = (): ManagementState => ({
   phase: 'idle',
@@ -106,6 +110,8 @@ export class PageManagementController {
       if (abort.signal.aborted || this.generation !== generation) return;
       if (inspected.pageCount !== this.viewer.editor.getSnapshot().pages.length)
         throw new MutationError('invalid-pdf');
+      if (inspected.geometries)
+        this.viewer.editor.setGeometries(inspected.geometries);
       this.set({
         phase: 'ready',
         internalLinks: (inspected.compatibility?.internalLinks ?? 0) > 0,
@@ -125,7 +131,12 @@ export class PageManagementController {
       if (this.viewer.editor.apply(command))
         this.set({ feedback: command.kind, error: null });
     } catch (error) {
-      this.set({ error: mutationErrorCode(error) });
+      this.set({
+        error:
+          error instanceof GeometryError
+            ? 'invalid-operation'
+            : mutationErrorCode(error),
+      });
     }
   }
   undo(): void {

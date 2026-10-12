@@ -6,13 +6,19 @@ const create = (count = 5) => {
   return editor;
 };
 const order = (editor: PageEditor) =>
-  editor.getSnapshot().pages.map((page) => page.sourceIndex);
+  editor
+    .getSnapshot()
+    .pages.map((page) => (page.kind === 'source' ? page.sourceIndex : null));
 describe('non-destructive logical page operations', () => {
   it('selects single, toggles and extends ranges from the anchor', () => {
     const e = create();
     e.select(1);
     e.select(3, { toggle: true });
-    expect(e.selectedPages().map((p) => p.sourceIndex)).toEqual([1, 3]);
+    expect(
+      e
+        .selectedPages()
+        .map((p) => (p.kind === 'source' ? p.sourceIndex : null)),
+    ).toEqual([1, 3]);
     e.select(0, { range: true });
     expect(e.selectedPages()).toHaveLength(4);
     e.selectAll();
@@ -27,7 +33,11 @@ describe('non-destructive logical page operations', () => {
     e.select(3, { toggle: true });
     e.apply({ kind: 'reorder', before: 5 });
     expect(order(e)).toEqual([0, 2, 4, 1, 3]);
-    expect(e.selectedPages().map((p) => p.sourceIndex)).toEqual([1, 3]);
+    expect(
+      e
+        .selectedPages()
+        .map((p) => (p.kind === 'source' ? p.sourceIndex : null)),
+    ).toEqual([1, 3]);
     e.undo();
     expect(order(e)).toEqual([0, 1, 2, 3, 4]);
     expect(e.getSnapshot().dirty).toBe(false);
@@ -74,7 +84,11 @@ describe('non-destructive logical page operations', () => {
     e.select(2, { toggle: true });
     e.apply({ kind: 'duplicate' });
     expect(order(e)).toEqual([0, 0, 1, 2, 2]);
-    expect(e.selectedPages().map((p) => p.sourceIndex)).toEqual([0, 2]);
+    expect(
+      e
+        .selectedPages()
+        .map((p) => (p.kind === 'source' ? p.sourceIndex : null)),
+    ).toEqual([0, 2]);
     expect(new Set(e.getSnapshot().pages.map((p) => p.id)).size).toBe(5);
     e.undo();
     expect(order(e)).toEqual([0, 1, 2]);

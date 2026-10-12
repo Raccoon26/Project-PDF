@@ -24,6 +24,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
       this.fingerprints.set(source, result.fingerprint);
       return {
         pageCount: result.pageCount,
+        ...(result.geometries ? { geometries: result.geometries } : {}),
         ...(result.compatibility
           ? { compatibility: result.compatibility }
           : {}),

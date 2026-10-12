@@ -1,5 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
-import { pdfErrorCode, type PdfErrorCode } from '@pdf/pdf-core';
+import {
+  pdfErrorCode,
+  type PageGeometryEdit,
+  type PdfErrorCode,
+} from '@pdf/pdf-core';
 import type { ViewerController } from '@pdf/viewer';
 import type { Messages } from '@pdf/i18n';
 export function CanvasPage({
@@ -11,8 +15,10 @@ export function CanvasPage({
   kind,
   priority,
   text,
+  preview,
 }: {
   controller: ViewerController;
+  preview?: PageGeometryEdit;
   index: number;
   scale: number;
   width: number;
@@ -40,6 +46,7 @@ export function CanvasPage({
       window.devicePixelRatio || 1,
       kind,
       priority,
+      preview,
     );
     ticket.promise.then(
       () => {
@@ -60,7 +67,17 @@ export function CanvasPage({
           target.height = 0;
         });
     };
-  }, [controller, index, scale, kind, priority, text.page, width, height]);
+  }, [
+    controller,
+    index,
+    scale,
+    kind,
+    priority,
+    text.page,
+    width,
+    height,
+    preview,
+  ]);
   return (
     <div
       className="canvas-surface"

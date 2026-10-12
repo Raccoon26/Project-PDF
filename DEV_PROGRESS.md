@@ -2,12 +2,13 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                      |
-| ------ | ----- | ---------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete  |
-| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer             |
-| DEV-02 | DONE  | Page management, bounded undo, local export and UX         |
-| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1 |
+| DEV    | State | Scope                                                                        |
+| ------ | ----- | ---------------------------------------------------------------------------- |
+| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                    |
+| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                               |
+| DEV-02 | DONE  | Page management, bounded undo, local export and UX                           |
+| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                   |
+| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9 |
 
 ## DEV-00 log — 2026-10-06
 
@@ -401,3 +402,112 @@ The logs below are historical milestones; the latest DEV-02 entry supersedes ear
   Keep documented form/signature/tagged/large-file/filesystem/OS release limits and local-only policy.
 - DEV-04 ready as a development baseline; production signing/installers/updater/ads/mobile are not
   claimed complete. User review/Publish of saved environment configuration is separate from Git.
+
+### DEV-04 starting audit — 2026-10-09 JST
+
+- Clean starting DEV-03 HEAD 49631e0. Fetched origin; main is da738fe5ba7a716016de67efad70cf4f69a74430,
+  merge of PR #8, with an identical tree to verified DEV-03 final. No previous DEV-04 changes existed.
+- Created local main tracking origin/main (no local main existed), then dev/dev-04-page-geometry from it.
+  HEAD da738fe; DEV-04 has not yet been pushed. No reset/rebase/force operation.
+- Read complete original request and required architecture/status/history/compatibility/testing docs.
+  DEV-02 historical docs still describe old conservative gates; update their current-scope pointers
+  during DEV-04 documentation, preserving history and the newer authoritative compatibility matrix.
+- Baseline frozen install/full check:all/native build executing sequentially. Logs:
+  /workspace/.cache/dev04-baseline-{install,check-all,native-build}.log. No feature code started yet.
+- GitHub CLI read access verified: no open DEV-04 PR exists. User explicitly authorizes automatic PR
+  and merge-commit only after all gates/checks/expected-head/mergeability pass; no protection bypass.
+- Next: finish baseline; add canonical physical-point/page-box/coordinate utilities and bounded PDF
+  dictionary resolver tests, then connect logical edits/generated pages to history/render/export.
+
+### DEV-04 geometry foundation checkpoint — 2026-10-09 JST
+
+- Baseline completed PASS: frozen install, full check:all 175 TS/14 Rust/26 browser, both builds and
+  bundled native build. Initial main is da738fe; working branch dev/dev-04-page-geometry.
+- Added physical-point units/presets, all Page Boxes and explicit/default optional-box provenance,
+  nonzero-origin/UserUnit/rotation mapper, validated crop margins and fit/canvas affine plans.
+  Bounded PDF inheritance resolver handles MediaBox/CropBox/Rotate separately from non-inherited fields.
+- New focused geometry tests: 26 PASS, including independent PDF.js viewport checks. Full pnpm check:
+  201 TS / 22 test files PASS, format/lint/boundaries/types and both frontend builds PASS.
+  Logs dev04-geometry-{tests,types,check}.log. No production UI/engine behavior has been changed yet.
+- Initial test failures were incorrect manually calculated 90/270 expected margins; exact equations and
+  independent PDF.js validated the corrected expectations. A test-only tuple spread type error fixed.
+- A: latest-main base/baseline; implemented geometry utilities/resolver validation.
+  C: overall geometry feature (domain foundation only). D: generated-page/history integration,
+  actual geometry serialization/rendering, annotation/destination transforms, UI/i18n/a11y, geometry
+  E2E/native offline/performance/final gates and automatic PR/merge. E: no current failing check.
+- Files: packages/pdf-core/src/geometry{,.test}.ts/index.ts; mutation/src/page-geometry.ts;
+  tests/integration/page-geometry.test.ts; original DEV-04 request and geometry/validation/status docs.
+- Next exact step: add explicit source/generatedBlank logical-page variants and geometry inspection
+  payload, preserve history/dirty semantics, then integrate shared serializer and Viewer preview.
+  Do not reimplement the validated coordinate helpers; use them for content/annotation transforms.
+- This is a green intermediate checkpoint, NOT DEV-04 DONE. Normal branch push follows; PR/merge
+  must wait until all actual feature and final acceptance criteria are satisfied. No outside blocker.
+
+## DEV-03 download report update — 2026-10-11 JST
+
+The user confirmed that DEV-03 Merge and download work on another physical PC. The earlier
+Chrome/Edge report from one PC (localhost or local IP) is unconfirmed and is not a mandatory
+DEV-04 release blocker. Browser settings, download policies, extensions or the local environment
+are possible causes; the cause is unknown. Existing automated Merge download/reopen regression
+passed on resume. No download redesign is justified by this report. Any independently reproducible
+defect remains a separate issue to diagnose and fix.
+
+### DEV-04 resumed workflow checkpoint — 2026-10-11 JST
+
+- Branch dev/dev-04-page-geometry, current HEAD and last remote checkpoint
+  2770611786c36267484537e037179d669baceb3a; origin/main da738fe5ba7a716016de67efad70cf4f69a74430.
+  Current source/docs are uncommitted; no resets/discards/force pushes. Existing foundation reused.
+- Implemented Crop handles/numeric/multi/all, exact Resize modes/presets/units/orientation, generated
+  blanks, preview/thumbnail/history/dirty and shared local output. Original streams/resources remain;
+  annotation/appearance/destination geometry transforms have conservative localized refusals.
+- Verified before final gate: 212 TS/full JS gate; latest geometry integration 12 PASS; 6 initial geometry
+  E2E PASS plus five rotation/appearance pixel comparisons and export cancellation PASS. Native bundled
+  build and actual offline Linux Viewer10/Page16/Composition15/Geometry15 PASS. 100/500/1000 benchmark
+  PASS with zero Workers/canvases after close. Raw reviewed aggregates retained under docs/.
+- Fixed test-only exact label selectors, small canvas text-outside expectations and excessive pixel-array
+  transport; fixed actual rounded annotation-border radius axis mapping. No assertions disabled.
+- User confirmed DEV-03 download on another PC; original report is not a mandatory blocker. Download
+  implementation unchanged. Native setup needed a temporary helper-path overlay and Tauri's direct
+  WebView automation flag; no app security settings/permissions were relaxed.
+- Current remaining work: final pnpm check:all, final native rebuild/regression after review changes,
+  advisory/security/final diff review, docs final counts, conventional commit/normal push/exact SHA,
+  PR + GitHub check evaluation + conditional merge commit + final main verification.
+- Logs in /workspace/.toolchains/dev04-*.log. Activate . /workspace/.toolchains/activate.sh each shell.
+  Final gate log dev04-final-gate.log; current offline helper dev04-offline.sh. No external blocker known.
+- Next exact step: read final-gate log and active process state before retrying anything. Repair any actual
+  failures, finish documentation, then checkpoint/push. Windows/macOS GUI not run and must remain explicit.
+
+### DEV-04 final local gate / source delivery checkpoint — 2026-10-11 JST
+
+- Final pnpm check:all PASS: 213 TS / 14 Rust / 37 browser, format/lint/types/Web/Desktop builds.
+  Bundled native final build PASS; final offline Viewer10/Page16/Composition15/Geometry15 PASS;
+  JS dependency audit no known vulnerabilities. Reports/docs synchronized after actual exits.
+- All requested local implementation and validation criteria complete; no known unresolved local blocker.
+  Actual Windows/macOS release GUI remains documented per request section 34. No DEV-05 additions.
+- Source checkpoint is the conventional feature commit containing this entry; read its exact hash from
+  Git. Previous HEAD/remote 2770611, starting main da738fe. Next: stage review, commit, normal push,
+  verify actual remote SHA, create/check single PR, evaluate hosted checks/protection/mergeability.
+  Use expected head SHA and merge commit only if every gate passes. Do not reset/force/delete branch.
+- If GitHub fails or remains pending, keep DEV-04 IN PROGRESS and record the exact outside blocker;
+  the verified source must remain safely pushed for the next session. No test/build processes remain.
+
+### DEV-04 final documentation and delivery — 2026-10-12 JST
+
+- Resume audit: clean dev/dev-04-page-geometry at 84d2f0e457d5cba89fe11aa7505169649bfa98f2,
+  HEAD == upstream == actual remote; main da738fe5ba7a716016de67efad70cf4f69a74430. No edits lost.
+  Existing PR #9 is OPEN, MERGEABLE, CLEAN; no duplicate PR is needed.
+- Source implementation, local acceptance and hosted source CI are complete. Push run 38140537921
+  and PR run 38140572225 both SUCCESS: Web/shared and Rust/Desktop, all four check runs passed.
+  Existing final evidence remains 213 TS / 14 Rust / 37 browser / 56 actual offline native checks,
+  both frontend/native builds, independent output checks, benchmark and dependency/local-only audits.
+- No remaining implementation or required local verification. Windows/macOS GUI and the documented
+  broader production release matrix are explicitly unrun; request section 34 leaves them for release.
+  DEV-05 remains NOT STARTED. No new investigation of the unconfirmed one-PC download report.
+- This documentation-only checkpoint records implementation/validation DONE without pre-claiming
+  GitHub merge. Its exact SHA is obtained from Git; no application source has changed since 84d2f0e.
+- Exact next step: normal push, verify final HEAD against actual remote, update existing PR #9 body,
+  await final-head hosted checks (no failed/pending), recheck mergeability/expected head, then perform
+  MERGE COMMIT. Fetch origin/main, confirm merged PR/merge SHA/two parents and source ancestry; fast-forward
+  local main only if safe. Preserve the DEV branch. Never force push, rewrite history or bypass rules.
+- If a final-head check or merge fails, record the precise blocker and do not report DONE + MERGED.
+  GitHub PR state and final command results are authoritative for delivery, not an anticipated merge.

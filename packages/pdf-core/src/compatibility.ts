@@ -1,6 +1,9 @@
 import { MutationError } from './mutation';
 
 export type CapabilityReason =
+  | 'page-geometry-invalid'
+  | 'annotation-geometry'
+  | 'destination-geometry'
   | 'annotation-unsupported'
   | 'annotation-relationship'
   | 'action-unsafe'

@@ -1,3 +1,12 @@
+import { readPageGeometry } from './page-geometry';
+import {
+  writeGeometry,
+  transformContent,
+  transformAnnotation,
+  transformDestination,
+  sameGeometry,
+  validateEdit,
+} from './geometry-output';
 import {
   PDFArray,
   PDFDict,
@@ -9,7 +18,6 @@ import {
   PDFPage,
   PDFRawStream,
   type PDFRef,
-  degrees,
   type PDFObject,
 } from 'pdf-lib';
 import {
@@ -18,6 +26,9 @@ import {
   mutationPolicy,
   type CompatibilityWarning,
   type CompositionPage,
+  type GeneratedBlankPage,
+  type PdfPageGeometry,
+  type PageGeometryEdit,
 } from '@pdf/pdf-core';
 import {
   actionDestination,
@@ -68,7 +79,7 @@ async function contentDigest(pdf: PDFDocument, page: PDFPage): Promise<string> {
 /** Page composition stays inside the Worker. Parsed source graphs can be reused across sequential split outputs. */
 export async function composePdf(
   sources: readonly ParsedSource[],
-  pages: readonly CompositionPage[],
+  pages: readonly (CompositionPage | GeneratedBlankPage)[],
   outputName: string,
   progress: (fraction: number) => void,
 ): Promise<{
@@ -82,15 +93,21 @@ export async function composePdf(
     byId.size !== sources.length ||
     pages.some(
       (p) =>
-        !byId.has(p.sourceId) ||
-        !Number.isInteger(p.sourceIndex) ||
-        p.sourceIndex < 0 ||
-        p.sourceIndex >= byId.get(p.sourceId)!.pdf.getPageCount() ||
-        ![0, 90, 180, 270].includes(p.rotation),
+        ![0, 90, 180, 270].includes(p.rotation) ||
+        (p.kind !== 'generatedBlank' &&
+          (!byId.has(p.sourceId) ||
+            !Number.isInteger(p.sourceIndex) ||
+            p.sourceIndex < 0 ||
+            p.sourceIndex >= byId.get(p.sourceId)!.pdf.getPageCount() ||
+            ![0, 90, 180, 270].includes(p.rotation))),
     )
   )
     throw new MutationError('invalid-operation');
-  const used = sources.filter((s) => pages.some((p) => p.sourceId === s.id));
+  let used = sources.filter((s) =>
+    pages.some((p) => p.kind === 'source' && p.sourceId === s.id),
+  );
+  if (!used.length) used = sources.slice(0, 1);
+  if (!used.length) throw new MutationError('invalid-operation');
   const output = await PDFDocument.create({ updateMetadata: false });
   const copiers = new Map(
     used.map((s) => [s.id, PDFObjectCopier.for(s.pdf.context, output.context)]),
@@ -99,11 +116,29 @@ export async function composePdf(
   const instances = new Map<string, PDFRef>();
   const templates = new Map<string, PDFPage['node']>();
   const originalDigests = new Map<string, string>();
+  const expectedDigests: string[] = [];
+  const expectedGeometry: PdfPageGeometry[] = [];
+  const instanceEdits = new Map<
+    string,
+    { edit: PageGeometryEdit; original: PdfPageGeometry }
+  >();
   const pageKey = (sourceId: string, index: number) => `${sourceId}:${index}`;
 
   for (let i = 0; i < pages.length; i++) {
-    const logical = pages[i]!,
-      source = byId.get(logical.sourceId)!;
+    const logical = pages[i]!;
+    if (logical.kind === 'generatedBlank') {
+      validateEdit(logical.edit);
+      const page = output.addPage();
+      const geometry = {
+        ...logical.edit.geometry,
+        rotation: rotation(logical.edit.geometry.rotation, logical.rotation),
+      };
+      writeGeometry(page, geometry);
+      expectedGeometry.push(geometry);
+      expectedDigests.push(await contentDigest(output, page));
+      continue;
+    }
+    const source = byId.get(logical.sourceId)!;
     const identity = pageKey(source.id, logical.sourceIndex);
     let template = templates.get(identity);
     if (!template) {
@@ -118,14 +153,27 @@ export async function composePdf(
     const node = template.clone(output.context),
       ref = output.context.register(node);
     const page = PDFPage.of(node, ref, output);
-    page.setRotation(
-      degrees(
-        rotation(
-          source.pdf.getPage(logical.sourceIndex).getRotation().angle,
-          logical.rotation,
-        ),
-      ),
+    if ((await contentDigest(output, page)) !== originalDigests.get(identity))
+      throw new MutationError('invalid-output');
+    const originalGeometry = readPageGeometry(
+      source.pdf.getPage(logical.sourceIndex),
     );
+    const geometry = {
+      ...(logical.edit?.geometry ?? originalGeometry),
+      rotation: rotation(
+        (logical.edit?.geometry ?? originalGeometry).rotation,
+        logical.rotation,
+      ),
+    };
+    writeGeometry(page, geometry);
+    if (logical.edit) transformContent(page, logical.edit);
+    expectedGeometry.push(geometry);
+    expectedDigests.push(await contentDigest(output, page));
+    if (!instances.has(identity) && logical.edit)
+      instanceEdits.set(identity, {
+        edit: logical.edit,
+        original: originalGeometry,
+      });
     output.addPage(page);
     if (!instances.has(identity)) instances.set(identity, ref);
     if (i % 32 === 0) {
@@ -142,14 +190,25 @@ export async function composePdf(
       warnings.add('removed-destination');
       return undefined;
     }
+    const change = instanceEdits.get(pageKey(source.id, destination.index));
+    const tail = change
+      ? transformDestination(
+          destination.tail,
+          change.edit.transform,
+          (Math.hypot(change.edit.transform[0], change.edit.transform[1]) *
+            change.edit.geometry.userUnit) /
+            change.original.userUnit,
+        )
+      : destination.tail;
     return output.context.obj([
       ref,
-      ...destination.tail.map((v) => copiers.get(source.id)!.copy(v)),
+      ...tail.map((v) => copiers.get(source.id)!.copy(v)),
     ]);
   }
   for (let i = 0; i < pages.length; i++) {
-    const logical = pages[i]!,
-      source = byId.get(logical.sourceId)!,
+    const logical = pages[i]!;
+    if (logical.kind === 'generatedBlank') continue;
+    const source = byId.get(logical.sourceId)!,
       page = output.getPage(i);
     const originals = source.pdf
       .getPage(logical.sourceIndex)
@@ -171,6 +230,13 @@ export async function composePdf(
         detached.delete(key(field));
       if (dest) detached.delete(key('A'));
       const dict = copiers.get(source.id)!.copy(detached);
+      if (logical.edit)
+        transformAnnotation(
+          output,
+          dict,
+          logical.edit.transform,
+          logical.edit.clip,
+        );
       dict.set(key('P'), page.ref);
       if (target) dict.set(key('Dest'), target);
       if (dict.has(key('NM')))
@@ -272,8 +338,10 @@ export async function composePdf(
         PDFNumber.of(i),
         output.context.obj({
           P: PDFHexString.fromText(
-            byId.get(p.sourceId)!.compatibility.labels?.[p.sourceIndex] ??
-              String(p.sourceIndex + 1),
+            p.kind === 'generatedBlank'
+              ? String(i + 1)
+              : (byId.get(p.sourceId)!.compatibility.labels?.[p.sourceIndex] ??
+                  String(p.sourceIndex + 1)),
           ),
         }),
       ),
@@ -352,6 +420,9 @@ export async function composePdf(
   } else if (output.catalog.get(key('PageMode')) === PDFName.of('UseOutlines'))
     output.catalog.set(key('PageMode'), PDFName.of('UseNone'));
 
+  const annotationSignatures = output
+    .getPages()
+    .map((page) => annotationSignature(output, page));
   progress(0.75);
   const bytes = await output.save({ objectsPerTick: 32 });
   if (bytes.length > mutationPolicy.maxOutputBytes)
@@ -364,16 +435,11 @@ export async function composePdf(
     if (reopened.getPageCount() !== pages.length) throw new Error();
     inspectCompatibility(reopened); // catches stale annotation ownership, destinations and outline references
     for (let i = 0; i < pages.length; i++) {
-      const logical = pages[i]!,
-        original = byId.get(logical.sourceId)!.pdf.getPage(logical.sourceIndex),
-        actual = reopened.getPage(i);
+      const actual = reopened.getPage(i);
       if (
-        actual.getWidth() !== original.getWidth() ||
-        actual.getHeight() !== original.getHeight() ||
-        actual.getRotation().angle !==
-          rotation(original.getRotation().angle, logical.rotation) ||
-        (await contentDigest(reopened, actual)) !==
-          originalDigests.get(pageKey(logical.sourceId, logical.sourceIndex))
+        annotationSignature(reopened, actual) !== annotationSignatures[i] ||
+        !sameGeometry(readPageGeometry(actual), expectedGeometry[i]!) ||
+        (await contentDigest(reopened, actual)) !== expectedDigests[i]
       )
         throw new Error();
     }
@@ -382,4 +448,14 @@ export async function composePdf(
   }
   progress(1);
   return { bytes: bytes as Uint8Array<ArrayBuffer>, warnings: [...warnings] };
+}
+
+function annotationSignature(pdf: PDFDocument, page: PDFPage): string {
+  const annotations = page.node.lookupMaybe(key('Annots'), PDFArray);
+  return annotations
+    ? annotations
+        .asArray()
+        .map((value) => pdf.context.lookup(value)?.toString())
+        .join('\n')
+    : '';
 }

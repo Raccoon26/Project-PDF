@@ -21,7 +21,7 @@ PDFNEKO_DIRECT_WEBKIT=1 python3 tests/native/page_management.py
 ```
 
 `PDFNEKO_DIRECT_WEBKIT=1` talks directly to the driver's Linux WebKit backend on loopback
-port 4445 using the same `webkitgtk:browserOptions` binary capability translation as
+port 4445 (set `TAURI_WEBVIEW_AUTOMATION=true` when starting the backend directly) using the same `webkitgtk:browserOptions` binary capability translation as
 Tauri's driver. The default uses the usual tauri-driver proxy on 4444. On this runner the
 proxy intermittently reset connections during polling; the native application remained
 alive and direct WebKit transport completed all assertions. A persistent HTTP client also
@@ -59,3 +59,18 @@ that is an automation navigation detail, not a product filesystem bypass.
 Reviewed route/check evidence lives in `validation/dev-03-native-{viewer,pages,composition}.json`.
 Current cloud runner: `/workspace/.cache/dev03-offline-all.sh` starts fresh drivers for all three suites.
 Its network namespace has loopback only; no Internet route. A new snapshot must recreate processes.
+
+## DEV-04 geometry and current cloud harness
+
+Run `PDFNEKO_DIRECT_WEBKIT=1 python3 tests/native/geometry.py` against a fresh backend and bundled
+executable. It exercises Crop with nonzero origins/UserUnit, Resize, Blank, Undo/Redo, native chooser/
+Save As/cancel, qpdf/exact boxes, output reopen, original protection, dirty close and canvas/temp cleanup.
+Reports for all four current suites are retained in `validation/dev-04-native-*.json`.
+
+The tested snapshot helper is `/workspace/.toolchains/dev04-offline.sh viewer page_management composition geometry`.
+It launches a separate loopback-only bwrap network namespace, temporary library-path overlay, Xvfb,
+D-Bus and one WebKitWebDriver per suite. No application sandbox/permissions are disabled. If the outer
+cloud sandbox disallows namespace creation, the runner must allow this isolated local test command.
+Prerequisites additionally include xvfb, xdotool and webkit2gtk-driver (Debian signed packages).
+Retained scripts are setup state; no process survives snapshot restoration. Missing WebKit helper mount
+and the direct backend automation flag were diagnosed during setup; the successful run has no routes.

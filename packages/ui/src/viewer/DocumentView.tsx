@@ -196,7 +196,7 @@ export function DocumentView({
                 <button
                   type="button"
                   className="thumbnail"
-                  key={`${edit.pages[index]?.id}:${index}:${edit.pages[index]?.rotation}`}
+                  key={`${edit.pages[index]?.id}:${index}:${edit.pages[index]?.rotation}:${JSON.stringify(edit.pages[index]?.edit)}`}
                   aria-pressed={edit.selected.has(edit.pages[index]!.id)}
                   draggable={editable}
                   onDragStart={(event) => {
@@ -305,7 +305,7 @@ export function DocumentView({
             <div
               className="pdf-page"
               data-page={page.index + 1}
-              key={`${state.generation}:${edit.pages[page.index]?.id}:${page.index}:${edit.pages[page.index]?.rotation}:${page.scale}`}
+              key={`${state.generation}:${edit.pages[page.index]?.id}:${page.index}:${edit.pages[page.index]?.rotation}:${JSON.stringify(edit.pages[page.index]?.edit)}:${page.scale}`}
               style={{
                 top: page.top,
                 width: page.width,

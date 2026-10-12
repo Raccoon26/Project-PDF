@@ -202,6 +202,61 @@ office.getPage(0).node.set(
   ]),
 );
 await save('office-like.pdf', office);
+const geometry = await PDFDocument.create();
+for (const angle of [0, 90, 180, 270]) {
+  const p = geometry.addPage();
+  p.node.set(PDFName.of('MediaBox'), geometry.context.obj([-20, 40, 280, 440]));
+  p.node.set(PDFName.of('CropBox'), geometry.context.obj([-10, 50, 270, 430]));
+  p.node.set(PDFName.of('UserUnit'), geometry.context.obj(1.5));
+  p.node.set(PDFName.of('TrimBox'), geometry.context.obj([0, 60, 260, 420]));
+  p.node.set(PDFName.of('BleedBox'), geometry.context.obj([-5, 55, 265, 425]));
+  p.node.set(PDFName.of('ArtBox'), geometry.context.obj([10, 70, 250, 410]));
+  p.setRotation(degrees(angle));
+  p.drawRectangle({
+    x: 20,
+    y: 240,
+    width: 200,
+    height: 100,
+    color: rgb(0.1, 0.3, 0.65),
+  });
+  p.drawText(`Geometry rotation ${angle}`, {
+    x: 30,
+    y: 280,
+    size: 15,
+    color: rgb(1, 1, 1),
+  });
+}
+await save('geometry.pdf', geometry);
+for (let index = 0; index < 4; index++) {
+  const single = await PDFDocument.create();
+  single.addPage((await single.copyPages(geometry, [index]))[0]);
+  const p = single.getPage(0);
+  const ap = single.context.register(
+    single.context.stream('1 0 0 rg 0 0 30 20 re f', {
+      Type: 'XObject',
+      Subtype: 'Form',
+      BBox: [0, 0, 30, 20],
+      Resources: {},
+    }),
+  );
+  p.node.set(
+    PDFName.of('Annots'),
+    single.context.obj([
+      single.context.register(
+        single.context.obj({
+          Type: 'Annot',
+          Subtype: 'Highlight',
+          Rect: [90, 150, 120, 170],
+          QuadPoints: [90, 170, 120, 170, 90, 150, 120, 150],
+          AP: { N: ap },
+          P: p.ref,
+        }),
+      ),
+    ]),
+  );
+  await save(`geometry-${index * 90}.pdf`, single);
+}
+
 const repeated = await PDFDocument.create();
 for (let i = 0; i < 3; i++)
   repeated.addPage().drawText('Identical synthetic content');

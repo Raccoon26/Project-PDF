@@ -79,6 +79,7 @@ async function source(id: string, count = 3): Promise<ParsedSource> {
   };
 }
 const page = (sourceId: string, sourceIndex: number, rotation = 0) => ({
+  kind: 'source' as const,
   sourceId,
   sourceIndex,
   rotation,

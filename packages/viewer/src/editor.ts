@@ -1,11 +1,43 @@
-import { MutationError, mutationPolicy, type LogicalPage } from '@pdf/pdf-core';
+import {
+  MutationError,
+  mutationPolicy,
+  cropMargins,
+  resizePage,
+  blankGeometry,
+  identityMatrix,
+  normalizePageRotation,
+  geometryPolicy,
+  type LogicalPage,
+  type PdfPageGeometry,
+  type PageGeometryEdit,
+  type PageMargins,
+} from '@pdf/pdf-core';
 export const normalizeRotation = (degrees: number): number =>
   ((degrees % 360) + 360) % 360;
 export type PageCommand =
   | { readonly kind: 'rotate'; readonly degrees: -90 | 90 }
   | { readonly kind: 'delete' }
   | { readonly kind: 'duplicate' }
-  | { readonly kind: 'reorder'; readonly before: number };
+  | { readonly kind: 'reorder'; readonly before: number }
+  | {
+      readonly kind: 'crop';
+      readonly margins: PageMargins;
+      readonly all?: boolean;
+    }
+  | {
+      readonly kind: 'resize';
+      readonly width: number;
+      readonly height: number;
+      readonly mode: 'fit' | 'canvas';
+      readonly all?: boolean;
+    }
+  | {
+      readonly kind: 'insertBlank';
+      readonly before: number;
+      readonly width: number;
+      readonly height: number;
+      readonly count: number;
+    };
 export interface EditorState {
   readonly pages: readonly LogicalPage[];
   readonly selected: ReadonlySet<string>;
@@ -31,6 +63,7 @@ export class PageEditor {
   private saved: readonly LogicalPage[] = [];
   private anchor: string | undefined;
   private serial = 0;
+  private geometries: readonly PdfPageGeometry[] = [];
   private listeners = new Set<() => void>();
   getSnapshot = (): EditorState => this.state;
   subscribe = (listener: () => void): (() => void) => {
@@ -41,15 +74,39 @@ export class PageEditor {
   };
   reset(count: number): void {
     this.serial = 0;
+    this.geometries = [];
     this.past = [];
     this.future = [];
     this.anchor = undefined;
     this.saved = Array.from({ length: count }, (_, sourceIndex) => ({
+      kind: 'source' as const,
       id: String(++this.serial),
       sourceIndex,
       rotation: 0,
     }));
     this.publish(this.saved, new Set());
+  }
+  setGeometries(geometries: readonly PdfPageGeometry[]): void {
+    if (geometries.length !== this.state.pages.length || this.state.dirty)
+      throw new MutationError('invalid-operation');
+    this.geometries = geometries;
+  }
+  geometry(page: LogicalPage): PageGeometryEdit {
+    const original =
+      page.kind === 'source' ? this.geometries[page.sourceIndex] : undefined;
+    const edit =
+      page.edit ??
+      (original
+        ? { geometry: original, transform: identityMatrix }
+        : undefined);
+    if (!edit) throw new MutationError('invalid-operation');
+    return {
+      ...edit,
+      geometry: {
+        ...edit.geometry,
+        rotation: normalizePageRotation(edit.geometry.rotation + page.rotation),
+      },
+    };
   }
   private publish(
     pages: readonly LogicalPage[],
@@ -61,8 +118,12 @@ export class PageEditor {
         const other = this.saved[index];
         return (
           !other ||
-          page.sourceIndex !== other.sourceIndex ||
-          page.rotation !== other.rotation
+          page.kind !== other.kind ||
+          (page.kind === 'source' &&
+            other.kind === 'source' &&
+            page.sourceIndex !== other.sourceIndex) ||
+          page.rotation !== other.rotation ||
+          JSON.stringify(page.edit) !== JSON.stringify(other.edit)
         );
       });
     this.state = {
@@ -112,11 +173,68 @@ export class PageEditor {
     return this.state.pages.filter((page) => this.state.selected.has(page.id));
   }
   apply(command: PageCommand): boolean {
-    const { pages, selected } = this.state;
-    if (!selected.size) return false;
+    const { pages } = this.state;
+    const selected =
+      (command.kind === 'crop' || command.kind === 'resize') && command.all
+        ? new Set(pages.map((p) => p.id))
+        : this.state.selected;
+    if (!selected.size && command.kind !== 'insertBlank') return false;
     let next: readonly LogicalPage[];
     let selection = selected;
     switch (command.kind) {
+      case 'crop':
+      case 'resize':
+        // Build the complete plan before publishing: one invalid page changes nothing.
+        next = pages.map((page) => {
+          if (!selected.has(page.id)) return page;
+          if (
+            command.kind === 'crop' &&
+            Object.values(command.margins).every((n) => n === 0)
+          )
+            return page;
+          const current = this.geometry(page);
+          const edit =
+            command.kind === 'crop'
+              ? cropMargins(current, command.margins)
+              : resizePage(
+                  current,
+                  command.width,
+                  command.height,
+                  command.mode,
+                );
+          return { ...page, rotation: 0, edit };
+        });
+        break;
+      case 'insertBlank': {
+        if (
+          !Number.isInteger(command.before) ||
+          command.before < 0 ||
+          command.before > pages.length ||
+          !Number.isInteger(command.count) ||
+          command.count < 1 ||
+          command.count > geometryPolicy.maxBlankInsert
+        )
+          throw new MutationError('invalid-operation');
+        if (pages.length + command.count > mutationPolicy.maxPages)
+          throw new MutationError('memory-pressure');
+        const geometry = blankGeometry(command.width, command.height);
+        const inserted: LogicalPage[] = Array.from(
+          { length: command.count },
+          () => ({
+            kind: 'generatedBlank',
+            id: String(++this.serial),
+            rotation: 0,
+            edit: { geometry, transform: identityMatrix },
+          }),
+        );
+        next = [
+          ...pages.slice(0, command.before),
+          ...inserted,
+          ...pages.slice(command.before),
+        ];
+        selection = new Set(inserted.map((page) => page.id));
+        break;
+      }
       case 'delete':
         if (selected.size >= pages.length) throw new MutationError('last-page');
         next = pages.filter((page) => !selected.has(page.id));

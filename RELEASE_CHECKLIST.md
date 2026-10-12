@@ -78,3 +78,16 @@ DEV-00 is a foundation preview, **not a production release**. Unchecked items ar
 - [ ] Ads/updater/analytics cannot access PDF bytes/objects/metadata/names/thumbnails; offline or blocked networks never gate core tools.
 - [ ] No forced ad viewing, ad-dependent feature limits or free-user watermark; own processing-server cost target remains zero.
 - [ ] Every visible setting demonstrably changes its advertised behavior and has a functional regression test.
+
+## DEV-04 geometry release matrix
+
+- [x] Shared Crop/Resize/Blank tests cover all rotations, origins, UserUnit, boxes, history and output reparse.
+- [x] Actual Linux offline GUI checks include geometry Save As/cancel, qpdf, reopen and original protection.
+- [ ] Execute the same flows on actual Windows WebView2/Save As and macOS before release certification.
+- [ ] Broaden annotation/appearance/prepress and real Office/Acrobat/Preview corpus beyond synthetic cases.
+- [ ] Verify physical print calibration, crash/power-loss recovery and unusual filesystems in their planned scope.
+
+DEV-03 Merge/download was confirmed working by the user on another physical PC (2026-10-11 JST).
+The original PC report has no confirmed root cause and is not a mandatory DEV-04 blocker. This does
+not replace regression tests or exempt a newly reproducible defect. DEV-05 design/adaptive performance
+work remains future scope.

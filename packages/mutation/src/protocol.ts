@@ -1,5 +1,6 @@
 import type {
   LogicalPage,
+  PdfPageGeometry,
   MutationErrorCode,
   CapabilityReason,
   CompatibilitySummary,
@@ -18,6 +19,7 @@ export type WorkerOutput =
   | { kind: 'progress'; value: number }
   | {
       kind: 'inspection';
+      geometries?: readonly PdfPageGeometry[];
       pageCount: number;
       fingerprint: string;
       compatibility?: CompatibilitySummary;

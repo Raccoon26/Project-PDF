@@ -5,6 +5,7 @@ import { describe, expect, it } from 'vitest';
 import { PDFDocument, PDFName, PDFString, degrees, rgb } from 'pdf-lib';
 import { exportPages, loadEditable } from '../../packages/mutation/src/backend';
 const logical = (sourceIndex: number, rotation = 0) => ({
+  kind: 'source' as const,
   id: String(sourceIndex),
   sourceIndex,
   rotation,

@@ -53,7 +53,7 @@ it('transfers bounded reads and always terminates completed workers', async () =
   expect(worker.terminate).toHaveBeenCalledOnce();
   const exported = engine.export(
     source,
-    [{ id: '1', sourceIndex: 0, rotation: 0 }],
+    [{ kind: 'source', id: '1', sourceIndex: 0, rotation: 0 }],
     context,
     () => {},
   );

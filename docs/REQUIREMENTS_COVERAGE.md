@@ -148,3 +148,31 @@ DEV-03 final acceptance: DONE. Source 957def2 pushed with remote SHA equality an
 175 TS/14 Rust/26 browser gate, bundled native build, actual offline 10/16/15 checks and composition
 benchmarks PASS. Final documentation checkpoint records completion without changing tested source.
 No unresolved DEV-03 requirement blocker; the explicit future/release obligations above are preserved.
+
+## DEV-04 historical and scope audit — 2026-10-11 JST
+
+Reviewed DEV-00 R00–R27, DEV-01 Viewer, DEV-02 page management/history/output and DEV-03 Merge/Split
+against the complete original DEV-04 request. No master feature inventory was removed. Current
+acceptance evidence is in DEV_04_VALIDATION.md, with geometry architecture and raw benchmark/native reports.
+
+| DEV-04 request groups                     | Implementation / evidence                                                                                                                                                     |
+| ----------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 0–6 state recovery, reuse, geometry model | Existing 2770611 foundation preserved; Git/status/remote audit; raw box inheritance, physical units, rotation/origin/UserUnit tests                                           |
+| 7–11 Crop                                 | Visual/keyboard corners, numeric margins/reset/preview, current/selected/multiple/all; atomic mixed-size validation; non-destructive CropBox output                           |
+| 12–17 Resize, annotations, destinations   | Exact presets/custom/units/orientation; uniform contain or centered canvas-only; affine content/appearance geometry, coordinate links/bookmarks, precise unsafe-case refusals |
+| 18–24 generated pages/integration         | Source/generatedBlank discriminant, bounded count and positions, dimensions, reorder/rotate/duplicate/extract/history/dirty, shared rendering/output                          |
+| 25–30 output and correctness              | Local Web download/native Save As; all boxes/content/annotations reparse, PDF.js/qpdf, original protection and preview parity across four rotations                           |
+| 31–34 tests and native                    | TS/Rust/full browser gate, bundled native build, actual offline Linux Viewer/Page/Composition/Geometry; actual Windows/macOS GUI retained in release matrix                   |
+| 35–37 performance/resources               | 100/500/1000 real geometry/export/reopen benchmark, bounded DOM, heartbeat/heap/RSS caveats, export cancel and zero Workers/canvases after close                              |
+| 38–44 UX/i18n/security/compatibility      | JA/EN/KO, keyboard/focus/error associations/narrow/high-contrast, same output adapters/CSP/grants; local-only audit; supported prior structures retained                      |
+| 45–47 historical docs/resume              | Living documents updated; original request retained; checkpoint commands/results/remaining delivery recorded                                                                  |
+| 48 onward Git delivery                    | Normal DEV branch commit/push, exact remote SHA, one PR, all checks/no conflicts then merge commit; no forced push or protection bypass                                       |
+
+R01/R03/R05–R08/R12/R13/R15 invariants remain: no backend/upload/storage server, no account/paywall,
+no forced watermark or promotional/rating popup, no ads/updater/telemetry access to documents; static
+SEO/noindex preserved, no mobile implementation. Future Actual Print Size/calibration, crash recovery,
+forms appearance expansion, signature preservation, Setup.exe + Portable, autostart OFF, explicit file
+association and signed GitHub Releases remain obligations, not newly claimed features. DEV-05 design,
+adaptive performance and low-spec Windows policies are deferred as instructed. The user-confirmed
+DEV-03 download success on another physical PC removes the unconfirmed one-PC report as a mandatory
+DEV-04 blocker; newly reproducible regressions remain actionable.

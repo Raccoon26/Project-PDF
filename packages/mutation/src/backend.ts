@@ -19,7 +19,9 @@ export async function exportPages(
   const compatibility = inspectCompatibility(pdf);
   const result = await composePdf(
     [{ id: 'document', name: '', pdf, compatibility }],
-    pages.map((page) => ({ ...page, sourceId: 'document' })),
+    pages.map((page) =>
+      page.kind === 'source' ? { ...page, sourceId: 'document' } : page,
+    ),
     '',
     progress,
   );
