@@ -69,13 +69,20 @@ test('real Worker renders local pages; navigation, zoom, thumbnails, replacement
   await expect(
     page.getByRole('textbox', { name: 'Page', exact: true }),
   ).toHaveValue('1');
-  const sizes = await page
-    .locator('.pdf-page')
-    .evaluateAll((elements) =>
-      elements.map((e) => [e.clientWidth, e.clientHeight]),
-    );
-  expect(sizes[0]![0]).toBeLessThan(sizes[0]![1]!);
-  expect(sizes[1]![0]).toBeGreaterThan(sizes[1]![1]!);
+  // Conservative devices intentionally do not prefetch off-screen pages.
+  // Navigate each page and verify its real layout instead of assuming both are mounted.
+  const portrait = await page
+    .locator('.pdf-page[data-page="1"]')
+    .evaluate((e) => [e.clientWidth, e.clientHeight]);
+  expect(portrait[0]!).toBeLessThan(portrait[1]!);
+  await navigate(page, '2');
+  await expect(
+    page.locator('.pdf-page[data-page="2"] [data-render-state=ready]'),
+  ).toBeVisible();
+  const landscape = await page
+    .locator('.pdf-page[data-page="2"]')
+    .evaluate((e) => [e.clientWidth, e.clientHeight]);
+  expect(landscape[0]!).toBeGreaterThan(landscape[1]!);
   await page.getByRole('button', { name: 'Close document' }).click();
   await expect(page.locator('canvas')).toHaveCount(0);
   await open(page, 'multilingual.pdf');

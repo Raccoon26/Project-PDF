@@ -1,5 +1,11 @@
 import { ImagesToPdf } from './conversion/ImagesToPdf';
-import { useCallback, useEffect, useRef, useState } from 'react';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { CompositionWorkspace } from './composition/Workspace';
 import type { LeaveGuard, RegisterGuard } from './composition/runtime';
 import { Viewer, type ViewerRuntime } from './viewer/Viewer';
@@ -24,6 +30,9 @@ function browserStorage(): Storage | undefined {
     return undefined;
   }
 }
+const subscribeHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 export function AppShell({
   platform,
   initialLocale = 'en',
@@ -38,6 +47,11 @@ export function AppShell({
     document.documentElement.lang = locale;
     document.title = messages[locale].seoTitle;
   }, [locale]);
+  const interactive = useSyncExternalStore(
+    subscribeHydration,
+    clientReady,
+    serverReady,
+  );
   const text = messages[locale];
   const [tool, setTool] = useState<
     'viewer' | 'merge' | 'split' | 'images' | 'raster'
@@ -128,6 +142,7 @@ export function AppShell({
                 ).map((value) => (
                   <button
                     key={value}
+                    disabled={!interactive}
                     aria-pressed={tool === value}
                     onClick={() => changeTool(value)}
                   >

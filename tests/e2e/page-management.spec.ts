@@ -208,6 +208,9 @@ test('multi-page drag and long-drag autoscroll preserve virtualization; export c
   await expect(
     page.getByText('2 pages selected', { exact: true }),
   ).toBeVisible();
+  // Position the outer document before pointer-down; native drag cannot follow an
+  // automation-induced outer-page scroll after the drag has already started.
+  await button(page, 'Page 5').scrollIntoViewIfNeeded();
   await button(page, 'Page 1').dragTo(button(page, 'Page 5'), {
     targetPosition: { x: 60, y: 10 },
   });

@@ -49,6 +49,21 @@ describe('image geometry and resource boundaries', () => {
       drawHeight: 300,
     });
   });
+  it('applies an explicit landscape choice even with original page dimensions', () => {
+    expect(
+      imageLayout(
+        { ...info, orientation: 6 },
+        { ...options, paper: 'original', margin: 0, landscape: true },
+      ),
+    ).toMatchObject({
+      width: 300,
+      height: 150,
+      drawWidth: 75,
+      drawHeight: 150,
+      x: 112.5,
+      y: 0,
+    });
+  });
   it('rejects invalid dimensions and margins rather than producing blank output', () => {
     for (const margin of [-1, 306, Infinity, NaN])
       expect(() => imageLayout(info, { ...options, margin })).toThrow(

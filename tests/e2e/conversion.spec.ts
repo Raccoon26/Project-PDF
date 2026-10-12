@@ -129,6 +129,14 @@ test('PDF → all three image codecs with correct pixels, quality and ZIP CRC', 
     expect(out.name).toBe(`page-0001.${extension}`);
     const result = await pixels(page, out.bytes);
     expect([result.width, result.height]).toEqual([595, 842]);
+    if (format !== 'png') {
+      await page.getByLabel('Quality (%)').fill('25');
+      await expect(page.locator('.raster-preview img')).toHaveCount(0);
+      const lower = await download(page, 'Export images');
+      expect(lower.bytes.length).toBeLessThan(out.bytes.length);
+      expect((await pixels(page, lower.bytes)).width).toBe(595);
+      await page.getByLabel('Quality (%)').fill('92');
+    }
   }
   await page
     .locator('input[type=file]')
@@ -247,7 +255,7 @@ test('all EXIF orientations preserve appearance without JPEG recompression', asy
     fullPage: true,
   });
 });
-test('alpha survives Image → PDF → transparent PNG; JPEG gets an opaque background', async ({
+test('alpha survives Image → PDF → transparent PNG/WebP; JPEG gets an opaque background', async ({
   page,
 }) => {
   await images(page, ['alpha.png']);
@@ -260,8 +268,13 @@ test('alpha survives Image → PDF → transparent PNG; JPEG gets an opaque back
   await page.locator('input[type=file]').setInputFiles(pdf.path);
   await expect(button(page, 'Export images')).toBeEnabled();
   await page.getByLabel('Transparent background (PNG / WebP)').check();
-  const png = await download(page, 'Export images');
-  expect((await pixels(page, png.bytes)).corner[3]).toBe(0);
+  for (const format of ['png', 'webp']) {
+    await page
+      .getByRole('combobox', { name: 'Image format', exact: true })
+      .selectOption(format);
+    const transparent = await download(page, 'Export images');
+    expect((await pixels(page, transparent.bytes)).corner[3]).toBe(0);
+  }
   await page
     .getByRole('combobox', { name: 'Image format', exact: true })
     .selectOption('jpeg');
@@ -430,4 +443,63 @@ test('Letter landscape and custom cover options change actual saved page geometr
     height: 300,
   });
   execFileSync('qpdf', ['--check', custom.path]);
+});
+
+test('image drop adds multiple files and removal changes the saved PDF', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  await button(page, 'Images to PDF').click();
+  const data = await page.evaluateHandle(
+    ({ png, webp }) => {
+      const transfer = new DataTransfer();
+      transfer.items.add(
+        new File([new Uint8Array(png)], 'dropped.png', { type: 'image/png' }),
+      );
+      transfer.items.add(
+        new File([new Uint8Array(webp)], 'dropped.webp', {
+          type: 'image/webp',
+        }),
+      );
+      return transfer;
+    },
+    {
+      png: Array.from(await readFile(fixture('quadrants.png'))),
+      webp: Array.from(await readFile(fixture('quadrants.webp'))),
+    },
+  );
+  await page
+    .locator('.conversion-workspace')
+    .dispatchEvent('drop', { dataTransfer: data });
+  await data.dispose();
+  await expect(button(page, 'Create PDF')).toBeEnabled();
+  await expect(page.locator('.image-list > li')).toHaveCount(2);
+  await page
+    .locator('.image-list > li')
+    .nth(1)
+    .getByRole('button', { name: 'Remove', exact: true })
+    .click();
+  expect(
+    (
+      await PDFDocument.load((await download(page, 'Create PDF')).bytes)
+    ).getPageCount(),
+  ).toBe(1);
+});
+test('unlocked password PDF exports an image without modifying or persisting its source/password', async ({
+  page,
+}) => {
+  await page.goto('/en/');
+  await button(page, 'PDF to images').click();
+  const source = resolve('tests/fixtures/source/password.pdf'),
+    before = await readFile(source);
+  await page.locator('input[type=file]').setInputFiles(source);
+  await page.getByLabel('Password', { exact: true }).fill('viewer-test');
+  await button(page, 'Unlock').click();
+  await expect(button(page, 'Export images')).toBeEnabled();
+  const image = await download(page, 'Export images');
+  expect((await pixels(page, image.bytes)).width).toBeGreaterThan(100);
+  expect(await readFile(source)).toEqual(before);
+  expect(
+    await page.evaluate(() => JSON.stringify([localStorage, sessionStorage])),
+  ).not.toContain('viewer-test');
 });

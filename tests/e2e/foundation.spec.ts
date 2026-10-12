@@ -71,6 +71,9 @@ test('static documents remain readable with JavaScript disabled and sitemap is l
   await expect(page.getByRole('heading', { level: 1 })).toHaveText(
     messages.en.privacy,
   );
+  await expect(
+    page.getByRole('button', { name: 'Images to PDF', exact: true }),
+  ).toBeDisabled();
   const sitemap = await request.get('/sitemap.xml');
   expect(sitemap.ok()).toBe(true);
   for (const locale of locales)

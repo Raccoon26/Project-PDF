@@ -196,7 +196,7 @@ export function imageLayout(info: ImageInfo, options: ImagePdfOptions) {
         : options.paper === 'letter'
           ? [612, 792]
           : [options.width, options.height];
-  if (options.paper !== 'original' && options.landscape)
+  if (options.landscape)
     [width, height] = [Math.max(width!, height!), Math.min(width!, height!)];
   if (
     ![width, height, options.margin].every(Number.isFinite) ||

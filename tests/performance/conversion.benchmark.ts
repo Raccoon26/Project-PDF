@@ -34,7 +34,11 @@ test('image conversion: real 3MP inputs, conservative device hints, CPU throttle
     let sampling = true,
       readyToSample = false,
       peakRss = 0,
-      peakWorkers = 0;
+      peakWorkers = 0,
+      baselineRss = 0,
+      processCpuSeconds = 0;
+    const previousCpu = new Map<number, number>();
+    let measurementStarted = 0;
     const sample = (async () => {
       while (sampling) {
         const info = await browserSession.send('SystemInfo.getProcessInfo');
@@ -53,11 +57,22 @@ test('image conversion: real 3MP inputs, conservative device hints, CPU throttle
             }
           }),
         );
-        if (readyToSample)
-          peakRss = Math.max(
-            peakRss,
-            rss.reduce((a, b) => a + b, 0),
-          );
+        if (readyToSample) {
+          const totalRss = rss.reduce((a, b) => a + b, 0);
+          if (!measurementStarted) {
+            measurementStarted = performance.now();
+            baselineRss = totalRss;
+            for (const p of info.processInfo) previousCpu.set(p.id, p.cpuTime);
+          }
+          peakRss = Math.max(peakRss, totalRss);
+          for (const p of info.processInfo) {
+            processCpuSeconds += Math.max(
+              0,
+              p.cpuTime - (previousCpu.get(p.id) ?? 0),
+            );
+            previousCpu.set(p.id, p.cpuTime);
+          }
+        }
         peakWorkers = Math.max(peakWorkers, page.workers().length);
         await new Promise((resolve) => setTimeout(resolve, 100));
       }
@@ -183,6 +198,11 @@ test('image conversion: real 3MP inputs, conservative device hints, CPU throttle
         cycles,
         cancellationMs,
         peakRss,
+        baselineRss,
+        rssGrowthBytes: peakRss - baselineRss,
+        sampledProcessCpuSeconds: processCpuSeconds,
+        sampledCpuCoreEquivalents:
+          processCpuSeconds / ((performance.now() - measurementStarted) / 1000),
         peakWorkers,
         heartbeat: {
           p95: gaps[Math.floor(gaps.length * 0.95)],
@@ -207,7 +227,7 @@ test('image conversion: real 3MP inputs, conservative device hints, CPU throttle
         hostMemoryBytes: totalmem(),
         results,
         limits:
-          'Linux Chromium, 3MP synthetic images. CPU throttling is real; memory/CPU hints exercise conservative policy, not a physical RAM cap or actual low-spec Windows. Fixture preparation is excluded; local file paths avoid CDP base64 upload overhead. RSS aggregates browser processes; sampled peaks can miss short spikes. Automation/download handoff included in timings.',
+          'Linux Chromium, 3MP synthetic images. CPU throttling is real; memory/CPU hints exercise conservative policy, not a physical RAM cap or actual low-spec Windows. Fixture preparation is excluded; local file paths avoid CDP base64 upload overhead. RSS aggregates browser processes; sampled peaks can miss short spikes; process CPU deltas omit processes shorter than the 100ms sampling interval. Automation/download handoff included in timings.',
       },
       null,
       2,

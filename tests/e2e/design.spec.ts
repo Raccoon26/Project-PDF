@@ -68,3 +68,45 @@ for (const locale of locales) {
     expect(external).toEqual([]);
   });
 }
+
+test('HiDPI and forced-colors keep conversion controls keyboard-operable', async ({
+  browser,
+}) => {
+  const context = await browser.newContext({
+    viewport: { width: 768, height: 900 },
+    deviceScaleFactor: 2,
+    forcedColors: 'active',
+    reducedMotion: 'reduce',
+  });
+  const page = await context.newPage();
+  try {
+    await page.goto('/en/');
+    const tool = page.getByRole('button', {
+      name: 'Images to PDF',
+      exact: true,
+    });
+    await tool.focus();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: 'Images to PDF', exact: true }),
+    ).toBeVisible();
+    await page
+      .locator('input[type=file]')
+      .setInputFiles(resolve('tests/fixtures/source/images/alpha.png'));
+    const save = page.getByRole('button', { name: 'Create PDF', exact: true });
+    await expect(save).toBeEnabled();
+    await save.focus();
+    await expect(save).toBeFocused();
+    expect(
+      await save.evaluate((e) => getComputedStyle(e).outlineStyle),
+    ).not.toBe('none');
+    expect(
+      await page.evaluate(
+        () => document.documentElement.scrollWidth <= innerWidth + 1,
+      ),
+    ).toBe(true);
+    expect(await page.evaluate(() => devicePixelRatio)).toBe(2);
+  } finally {
+    await context.close();
+  }
+});
