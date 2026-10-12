@@ -1,6 +1,7 @@
-import type { JobContext } from '@pdf/core';
+import { performancePolicy, type JobContext } from '@pdf/core';
 import {
   PdfError,
+  exportPixels,
   visibleSize,
   pdfErrorCode,
   throwIfCancelled,
@@ -96,6 +97,8 @@ export class ViewerController {
     viewerPolicy.renderConcurrency,
     viewerPolicy.maxQueuedRenders,
   );
+  resources = performancePolicy();
+  private pressure = false;
   metrics = freshMetrics();
   readonly editor = new PageEditor();
   private originalPages: readonly PdfPageMetrics[] = [];
@@ -104,6 +107,11 @@ export class ViewerController {
     private readonly engine: () => Promise<PdfViewerEngine>,
     private readonly device: DeviceContext,
   ) {
+    this.scheduler.configure(
+      this.resources.maxConcurrency,
+      this.resources.maxQueuedJobs,
+    );
+    this.updateResources(false);
     this.editor.subscribe(() => {
       const pages = this.editor.getSnapshot().pages;
       if (pages === this.logicalPages) return;
@@ -133,6 +141,22 @@ export class ViewerController {
         navigation: this.state.navigation + 1,
       });
     });
+  }
+  updateResources(pressure: boolean): void {
+    this.pressure = pressure;
+    const next = performancePolicy({
+      ...this.device,
+      pressure,
+      workloadBytes: this.session?.source.sizeBytes ?? 0,
+    });
+    if (
+      next.maxConcurrency === this.resources.maxConcurrency &&
+      next.prefetch === this.resources.prefetch
+    )
+      return;
+    this.resources = next;
+    this.scheduler.configure(next.maxConcurrency, next.maxQueuedJobs);
+    this.set({ large: pressure || this.state.large });
   }
   /** Local capability scoped to this session; replacement/close aborts all consumers. */
   async runLocal<T>(
@@ -166,8 +190,8 @@ export class ViewerController {
       signal,
       budget: {
         maxMemoryBytes: viewerPolicy.maxReadBytes,
-        maxConcurrency: viewerPolicy.renderConcurrency,
-        maxQueuedJobs: viewerPolicy.maxQueuedRenders,
+        maxConcurrency: this.resources.maxConcurrency,
+        maxQueuedJobs: this.resources.maxQueuedJobs,
       },
     };
   }
@@ -191,6 +215,7 @@ export class ViewerController {
       timedOut: false,
     };
     this.session = session;
+    this.updateResources(this.pressure);
     this.metrics = freshMetrics();
     this.set({
       phase: 'loading',
@@ -409,6 +434,58 @@ export class ViewerController {
         clearTimeout(timer);
       }
     });
+  }
+  /** Explicit raster output of the current logical page; does not mutate editor/source state. */
+  async renderImage(
+    pageIndex: number,
+    canvas: HTMLCanvasElement,
+    dpi: number,
+    maxPixels: number,
+    transparent: boolean,
+    context: JobContext,
+  ): Promise<void> {
+    const session = this.session,
+      logical = this.logicalPages[pageIndex],
+      metrics = this.state.pages[pageIndex];
+    if (!session?.pdf || !logical || !metrics || !this.current(session))
+      throw new PdfError('cancelled');
+    const signal = AbortSignal.any([session.abort.signal, context.signal]);
+    throwIfCancelled(signal);
+    const exactSize = exportPixels(
+      metrics.width,
+      metrics.height,
+      dpi,
+      maxPixels,
+    );
+    if (logical.kind === 'generatedBlank') {
+      canvas.width = exactSize.width;
+      canvas.height = exactSize.height;
+      const drawing = canvas.getContext('2d');
+      if (!drawing) throw new PdfError('render-failed');
+      if (!transparent) {
+        drawing.fillStyle = '#ffffff';
+        drawing.fillRect(0, 0, canvas.width, canvas.height);
+      }
+    } else {
+      await abortable(
+        session.pdf.renderPage(
+          {
+            pageIndex: logical.sourceIndex,
+            rotation: logical.rotation,
+            ...(logical.edit ? { edit: this.editor.geometry(logical) } : {}),
+            canvas,
+            scale: dpi / 72,
+            pixelRatio: 1,
+            maxPixels,
+            exactSize,
+            transparent,
+          },
+          { ...context, signal },
+        ).promise,
+        signal,
+      );
+    }
+    throwIfCancelled(signal);
   }
   reportInputError(code: PdfErrorCode): void {
     void this.close();

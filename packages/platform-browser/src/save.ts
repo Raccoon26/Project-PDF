@@ -1,10 +1,10 @@
 import type { JobContext } from '@pdf/core';
-import { MutationError, type PdfSaveTarget } from '@pdf/pdf-core';
+import { MutationError, outputMime, type PdfSaveTarget } from '@pdf/pdf-core';
 /** Browser confirms download initiation only; the user/browser controls its final disk destination. */
 export const browserSaveTarget: PdfSaveTarget = {
   async save(bytes, name, _title, context) {
     await downloadBlob(
-      new Blob([bytes], { type: 'application/pdf' }),
+      new Blob([bytes], { type: outputMime(name) }),
       name,
       context,
     );

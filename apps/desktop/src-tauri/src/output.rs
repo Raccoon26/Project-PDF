@@ -96,7 +96,16 @@ impl Outputs {
         if grant.written + bytes.len() as u64 > grant.expected {
             return Err("invalid-output");
         }
-        if grant.written == 0 && !bytes.starts_with(b"%PDF-") {
+        if grant.written == 0
+            && !crate::formats::signature(
+                grant
+                    .destination
+                    .file_name()
+                    .and_then(|n| n.to_str())
+                    .unwrap_or_default(),
+                bytes,
+            )
+        {
             return Err("invalid-output");
         }
         grant.file.write_all(bytes).map_err(io_error)?;
@@ -141,19 +150,23 @@ pub async fn choose_output(
     authorize(&window)?;
     if name.len() > 256
         || name.contains(['/', '\\', '\0'])
-        || !name.to_lowercase().ends_with(".pdf")
+        || crate::formats::extension(&name.to_lowercase()).is_none()
     {
         return Err("permission-denied");
     }
     if !(1..=MAX_OUTPUT).contains(&size) {
         return Err("memory-pressure");
     }
+    let folded = name.to_lowercase();
+    let extension = crate::formats::extension(&folded)
+        .ok_or("invalid-output")?
+        .to_owned();
     let dialog = window
         .dialog()
         .file()
         .set_title(title)
         .set_file_name(name)
-        .add_filter("PDF", &["pdf"]);
+        .add_filter(extension.to_uppercase(), &[&extension]);
     let selected = tauri::async_runtime::spawn_blocking(move || dialog.blocking_save_file())
         .await
         .map_err(|_| "write-failed")?;
@@ -161,7 +174,18 @@ pub async fn choose_output(
         .map(|file| {
             file.into_path()
                 .map_err(|_| "write-failed")
-                .and_then(|path| state.begin(path, size))
+                .and_then(|path| {
+                    if path
+                        .extension()
+                        .and_then(|s| s.to_str())
+                        .map(str::to_lowercase)
+                        .as_deref()
+                        != Some(extension.as_str())
+                    {
+                        return Err("invalid-output");
+                    }
+                    state.begin(path, size)
+                })
         })
         .transpose()
 }

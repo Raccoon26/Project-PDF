@@ -38,3 +38,14 @@ Requirements coverage reviewed:
 Update both status/progress before interruptions and at logical checkpoints. Store logs outside Git
 or in ignored output directories, with sanitized summaries in `docs/VALIDATION.md`. Do not claim
 remote CI, publishing, release signing or fresh-machine restoration without evidence.
+
+## Active DEV-05 checkpoint — 2026-10-13 JST
+
+Use `dev/dev-05-image-conversion-design`, not a fresh branch. Main baseline is 15ff40d.
+Read DEV_05_VALIDATION.md and the latest progress entry. All prior code is preserved.
+Activate `. /workspace/.toolchains/activate.sh`. Processes do not survive a snapshot.
+Logs: `/workspace/.toolchains/dev05-*.log`; benchmark/native evidence must be copied before
+Playwright cleans `test-results`. Serialize Playwright runners (shared ports/output directory).
+Next concrete commands after reviewing active logs: `pnpm check:all`, native bundled build,
+`/workspace/.toolchains/dev04-offline.sh viewer page_management composition geometry conversion`,
+then `pnpm bench:all`. Do not pre-claim completion or merge; check exact-head CI and requirements.

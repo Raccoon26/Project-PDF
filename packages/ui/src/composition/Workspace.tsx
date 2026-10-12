@@ -143,7 +143,10 @@ export function CompositionWorkspace({
     },
     [controller],
   );
-  useEffect(() => registerGuard(guard), [registerGuard, guard]);
+  useEffect(
+    () => registerGuard((action) => guard(action)),
+    [registerGuard, guard],
+  );
   function resolve(proceed: boolean) {
     const current = pendingRef.current;
     pendingRef.current = null;
@@ -329,241 +332,250 @@ export function CompositionWorkspace({
               .replace('{pages}', String(state.plan.pages.length))}{' '}
             {state.dirty ? `· ${t.unsaved}` : ''}
           </p>
-          <ol className="composition-sources" aria-label={t.sources}>
-            {state.plan.sources.map((source, index) => (
-              <li
-                key={source.id}
-                draggable={!busy && mode === 'merge'}
-                onDragStart={(event) => {
-                  event.dataTransfer.setData(
-                    'application/pdfneko-source',
-                    source.id,
-                  );
-                  event.dataTransfer.effectAllowed = 'move';
-                }}
-                onDragOver={(event) => {
-                  if (
-                    !busy &&
-                    event.dataTransfer.types.includes(
+          <div className="composition-panels">
+            <ol className="composition-sources" aria-label={t.sources}>
+              {state.plan.sources.map((source, index) => (
+                <li
+                  key={source.id}
+                  draggable={!busy && mode === 'merge'}
+                  onDragStart={(event) => {
+                    event.dataTransfer.setData(
                       'application/pdfneko-source',
+                      source.id,
+                    );
+                    event.dataTransfer.effectAllowed = 'move';
+                  }}
+                  onDragOver={(event) => {
+                    if (
+                      !busy &&
+                      event.dataTransfer.types.includes(
+                        'application/pdfneko-source',
+                      )
+                    ) {
+                      event.preventDefault();
+                      event.currentTarget.dataset.drop = 'before';
+                    }
+                  }}
+                  onDragLeave={(event) => {
+                    delete event.currentTarget.dataset.drop;
+                  }}
+                  onDrop={(event) => {
+                    if (
+                      busy ||
+                      !event.dataTransfer.types.includes(
+                        'application/pdfneko-source',
+                      )
                     )
-                  ) {
+                      return;
                     event.preventDefault();
-                    event.currentTarget.dataset.drop = 'before';
-                  }
-                }}
-                onDragLeave={(event) => {
-                  delete event.currentTarget.dataset.drop;
-                }}
-                onDrop={(event) => {
-                  if (
-                    busy ||
-                    !event.dataTransfer.types.includes(
-                      'application/pdfneko-source',
-                    )
-                  )
-                    return;
-                  event.preventDefault();
-                  event.stopPropagation();
-                  delete event.currentTarget.dataset.drop;
-                  controller.reorderSource(
-                    event.dataTransfer.getData('application/pdfneko-source'),
-                    index,
-                  );
-                }}
-              >
-                <span>
-                  {source.name} · {source.pageCount} {t.pages}
-                </span>
-                {mode === 'merge' && (
-                  <>
-                    <button
-                      disabled={busy || index === 0}
-                      onClick={() =>
-                        controller.reorderSource(source.id, index - 1)
-                      }
-                    >
-                      {t.moveUp}
-                    </button>
-                    <button
-                      disabled={busy || index === state.plan.sources.length - 1}
-                      onClick={() =>
-                        controller.reorderSource(source.id, index + 2)
-                      }
-                    >
-                      {t.moveDown}
-                    </button>
-                  </>
-                )}
-                <button
-                  disabled={busy}
-                  onClick={() => {
-                    const remaining = new Set(
-                      state.plan.pages
-                        .filter((page) => page.sourceId !== source.id)
-                        .map((page) => page.id),
+                    event.stopPropagation();
+                    delete event.currentTarget.dataset.drop;
+                    controller.reorderSource(
+                      event.dataTransfer.getData('application/pdfneko-source'),
+                      index,
                     );
-                    setSelected(
-                      (previous) =>
-                        new Set(
-                          [...previous].filter((id) => remaining.has(id)),
-                        ),
-                    );
-                    void controller.removeSource(source.id);
                   }}
                 >
-                  {t.removeSource}
-                </button>
-              </li>
-            ))}
-          </ol>
-          <div className="composition-content">
-            <div>
-              {mode === 'split' && (
-                <fieldset disabled={busy}>
-                  <legend>{t.method}</legend>
-                  <select
-                    aria-label={t.method}
-                    value={method}
-                    onChange={(event) => {
-                      controller.markChanged();
-                      setMethod(event.target.value);
-                    }}
-                  >
-                    <option value="ranges">{t.ranges}</option>
-                    <option value="page">{t.perPage}</option>
-                    <option value="every">{t.everyN}</option>
-                    <option value="selected">{t.selectedPages}</option>
-                  </select>
-                  {method === 'ranges' && (
-                    <label>
-                      {t.ranges}
-                      <input
-                        aria-label={t.ranges}
-                        aria-describedby="composition-range-help"
-                        value={ranges}
-                        placeholder={`1-${state.plan.pages.length}`}
-                        onChange={(event) => {
-                          controller.markChanged();
-                          setRanges(event.target.value);
-                        }}
-                      />
-                      <small id="composition-range-help">{t.rangeHelp}</small>
-                    </label>
+                  <span>
+                    {source.name} · {source.pageCount} {t.pages}
+                  </span>
+                  {mode === 'merge' && (
+                    <>
+                      <button
+                        disabled={busy || index === 0}
+                        onClick={() =>
+                          controller.reorderSource(source.id, index - 1)
+                        }
+                      >
+                        {t.moveUp}
+                      </button>
+                      <button
+                        disabled={
+                          busy || index === state.plan.sources.length - 1
+                        }
+                        onClick={() =>
+                          controller.reorderSource(source.id, index + 2)
+                        }
+                      >
+                        {t.moveDown}
+                      </button>
+                    </>
                   )}
-                  {method === 'every' && (
-                    <label>
-                      {t.count}
-                      <input
-                        type="number"
-                        min={1}
-                        value={count}
-                        onChange={(event) => {
-                          controller.markChanged();
-                          setCount(event.target.value);
-                        }}
-                      />
-                    </label>
-                  )}
-                  <p>{t.splitHelp}</p>
-                </fieldset>
-              )}
-              <details open={mode === 'split' && method === 'selected'}>
-                <summary>{t.advanced}</summary>
-                <PagePlan
-                  plan={state.plan}
-                  controller={controller}
-                  selected={selected}
-                  setSelected={(next) => {
-                    if (method === 'selected') controller.markChanged();
-                    setSelected(next);
-                  }}
-                  preview={setPreviewId}
-                  text={t}
-                  disabled={busy}
-                />
-              </details>
-            </div>
-            <CompositionPreview
-              controller={controller}
-              page={preview}
-              runtime={runtime}
-              text={text}
-            />
-          </div>
-          <label>
-            {t.outputName}{' '}
-            <input
-              value={name}
-              disabled={busy}
-              placeholder={state.plan.sources[0]?.name}
-              onChange={(event) => {
-                controller.markChanged();
-                setName(event.target.value);
-              }}
-              maxLength={200}
-            />
-          </label>
-          <h3>
-            {t.outputs} ({output.plans.length})
-          </h3>
-          {output.error && (
-            <p role="alert">
-              {method === 'selected' ? t.noSelection : t.rangesInvalid}
-            </p>
-          )}
-          <ol className="composition-outputs" start={previewOffset + 1}>
-            {output.plans
-              .slice(previewOffset, previewOffset + 20)
-              .map((plan) => (
-                <li key={plan.name}>
                   <button
                     disabled={busy}
-                    onClick={() => setPreviewId(plan.pages[0]!.id)}
+                    onClick={() => {
+                      const remaining = new Set(
+                        state.plan.pages
+                          .filter((page) => page.sourceId !== source.id)
+                          .map((page) => page.id),
+                      );
+                      setSelected(
+                        (previous) =>
+                          new Set(
+                            [...previous].filter((id) => remaining.has(id)),
+                          ),
+                      );
+                      void controller.removeSource(source.id);
+                    }}
                   >
-                    {plan.name} · {plan.pages.length} {t.pages}
+                    {t.removeSource}
                   </button>
-                  <small>
-                    {plan.pages
-                      .slice(0, 12)
-                      .map((page) => state.plan.pages.indexOf(page) + 1)
-                      .join(', ')}
-                    {plan.pages.length > 12 ? '…' : ''}
-                  </small>
                 </li>
               ))}
-          </ol>
-          {output.plans.length > 20 && (
-            <div className="page-actions">
-              <button
-                disabled={previewOffset === 0}
-                onClick={() =>
-                  setOutputPage(Math.max(0, previewOffset / 20 - 1))
-                }
-              >
-                {t.previous}
-              </button>
-              <button
-                disabled={previewOffset + 20 >= output.plans.length}
-                onClick={() => setOutputPage(previewOffset / 20 + 1)}
-              >
-                {t.next}
-              </button>
+            </ol>
+            <div className="composition-content">
+              <div>
+                {mode === 'split' && (
+                  <fieldset disabled={busy}>
+                    <legend>{t.method}</legend>
+                    <select
+                      aria-label={t.method}
+                      value={method}
+                      onChange={(event) => {
+                        controller.markChanged();
+                        setMethod(event.target.value);
+                      }}
+                    >
+                      <option value="ranges">{t.ranges}</option>
+                      <option value="page">{t.perPage}</option>
+                      <option value="every">{t.everyN}</option>
+                      <option value="selected">{t.selectedPages}</option>
+                    </select>
+                    {method === 'ranges' && (
+                      <label>
+                        {t.ranges}
+                        <input
+                          aria-label={t.ranges}
+                          aria-describedby="composition-range-help"
+                          value={ranges}
+                          placeholder={`1-${state.plan.pages.length}`}
+                          onChange={(event) => {
+                            controller.markChanged();
+                            setRanges(event.target.value);
+                          }}
+                        />
+                        <small id="composition-range-help">{t.rangeHelp}</small>
+                      </label>
+                    )}
+                    {method === 'every' && (
+                      <label>
+                        {t.count}
+                        <input
+                          type="number"
+                          min={1}
+                          value={count}
+                          onChange={(event) => {
+                            controller.markChanged();
+                            setCount(event.target.value);
+                          }}
+                        />
+                      </label>
+                    )}
+                    <p>{t.splitHelp}</p>
+                  </fieldset>
+                )}
+                <details open={mode === 'split' && method === 'selected'}>
+                  <summary>{t.advanced}</summary>
+                  <PagePlan
+                    plan={state.plan}
+                    controller={controller}
+                    selected={selected}
+                    setSelected={(next) => {
+                      if (method === 'selected') controller.markChanged();
+                      setSelected(next);
+                    }}
+                    preview={setPreviewId}
+                    text={t}
+                    disabled={busy}
+                  />
+                </details>
+              </div>
+              <CompositionPreview
+                controller={controller}
+                page={preview}
+                runtime={runtime}
+                text={text}
+              />
             </div>
-          )}
-          {output.plans.length >= compositionPolicy.warnOutputs && (
-            <p role="status">
-              {t.manyOutputs.replace('{count}', String(output.plans.length))}
-            </p>
-          )}
-          <p>{platform === 'web' ? t.webSave : t.desktopSave}</p>
-          <button
-            className="primary-action"
-            disabled={busy || !output.plans.length}
-            onClick={() => void save()}
-          >
-            {mode === 'merge' ? t.saveMerge : t.saveSplit}
-          </button>
+            <section className="composition-output" aria-label={t.outputs}>
+              <label>
+                {t.outputName}{' '}
+                <input
+                  value={name}
+                  disabled={busy}
+                  placeholder={state.plan.sources[0]?.name}
+                  onChange={(event) => {
+                    controller.markChanged();
+                    setName(event.target.value);
+                  }}
+                  maxLength={200}
+                />
+              </label>
+              <h3>
+                {t.outputs} ({output.plans.length})
+              </h3>
+              {output.error && (
+                <p role="alert">
+                  {method === 'selected' ? t.noSelection : t.rangesInvalid}
+                </p>
+              )}
+              <ol className="composition-outputs" start={previewOffset + 1}>
+                {output.plans
+                  .slice(previewOffset, previewOffset + 20)
+                  .map((plan) => (
+                    <li key={plan.name}>
+                      <button
+                        disabled={busy}
+                        onClick={() => setPreviewId(plan.pages[0]!.id)}
+                      >
+                        {plan.name} · {plan.pages.length} {t.pages}
+                      </button>
+                      <small>
+                        {plan.pages
+                          .slice(0, 12)
+                          .map((page) => state.plan.pages.indexOf(page) + 1)
+                          .join(', ')}
+                        {plan.pages.length > 12 ? '…' : ''}
+                      </small>
+                    </li>
+                  ))}
+              </ol>
+              {output.plans.length > 20 && (
+                <div className="page-actions">
+                  <button
+                    disabled={previewOffset === 0}
+                    onClick={() =>
+                      setOutputPage(Math.max(0, previewOffset / 20 - 1))
+                    }
+                  >
+                    {t.previous}
+                  </button>
+                  <button
+                    disabled={previewOffset + 20 >= output.plans.length}
+                    onClick={() => setOutputPage(previewOffset / 20 + 1)}
+                  >
+                    {t.next}
+                  </button>
+                </div>
+              )}
+              {output.plans.length >= compositionPolicy.warnOutputs && (
+                <p role="status">
+                  {t.manyOutputs.replace(
+                    '{count}',
+                    String(output.plans.length),
+                  )}
+                </p>
+              )}
+              <p>{platform === 'web' ? t.webSave : t.desktopSave}</p>
+              <button
+                className="primary-action"
+                disabled={busy || !output.plans.length}
+                onClick={() => void save()}
+              >
+                {mode === 'merge' ? t.saveMerge : t.saveSplit}
+              </button>
+            </section>
+          </div>
         </>
       )}
       {busy && (

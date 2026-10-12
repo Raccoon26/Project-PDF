@@ -95,3 +95,7 @@ export * from './compatibility';
 export * from './output-names';
 
 export * from './geometry';
+
+export * from './images';
+
+export * from './image-color';

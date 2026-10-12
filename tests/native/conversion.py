@@ -1,0 +1,85 @@
+"""Actual bundled Tauri local image conversion. OS dialogs, original protection and independent parsers."""
+import json
+from pathlib import Path
+import subprocess
+import tempfile
+import time
+import viewer as v
+
+
+def click(label):
+    v.js(f"[...document.querySelectorAll('button')].find(b=>b.textContent.trim()==={json.dumps(label)}).click();return true")
+
+
+def dialog_path(title, path, folder=False):
+    for _ in range(100):
+        windows = subprocess.run([v.XDOTOOL, 'search', '--onlyvisible', '--name', '^'+title+'$'], capture_output=True, text=True)
+        if windows.returncode == 0 and windows.stdout.strip():
+            v.key('windowfocus', windows.stdout.strip().splitlines()[-1]); break
+        time.sleep(.15)
+    else: raise AssertionError('native dialog missing: '+title+'\n'+v.js('return document.body.innerText'))
+    if folder: v.key('key', 'alt+Home'); time.sleep(.3)
+    v.key('key', 'ctrl+l'); time.sleep(.3); v.key('key', 'ctrl+a')
+    v.key('type', '--clearmodifiers', '--delay', '10', str(path)); time.sleep(.3); v.key('key', 'Return')
+    if folder: time.sleep(.5); v.key('key', 'alt+o')
+
+
+def ready():
+    v.wait("return [...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Create PDF'&&!b.disabled)")
+
+
+def saved():
+    v.wait("return document.body.innerText.includes('Output saved.')")
+
+
+def select(label, value):
+    v.js("const l=[...document.querySelectorAll('label')].find(l=>l.firstChild.textContent.trim()==="+json.dumps(label)+");const e=l.querySelector('select');e.value="+json.dumps(value)+";e.dispatchEvent(new Event('change',{bubbles:true}));return true")
+
+
+v.start()
+with tempfile.TemporaryDirectory(prefix='pdfneko-dev05-native-') as directory:
+    folder = Path(directory); passed = []
+    try:
+        v.wait("return document.querySelector('.tool-navigation') !== null")
+        assert v.js('return location.origin') == 'tauri://localhost'
+        click('Images to PDF')
+        sources = [v.ROOT/'tests/fixtures/source/images'/name for name in ['orientation-6.jpg', 'alpha.png', 'quadrants.webp']]
+        originals = [p.read_bytes() for p in sources]
+        for index, source in enumerate(sources):
+            click('Add images'); dialog_path('Add images', source)
+            v.wait(f"return document.querySelectorAll('.image-list li').length==={index+1}"); ready()
+        v.wait("return document.querySelectorAll('.image-list li').length===3")
+        assert v.js("return document.querySelector('.conversion-preview img').naturalWidth>0")
+        passed += ['native JPG/PNG/WebP picker', 'decoded local image preview']
+        output = folder/'images.pdf'; click('Create PDF'); dialog_path('Create PDF', output); saved()
+        subprocess.run(['qpdf', '--check', str(output)], check=True, capture_output=True)
+        passed += ['native Image to PDF Save As', 'independent qpdf validation']
+        click('PDF to images'); v.choose(output)
+        v.wait("return [...document.querySelectorAll('button')].some(b=>b.textContent.trim()==='Export images'&&!b.disabled)")
+        v.wait("return document.querySelector('.page-form span').textContent==='of 3'")
+        passed.append('generated PDF reopened in native viewer')
+        for format, suffix in [('png','png'),('jpeg','jpg'),('webp','webp')]:
+            select('Image format', format)
+            target = folder/('page.'+suffix); click('Export images'); dialog_path('Export images', target); saved()
+            assert target.exists() and target.stat().st_size>100
+            # Pillow is an independent installed local decoder, not part of production processing.
+            from PIL import Image
+            with Image.open(target) as image:
+                image.load(); assert image.width>500 and image.height>500
+            passed.append('native PDF to '+format+' Save As and independent decode')
+        select('Pages to export','all'); outputs=folder/'batch';outputs.mkdir()
+        click('Export images');dialog_path('Export images',outputs,folder=True)
+        time.sleep(.5)
+        if not list(outputs.glob('*.webp')):v.key('key','Return')
+        saved();assert len(list(outputs.glob('*.webp')))==3
+        passed.append('native image batch folder publication')
+        assert [p.read_bytes() for p in sources]==originals
+        assert not list(folder.rglob('*.tmp'))
+        passed += ['original images unchanged','owned temporary files cleaned']
+        result={'native':'Tauri bundled WebKitGTK','passed':passed,'networkRoutes':Path('/proc/net/route').read_text(),'limitation':'Linux GUI only. Windows GUI/low-spec Windows hardware are unverified.'}
+        (v.ROOT/'test-results').mkdir(exist_ok=True)
+        (v.ROOT/'test-results/native-conversion.json').write_text(json.dumps(result,indent=2)+'\n')
+        print(json.dumps(result))
+    except Exception:
+        print(v.js('return document.body.innerText'));raise
+    finally:v.request('/session/'+v.session,method='DELETE')

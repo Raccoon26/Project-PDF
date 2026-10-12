@@ -3,6 +3,7 @@ fn main() {
         tauri_build::AppManifest::new().commands(&[
             "choose_pdf",
             "choose_pdfs",
+            "choose_images",
             "read_pdf_range",
             "close_pdf",
             "choose_output",

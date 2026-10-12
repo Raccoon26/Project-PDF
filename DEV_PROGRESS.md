@@ -1,3 +1,10 @@
+> DEV-05 IN PROGRESS — 2026-10-13 JST. Branch `dev/dev-05-image-conversion-design`.
+> Base/remote main: `15ff40dbb74b58b425b8d89fbc781c9a3d369b8e`. Image conversions,
+> shared design and adaptive safeguards are implemented. Focused checks: 226 TS,
+> 10 conversion + 3 localized design browser tests pass. Final full/native/benchmark
+> gates and Git delivery remain; see [DEV-05 validation](docs/DEV_05_VALIDATION.md).
+> DEV-04 statements below are historical, its PR #9 is merged. Do not restart DEV-05.
+
 # Development progress
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
@@ -9,6 +16,18 @@ Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 | DEV-02 | DONE  | Page management, bounded undo, local export and UX                           |
 | DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                   |
 | DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9 |
+
+## DEV-05 recovery — 2026-10-13 JST
+
+Preserved the uncommitted implementation after interruption. Fixed partial intake rollback,
+native image-workspace close guard and dirty-document-preserving Viewer/image-export navigation.
+Added actual RGB ICC/color, cropped/rotated/UserUnit output and localized narrow UI tests.
+Last successful checks: 226 TS; lint/boundary/typecheck; 10 conversion and 3 design E2E.
+Corrected benchmark harness to use local paths; ordinary/CPU-throttled repeated conversion passed.
+No source data is uploaded. Actual Windows GUI unavailable, not claimed passed.
+Working tree includes image engine/contracts, native I/O, UI/performance, fixtures/tests and docs.
+Next: final screenshots, full gate/native/benchmarks/security/docs, verified checkpoint and delivery.
+Use Git for current HEAD/remote; preserved main baseline is 15ff40d. No reset/rebase/force push.
 
 ## DEV-00 log — 2026-10-06
 

@@ -1,7 +1,7 @@
 import {
+  outputExtension,
   MutationError,
   compositionPolicy,
-  validateOutputNames,
 } from '@pdf/pdf-core';
 const crcTable = Uint32Array.from({ length: 256 }, (_, index) => {
   let value = index;
@@ -28,7 +28,7 @@ export class ZipArchive {
   private offset = 0;
   private payloadBytes = 0;
   constructor(private readonly names: readonly string[]) {
-    validateOutputNames(names);
+    outputExtension(names);
   }
   append(name: string, bytes: Uint8Array<ArrayBuffer>): void {
     if (

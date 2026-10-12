@@ -293,18 +293,27 @@ export class PdfJsEngine implements PdfViewerEngine {
           ),
         ];
       }
-      const ratio = Math.min(
-        request.pixelRatio,
-        Math.sqrt(request.maxPixels / (viewport.width * viewport.height)),
-        8192 / Math.max(viewport.width, viewport.height),
-      );
-      request.canvas.width = Math.max(1, Math.floor(viewport.width * ratio));
-      request.canvas.height = Math.max(1, Math.floor(viewport.height * ratio));
+      const ratio = request.exactSize
+        ? 1
+        : Math.min(
+            request.pixelRatio,
+            Math.sqrt(request.maxPixels / (viewport.width * viewport.height)),
+            8192 / Math.max(viewport.width, viewport.height),
+          );
+      request.canvas.width =
+        request.exactSize?.width ??
+        Math.max(1, Math.floor(viewport.width * ratio));
+      request.canvas.height =
+        request.exactSize?.height ??
+        Math.max(1, Math.floor(viewport.height * ratio));
       const drawing = request.canvas.getContext('2d');
       if (!drawing) throw new PdfError('render-failed');
       drawing.save();
-      drawing.fillStyle = '#ffffff';
-      drawing.fillRect(0, 0, request.canvas.width, request.canvas.height);
+      drawing.clearRect(0, 0, request.canvas.width, request.canvas.height);
+      if (!request.transparent) {
+        drawing.fillStyle = '#ffffff';
+        drawing.fillRect(0, 0, request.canvas.width, request.canvas.height);
+      }
       if (request.edit?.clip) {
         const pixelTransform = multiplyMatrices(
           [ratio * request.scale, 0, 0, ratio * request.scale, 0, 0],
@@ -329,6 +338,7 @@ export class PdfJsEngine implements PdfViewerEngine {
           viewport,
           transform: [ratio, 0, 0, ratio, 0, 0],
           annotationMode: AnnotationMode.ENABLE,
+          ...(request.transparent ? { background: 'rgba(0,0,0,0)' } : {}),
         });
         await task.promise;
         throwIfCancelled(signal);

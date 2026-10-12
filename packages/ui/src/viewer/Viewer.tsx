@@ -1,3 +1,6 @@
+import { PdfToImages } from '../conversion/PdfToImages';
+import type { ImageConversionEngine, PdfBatchSaveTarget } from '@pdf/pdf-core';
+import type { JobContext } from '@pdf/core';
 import type { RegisterGuard, CompositionRuntime } from '../composition/runtime';
 import {
   useCallback,
@@ -26,6 +29,16 @@ import { DocumentView } from './DocumentView';
 import { Modal, PageTools } from './PageTools';
 export interface ViewerRuntime {
   composition?: CompositionRuntime;
+  conversion?: {
+    createEngine(): Promise<ImageConversionEngine>;
+    batchSaveTarget: PdfBatchSaveTarget;
+    chooseImages?(title: string, context: JobContext): Promise<readonly File[]>;
+    listenImageDrops?(
+      receive: (files: readonly File[]) => void,
+      fail: () => void,
+      context: JobContext,
+    ): Promise<() => void>;
+  };
   createEngine(): Promise<PdfViewerEngine>;
   createMutationEngine(): Promise<PdfMutationEngine>;
   saveTarget: PdfSaveTarget;
@@ -42,7 +55,11 @@ export function Viewer({
   platform,
   text,
   registerGuard,
+  allText,
+  rasterMode = false,
 }: {
+  allText?: Messages;
+  rasterMode?: boolean;
   registerGuard?: RegisterGuard;
   runtime: ViewerRuntime;
   platform: 'web' | 'desktop';
@@ -52,11 +69,28 @@ export function Viewer({
     () =>
       new ViewerController(runtime.createEngine, {
         platform,
+        ...(typeof navigator !== 'undefined'
+          ? { cores: navigator.hardwareConcurrency }
+          : {}),
         ...(typeof navigator !== 'undefined' && 'deviceMemory' in navigator
           ? { memoryGiB: Number(navigator.deviceMemory) }
           : {}),
       }),
   );
+  useEffect(() => {
+    const sample = () => {
+      const memory = (
+        performance as Performance & {
+          memory?: { usedJSHeapSize: number; jsHeapSizeLimit: number };
+        }
+      ).memory;
+      controller.updateResources(
+        !!memory && memory.usedJSHeapSize > memory.jsHeapSizeLimit * 0.8,
+      );
+    };
+    const timer = setInterval(sample, 5000);
+    return () => clearInterval(timer);
+  }, [controller]);
   const state = useSyncExternalStore(
     controller.subscribe,
     controller.getSnapshot,
@@ -80,22 +114,31 @@ export function Viewer({
     manager.getSnapshot,
     manager.getSnapshot,
   );
+  const [rasterBusy, setRasterBusy] = useState(false);
   type Pending = { action: () => void; cancel: () => void };
   const pendingRef = useRef<Pending | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const request = useCallback(
-    (action: () => void, cancel: () => void = () => {}) => {
-      if (pendingRef.current || manager.getSnapshot().phase === 'exporting') {
+    (
+      action: () => void,
+      cancel: () => void = () => {},
+      preservesDocument = false,
+    ) => {
+      if (
+        rasterBusy ||
+        pendingRef.current ||
+        manager.getSnapshot().phase === 'exporting'
+      ) {
         cancel();
         return;
       }
-      if (controller.editor.getSnapshot().dirty) {
+      if (!preservesDocument && controller.editor.getSnapshot().dirty) {
         const next = { action, cancel };
         pendingRef.current = next;
         setPending(next);
       } else action();
     },
-    [controller, manager],
+    [controller, manager, rasterBusy],
   );
   function resolvePending(proceed: boolean) {
     const current = pendingRef.current;
@@ -105,7 +148,13 @@ export function Viewer({
     else current?.cancel();
   }
   useEffect(() => manager.start(), [manager]);
-  useEffect(() => registerGuard?.(request), [registerGuard, request]);
+  useEffect(
+    () =>
+      registerGuard?.((action, preservesDocument) =>
+        request(action, undefined, preservesDocument),
+      ),
+    [registerGuard, request],
+  );
   useEffect(() => {
     const unload = (event: BeforeUnloadEvent) => {
       if (controller.editor.getSnapshot().dirty) {
@@ -293,6 +342,14 @@ export function Viewer({
           event.preventDefault();
           void choose();
         } else if (state.phase === 'ready') {
+          if (
+            rasterBusy &&
+            command &&
+            ['z', 'y', 'a'].includes(event.key.toLowerCase())
+          ) {
+            event.preventDefault();
+            return;
+          }
           if (command && event.key.toLowerCase() === 'z') {
             event.preventDefault();
             if (event.shiftKey) manager.redo();
@@ -328,10 +385,18 @@ export function Viewer({
         }
       }}
     >
+      {state.phase === 'idle' && allText && (
+        <header className="home-intro">
+          <h2>{allText.conversion.homeTitle}</h2>
+          <p>{allText.conversion.homeBody}</p>
+        </header>
+      )}
       <div className="viewer-toolbar" role="group" aria-label={text.workspace}>
         <button
           ref={chooseButton}
-          disabled={pickerOpen || management.phase === 'exporting'}
+          disabled={
+            pickerOpen || rasterBusy || management.phase === 'exporting'
+          }
           type="button"
           onClick={() => void choose()}
         >
@@ -464,7 +529,7 @@ export function Viewer({
           {edit.dirty && <strong> ● {text.management.dirty}</strong>}
         </p>
       )}
-      {state.phase === 'ready' && (
+      {state.phase === 'ready' && !rasterBusy && (
         <PageTools
           controller={controller}
           viewerText={text}
@@ -475,6 +540,19 @@ export function Viewer({
           text={text.management}
         />
       )}
+      {state.phase === 'ready' &&
+        rasterMode &&
+        runtime.conversion &&
+        allText && (
+          <PdfToImages
+            controller={controller}
+            runtime={runtime}
+            text={allText}
+            disabled={management.phase === 'exporting'}
+            platform={platform}
+            onBusy={setRasterBusy}
+          />
+        )}
       {state.large && (
         <p className="viewer-notice" role="status">
           {text.large}
@@ -504,7 +582,7 @@ export function Viewer({
           controller={controller}
           edit={edit}
           manager={manager}
-          editable={management.phase === 'ready'}
+          editable={management.phase === 'ready' && !rasterBusy}
           state={state}
           text={text}
           thumbnails={thumbnails}

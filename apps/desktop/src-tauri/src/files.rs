@@ -168,6 +168,28 @@ pub async fn choose_pdfs(
         .collect::<Result<Vec<_>, _>>()?;
     open_many(&state, &paths)
 }
+#[tauri::command]
+pub async fn choose_images(
+    window: WebviewWindow,
+    state: State<'_, Files>,
+    title: String,
+) -> Result<Vec<Descriptor>, &'static str> {
+    authorize(&window)?;
+    let dialog = window
+        .dialog()
+        .file()
+        .set_title(title)
+        .add_filter("Images", &["jpg", "jpeg", "png", "webp"]);
+    let selected = tauri::async_runtime::spawn_blocking(move || dialog.blocking_pick_files())
+        .await
+        .map_err(|_| "file-read")?;
+    let paths = selected
+        .unwrap_or_default()
+        .into_iter()
+        .map(|file| file.into_path().map_err(|_| "file-read"))
+        .collect::<Result<Vec<_>, _>>()?;
+    open_many(&state, &paths)
+}
 fn open_many(state: &Files, paths: &[PathBuf]) -> Result<Vec<Descriptor>, &'static str> {
     if paths.len() > 100 {
         return Err("resource-limit");

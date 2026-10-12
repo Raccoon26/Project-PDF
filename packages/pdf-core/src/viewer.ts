@@ -35,6 +35,9 @@ export interface PdfCanvasRequest {
   readonly rotation?: number;
   readonly edit?: PageGeometryEdit;
   readonly pageIndex: number;
+  /** Explicit image export; reject oversize rather than silently downsample. */
+  readonly exactSize?: { readonly width: number; readonly height: number };
+  readonly transparent?: boolean;
   readonly canvas: HTMLCanvasElement;
   readonly scale: number;
   readonly pixelRatio: number;

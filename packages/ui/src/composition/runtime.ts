@@ -12,5 +12,8 @@ export interface CompositionRuntime {
     fail: () => void,
   ): Promise<() => void>;
 }
-export type LeaveGuard = (action: () => void) => void;
+export type LeaveGuard = (
+  action: () => void,
+  preservesDocument?: boolean,
+) => void;
 export type RegisterGuard = (guard: LeaveGuard) => () => void;

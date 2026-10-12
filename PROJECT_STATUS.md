@@ -1,3 +1,10 @@
+> DEV-05 IN PROGRESS — 2026-10-13 JST. Branch `dev/dev-05-image-conversion-design`.
+> Base/remote main: `15ff40dbb74b58b425b8d89fbc781c9a3d369b8e`. Image conversions,
+> shared design and adaptive safeguards are implemented. Focused checks: 226 TS,
+> 10 conversion + 3 localized design browser tests pass. Final full/native/benchmark
+> gates and Git delivery remain; see [DEV-05 validation](docs/DEV_05_VALIDATION.md).
+> DEV-04 statements below are historical, its PR #9 is merged. Do not restart DEV-05.
+
 # Project status
 
 Updated: 2026-10-12 JST. Repository state and executed checks are authoritative.
@@ -29,7 +36,7 @@ this document does not pre-claim a merge. Final-head CI and merge-commit verific
 - DEV-03 download works on another physical PC according to the user; original one-PC cause remains
   unknown, not a mandatory DEV-04 blocker. Working download adapters were not rewritten.
 
-No DEV-05 implementation has started. Await its separate instruction after safe PR/main delivery.
+DEV-05 is now in progress; see the current recovery record above.
 Detailed evidence and remaining release-platform limits: docs/DEV_04_VALIDATION.md.
 
 DEV-03 **DONE** on `dev/dev-03-merge-split`, verified DEV-02 base `4c1fe3a`.

@@ -27,8 +27,8 @@ export class RenderScheduler {
     peakQueued: 0,
   };
   constructor(
-    readonly concurrency: number,
-    readonly capacity: number,
+    public concurrency: number,
+    public capacity: number,
   ) {
     if (
       !Number.isSafeInteger(concurrency) ||
@@ -37,6 +37,24 @@ export class RenderScheduler {
       capacity < 1
     )
       throw new PdfError('resource-limit');
+  }
+  /** Shrink future work without aborting in-flight render buffers or losing visible-page priority. */
+  configure(concurrency: number, capacity: number): void {
+    if (
+      !Number.isSafeInteger(concurrency) ||
+      concurrency < 1 ||
+      !Number.isSafeInteger(capacity) ||
+      capacity < 1
+    )
+      throw new PdfError('resource-limit');
+    this.concurrency = concurrency;
+    this.capacity = capacity;
+    for (const entry of this.queue.splice(capacity)) {
+      entry.controller.abort();
+      entry.reject(new PdfError('cancelled'));
+      this.counts.cancelled++;
+    }
+    this.pump();
   }
   get pending(): number {
     return this.queue.length;

@@ -1,4 +1,5 @@
 import {
+  outputExtension,
   MutationError,
   mutationPolicy,
   validateOutputNames,
@@ -10,7 +11,7 @@ import { browserSaveTarget, downloadBlob } from './save';
 import type { ZipInput, ZipOutput } from './zip-worker';
 export const browserBatchSaveTarget: PdfBatchSaveTarget = {
   async begin(names, _title, archiveName, context) {
-    validateOutputNames(names);
+    outputExtension(names);
     validateOutputNames([archiveName], 'zip');
     if (context.signal.aborted) throw new MutationError('cancelled');
     if (names.length === 1) {

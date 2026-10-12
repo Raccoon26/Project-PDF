@@ -1,11 +1,19 @@
 :root {
   color-scheme: light;
-  --surface: #faf9f6;
-  --panel: #ffffff;
-  --ink: #222c29;
-  --muted: #58635e;
-  --line: #dce2dc;
-  --accent: #266349;
-  --accent-soft: #e7f1e9;
+  --surface: #f6f8fc;
+  --panel: #fff;
+  --canvas: #eef2f7;
+  --ink: #18243a;
+  --muted: #475569;
+  --line: #dde3ea;
+  --brand: #3978d9;
+  /* Darker action foreground meets WCAG AA on white; canonical brand remains available. */
+  --accent: #2f6fcc;
+  --accent-soft: #e6edf7;
+  --success: #168460;
+  --warning: #b86604;
+  --danger: #c92d2d;
+  --radius-control: 8px;
+  --radius-panel: 12px;
   --ad-slot-height: 90px;
 }

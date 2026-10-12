@@ -35,6 +35,7 @@ it('restricts native privileges to local input/output grants and keeps executabl
     'allow-write-batch',
     'allow-finish-batch',
     'allow-choose-pdfs',
+    'allow-choose-images',
   ]);
   expect(capability.remote).toBeUndefined();
   expect(config.app.security.csp).not.toMatch(
