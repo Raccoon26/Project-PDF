@@ -58,14 +58,15 @@ export function visibleRange(
   layout: DocumentLayout,
   scrollTop: number,
   height: number,
+  overscan: number = viewerPolicy.pageOverscan,
 ): readonly PageLayout[] {
   if (!layout.pages.length) return [];
   const first = indexAtOffset(layout.pages, scrollTop);
   const last = indexAtOffset(layout.pages, scrollTop + height);
-  const start = Math.max(0, first - viewerPolicy.pageOverscan);
+  const start = Math.max(0, first - Math.max(0, Math.min(2, overscan)));
   const end = Math.min(
     layout.pages.length,
-    last + viewerPolicy.pageOverscan + 1,
+    last + Math.max(0, Math.min(2, overscan)) + 1,
   );
   // Prefer viewport pages if unusually tiny pages fill more than the bounded window.
   const boundedStart = end - start > viewerPolicy.maxPageViews ? first : start;

@@ -91,3 +91,23 @@ DEV-03 Merge/download was confirmed working by the user on another physical PC (
 The original PC report has no confirmed root cause and is not a mandatory DEV-04 blocker. This does
 not replace regression tests or exempt a newly reproducible defect. DEV-05 design/adaptive performance
 work remains future scope.
+
+## DEV-05 additional release matrix
+
+- [ ] Real Windows/WebView2 JPG/PNG/WebP ↔ PDF, native Save As/folder and OS drop verified.
+- [ ] Low-RAM physical Windows: repeat jobs/cancel/first preview, process memory, CPU and 100/150/200% DPI measured.
+- [ ] Non-sRGB/professional color expectations reviewed; unsupported input restrictions are explicit.
+- [ ] Scan-heavy/large-image corpus and unusual filesystem/disk-full/hard-crash recovery verified.
+- [ ] Screen-reader/PDF text accessibility and supported browser codec matrix reviewed on target devices.
+
+These production gates remain open. DEV-05 Linux GUI, Chromium and constrained-CPU evidence cannot
+be labeled as Windows execution. Actual ad SDKs remain absent; the isolated NullAdProvider slot never
+covers or gates the workspace. Development completion is separate from production-release approval.
+
+## Continuing maintenance after milestone merge
+
+- Required current-DEV scope, document safety, real output, privacy/security, regressions and CI must
+  pass before merging; optional future improvements cannot excuse a known mandatory failure.
+- A post-merge issue is reproduced, triaged, recorded and fixed through a normal fix/hotfix PR with
+  regression/CI. Security, corruption or data loss is prioritized immediately.
+- Nonblocking refinements remain in PDFNEKO_FOLLOWUP.md/status; merged features remain maintained.

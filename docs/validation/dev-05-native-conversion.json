@@ -1,0 +1,20 @@
+{
+  "native": "Tauri bundled WebKitGTK",
+  "passed": [
+    "native image picker cancellation",
+    "native JPG/PNG/WebP picker",
+    "decoded local image preview",
+    "native Image to PDF Save As",
+    "independent qpdf validation",
+    "generated PDF reopened in native viewer",
+    "native PDF to png Save As and independent decode",
+    "native PDF to jpeg Save As and independent decode",
+    "native PDF to webp Save As and independent decode",
+    "native image batch folder publication",
+    "original images unchanged",
+    "owned temporary files cleaned",
+    "native unsaved image window-close Cancel preserves input"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "limitation": "Linux GUI only. Windows GUI/low-spec Windows hardware are unverified."
+}

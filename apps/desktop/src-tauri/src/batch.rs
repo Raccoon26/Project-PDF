@@ -38,7 +38,7 @@ fn names_valid(names: &[String]) -> bool {
                 && matches!(stem.as_bytes()[3], b'1'..=b'9'));
         !reserved
             && name.len() <= 200
-            && folded.ends_with(".pdf")
+            && crate::formats::extension(&folded).is_some()
             && !name.chars().any(|c| {
                 c.is_control()
                     || "<>:\"/\\|?*".contains(c)
@@ -87,7 +87,7 @@ impl Batch {
             return Err("invalid-output");
         }
         if self.active.is_none() {
-            if offset != 0 || !bytes.starts_with(b"%PDF-") {
+            if offset != 0 || !crate::formats::signature(name, bytes) {
                 return Err("invalid-output");
             }
             if self.total + size > MAX_BYTES {
@@ -369,6 +369,35 @@ mod tests {
         );
         assert_eq!(batches.take(&id).unwrap().publish(), Err("invalid-output"));
         assert_eq!(std::fs::read_dir(&folder.0).unwrap().count(), 0);
+    }
+    #[test]
+    fn image_batches_validate_signatures_and_preserve_colliding_files() {
+        for (name, bytes) in [
+            ("image.png", b"\x89PNG\r\n\x1a\nsynthetic".as_slice()),
+            ("image.jpg", b"\xff\xd8\xffsynthetic".as_slice()),
+            ("image.webp", b"RIFF1234WEBPsynthetic".as_slice()),
+        ] {
+            let folder = Folder::new();
+            let batches = Batches::default();
+            let id = batches.begin(folder.0.clone(), vec![name.into()]).unwrap();
+            assert_eq!(
+                batches.write(&id, name, PDF.len() as u64, 0, PDF),
+                Err("invalid-output")
+            );
+            drop(batches.take(&id).unwrap());
+            assert_eq!(std::fs::read_dir(&folder.0).unwrap().count(), 0);
+            let id = batches.begin(folder.0.clone(), vec![name.into()]).unwrap();
+            batches
+                .write(&id, name, bytes.len() as u64, 0, bytes)
+                .unwrap();
+            std::fs::write(folder.0.join(name), b"existing image").unwrap();
+            assert!(batches.take(&id).unwrap().publish().is_err());
+            assert_eq!(
+                std::fs::read(folder.0.join(name)).unwrap(),
+                b"existing image"
+            );
+            assert_eq!(std::fs::read_dir(&folder.0).unwrap().count(), 1);
+        }
     }
     #[test]
     fn names_cannot_escape_folder_or_collide() {

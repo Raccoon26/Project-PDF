@@ -1,3 +1,4 @@
+import { chooseNativeImages, listenImageDrops } from './native-source';
 import { nativeBatchSaveTarget } from './native-batch';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
@@ -11,6 +12,13 @@ import {
 } from './native-source';
 import { nativeSaveTarget, listenNativeClose } from './native-output';
 const runtime: ViewerRuntime = {
+  conversion: {
+    createEngine: async () =>
+      (await import('@pdf/mutation')).imageConversionEngine,
+    batchSaveTarget: nativeBatchSaveTarget,
+    chooseImages: chooseNativeImages,
+    ...(isTauri() ? { listenImageDrops } : {}),
+  },
   composition: {
     batchSaveTarget: nativeBatchSaveTarget,
     createCompositionEngine: async () =>

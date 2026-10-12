@@ -16,6 +16,7 @@
     "allow-choose-batch",
     "allow-write-batch",
     "allow-finish-batch",
-    "allow-choose-pdfs"
+    "allow-choose-pdfs",
+    "allow-choose-images"
   ]
 }

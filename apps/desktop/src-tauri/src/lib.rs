@@ -1,5 +1,6 @@
 mod batch;
 mod files;
+mod formats;
 mod output;
 use tauri::Manager;
 pub fn run() {
@@ -20,6 +21,7 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             files::choose_pdf,
             files::choose_pdfs,
+            files::choose_images,
             files::read_pdf_range,
             files::close_pdf,
             output::choose_output,

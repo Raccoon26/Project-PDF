@@ -1,4 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { ImagesToPdf } from './conversion/ImagesToPdf';
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+} from 'react';
 import { CompositionWorkspace } from './composition/Workspace';
 import type { LeaveGuard, RegisterGuard } from './composition/runtime';
 import { Viewer, type ViewerRuntime } from './viewer/Viewer';
@@ -23,6 +30,9 @@ function browserStorage(): Storage | undefined {
     return undefined;
   }
 }
+const subscribeHydration = () => () => {};
+const clientReady = () => true;
+const serverReady = () => false;
 export function AppShell({
   platform,
   initialLocale = 'en',
@@ -37,8 +47,15 @@ export function AppShell({
     document.documentElement.lang = locale;
     document.title = messages[locale].seoTitle;
   }, [locale]);
+  const interactive = useSyncExternalStore(
+    subscribeHydration,
+    clientReady,
+    serverReady,
+  );
   const text = messages[locale];
-  const [tool, setTool] = useState<'viewer' | 'merge' | 'split'>('viewer');
+  const [tool, setTool] = useState<
+    'viewer' | 'merge' | 'split' | 'images' | 'raster'
+  >('viewer');
   const leave = useRef<LeaveGuard | null>(null);
   const registerGuard: RegisterGuard = useCallback((guard) => {
     leave.current = guard;
@@ -49,7 +66,12 @@ export function AppShell({
   const changeTool = (next: typeof tool) => {
     if (next === tool) return;
     const change = () => setTool(next);
-    if (leave.current) leave.current(change);
+    if (leave.current)
+      leave.current(
+        change,
+        (tool === 'viewer' || tool === 'raster') &&
+          (next === 'viewer' || next === 'raster'),
+      );
     else change();
   };
   function changeLocale(value: string) {
@@ -64,7 +86,7 @@ export function AppShell({
     }
   }
   return (
-    <div className="app-shell">
+    <div className="app-shell" data-platform={platform}>
       <header className="site-header">
         <span className="wordmark">
           <span className="brand-icon" aria-hidden="true">
@@ -108,20 +130,45 @@ export function AppShell({
                 className="tool-navigation"
                 aria-label={text.composition.tools}
               >
-                {(['viewer', 'merge', 'split'] as const).map((value) => (
+                {(
+                  [
+                    'viewer',
+                    'merge',
+                    'split',
+                    ...(runtime.conversion
+                      ? (['images', 'raster'] as const)
+                      : []),
+                  ] as const
+                ).map((value) => (
                   <button
                     key={value}
+                    disabled={!interactive}
                     aria-pressed={tool === value}
                     onClick={() => changeTool(value)}
                   >
-                    {text.composition[value]}
+                    {value === 'images'
+                      ? text.conversion.imagesToPdf
+                      : value === 'raster'
+                        ? text.conversion.pdfToImages
+                        : text.composition[value]}
                   </button>
                 ))}
               </nav>
             )}
-            {tool === 'viewer' || !runtime.composition ? (
+            {tool === 'images' && runtime.conversion ? (
+              <ImagesToPdf
+                runtime={runtime}
+                text={text}
+                platform={platform}
+                registerGuard={registerGuard}
+              />
+            ) : tool === 'viewer' ||
+              tool === 'raster' ||
+              !runtime.composition ? (
               <Viewer
                 runtime={runtime}
+                rasterMode={tool === 'raster'}
+                allText={text}
                 platform={platform}
                 text={text.viewer}
                 registerGuard={registerGuard}
@@ -130,7 +177,7 @@ export function AppShell({
               <CompositionWorkspace
                 key={tool}
                 runtime={runtime}
-                mode={tool}
+                mode={tool === 'split' ? 'split' : 'merge'}
                 platform={platform}
                 text={text}
                 registerGuard={registerGuard}

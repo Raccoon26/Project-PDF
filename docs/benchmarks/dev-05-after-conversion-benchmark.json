@@ -1,0 +1,100 @@
+{
+  "date": "2026-10-12T17:58:15.140Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cores": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "conservative": false,
+      "hints": {
+        "memoryGiB": 8,
+        "cores": 8
+      },
+      "cpuThrottle": 1,
+      "inputSha256": "0f52d934eaafa11bf818acc1d6067aebb1bba05eb18009b9be495e3e388c30d8",
+      "inputBytes": 2750582,
+      "inputPixels": 3145728,
+      "cycles": [
+        {
+          "firstPreviewMs": 121.72333300000173,
+          "intakeMs": 307.4156509999957,
+          "toPdfMs": 1600.8658250000008,
+          "toImagesMs": 2029.0843469999963,
+          "closedHeapBytes": 4861436
+        },
+        {
+          "firstPreviewMs": 113.27094400000351,
+          "intakeMs": 296.8428810000041,
+          "toPdfMs": 1589.6167730000016,
+          "toImagesMs": 1984.8833099999974,
+          "closedHeapBytes": 5134804
+        },
+        {
+          "firstPreviewMs": 102.18551299999672,
+          "intakeMs": 288.3419470000008,
+          "toPdfMs": 1616.1330119999984,
+          "toImagesMs": 2011.7838790000023,
+          "closedHeapBytes": 5304408
+        }
+      ],
+      "cancellationMs": 34.91707499999757,
+      "peakRss": 1069785088,
+      "baselineRss": 492048384,
+      "rssGrowthBytes": 577736704,
+      "sampledProcessCpuSeconds": 7.519999999999995,
+      "sampledCpuCoreEquivalents": 0.5742488890737534,
+      "peakWorkers": 3,
+      "heartbeat": {
+        "p95": 21.0999999998603,
+        "max": 73.89999999990687
+      }
+    },
+    {
+      "conservative": true,
+      "hints": {
+        "memoryGiB": 2,
+        "cores": 2
+      },
+      "cpuThrottle": 4,
+      "inputSha256": "0f52d934eaafa11bf818acc1d6067aebb1bba05eb18009b9be495e3e388c30d8",
+      "inputBytes": 2750582,
+      "inputPixels": 3145728,
+      "cycles": [
+        {
+          "firstPreviewMs": 260.136013000003,
+          "intakeMs": 469.83332400000654,
+          "toPdfMs": 1744.3678960000034,
+          "toImagesMs": 3133.786752,
+          "closedHeapBytes": 4730096
+        },
+        {
+          "firstPreviewMs": 182.50070499999856,
+          "intakeMs": 397.5341869999975,
+          "toPdfMs": 1778.656891999999,
+          "toImagesMs": 3064.5304039999974,
+          "closedHeapBytes": 5120252
+        },
+        {
+          "firstPreviewMs": 195.94035399999848,
+          "intakeMs": 412.4667019999979,
+          "toPdfMs": 1721.6819590000014,
+          "toImagesMs": 3065.039660000002,
+          "closedHeapBytes": 5303600
+        }
+      ],
+      "cancellationMs": 69.31805699999677,
+      "peakRss": 933662720,
+      "baselineRss": 491073536,
+      "rssGrowthBytes": 442589184,
+      "sampledProcessCpuSeconds": 21.85,
+      "sampledCpuCoreEquivalents": 1.2038408074079485,
+      "peakWorkers": 3,
+      "heartbeat": {
+        "p95": 39.800000000046566,
+        "max": 163.30000000004657
+      }
+    }
+  ],
+  "limits": "Linux Chromium, 3MP synthetic images. CPU throttling is real; memory/CPU hints exercise conservative policy, not a physical RAM cap or actual low-spec Windows. Fixture preparation is excluded; local file paths avoid CDP base64 upload overhead. RSS aggregates browser processes; sampled peaks can miss short spikes; process CPU deltas omit processes shorter than the 100ms sampling interval. Automation/download handoff included in timings."
+}

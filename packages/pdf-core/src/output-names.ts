@@ -3,7 +3,7 @@ import { compositionPolicy } from './composition';
 /** Defense at platform boundaries: only portable leaf filenames, no directory traversal or collisions. */
 export function validateOutputNames(
   names: readonly string[],
-  extension: 'pdf' | 'zip' = 'pdf',
+  extension: 'pdf' | 'zip' | 'png' | 'jpg' | 'webp' = 'pdf',
 ): void {
   const seen = new Set<string>();
   if (!names.length || names.length > compositionPolicy.maxOutputs)
@@ -26,4 +26,26 @@ export function validateOutputNames(
       throw new MutationError('invalid-operation');
     seen.add(folded);
   }
+}
+
+/** PDF and explicit raster export only; homogeneous batches prevent format confusion. */
+export function outputExtension(
+  names: readonly string[],
+): 'pdf' | 'png' | 'jpg' | 'webp' {
+  const extension = names[0]?.split('.').at(-1)?.toLowerCase();
+  if (
+    extension !== 'pdf' &&
+    extension !== 'png' &&
+    extension !== 'jpg' &&
+    extension !== 'webp'
+  )
+    throw new MutationError('invalid-operation');
+  validateOutputNames(names, extension);
+  return extension;
+}
+export function outputMime(name: string): string {
+  const ext = outputExtension([name]);
+  return ext === 'pdf'
+    ? 'application/pdf'
+    : `image/${ext === 'jpg' ? 'jpeg' : ext}`;
 }

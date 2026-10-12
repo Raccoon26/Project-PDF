@@ -44,3 +44,17 @@ Local-only is now explicit: every PDF operation stays on the user's device, neve
 Core work cannot require ad viewing or gain a watermark due to free use/ad failure. Settings must
 actually work and have functional tests; do not add decorative settings. These obligations apply to
 future designs without rebuilding the working DEV-03 composition core.
+
+## After DEV-05: continuing maintenance (2026-10-13 policy)
+
+Merge completes a milestone's mandatory scope, not the lifetime of its code. New correctness,
+save/data-loss/security regressions receive reproduction, severity/impact documentation and prompt
+fix/hotfix PRs with regression and CI. Mandatory DEV-05 failures must not be deferred here.
+
+Nonblocking follow-up beyond this milestone: broaden color-managed input support (PNG ICC/CMYK/
+wide-gamut profiles) with independent fidelity evidence; extend adversarial/scanned large-image corpus;
+profile larger batches and browser process memory on physical low-spec Windows; refine inspector/tool
+layout through usability feedback; extend screen-reader/PDF text accessibility in its dedicated scope.
+Windows/WebView2/physical HiDPI and filesystem release matrix remain unverified until actually run.
+Existing crash recovery, signed installers/updater and expanded PDF structure compatibility obligations
+remain tracked, not implicitly delivered by DEV-05. Do not start DEV-06 without separate instruction.

@@ -72,6 +72,7 @@ export function parsePageInput(
 }
 export interface DeviceContext {
   readonly platform: 'web' | 'desktop';
+  readonly cores?: number;
   readonly memoryGiB?: number;
   readonly renderingPressure?: boolean;
 }

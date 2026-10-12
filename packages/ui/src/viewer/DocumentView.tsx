@@ -301,7 +301,12 @@ export function DocumentView({
           className="page-spacer"
           style={{ height: layout.height, width: layout.width }}
         >
-          {visibleRange(layout, top, size.height).map((page) => (
+          {visibleRange(
+            layout,
+            top,
+            size.height,
+            controller.resources.prefetch,
+          ).map((page) => (
             <div
               className="pdf-page"
               data-page={page.index + 1}

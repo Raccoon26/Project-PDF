@@ -176,3 +176,33 @@ association and signed GitHub Releases remain obligations, not newly claimed fea
 adaptive performance and low-spec Windows policies are deferred as instructed. The user-confirmed
 DEV-03 download success on another physical PC removes the unconfirmed one-PC report as a mandatory
 DEV-04 blocker; newly reproducible regressions remain actionable.
+
+## DEV-05 historical and current requirement audit
+
+Authoritative request: [DEV-05 request](dev/DEV-05_REQUEST.md). Previous DEV-00–04 entries above
+are historical evidence; their future inventory is retained. DEV-05 supersedes only the previously
+deferred image-conversion/design/adaptive-policy scope, not Office/OCR/compression/content editing.
+
+| Request group                      | Implementation and evidence                                                                                                                    | State                                       |
+| ---------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------- |
+| Recovery and original requirements | Existing branch preserved; actual main 15ff40d; all three reference documents/five images retained with provenance                             | A                                           |
+| Image → PDF                        | Local Worker, JPG/PNG/WebP, picker/drop, order/add/remove, original/A4/Letter/custom, orientation/margins/fit/cover, exact preview/output      | A focused                                   |
+| Orientation/color/originals        | EXIF 1–8 pixel fixtures, JPEG byte preservation + RGB ICC, PNG alpha, lossless decoded WebP, explicit unsupported-color refusals               | A focused                                   |
+| PDF → image                        | Exact DPI/quality/codec, current/selected/range/all, physical Crop/Rotate/UserUnit and blanks, original editable history retained              | A focused                                   |
+| Local output                       | Existing Web download/CRC ZIP and scoped native Save As/folder/no-clobber; actual decoded output and independent PDF reparsing                 | A, 69 offline native checks                 |
+| Errors/cancellation/lifecycle      | Worker abort/deadline, invalid/animated/oversized input, batch intake rollback, cleanup/cache invalidation, retry/native close guard           | A focused                                   |
+| Official design                    | Shared calm blue/white controls, clear open/drop and save, contextual panels; Home/Viewer/Merge/Split/conversion/Desktop comparison evidence   | A focused                                   |
+| Accessibility/localization         | JA/EN/KO typed catalogs, real keyboard, focus, 390px no-overflow, existing narrow/forced-colors/zoom regression                                | A focused                                   |
+| Adaptive performance               | Bounded scheduler/queue/cache/prefetch, first preview, serial decode, pressure reduction, unchanged-page reuse, explicit resource errors       | A, five benchmarks and matched before/after |
+| Security/privacy                   | Local engine boundaries, no runtime dependency/ad SDK/telemetry, narrow blob preview CSP and native picker grant, no document network requests | A, boundaries/offline/advisory audit        |
+| Existing features                  | Viewer/password/history/page tools/Merge/Split/geometry preserved; legacy suite retained, drag automation updated for taller toolbar           | A, 227 TS / 16 Rust / 53 browser            |
+| Delivery                           | Source 452cc1e / docs 0cb5a77 pushed/verified; four hosted checks pass, PR #10 CLEAN; final documentation CI and merge checked at delivery     | C                                           |
+| Physical Windows/HiDPI/low-RAM     | No suitable Windows GUI supplied; reproducible manual matrix in TESTING.md and RELEASE_CHECKLIST.md                                            | D release hardware gate                     |
+
+The audit found and corrected partial image-intake rollback, image-workspace OS close confirmation
+and dirty PDF mode-switch integration. The existing one-PC DEV-03 download report remains unconfirmed;
+user-confirmed success on another PC and current download tests stand. No download redesign was added.
+R00–R27 local-only/free/no-promotion/no-watermark/network isolation/SEO/static build/desktop principles
+are retained. No missing prior feature was removed to make this milestone green. Forms/signatures/
+unknown catalogs remain explicit mutation refusals; future Office/OCR, Actual Print Size calibration,
+crash recovery, signed Setup.exe/Portable and updater requirements are still future release obligations.

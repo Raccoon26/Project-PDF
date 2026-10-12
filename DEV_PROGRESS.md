@@ -2,13 +2,51 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                                        |
-| ------ | ----- | ---------------------------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                    |
-| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                               |
-| DEV-02 | DONE  | Page management, bounded undo, local export and UX                           |
-| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                   |
-| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9 |
+| DEV    | State | Scope                                                                                       |
+| ------ | ----- | ------------------------------------------------------------------------------------------- |
+| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                                   |
+| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                                              |
+| DEV-02 | DONE  | Page management, bounded undo, local export and UX                                          |
+| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                                  |
+| DEV-05 | DONE  | Image conversion/shared design/adaptive safeguards; validation complete, delivery in PR #10 |
+| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9                |
+
+## DEV-05 final hosted validation — 2026-10-13 JST
+
+Implementation and validation DONE. Source 452cc1ecb5a0bf862bf81278cf272651bfc61961; pushed docs
+checkpoint 0cb5a77c42aef3187e322204116078cd9e2a9022, remote SHA verified. PR #10 is mergeable/CLEAN.
+Hosted push run 38320125968 and PR run 38320169097 both PASS Web/shared and Rust/Desktop;
+PR browser result **53 passed, 0 failed/flaky**. First-head 56f40f5 failures are resolved without
+weakening checks. Local 227 TS / 16 Rust / 53 browser, native builds, 69 offline GUI checks, audit
+and five real workload benchmarks PASS. The final commit after this entry changes documentation only.
+Next delivery action: verify final doc HEAD CI/remote, merge PR #10 using merge commit with matching
+head, verify main ancestry/merge SHA and retain DEV branch. No implementation blocker remains.
+Windows/physical low-RAM/HiDPI release checks are explicitly unverified. DEV-06 is not authorized.
+
+## DEV-05 final validation — 2026-10-13 JST
+
+Branch `dev/dev-05-image-conversion-design`; pushed/verified checkpoint 56f40f5. Main still 15ff40d.
+Current corrective work is preserved in Git diff: hydration guard, original-size landscape, drag/viewer
+regression corrections, extra drop/password/quality/alpha/HiDPI tests, native cancel/close checks and
+full docs/evidence. Latest full gate PASS 227 TS / 16 Rust / 53 browser; both production builds and
+bundled native build PASS. Frozen install/advisory audit PASS. Matched before(4)/after(5) workloads PASS.
+Final rebuilt native rerun passed all 69 checks; raw reports are preserved in docs/validation. Hosted first checkpoint
+CI failed 2 + 1 flaky browser cases; causes/fixes are detailed in DEV_05_VALIDATION.md. No assertion disabled.
+Next: inspect final native log, preserve reports, commit/push corrections/docs, verify remote SHA,
+create/find PR, wait exact-head CI, then conditional merge commit. Actual Windows release checks remain
+unverified. Follow-up policy now in AGENTS/master/request/release docs; DEV-06 remains unauthorized.
+
+## DEV-05 recovery — 2026-10-13 JST
+
+Preserved the uncommitted implementation after interruption. Fixed partial intake rollback,
+native image-workspace close guard and dirty-document-preserving Viewer/image-export navigation.
+Added actual RGB ICC/color, cropped/rotated/UserUnit output and localized narrow UI tests.
+Last successful checks: 226 TS; lint/boundary/typecheck; 10 conversion and 3 design E2E.
+Corrected benchmark harness to use local paths; ordinary/CPU-throttled repeated conversion passed.
+No source data is uploaded. Actual Windows GUI unavailable, not claimed passed.
+Working tree includes image engine/contracts, native I/O, UI/performance, fixtures/tests and docs.
+Next: final screenshots, full gate/native/benchmarks/security/docs, verified checkpoint and delivery.
+Use Git for current HEAD/remote; preserved main baseline is 15ff40d. No reset/rebase/force push.
 
 ## DEV-00 log — 2026-10-06
 
@@ -511,3 +549,10 @@ defect remains a separate issue to diagnose and fix.
   local main only if safe. Preserve the DEV branch. Never force push, rewrite history or bypass rules.
 - If a final-head check or merge fails, record the precise blocker and do not report DONE + MERGED.
   GitHub PR state and final command results are authoritative for delivery, not an anticipated merge.
+
+## Verified DEV-05 source checkpoint
+
+`452cc1ecb5a0bf862bf81278cf272651bfc61961` contains the final source/test corrections. Full local gate, native build,
+69 offline native checks and matched benchmarks passed against this source. Later documentation-only
+commits do not change that source evidence. Remote 0cb5a77 is verified and hosted checks passed; final documentation and merge metadata are
+authoritative in Git/PR #10.

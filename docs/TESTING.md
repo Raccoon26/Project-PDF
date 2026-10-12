@@ -83,3 +83,25 @@ Benchmark: `pnpm exec playwright test --config playwright.benchmark.config.ts ge
 Native: `tests/native/geometry.py` under the documented offline harness. Full acceptance still requires
 `pnpm check:all` and bundled native build. Baseline/regression counts and actual platform limitations
 are recorded in DEV_04_VALIDATION.md.
+
+## DEV-05 image conversion and shared design
+
+Focused: `pnpm exec playwright test tests/e2e/conversion.spec.ts tests/e2e/design.spec.ts` after
+`pnpm build`. TS tests cover headers, geometry, ICC handling, PDF stream preservation and policy/cache.
+Browser tests use actual downloads, PDF.js/qpdf, decoded pixels and Python ZIP CRC; no mocked writer.
+Run all Playwright invocations sequentially: they share server ports and clean `test-results`.
+
+`pnpm bench:all` now includes three-cycle 3MP conversion, CPU throttling, RSS/process CPU/heartbeat
+sampling, cancellation and Worker cleanup. Local-path fixture intake excludes CDP binary upload costs.
+Limits and raw reports belong in DEV_05_BENCHMARK.md. Timing evidence is supplementary to correctness.
+
+Native suite: `python3 tests/native/conversion.py`, with Pillow installed for independent image decode,
+the bundled debug Tauri executable and a fresh WebKit driver under an external-network-disabled
+namespace. Covers all image pickers and Save As codecs, PDF reopen, batch folder, picker cancel,
+unsaved image window-close cancellation, unchanged originals and temp cleanup. Pillow is test-only;
+production and ordinary browser CI do not depend on Python image decoding.
+
+Actual Windows release matrix: repeat JPG/PNG/WebP with EXIF/alpha/sRGB fixtures on WebView2, native
+Save As/folder cancellation/collision, edited-page image output, offline start, DPI scaling 100/150/200%,
+keyboard/OS drop and repeated 3MP jobs on physical low-RAM hardware. Linux/CPU throttle do not pass
+those gates. Do not start DEV-06 or publish a production release based on this development milestone.

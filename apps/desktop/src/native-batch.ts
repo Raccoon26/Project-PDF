@@ -1,8 +1,8 @@
 import { invoke } from '@tauri-apps/api/core';
 import {
+  outputExtension,
   MutationError,
   mutationPolicy,
-  validateOutputNames,
   type MutationErrorCode,
   type PdfBatchSaveTarget,
 } from '@pdf/pdf-core';
@@ -28,7 +28,7 @@ function mapped(error: unknown): MutationError {
 }
 export const nativeBatchSaveTarget: PdfBatchSaveTarget = {
   async begin(names, title, _archiveName, context) {
-    validateOutputNames(names);
+    outputExtension(names);
     if (context.signal.aborted) throw new MutationError('cancelled');
     if (names.length === 1) {
       let output: Uint8Array<ArrayBuffer> | undefined;

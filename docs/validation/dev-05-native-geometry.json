@@ -1,0 +1,22 @@
+{
+  "native": "Tauri bundled WebKitGTK",
+  "passed": [
+    "offline native picker",
+    "numeric Crop with UserUnit/nonzero origin",
+    "MediaBox preservation",
+    "A4 Resize",
+    "Letter blank insertion",
+    "Undo/Redo",
+    "native Save As cancellation retains dirty edits",
+    "native Save As",
+    "qpdf validation",
+    "exact output geometry and blank content",
+    "original unchanged",
+    "output reopen/render",
+    "geometry dialog cancel",
+    "dirty close cancel/discard",
+    "canvas and temporary output cleanup"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "limitation": "Linux GUI only; actual Windows/macOS GUI remain release matrix checks."
+}

@@ -54,3 +54,12 @@ DEV-03 adds no npm/Cargo PDF/ZIP dependency. The small ZIP store writer uses CRC
 Worker transfer; Python standard zipfile independently verifies its output. qpdf (Apache-2.0 since
 v7) is a development-only independent PDF validator, not shipped or invoked by the application.
 Python/qpdf are installed in CI; their licenses do not change application runtime dependencies.
+
+## DEV-05
+
+No npm/Cargo runtime dependency or lockfile change. Existing pdf-lib/PDF.js and browser local codecs
+implement image conversion; existing CRC ZIP and native publication are reused. Pillow 12.3.0
+(HPND-family license) is optional development tooling for synthetic fixture generation and independent
+native image decoding, never shipped with the application. ICC test profiles are locally generated
+sRGB via Pillow/LittleCMS, not third-party customer metadata. Detailed limitations are documented in
+PDF_IMAGE_CONVERSION.md; no broad prepress color certification is claimed.

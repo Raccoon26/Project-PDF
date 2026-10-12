@@ -111,3 +111,51 @@ export function listenNativeDrops(
     } else receive(sources[0]!);
   }, fail);
 }
+
+/** Immutable File handles for the isolated image codec worker; read grants are closed on every path. */
+export async function imageFiles(
+  sources: readonly PdfDocumentSource[],
+  context: JobContext,
+): Promise<File[]> {
+  const result: File[] = [];
+  try {
+    if (sources.reduce((n, s) => n + s.sizeBytes, 0) > 128 * 1024 * 1024)
+      throw new PdfError('resource-limit');
+    for (const source of sources) {
+      if (source.sizeBytes > 64 * 1024 * 1024)
+        throw new PdfError('resource-limit');
+      const parts: BlobPart[] = [];
+      for (let offset = 0; offset < source.sizeBytes; offset += 256 * 1024) {
+        const bytes = await source.readRange(
+          offset,
+          Math.min(256 * 1024, source.sizeBytes - offset),
+          context,
+        );
+        parts.push(new Uint8Array(bytes));
+      }
+      result.push(new File(parts, source.name));
+    }
+    return result;
+  } finally {
+    await Promise.allSettled(sources.map((source) => source.close()));
+  }
+}
+export async function chooseNativeImages(
+  title: string,
+  context: JobContext,
+): Promise<File[]> {
+  const descriptors = await invoke<Descriptor[]>('choose_images', { title });
+  return imageFiles(
+    descriptors.map((d) => new NativeSource(d)),
+    context,
+  );
+}
+export function listenImageDrops(
+  receive: (files: readonly File[]) => void,
+  fail: () => void,
+  context: JobContext,
+): Promise<() => void> {
+  return listenNativeManyDrops((sources) => {
+    void imageFiles(sources, context).then(receive, fail);
+  }, fail);
+}

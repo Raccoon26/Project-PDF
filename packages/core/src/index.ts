@@ -41,3 +41,5 @@ export function assertJobActive(context: JobContext): void {
   if (context.signal.aborted) throw new LocalProcessingError('cancelled');
   assertBudget(context.budget);
 }
+
+export * from './performance';

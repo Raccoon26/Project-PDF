@@ -203,6 +203,41 @@ describe('bounded scheduler', () => {
     expect(order).toEqual([0, 2]);
     expect(scheduler.counts.peakActive).toBe(1);
   });
+  it('shrinks concurrency under pressure without starting queued work before active buffers settle', async () => {
+    const scheduler = new RenderScheduler(2, 4);
+    const release: (() => void)[] = [];
+    const active = [0, 1].map(() =>
+      scheduler.schedule(
+        0,
+        () => new Promise<void>((resolve) => release.push(resolve)),
+      ),
+    );
+    await flush();
+    const order: number[] = [];
+    const low = scheduler.schedule(3, async () => {
+      order.push(3);
+    });
+    const visible = scheduler.schedule(0, async () => {
+      order.push(0);
+    });
+    const rejected = expect(low.promise).rejects.toMatchObject({
+      code: 'cancelled',
+    });
+    scheduler.configure(1, 1);
+    await rejected;
+    expect(scheduler.running).toBe(2);
+    expect(scheduler.pending).toBe(1);
+    release[0]!();
+    await active[0]!.promise;
+    await flush();
+    expect(order).toEqual([]);
+    release[1]!();
+    await active[1]!.promise;
+    await visible.promise;
+    expect(order).toEqual([0]);
+    expect(() => scheduler.configure(0, 1)).toThrow();
+    scheduler.dispose();
+  });
   it('rejects queue overflow and removes cancelled queued work', async () => {
     const scheduler = new RenderScheduler(1, 1);
     let release: () => void = () => {};

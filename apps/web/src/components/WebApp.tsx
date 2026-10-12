@@ -6,6 +6,11 @@ import {
 } from '@pdf/platform-browser';
 import type { Locale } from '@pdf/i18n';
 const runtime: ViewerRuntime = {
+  conversion: {
+    createEngine: async () =>
+      (await import('@pdf/mutation')).imageConversionEngine,
+    batchSaveTarget: browserBatchSaveTarget,
+  },
   composition: {
     batchSaveTarget: browserBatchSaveTarget,
     createCompositionEngine: async () =>

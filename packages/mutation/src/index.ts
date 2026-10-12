@@ -135,3 +135,5 @@ export class WorkerMutationEngine implements PdfMutationEngine {
 }
 
 export { WorkerCompositionEngine } from './composition-engine';
+
+export { imageConversionEngine } from './image-session';
