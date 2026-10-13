@@ -27,6 +27,7 @@ export const viewerPolicy = Object.freeze({
 });
 export type ZoomMode =
   | { readonly kind: 'manual'; readonly scale: number }
+  | { readonly kind: 'print'; readonly pixelsPerMm: number }
   | { readonly kind: 'width' | 'page' };
 export function clampZoom(scale: number): number {
   if (!Number.isFinite(scale)) return 1;
@@ -49,6 +50,16 @@ export function pageScale(
   height: number,
 ): number {
   if (zoom.kind === 'manual') return clampZoom(zoom.scale);
+  if (zoom.kind === 'print')
+    return (
+      ((Number.isFinite(zoom.pixelsPerMm) &&
+      zoom.pixelsPerMm >= 0.5 &&
+      zoom.pixelsPerMm <= 20
+        ? zoom.pixelsPerMm
+        : 96 / 25.4) *
+        25.4) /
+      72
+    );
   const fitWidth =
     Math.max(1, width - 2 * viewerPolicy.viewportPadding) / page.width;
   // Fit modes may go below manual 25% to keep valid huge pages usable on narrow screens.

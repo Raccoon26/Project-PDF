@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-13T04:43:38.706Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "pages": 100,
+      "firstPageMs": 305.46525999999994,
+      "textReadyMs": 314.4563619999999,
+      "firstResultMs": 228.92208899999991,
+      "completeMs": 536.496183,
+      "navigationMs": 145.42434400000002,
+      "zoomMs": 98.27871400000004,
+      "cancelMs": 51.42720599999984,
+      "retained": {
+        "dom": 189,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 9,
+        "canvasPixels": 3691680
+      },
+      "heap": 5853536,
+      "closedHeap": 5476184
+    },
+    {
+      "pages": 500,
+      "firstPageMs": 351.94594099999995,
+      "textReadyMs": 360.6603019999998,
+      "firstResultMs": 229.1826719999999,
+      "completeMs": 1538.4984599999998,
+      "navigationMs": 114.92350500000066,
+      "zoomMs": 136.9693670000006,
+      "cancelMs": 54.24783699999989,
+      "retained": {
+        "dom": 189,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 9,
+        "canvasPixels": 3691680
+      },
+      "heap": 7470468,
+      "closedHeap": 5849244
+    },
+    {
+      "pages": 1000,
+      "firstPageMs": 851.7984029999998,
+      "textReadyMs": 858.4820799999998,
+      "firstResultMs": 224.19608299999982,
+      "completeMs": 2030.4201570000005,
+      "navigationMs": 78.37046499999997,
+      "zoomMs": 96.10526899999968,
+      "cancelMs": 47.197540999999546,
+      "retained": {
+        "dom": 189,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 9,
+        "canvasPixels": 3691680
+      },
+      "heap": 9184484,
+      "closedHeap": 6086920
+    }
+  ],
+  "heartbeat": {
+    "p95": 23.199999999953434,
+    "max": 40.39999999990687
+  },
+  "limits": "Synthetic local PDFs; automation/debounce included. Heap excludes Worker/native/GPU memory. Not physical Windows or a long-term leak guarantee."
+}

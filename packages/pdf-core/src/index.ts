@@ -99,3 +99,5 @@ export * from './geometry';
 export * from './images';
 
 export * from './image-color';
+
+export * from './text';

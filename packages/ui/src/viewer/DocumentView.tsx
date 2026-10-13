@@ -1,3 +1,4 @@
+import { TextPage } from './TextPage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   currentVisiblePage,
@@ -45,6 +46,19 @@ export function DocumentView({
   const scrollPosition = useRef(0);
   useLayoutEffect(() => {
     const target = viewport.current!;
+    const layoutHost = target.parentElement!;
+    const resizeHeight = () => {
+      const documentTop =
+        layoutHost.getBoundingClientRect().top + window.scrollY;
+      layoutHost.style.height = `${Math.max(320, window.innerHeight - documentTop - 20)}px`;
+    };
+    const controls = new ResizeObserver(resizeHeight);
+    for (const element of document.querySelectorAll(
+      '.viewer-toolbar, .reading-tools, .page-tools, .document-name, .tool-navigation',
+    ))
+      controls.observe(element);
+    window.addEventListener('resize', resizeHeight);
+    resizeHeight();
     const observer = new ResizeObserver(() => {
       const measured = {
         width: target.clientWidth,
@@ -54,7 +68,11 @@ export function DocumentView({
       onSize(measured);
     });
     observer.observe(target);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      controls.disconnect();
+      window.removeEventListener('resize', resizeHeight);
+    };
   }, [onSize]);
   useLayoutEffect(() => {
     const old = previous.current;
@@ -310,7 +328,7 @@ export function DocumentView({
             <div
               className="pdf-page"
               data-page={page.index + 1}
-              key={`${state.generation}:${edit.pages[page.index]?.id}:${page.index}:${edit.pages[page.index]?.rotation}:${JSON.stringify(edit.pages[page.index]?.edit)}:${page.scale}`}
+              key={`${state.generation}:${edit.pages[page.index]?.id}:${page.index}:${edit.pages[page.index]?.rotation}:${JSON.stringify(edit.pages[page.index]?.edit)}`}
               style={{
                 top: page.top,
                 width: page.width,
@@ -333,6 +351,12 @@ export function DocumentView({
                     ? 0
                     : 1
                 }
+                text={text}
+              />
+              <TextPage
+                controller={controller}
+                index={page.index}
+                scale={page.scale}
                 text={text}
               />
             </div>

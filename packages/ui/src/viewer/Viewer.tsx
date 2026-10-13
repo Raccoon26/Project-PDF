@@ -1,3 +1,4 @@
+import { ReadingTools } from './ReadingTools';
 import { PdfToImages } from '../conversion/PdfToImages';
 import type { ImageConversionEngine, PdfBatchSaveTarget } from '@pdf/pdf-core';
 import type { JobContext } from '@pdf/core';
@@ -331,6 +332,31 @@ export function Viewer({
         }
       }}
       onKeyDown={(event) => {
+        if (
+          state.phase === 'ready' &&
+          (event.ctrlKey || event.metaKey) &&
+          event.key.toLowerCase() === 'f' &&
+          !(event.target as HTMLElement).closest('dialog')
+        ) {
+          event.preventDefault();
+          view.current
+            ?.querySelector<HTMLButtonElement>('[data-open-search]')
+            ?.click();
+          return;
+        }
+        if (
+          event.key === 'Escape' &&
+          !(event.target as HTMLElement).closest('dialog')
+        ) {
+          const closeSearch = view.current?.querySelector<HTMLButtonElement>(
+            '[data-close-search]',
+          );
+          if (closeSearch) {
+            event.preventDefault();
+            closeSearch.click();
+            return;
+          }
+        }
         if ((event.target as HTMLElement).matches('input,select,textarea'))
           return;
         const command = event.ctrlKey || event.metaKey;
@@ -361,7 +387,11 @@ export function Viewer({
             manager.redo();
             return;
           }
-          if (command && event.key.toLowerCase() === 'a') {
+          if (
+            command &&
+            event.key.toLowerCase() === 'a' &&
+            !(event.target as HTMLElement).closest('.pdf-viewport')
+          ) {
             event.preventDefault();
             if (management.phase === 'ready') controller.editor.selectAll();
             return;
@@ -376,6 +406,9 @@ export function Viewer({
                   ? 1 / viewerPolicy.zoomStep
                   : viewerPolicy.zoomStep,
               );
+          } else if (command && (event.key === 'Home' || event.key === 'End')) {
+            event.preventDefault();
+            controller.navigate(event.key === 'Home' ? 1 : state.pages.length);
           } else if (event.key === 'PageDown' || event.key === 'PageUp') {
             event.preventDefault();
             controller.navigate(
@@ -436,6 +469,13 @@ export function Viewer({
             <button
               type="button"
               disabled={state.currentPage === 1}
+              onClick={() => controller.navigate(1)}
+            >
+              {text.reading.first}
+            </button>
+            <button
+              type="button"
+              disabled={state.currentPage === 1}
               onClick={() => controller.navigate(state.currentPage - 1)}
             >
               {text.previous}
@@ -485,6 +525,13 @@ export function Viewer({
             </button>
             <button
               type="button"
+              disabled={state.currentPage === state.pages.length}
+              onClick={() => controller.navigate(state.pages.length)}
+            >
+              {text.reading.last}
+            </button>
+            <button
+              type="button"
               title={text.zoomOut}
               disabled={scale <= viewerPolicy.minZoom}
               onClick={() => zoom(1 / viewerPolicy.zoomStep)}
@@ -521,6 +568,14 @@ export function Viewer({
           </>
         )}
       </div>
+      {state.phase === 'ready' && (
+        <ReadingTools
+          key={`reading:${state.generation}`}
+          controller={controller}
+          text={text}
+          scale={scale}
+        />
+      )}
       {inputError && <p role="alert">{text.errors[inputError]}</p>}
       {invalidPage && <p role="alert">{text.invalidPage}</p>}
       {state.name && (

@@ -556,3 +556,49 @@ defect remains a separate issue to diagnose and fix.
 69 offline native checks and matched benchmarks passed against this source. Later documentation-only
 commits do not change that source evidence. Remote 0cb5a77 is verified and hosted checks passed; final documentation and merge metadata are
 authoritative in Git/PR #10.
+
+## DEV-06 active checkpoint — 2026-10-13 JST
+
+Branch `dev/dev-06-text-search-navigation`; starting HEAD/remote main
+`dc401089ff12e193327a92025cb0306a11cfdeb5` (DEV-05 PR #10 merged, main CI passed).
+DEV-06 is authorized and now IN PROGRESS; older “no DEV-06” entries describe earlier milestones.
+Initial Git clean; no prior DEV-06 work/PR; existing implementations preserved.
+
+Implemented first text/search/precision-zoom slice in pdf-core/text.ts, pdfjs/text.ts, ViewerController,
+search.ts, print-size.ts, TextPage/ReadingTools and shared locale/CSS resources. Request preserved in
+docs/dev/DEV-06_REQUEST.md; architecture/validation docs describe ownership and remaining gates.
+Baseline frozen install + 227 TS + same-host Viewer benchmark passed. First changed suite 232 TS passed.
+Focused browser checks are actively running (logs `/workspace/.toolchains/dev06-*.log`).
+Not DONE: final regression/native/performance/security/coverage/delivery remain. Current source is
+uncommitted; inspect actual Git/status and active sessions before resuming. Do not discard/reimplement.
+Next: finish `tests/e2e/reading.spec.ts` geometry/Unicode/edits/cancel/HiDPI checks, then full gates.
+Activate `. /workspace/.toolchains/activate.sh`; serialize Playwright runners. No outside blocker known;
+physical Windows and display-ruler accuracy remain explicitly unverified.
+
+DEV-06 continuation: user reconfirmed Web PDF drag/drop works; retain regression tests, no unconfirmed
+input blocker/redesign. Current DEV-06 first full browser gate: 66 PASS, Rust 16 PASS, native build PASS;
+82 actual offline Linux GUI checks (13 reading + 69 existing) PASS. Minor cleanup/focus refinements
+followed and require final affected checks. Same-host Viewer before/after and new reading benchmark
+passed. No DEV-06 remote branch/PR yet; main/HEAD still dc40108 before the first source checkpoint.
+
+## DEV-06 final local acceptance checkpoint — 2026-10-13 JST
+
+Branch `dev/dev-06-text-search-navigation`; base/last committed HEAD and origin/main at checkpoint
+`dc401089ff12e193327a92025cb0306a11cfdeb5`. No DEV-06 remote branch/PR yet at that read; subsequent
+Git commits/PR state supersede these pre-delivery values. Working tree contains the complete DEV-06
+source/tests/docs, not unfinished experimental code. See `git status --short` for the exact file list.
+
+Implemented/verified: TextLayer/native copy/Unicode/search/highlights/edit invalidation, navigation,
+precision zoom/calibration, shared localized design, bounded queue/cache/DOM, all prior-feature regressions.
+Final local PASS: frozen install, format/lint/boundaries/types,233TS/16Rust/70Browser (no retries), both
+frontend builds and bundled native build,82 actual offline Linux GUI checks, advisory/local-only audit,
+Viewer before/after + reading100/500/1000 + four existing-feature benchmarks. No known local error or
+mandatory partial/unimplemented feature; physical Windows/ruler/assistive technology remains unverified.
+Latest docs and CSS attribution are documentation-only after these behavioral checks.
+
+Exact next action: final format/diff/staged review, conventional source commit, normal push and remote
+SHA verification, create the sole DEV-06 PR, inspect all final-head GitHub checks including flaky output,
+then merge commit only if green/mergeable/no blocker. Verify final main/two-parent merge/ancestry and
+post-merge CI; retain DEV branch. Do not mark delivery complete while hosted checks remain pending.
+Activate `. /workspace/.toolchains/activate.sh`; logs dev06-final-*.log; no local test/server left running.
+GitHub permission works. DEV-07/installers/updater are not authorized. Prior partial entries are historical.

@@ -8,3 +8,6 @@ export * from './management';
 export * from './composition-plan';
 
 export * from './composition-controller';
+
+export * from './search';
+export * from './print-size';

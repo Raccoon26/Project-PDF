@@ -1,3 +1,4 @@
+import { extractText } from './text';
 import {
   getDocument,
   PDFDataRangeTransport,
@@ -241,6 +242,7 @@ export class PdfJsEngine implements PdfViewerEngine {
               throw mapPdfJsError(error, 'corrupted-pdf');
             }
           },
+          textPage: (request, job) => extractText(proxy, request, job),
           renderPage: (request, job) =>
             this.render(proxy, request, job, () => fatal),
         };

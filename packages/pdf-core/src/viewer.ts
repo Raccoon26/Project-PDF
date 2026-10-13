@@ -1,3 +1,4 @@
+import type { PdfTextPage, PdfTextRequest } from './text';
 import type { PageGeometryEdit } from './geometry';
 import type { JobContext } from '@pdf/core';
 import type { LocalDocumentSource, PdfDocument, PdfEngine } from './index';
@@ -48,6 +49,7 @@ export interface PdfRenderTask {
   cancel(): void;
 }
 export interface PdfViewerDocument extends PdfDocument {
+  textPage?(request: PdfTextRequest, context: JobContext): Promise<PdfTextPage>;
   pageMetrics(pageIndex: number, context: JobContext): Promise<PdfPageMetrics>;
   renderPage(request: PdfCanvasRequest, context: JobContext): PdfRenderTask;
 }

@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-13T09:18:03.860Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "pages": 100,
+      "firstPageMs": 430.2044370000001,
+      "textReadyMs": 435.73895600000014,
+      "firstResultMs": 231.29154000000017,
+      "completeMs": 529.6175040000003,
+      "navigationMs": 113.28007600000001,
+      "zoomMs": 87.48127699999986,
+      "cancelMs": 46.42671999999993,
+      "retained": {
+        "dom": 171,
+        "textLayers": 2,
+        "textSpans": 4,
+        "canvases": 6,
+        "canvasPixels": 2437840
+      },
+      "heap": 5812928,
+      "closedHeap": 5466664
+    },
+    {
+      "pages": 500,
+      "firstPageMs": 333.90788699999985,
+      "textReadyMs": 340.30856600000016,
+      "firstResultMs": 227.71106800000007,
+      "completeMs": 1530.4801990000005,
+      "navigationMs": 98.85192199999983,
+      "zoomMs": 87.22249699999975,
+      "cancelMs": 41.36146499999995,
+      "retained": {
+        "dom": 173,
+        "textLayers": 2,
+        "textSpans": 4,
+        "canvases": 6,
+        "canvasPixels": 2437840
+      },
+      "heap": 7452536,
+      "closedHeap": 5848280
+    },
+    {
+      "pages": 1000,
+      "firstPageMs": 339.09098899999935,
+      "textReadyMs": 352.369874,
+      "firstResultMs": 236.04110200000014,
+      "completeMs": 2051.4186309999996,
+      "navigationMs": 122.26855199999954,
+      "zoomMs": 74.73314800000026,
+      "cancelMs": 40.501540000001114,
+      "retained": {
+        "dom": 172,
+        "textLayers": 2,
+        "textSpans": 4,
+        "canvases": 6,
+        "canvasPixels": 2437840
+      },
+      "heap": 9185044,
+      "closedHeap": 6102616
+    }
+  ],
+  "heartbeat": {
+    "p95": 22.100000001490116,
+    "max": 55.70000000111759
+  },
+  "limits": "Synthetic local PDFs; automation/debounce included. Heap excludes Worker/native/GPU memory. Not physical Windows or a long-term leak guarantee."
+}

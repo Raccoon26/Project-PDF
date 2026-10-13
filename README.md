@@ -16,6 +16,11 @@ Fit/canvas Resize and blank-page insertion with local save/reopen validation; ev
 [PROJECT_STATUS.md](PROJECT_STATUS.md). No accounts, servers, API keys, ads or uploads. DEV-05 adds local JPG/PNG/WebP ↔ PDF conversion, shared Web/Desktop design and bounded adaptive processing. OCR, Office conversion
 and content editing remain future work. See [image conversion](docs/PDF_IMAGE_CONVERSION.md). See [Merge/Split](docs/PDF_MERGE_SPLIT.md) and [page geometry](docs/PDF_PAGE_GEOMETRY.md).
 
+DEV-06 adds real PDF text selection/copy, local whole-document search, first/last-page navigation,
+manual zoom and calibrated Actual Print Size in the shared Web/Desktop viewer. See the
+[reading guide](docs/PDF_READING.md), [validation](docs/DEV_06_VALIDATION.md) and
+[measured performance](docs/DEV_06_BENCHMARK.md). No OCR or physical-display accuracy guarantee.
+
 ## Requirements
 
 - Node **24.19.0** (`.node-version` / `.nvmrc`, supported range 24.19+ within major 24).
