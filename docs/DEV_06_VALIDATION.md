@@ -1,6 +1,6 @@
 # DEV-06 validation
 
-Executed 2026-10-13 JST. Implementation/local acceptance complete; GitHub delivery must still pass
+Executed 2026-10-13 JST. Implementation/local acceptance and source hosted CI complete; final documentation-head delivery must still pass
 on the final pushed head before merge. Git/PR is authoritative; this record does not pre-claim a merge.
 Base main `dc401089ff12e193327a92025cb0306a11cfdeb5`, DEV-05 PR #10 and main CI 38321157067 passed.
 Branch `dev/dev-06-text-search-navigation`; no prior DEV-06 branch/PR or local edits existed at start.
@@ -81,3 +81,21 @@ Cross-page selection is limited to mounted virtual pages. Reading order/font enc
 follows source PDF quality. Fully clipped runs are excluded; partial runs preserve original text:
 Crop is not redaction. No OCR, print-management system, DEV-07, installer or updater was added.
 Future corpus/semantic/toolbar/soak improvements remain tracked without deferring a known required bug.
+
+## Verified DEV-06 source and final delivery handoff — 2026-10-13 JST
+
+Recovered clean branch `dev/dev-06-text-search-navigation` at `19928c128872691c865ba13c0d2918b388c2013e`;
+local HEAD matched actual remote. Base/main remains dc401089ff12e193327a92025cb0306a11cfdeb5.
+[source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) is SUCCESS for Web/shared and Rust/Desktop. Downloaded job logs confirm
+233 TS /16 Rust /70 Browser, no flaky/retry result. Sole delivery PR is [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11).
+
+Requirements classification: implemented/directly verified features A; no mandatory partial/unimplemented
+or reproducible error remains. Final GitHub delivery B until its actual completion. Real Windows/physical
+ruler/manual assistive technology remain explicitly allowed release follow-ups, not invented passes.
+No source/tests/dependencies changed after19928c1; final docs correct the missing DEV-06 progress row,
+historical unauthorized/not-started wording and recovery state. Reused passed full local and hosted
+source evidence; documentation format/diff checks run again. Final-head hosted CI still runs all gates.
+
+Next: commit/push these docs normally, verify remote, await exact-head push/PR CI and inspect flaky logs,
+then authorized Merge Commit only if mergeable/no blocker. Fetch/verify origin/main and two-parent merge,
+retain DEV branch, confirm post-merge CI. Do not report merged before GitHub confirms. No force/rewrite.

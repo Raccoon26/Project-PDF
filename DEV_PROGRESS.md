@@ -2,14 +2,18 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                                                       |
-| ------ | ----- | ------------------------------------------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                                   |
-| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                                              |
-| DEV-02 | DONE  | Page management, bounded undo, local export and UX                                          |
-| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                                  |
-| DEV-05 | DONE  | Image conversion/shared design/adaptive safeguards; validation complete, delivery in PR #10 |
-| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9                |
+| DEV    | State | Scope                                                                                                   |
+| ------ | ----- | ------------------------------------------------------------------------------------------------------- |
+| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint                                                        |
+| DEV-01 | DONE  | Local file pipeline and virtualized Viewer                                                              |
+| DEV-02 | DONE  | Page management, bounded undo and local export                                                          |
+| DEV-03 | DONE  | Merge/Split and compatibility Phase1                                                                    |
+| DEV-04 | DONE  | Crop/Resize/blank and geometry; merged PR #9                                                            |
+| DEV-05 | DONE  | Image conversion/design/adaptive safeguards; merged PR #10                                              |
+| DEV-06 | DONE  | Text/copy/search/navigation/calibrated zoom; implementation and validation complete, delivery in PR #11 |
+
+DONE here records implementation and validation. Actual merge/main status is authoritative in the
+linked PR and Git; final-head checks are mandatory before delivery. No DEV-07 or installer started.
 
 ## DEV-05 final hosted validation — 2026-10-13 JST
 
@@ -21,7 +25,7 @@ weakening checks. Local 227 TS / 16 Rust / 53 browser, native builds, 69 offline
 and five real workload benchmarks PASS. The final commit after this entry changes documentation only.
 Next delivery action: verify final doc HEAD CI/remote, merge PR #10 using merge commit with matching
 head, verify main ancestry/merge SHA and retain DEV branch. No implementation blocker remains.
-Windows/physical low-RAM/HiDPI release checks are explicitly unverified. DEV-06 is not authorized.
+Windows/physical low-RAM/HiDPI release checks are explicitly unverified. At this historical DEV-05 checkpoint DEV-06 was not yet authorized; the subsequent DEV-06 request supersedes this.
 
 ## DEV-05 final validation — 2026-10-13 JST
 
@@ -34,7 +38,7 @@ Final rebuilt native rerun passed all 69 checks; raw reports are preserved in do
 CI failed 2 + 1 flaky browser cases; causes/fixes are detailed in DEV_05_VALIDATION.md. No assertion disabled.
 Next: inspect final native log, preserve reports, commit/push corrections/docs, verify remote SHA,
 create/find PR, wait exact-head CI, then conditional merge commit. Actual Windows release checks remain
-unverified. Follow-up policy now in AGENTS/master/request/release docs; DEV-06 remains unauthorized.
+unverified. Follow-up policy now in AGENTS/master/request/release docs; DEV-06 was not yet authorized at that historical checkpoint; it is implemented under the later request.
 
 ## DEV-05 recovery — 2026-10-13 JST
 
@@ -557,7 +561,7 @@ defect remains a separate issue to diagnose and fix.
 commits do not change that source evidence. Remote 0cb5a77 is verified and hosted checks passed; final documentation and merge metadata are
 authoritative in Git/PR #10.
 
-## DEV-06 active checkpoint — 2026-10-13 JST
+## Historical DEV-06 implementation checkpoint — 2026-10-13 JST
 
 Branch `dev/dev-06-text-search-navigation`; starting HEAD/remote main
 `dc401089ff12e193327a92025cb0306a11cfdeb5` (DEV-05 PR #10 merged, main CI passed).
@@ -602,3 +606,21 @@ then merge commit only if green/mergeable/no blocker. Verify final main/two-pare
 post-merge CI; retain DEV branch. Do not mark delivery complete while hosted checks remain pending.
 Activate `. /workspace/.toolchains/activate.sh`; logs dev06-final-*.log; no local test/server left running.
 GitHub permission works. DEV-07/installers/updater are not authorized. Prior partial entries are historical.
+
+## Verified DEV-06 source and final delivery handoff — 2026-10-13 JST
+
+Recovered clean branch `dev/dev-06-text-search-navigation` at `19928c128872691c865ba13c0d2918b388c2013e`;
+local HEAD matched actual remote. Base/main remains dc401089ff12e193327a92025cb0306a11cfdeb5.
+[source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) is SUCCESS for Web/shared and Rust/Desktop. Downloaded job logs confirm
+233 TS /16 Rust /70 Browser, no flaky/retry result. Sole delivery PR is [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11).
+
+Requirements classification: implemented/directly verified features A; no mandatory partial/unimplemented
+or reproducible error remains. Final GitHub delivery B until its actual completion. Real Windows/physical
+ruler/manual assistive technology remain explicitly allowed release follow-ups, not invented passes.
+No source/tests/dependencies changed after19928c1; final docs correct the missing DEV-06 progress row,
+historical unauthorized/not-started wording and recovery state. Reused passed full local and hosted
+source evidence; documentation format/diff checks run again. Final-head hosted CI still runs all gates.
+
+Next: commit/push these docs normally, verify remote, await exact-head push/PR CI and inspect flaky logs,
+then authorized Merge Commit only if mergeable/no blocker. Fetch/verify origin/main and two-parent merge,
+retain DEV branch, confirm post-merge CI. Do not report merged before GitHub confirms. No force/rewrite.

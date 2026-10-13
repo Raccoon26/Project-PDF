@@ -121,7 +121,8 @@ covers or gates the workspace. Development completion is separate from productio
 - [x] Bounded extraction/search/cache/DOM, cancellation and resource cleanup; measured before/after.
 - [x] Latest bundled native build and 82 actual offline Linux checks passed.
 - [x] Final full foundation gate: 233 TS /16 Rust /70 Browser, both frontend builds.
-- [ ] Exact-head GitHub CI/merge verification (see DEV_06_VALIDATION.md).
+- [x] Source19928c1 hosted CI: 233 TS /16 Rust /70 Browser and both jobs PASS, no retry/flaky result.
+- [ ] Final documentation-head CI and Merge Commit delivery tracked in PR #11; Git/PR state is authoritative.
 - [ ] Actual Windows/WebView2/low-spec hardware, monitor/ruler and real screen-reader release matrix.
 
 Nonblocking maintenance: richer semantic/column/vertical text support, corpus and soak expansion,

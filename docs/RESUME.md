@@ -1,5 +1,20 @@
 # Interruption / resume protocol
 
+## Current DEV-06 handoff — 2026-10-13 JST
+
+Implementation/validation DONE. Source `19928c128872691c865ba13c0d2918b388c2013e` equals verified remote source;
+[source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) passed both hosted jobs, with 233 TS /16 Rust /70 Browser and no flaky/retry result.
+[PR #11](https://github.com/Raccoon26/Project-PDF/pull/11) is the only DEV-06 PR. Inspect its current head/state first: if merged, verify main and do
+not recreate it. This documentation checkpoint changes no application/test behavior. All local evidence
+(82 offline native checks, benchmarks, builds/security) remains applicable to source19928c1.
+
+Remaining delivery at this write: normal documentation push, remote SHA match, final-head push/PR CI,
+mergeability/protection and flaky inspection; only then Merge Commit, verify two parents/ancestry/main,
+post-merge main CI and retained DEV branch. Git/PR outcomes supersede this dated pre-merge handoff.
+Physical Windows/WebView2, low-spec hardware/ruler and manual screen reader remain release follow-ups.
+Working tree was clean on recovery; only final docs are changed now. No source defect/partial feature
+or failed test remains. Do not restart DEV-06; do not begin DEV-07, installer or updater.
+
 Usage limits may interrupt any command, edit, build or commit. Repository state wins over chat memory.
 On “이어서 해줘” (continue), use the existing checkout and this exact order:
 
@@ -39,7 +54,7 @@ Update both status/progress before interruptions and at logical checkpoints. Sto
 or in ignored output directories, with sanitized summaries in `docs/VALIDATION.md`. Do not claim
 remote CI, publishing, release signing or fresh-machine restoration without evidence.
 
-## Latest DEV-05 handoff — 2026-10-13 JST
+## Historical DEV-05 handoff — 2026-10-13 JST
 
 DEV-05 implementation/validation DONE. Source checkpoint 452cc1ecb5a0bf862bf81278cf272651bfc61961;
 remote 0cb5a77c42aef3187e322204116078cd9e2a9022 was verified and all four hosted push/PR checks passed.
@@ -56,10 +71,10 @@ Actual Windows/WebView2/low-spec hardware remains unverified; manual release pla
 Activate `. /workspace/.toolchains/activate.sh`. Processes do not survive snapshots. Serialize
 Playwright runners; they share ports and clean test-results. Source evidence is preserved; repeat checks
 only for changed source or a new concern. Runtime logs are `/workspace/.toolchains/dev05-*.log`.
-No DEV-06 without separate instruction. Merged features remain maintained under the new policy;
+That historical checkpoint required separate DEV-06 authorization, which was subsequently provided. Merged features remain maintained under the new policy;
 nonblocking improvements in PDFNEKO_FOLLOWUP.md cannot excuse a mandatory safety/functionality/CI failure.
 
-## DEV-06 active checkpoint — 2026-10-13 JST
+## Historical DEV-06 implementation checkpoint — 2026-10-13 JST
 
 Branch `dev/dev-06-text-search-navigation`; starting HEAD/remote main
 `dc401089ff12e193327a92025cb0306a11cfdeb5` (DEV-05 PR #10 merged, main CI passed).

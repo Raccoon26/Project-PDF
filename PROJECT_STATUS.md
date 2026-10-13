@@ -4,9 +4,10 @@ Updated: 2026-10-13 JST. Repository state and executed checks are authoritative.
 
 ## Current DEV — DEV-06
 
-DEV-06 implementation and local validation complete on `dev/dev-06-text-search-navigation`, based on
-DEV-05 PR #10 merge `dc401089ff12e193327a92025cb0306a11cfdeb5`. Final GitHub delivery is pending;
-only a fully green final head may merge. No DEV-07, installer or updater work started.
+DEV-06 **DONE (implementation and validation)** on `dev/dev-06-text-search-navigation`, based on
+DEV-05 PR #10 merge `dc401089ff12e193327a92025cb0306a11cfdeb5`. Source `19928c128872691c865ba13c0d2918b388c2013e` is normally pushed and remote verified;
+[source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) passed (233 TS /16 Rust /70 Browser, no retry/flaky result).
+Delivery is tracked by [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11); its final documentation head must pass CI before Merge Commit. No DEV-07, installer or updater work started.
 
 - Official virtual PDF.js TextLayer: real native selection/copy, multilingual and original Unicode.
 - Local progressive/cancellable full-document search, precise highlights/scroll, edit-generation cleanup.
@@ -46,7 +47,7 @@ changes address its CI failures without dropping assertions. Validated source: `
 
 Evidence: [validation](docs/DEV_05_VALIDATION.md), [architecture](docs/DEV_05_ARCHITECTURE.md),
 [benchmarks](docs/DEV_05_BENCHMARK.md), [conversion guide](docs/PDF_IMAGE_CONVERSION.md),
-[UI comparison](docs/design/evidence/README.md). No DEV-06 started. The final documentation commit must also pass CI before merge-commit delivery; PR/Git are authoritative for the eventual merge SHA.
+[UI comparison](docs/design/evidence/README.md). This historical checkpoint preceded DEV-06 authorization. DEV-05 is now merged as PR #10 at dc401089ff12e193327a92025cb0306a11cfdeb5; current DEV-06 status is above.
 
 Merge is a milestone, not permanent feature retirement. Required safety/functionality/CI are pre-merge
 gates; nonblocking color compatibility, large-image soak, usability and physical Windows refinements
@@ -80,7 +81,7 @@ this document does not pre-claim a merge. Final-head CI and merge-commit verific
 - DEV-03 download works on another physical PC according to the user; original one-PC cause remains
   unknown, not a mandatory DEV-04 blocker. Working download adapters were not rewritten.
 
-DEV-05 is now in progress; see the current recovery record above.
+This was the DEV-04 handoff; DEV-05 has since merged and current DEV-06 status is above.
 Detailed evidence and remaining release-platform limits: docs/DEV_04_VALIDATION.md.
 
 DEV-03 **DONE** on `dev/dev-03-merge-split`, verified DEV-02 base `4c1fe3a`.
@@ -203,7 +204,7 @@ defect remains a separate issue to diagnose and fix.
 commits do not change that source evidence. Remote checkpoint 0cb5a77 was verified and its four hosted checks passed. The final documentation
 checkpoint records that evidence; verify its exact-head CI and PR/Git merge state during delivery.
 
-## DEV-06 active checkpoint — 2026-10-13 JST
+## Historical DEV-06 implementation checkpoint — 2026-10-13 JST
 
 Branch `dev/dev-06-text-search-navigation`; starting HEAD/remote main
 `dc401089ff12e193327a92025cb0306a11cfdeb5` (DEV-05 PR #10 merged, main CI passed).
