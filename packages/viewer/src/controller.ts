@@ -1,3 +1,5 @@
+import { DocumentSearch } from './search';
+import { textPolicy, type PdfTextPage } from '@pdf/pdf-core';
 import { performancePolicy, type JobContext } from '@pdf/core';
 import {
   PdfError,
@@ -103,6 +105,103 @@ export class ViewerController {
   readonly editor = new PageEditor();
   private originalPages: readonly PdfPageMetrics[] = [];
   private logicalPages = this.editor.getSnapshot().pages;
+  private textAbort = new AbortController();
+  private textCache = new Map<string, PdfTextPage>();
+  private textBytes = 0;
+  readonly search = new DocumentSearch(
+    (page, signal) => this.readText(page, signal, 3),
+    () => this.state.pages.length,
+    (page) => this.navigate(page),
+  );
+  private clearText(): void {
+    this.textAbort.abort();
+    this.textAbort = new AbortController();
+    this.textCache.clear();
+    this.textBytes = 0;
+    this.search.clear();
+  }
+  async readText(
+    index: number,
+    external: AbortSignal,
+    priority = 0.5,
+  ): Promise<PdfTextPage> {
+    const session = this.session,
+      logical = this.logicalPages[index];
+    if (!session?.pdf || !logical || !this.current(session))
+      throw new PdfError('cancelled');
+    const signal = AbortSignal.any([
+      external,
+      session.abort.signal,
+      this.textAbort.signal,
+    ]);
+    throwIfCancelled(signal);
+    const key = logical.id;
+    const cached = this.textCache.get(key);
+    if (cached) {
+      this.textCache.delete(key);
+      this.textCache.set(key, cached);
+      return cached;
+    }
+    let result: PdfTextPage | undefined;
+    const ticket = this.scheduler.schedule(priority, async (queueSignal) => {
+      const combined = AbortSignal.any([
+        signal,
+        queueSignal,
+        AbortSignal.timeout(viewerPolicy.renderTimeoutMs),
+      ]);
+      throwIfCancelled(combined);
+      if (logical.kind === 'generatedBlank') {
+        result = {
+          items: [],
+          bytes: 0,
+          mount: () => ({
+            promise: Promise.resolve(),
+            spans: [],
+            update: () => {},
+            dispose: () => {},
+          }),
+        };
+      } else {
+        if (!session.pdf!.textPage) throw new PdfError('unsupported-feature');
+        result = await abortable(
+          session.pdf!.textPage(
+            {
+              pageIndex: logical.sourceIndex,
+              rotation: logical.rotation,
+              ...(logical.edit ? { edit: this.editor.geometry(logical) } : {}),
+            },
+            this.context(combined),
+          ),
+          combined,
+        );
+      }
+      throwIfCancelled(combined);
+    });
+    const cancel = () => ticket.cancel();
+    signal.addEventListener('abort', cancel, { once: true });
+    try {
+      await ticket.promise;
+      throwIfCancelled(signal);
+    } finally {
+      signal.removeEventListener('abort', cancel);
+    }
+    const budget = Math.min(
+      this.pressure ? 1024 * 1024 : textPolicy.cacheBytes,
+      this.resources.cacheBytes,
+    );
+    if (result!.bytes <= budget) {
+      while (this.textBytes + result!.bytes > budget && this.textCache.size) {
+        const oldest = this.textCache.keys().next().value!;
+        this.textBytes -= this.textCache.get(oldest)!.bytes;
+        this.textCache.delete(oldest);
+      }
+      const previous = this.textCache.get(key);
+      if (previous) this.textBytes -= previous.bytes;
+      this.textCache.set(key, result!);
+      this.textBytes += result!.bytes;
+    }
+    return result!;
+  }
   constructor(
     private readonly engine: () => Promise<PdfViewerEngine>,
     private readonly device: DeviceContext,
@@ -117,6 +216,7 @@ export class ViewerController {
       if (pages === this.logicalPages) return;
       const activeId = this.logicalPages[this.state.currentPage - 1]?.id;
       this.logicalPages = pages;
+      this.clearText();
       if (this.state.phase !== 'ready') return;
       const currentIndex = pages.findIndex((page) => page.id === activeId);
       this.set({
@@ -143,6 +243,10 @@ export class ViewerController {
     });
   }
   updateResources(pressure: boolean): void {
+    if (pressure && !this.pressure) {
+      this.textCache.clear();
+      this.textBytes = 0;
+    }
     this.pressure = pressure;
     const next = performancePolicy({
       ...this.device,
@@ -495,6 +599,7 @@ export class ViewerController {
     const old = this.session;
     this.session = undefined;
     this.scheduler.cancelAll();
+    this.clearText();
     this.state = emptyState(this.state.generation + 1);
     this.originalPages = [];
     this.editor.reset(0);

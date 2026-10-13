@@ -238,3 +238,10 @@ nonblocking improvements in status/follow-up/release documents without relabelin
 optional. Reproduce post-merge issues, assess severity/impact, record them, implement a fix/hotfix with
 regression coverage, and merge through ordinary PR/CI checks. Security, corruption or data-loss risks
 are urgent maintenance; do not postpone them until the next DEV. No force push or protection bypass.
+
+## DEV-06 authorized milestone
+
+Text selection/copy, local search/highlight, advanced navigation, precision zoom and calibrated Actual
+Print Size are now the current requested scope; see [DEV-06 request](docs/dev/DEV-06_REQUEST.md).
+Earlier future-text/print-size entries are superseded only for these viewer features, not OCR, PDF/UA,
+printing management, installers or auto-updates. Historical inventory and local-only principles remain.

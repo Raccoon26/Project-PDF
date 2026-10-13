@@ -63,3 +63,14 @@ implement image conversion; existing CRC ZIP and native publication are reused. 
 native image decoding, never shipped with the application. ICC test profiles are locally generated
 sRGB via Pillow/LittleCMS, not third-party customer metadata. Detailed limitations are documented in
 PDF_IMAGE_CONVERSION.md; no broad prepress color certification is claimed.
+
+## DEV-06 reuse review
+
+No dependency, lockfile, CSP or Tauri permission was added. Existing pdfjs-dist 6.4.299 (Apache-2.0)
+now also provides its official streamed text extraction and TextLayer. Scoped geometry CSS is adapted
+from Mozilla Foundation's PDF.js TextLayer rules; existing bundled PDF.js license notices remain.
+Matching uses built-in Intl.Segmenter/Unicode normalization, selection uses native browser behavior,
+and calibration stores only local numeric display data. No clipboard permission or network library.
+The final `pnpm audit --audit-level high` reported no known vulnerabilities on 2026-10-13; this is an
+advisory snapshot, not a guarantee. Existing pinned Rust dependencies are unchanged and covered by
+locked builds/tests; no new Rust dependency advisory claim is inferred from the JavaScript audit.

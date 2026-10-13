@@ -105,3 +105,13 @@ Actual Windows release matrix: repeat JPG/PNG/WebP with EXIF/alpha/sRGB fixtures
 Save As/folder cancellation/collision, edited-page image output, offline start, DPI scaling 100/150/200%,
 keyboard/OS drop and repeated 3MP jobs on physical low-RAM hardware. Linux/CPU throttle do not pass
 those gates. Do not start DEV-06 or publish a production release based on this development milestone.
+
+## DEV-06 reading checks
+
+After build/fixtures, run `pnpm exec playwright test tests/e2e/reading.spec.ts` for real selection,
+clipboard, original Unicode mappings, geometry/edits, search/cancel, privacy, locales, narrow/HiDPI and
+calibration. `pnpm exec playwright test --config playwright.benchmark.config.ts reading.benchmark.ts`
+measures 100/500/1000 pages; serialize browser runners because they share ports and output directories.
+`tests/native/reading.py` adds actual offline Tauri/WebKitGTK checks using the existing native harness.
+Reports distinguish Linux from real Windows/WebView2. Before release, repeat search/copy/context menu,
+keyboard/screen reader, DPI/browser zoom, physical ruler and multi-monitor calibration on target PCs.

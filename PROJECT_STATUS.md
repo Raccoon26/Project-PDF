@@ -2,7 +2,29 @@
 
 Updated: 2026-10-13 JST. Repository state and executed checks are authoritative.
 
-## Current DEV — DEV-05
+## Current DEV — DEV-06
+
+DEV-06 **DONE (implementation and validation)** on `dev/dev-06-text-search-navigation`, based on
+DEV-05 PR #10 merge `dc401089ff12e193327a92025cb0306a11cfdeb5`. Source `19928c128872691c865ba13c0d2918b388c2013e` is normally pushed and remote verified;
+[source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) passed (233 TS /16 Rust /70 Browser, no retry/flaky result).
+Delivery is tracked by [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11); its final documentation head must pass CI before Merge Commit. No DEV-07, installer or updater work started.
+
+- Official virtual PDF.js TextLayer: real native selection/copy, multilingual and original Unicode.
+- Local progressive/cancellable full-document search, precise highlights/scroll, edit-generation cleanup.
+- First/last and existing navigation; fit/manual/100% and separate calibrated Actual Print Size.
+- Shared compact Web/Desktop reading UI, JA/EN/KO, keyboard/focus/forced-colors/narrow-screen checks.
+- Final local gate PASS: frozen install, format/lint/boundaries/types, **233 TS /16 Rust /70 Browser**,
+  Web/Desktop production and bundled native build; **82 actual offline Linux GUI checks**. No local flake.
+- Same-host before/after and 100/500/1000-page search benchmarks; costs/limitations recorded. Dependency
+  audit found no known vulnerabilities; unchanged permissions/dependencies and local-only boundaries.
+- Real Windows/WebView2/low-spec hardware, physical ruler accuracy and manual screen-reader matrix
+  remain unverified, explicitly separated from Linux/browser evidence. No known mandatory local blocker.
+
+Evidence: [validation](docs/DEV_06_VALIDATION.md), [architecture](docs/DEV_06_ARCHITECTURE.md),
+[benchmark](docs/DEV_06_BENCHMARK.md), [reading guide](docs/PDF_READING.md),
+[coverage](docs/REQUIREMENTS_COVERAGE.md), [UI comparison](docs/design/evidence/README.md).
+
+## Historical DEV-05 completion record
 
 DEV-05 **DONE (implementation and validation)** on
 `dev/dev-05-image-conversion-design`, based on merged main/PR #9 `15ff40d`. First implementation
@@ -25,7 +47,7 @@ changes address its CI failures without dropping assertions. Validated source: `
 
 Evidence: [validation](docs/DEV_05_VALIDATION.md), [architecture](docs/DEV_05_ARCHITECTURE.md),
 [benchmarks](docs/DEV_05_BENCHMARK.md), [conversion guide](docs/PDF_IMAGE_CONVERSION.md),
-[UI comparison](docs/design/evidence/README.md). No DEV-06 started. The final documentation commit must also pass CI before merge-commit delivery; PR/Git are authoritative for the eventual merge SHA.
+[UI comparison](docs/design/evidence/README.md). This historical checkpoint preceded DEV-06 authorization. DEV-05 is now merged as PR #10 at dc401089ff12e193327a92025cb0306a11cfdeb5; current DEV-06 status is above.
 
 Merge is a milestone, not permanent feature retirement. Required safety/functionality/CI are pre-merge
 gates; nonblocking color compatibility, large-image soak, usability and physical Windows refinements
@@ -59,7 +81,7 @@ this document does not pre-claim a merge. Final-head CI and merge-commit verific
 - DEV-03 download works on another physical PC according to the user; original one-PC cause remains
   unknown, not a mandatory DEV-04 blocker. Working download adapters were not rewritten.
 
-DEV-05 is now in progress; see the current recovery record above.
+This was the DEV-04 handoff; DEV-05 has since merged and current DEV-06 status is above.
 Detailed evidence and remaining release-platform limits: docs/DEV_04_VALIDATION.md.
 
 DEV-03 **DONE** on `dev/dev-03-merge-split`, verified DEV-02 base `4c1fe3a`.
@@ -181,3 +203,27 @@ defect remains a separate issue to diagnose and fix.
 69 offline native checks and matched benchmarks passed against this source. Later documentation-only
 commits do not change that source evidence. Remote checkpoint 0cb5a77 was verified and its four hosted checks passed. The final documentation
 checkpoint records that evidence; verify its exact-head CI and PR/Git merge state during delivery.
+
+## Historical DEV-06 implementation checkpoint — 2026-10-13 JST
+
+Branch `dev/dev-06-text-search-navigation`; starting HEAD/remote main
+`dc401089ff12e193327a92025cb0306a11cfdeb5` (DEV-05 PR #10 merged, main CI passed).
+DEV-06 is authorized and now IN PROGRESS; older “no DEV-06” entries describe earlier milestones.
+Initial Git clean; no prior DEV-06 work/PR; existing implementations preserved.
+
+Implemented first text/search/precision-zoom slice in pdf-core/text.ts, pdfjs/text.ts, ViewerController,
+search.ts, print-size.ts, TextPage/ReadingTools and shared locale/CSS resources. Request preserved in
+docs/dev/DEV-06_REQUEST.md; architecture/validation docs describe ownership and remaining gates.
+Baseline frozen install + 227 TS + same-host Viewer benchmark passed. First changed suite 232 TS passed.
+Focused browser checks are actively running (logs `/workspace/.toolchains/dev06-*.log`).
+Not DONE: final regression/native/performance/security/coverage/delivery remain. Current source is
+uncommitted; inspect actual Git/status and active sessions before resuming. Do not discard/reimplement.
+Next: finish `tests/e2e/reading.spec.ts` geometry/Unicode/edits/cancel/HiDPI checks, then full gates.
+Activate `. /workspace/.toolchains/activate.sh`; serialize Playwright runners. No outside blocker known;
+physical Windows and display-ruler accuracy remain explicitly unverified.
+
+DEV-06 continuation: user reconfirmed Web PDF drag/drop works; retain regression tests, no unconfirmed
+input blocker/redesign. Current DEV-06 first full browser gate: 66 PASS, Rust 16 PASS, native build PASS;
+82 actual offline Linux GUI checks (13 reading + 69 existing) PASS. Minor cleanup/focus refinements
+followed and require final affected checks. Same-host Viewer before/after and new reading benchmark
+passed. No DEV-06 remote branch/PR yet; main/HEAD still dc40108 before the first source checkpoint.

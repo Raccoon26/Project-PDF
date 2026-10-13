@@ -1,0 +1,75 @@
+{
+  "date": "2026-10-13T09:06:23.737Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 7763 64-Core Processor",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "pages": 100,
+      "firstDisplayMs": 299.428997,
+      "geometryReadyMs": 411.42876,
+      "interactions": [
+        {
+          "label": "Crop",
+          "ms": 83.91487099999995
+        },
+        {
+          "label": "Resize page",
+          "ms": 59.82764599999996
+        }
+      ],
+      "exportMs": 284.0149250000002,
+      "reopenMs": 1310.7538599999998,
+      "outputBytes": 60226,
+      "activeMainHeapBytes": 5743484,
+      "closedMainHeapBytes": 5531124
+    },
+    {
+      "pages": 500,
+      "firstDisplayMs": 341.4548719999998,
+      "geometryReadyMs": 349.03161800000044,
+      "interactions": [
+        {
+          "label": "Crop",
+          "ms": 69.6261370000002
+        },
+        {
+          "label": "Resize page",
+          "ms": 53.89875200000006
+        }
+      ],
+      "exportMs": 980.8107030000001,
+      "reopenMs": 1323.415551,
+      "outputBytes": 300229,
+      "activeMainHeapBytes": 6632164,
+      "closedMainHeapBytes": 5938308
+    },
+    {
+      "pages": 1000,
+      "firstDisplayMs": 321.1059400000004,
+      "geometryReadyMs": 538.4100760000001,
+      "interactions": [
+        {
+          "label": "Crop",
+          "ms": 67.78681700000016
+        },
+        {
+          "label": "Resize page",
+          "ms": 61.19916699999976
+        }
+      ],
+      "exportMs": 1695.6532780000007,
+      "reopenMs": 1328.1656860000003,
+      "outputBytes": 600667,
+      "activeMainHeapBytes": 7488556,
+      "closedMainHeapBytes": 6279640
+    }
+  ],
+  "peakBrowserProcessRssSumBytes": 683200512,
+  "heartbeat": {
+    "p95Ms": 20.5,
+    "maxMs": 38.90000000037253
+  },
+  "limits": "Synthetic lightweight PDFs. Process RSS sum includes renderer/Worker/GPU/browser and double-counts shared mappings; not a precise private-memory or per-document allocation figure. JS heap excludes Worker/native/GPU. One local run, not cross-platform or scan-heavy capacity."
+}

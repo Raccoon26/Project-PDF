@@ -1,0 +1,20 @@
+{
+  "native": "bundled Tauri/WebKitGTK",
+  "passed": [
+    "JA/KO/EN official TextLayer content",
+    "actual DOM selection string",
+    "selection survives zoom",
+    "JA/KO/EN actual search",
+    "multiline search",
+    "search highlight",
+    "search cleanup",
+    "physical-point estimate",
+    "local ruler calibration",
+    "calibration reset",
+    "view-only original and dirty state preservation",
+    "first/last virtual navigation",
+    "document close DOM/canvas cleanup"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "limitations": "Linux only; not Windows/WebView2 or physical ruler certification. Native clipboard context-menu and screen reader hardware remain manual checks."
+}

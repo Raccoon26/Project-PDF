@@ -206,3 +206,37 @@ R00–R27 local-only/free/no-promotion/no-watermark/network isolation/SEO/static
 are retained. No missing prior feature was removed to make this milestone green. Forms/signatures/
 unknown catalogs remain explicit mutation refusals; future Office/OCR, Actual Print Size calibration,
 crash recovery, signed Setup.exe/Portable and updater requirements are still future release obligations.
+
+## DEV-06 acceptance map — 2026-10-13
+
+A = implemented and directly verified; B = implemented, final gate pending; C = partial; D = absent;
+E = reproducible defect. Current feature evidence is A below; final local whole suite passed; hosted delivery status remains
+in DEV_06_VALIDATION.md. No known C/D/E mandatory feature remains. Hardware limitations are explicit.
+
+| Request                       | State / implementation                                                          | Evidence                                                                                             |
+| ----------------------------- | ------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------- |
+| Recovery / preserve DEV-05    | A; base dc40108 / PR10; one existing checkout, no reset/rewrite                 | Git log/status, request and resume docs                                                              |
+| Real selection/copy           | A; official PDF.js 6.4 TextLayer, canvas-identical transforms, native selection | Mouse drag + actual clipboard, multiple lines/adjacent mounted pages, exact ToUnicode strings        |
+| JA/KO/EN, Unicode, no text    | A; source strings preserved, match-only NFKC/case/whitespace mapping, no OCR    | CJK real fonts, fullwidth/ligature/decomposed ToUnicode fixture, vector-only PDF                     |
+| Whole-document search         | A; progress/current/count, previous/next, highlight/scroll, close/cancel        | Real 100/500/1000-page count/results; item boundaries, multiline, no-match                           |
+| Search lifecycle/memory       | A; bounded cache/queue/results/page extraction, abort on edit/replace/close     | Async cancellation unit/E2E, bounded DOM/heap/Workers benchmark, native cleanup                      |
+| Navigation/edit integration   | A; first/last/previous/next/input/thumb, reused logical pages                   | Reorder/delete/duplicate/rotate/Crop/Resize/blank/Undo/Redo and stale-result tests                   |
+| Precision zoom                | A; fit-width/page, legacy100%, manual, print modes                              | Real geometry/selection/HiDPI, invalid input math, available viewport layout                         |
+| Actual Print Size             | A for implementation/calculation; physical hardware unverified                  | A4/A3/Letter/custom/UserUnit/rotation tests, ruler persist/reset/environment change; honest warning  |
+| Design/JA/EN/KO/accessibility | A for automated/shared UI; real screen reader unverified                        | 390px locale/forced-colors, focus/scoped shortcuts, aria live, screenshot/reference comparison       |
+| DEV00–05 preservation         | A on executed local regression; final full local gate passed                    | Legacy unit/browser/native output tests, qpdf/reopen/CRC/image tests, dirty/original unchanged       |
+| Local-only/security           | A; no new permission/library/network path, calibration numbers only persisted   | Boundary lint, no external requests/document persistence, offline native isolation, dependency audit |
+| Docs / performance            | A; architecture/user guide/validation/benchmark/request and raw evidence        | Same-host before/after, costs as well as gains, coverage and release checklist                       |
+| GitHub delivery               | B until final commit/remote/CI/merge verification                               | PR and Git authoritative; no bypass or premature merge                                               |
+
+Historical DEV00–05 audit: foundation local-only/ad/updater separation and future inventory preserved;
+DEV01 viewer/password/virtualization, DEV02 edit/history/save protection, DEV03 Merge/Split/ZIP, DEV04
+geometry/annotations/links/bookmarks and DEV05 image conversion/design/adaptive policy retain their
+existing regression suites and fail-safe compatibility rules. No processing engine was replaced.
+Prior download and Web drop reports are not assumed global bugs. Real input/output assertions remain.
+No newly discovered data corruption, security defect or required feature regression is deferred.
+OCR, broader PDF/UA, signing, Office, installers/updater and other inventory items remain separately
+authorized milestones; this audit does not assert those future features are implemented.
+
+DEV-06 source19928c1 hosted CI38376547534 also passed all233TS/16Rust/70Browser checks without flakiness.
+Final documentation and conditional delivery are tracked in PR #11; no source behavior changed on resume.

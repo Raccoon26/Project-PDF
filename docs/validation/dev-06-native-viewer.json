@@ -1,0 +1,18 @@
+{
+  "native": "Tauri debug bundled assets / WebKitGTK",
+  "origin": "tauri://localhost",
+  "passed": [
+    "native picker",
+    "range IPC",
+    "first render",
+    "navigation",
+    "fit page",
+    "multilingual",
+    "replacement",
+    "password retry/unlock",
+    "close",
+    "unknown grant rejected"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "limitation": "Linux GUI; Windows/macOS and native OS drag/drop automation remain manual release checks."
+}

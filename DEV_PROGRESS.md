@@ -2,14 +2,18 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                                                       |
-| ------ | ----- | ------------------------------------------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint complete                                   |
-| DEV-01 | DONE  | Local file pipeline and virtualized PDF Viewer                                              |
-| DEV-02 | DONE  | Page management, bounded undo, local export and UX                                          |
-| DEV-03 | DONE  | Merge/Split production workflows and compatibility Phase 1                                  |
-| DEV-05 | DONE  | Image conversion/shared design/adaptive safeguards; validation complete, delivery in PR #10 |
-| DEV-04 | DONE  | Page geometry, Crop/Resize/blank; validation complete, Git delivery in PR #9                |
+| DEV    | State | Scope                                                                                                   |
+| ------ | ----- | ------------------------------------------------------------------------------------------------------- |
+| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint                                                        |
+| DEV-01 | DONE  | Local file pipeline and virtualized Viewer                                                              |
+| DEV-02 | DONE  | Page management, bounded undo and local export                                                          |
+| DEV-03 | DONE  | Merge/Split and compatibility Phase1                                                                    |
+| DEV-04 | DONE  | Crop/Resize/blank and geometry; merged PR #9                                                            |
+| DEV-05 | DONE  | Image conversion/design/adaptive safeguards; merged PR #10                                              |
+| DEV-06 | DONE  | Text/copy/search/navigation/calibrated zoom; implementation and validation complete, delivery in PR #11 |
+
+DONE here records implementation and validation. Actual merge/main status is authoritative in the
+linked PR and Git; final-head checks are mandatory before delivery. No DEV-07 or installer started.
 
 ## DEV-05 final hosted validation — 2026-10-13 JST
 
@@ -21,7 +25,7 @@ weakening checks. Local 227 TS / 16 Rust / 53 browser, native builds, 69 offline
 and five real workload benchmarks PASS. The final commit after this entry changes documentation only.
 Next delivery action: verify final doc HEAD CI/remote, merge PR #10 using merge commit with matching
 head, verify main ancestry/merge SHA and retain DEV branch. No implementation blocker remains.
-Windows/physical low-RAM/HiDPI release checks are explicitly unverified. DEV-06 is not authorized.
+Windows/physical low-RAM/HiDPI release checks are explicitly unverified. At this historical DEV-05 checkpoint DEV-06 was not yet authorized; the subsequent DEV-06 request supersedes this.
 
 ## DEV-05 final validation — 2026-10-13 JST
 
@@ -34,7 +38,7 @@ Final rebuilt native rerun passed all 69 checks; raw reports are preserved in do
 CI failed 2 + 1 flaky browser cases; causes/fixes are detailed in DEV_05_VALIDATION.md. No assertion disabled.
 Next: inspect final native log, preserve reports, commit/push corrections/docs, verify remote SHA,
 create/find PR, wait exact-head CI, then conditional merge commit. Actual Windows release checks remain
-unverified. Follow-up policy now in AGENTS/master/request/release docs; DEV-06 remains unauthorized.
+unverified. Follow-up policy now in AGENTS/master/request/release docs; DEV-06 was not yet authorized at that historical checkpoint; it is implemented under the later request.
 
 ## DEV-05 recovery — 2026-10-13 JST
 
@@ -556,3 +560,67 @@ defect remains a separate issue to diagnose and fix.
 69 offline native checks and matched benchmarks passed against this source. Later documentation-only
 commits do not change that source evidence. Remote 0cb5a77 is verified and hosted checks passed; final documentation and merge metadata are
 authoritative in Git/PR #10.
+
+## Historical DEV-06 implementation checkpoint — 2026-10-13 JST
+
+Branch `dev/dev-06-text-search-navigation`; starting HEAD/remote main
+`dc401089ff12e193327a92025cb0306a11cfdeb5` (DEV-05 PR #10 merged, main CI passed).
+DEV-06 is authorized and now IN PROGRESS; older “no DEV-06” entries describe earlier milestones.
+Initial Git clean; no prior DEV-06 work/PR; existing implementations preserved.
+
+Implemented first text/search/precision-zoom slice in pdf-core/text.ts, pdfjs/text.ts, ViewerController,
+search.ts, print-size.ts, TextPage/ReadingTools and shared locale/CSS resources. Request preserved in
+docs/dev/DEV-06_REQUEST.md; architecture/validation docs describe ownership and remaining gates.
+Baseline frozen install + 227 TS + same-host Viewer benchmark passed. First changed suite 232 TS passed.
+Focused browser checks are actively running (logs `/workspace/.toolchains/dev06-*.log`).
+Not DONE: final regression/native/performance/security/coverage/delivery remain. Current source is
+uncommitted; inspect actual Git/status and active sessions before resuming. Do not discard/reimplement.
+Next: finish `tests/e2e/reading.spec.ts` geometry/Unicode/edits/cancel/HiDPI checks, then full gates.
+Activate `. /workspace/.toolchains/activate.sh`; serialize Playwright runners. No outside blocker known;
+physical Windows and display-ruler accuracy remain explicitly unverified.
+
+DEV-06 continuation: user reconfirmed Web PDF drag/drop works; retain regression tests, no unconfirmed
+input blocker/redesign. Current DEV-06 first full browser gate: 66 PASS, Rust 16 PASS, native build PASS;
+82 actual offline Linux GUI checks (13 reading + 69 existing) PASS. Minor cleanup/focus refinements
+followed and require final affected checks. Same-host Viewer before/after and new reading benchmark
+passed. No DEV-06 remote branch/PR yet; main/HEAD still dc40108 before the first source checkpoint.
+
+## DEV-06 final local acceptance checkpoint — 2026-10-13 JST
+
+Branch `dev/dev-06-text-search-navigation`; base/last committed HEAD and origin/main at checkpoint
+`dc401089ff12e193327a92025cb0306a11cfdeb5`. No DEV-06 remote branch/PR yet at that read; subsequent
+Git commits/PR state supersede these pre-delivery values. Working tree contains the complete DEV-06
+source/tests/docs, not unfinished experimental code. See `git status --short` for the exact file list.
+
+Implemented/verified: TextLayer/native copy/Unicode/search/highlights/edit invalidation, navigation,
+precision zoom/calibration, shared localized design, bounded queue/cache/DOM, all prior-feature regressions.
+Final local PASS: frozen install, format/lint/boundaries/types,233TS/16Rust/70Browser (no retries), both
+frontend builds and bundled native build,82 actual offline Linux GUI checks, advisory/local-only audit,
+Viewer before/after + reading100/500/1000 + four existing-feature benchmarks. No known local error or
+mandatory partial/unimplemented feature; physical Windows/ruler/assistive technology remains unverified.
+Latest docs and CSS attribution are documentation-only after these behavioral checks.
+
+Exact next action: final format/diff/staged review, conventional source commit, normal push and remote
+SHA verification, create the sole DEV-06 PR, inspect all final-head GitHub checks including flaky output,
+then merge commit only if green/mergeable/no blocker. Verify final main/two-parent merge/ancestry and
+post-merge CI; retain DEV branch. Do not mark delivery complete while hosted checks remain pending.
+Activate `. /workspace/.toolchains/activate.sh`; logs dev06-final-*.log; no local test/server left running.
+GitHub permission works. DEV-07/installers/updater are not authorized. Prior partial entries are historical.
+
+## Verified DEV-06 source and final delivery handoff — 2026-10-13 JST
+
+Recovered clean branch `dev/dev-06-text-search-navigation` at `19928c128872691c865ba13c0d2918b388c2013e`;
+local HEAD matched actual remote. Base/main remains dc401089ff12e193327a92025cb0306a11cfdeb5.
+[source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) is SUCCESS for Web/shared and Rust/Desktop. Downloaded job logs confirm
+233 TS /16 Rust /70 Browser, no flaky/retry result. Sole delivery PR is [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11).
+
+Requirements classification: implemented/directly verified features A; no mandatory partial/unimplemented
+or reproducible error remains. Final GitHub delivery B until its actual completion. Real Windows/physical
+ruler/manual assistive technology remain explicitly allowed release follow-ups, not invented passes.
+No source/tests/dependencies changed after19928c1; final docs correct the missing DEV-06 progress row,
+historical unauthorized/not-started wording and recovery state. Reused passed full local and hosted
+source evidence; documentation format/diff checks run again. Final-head hosted CI still runs all gates.
+
+Next: commit/push these docs normally, verify remote, await exact-head push/PR CI and inspect flaky logs,
+then authorized Merge Commit only if mergeable/no blocker. Fetch/verify origin/main and two-parent merge,
+retain DEV branch, confirm post-merge CI. Do not report merged before GitHub confirms. No force/rewrite.

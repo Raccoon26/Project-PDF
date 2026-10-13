@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   pdfErrorCode,
   type PageGeometryEdit,
@@ -28,12 +28,39 @@ export function CanvasPage({
   text: Messages['viewer'];
 }) {
   const canvas = useRef<HTMLDivElement>(null);
-  const [result, setResult] = useState<'loading' | 'ready' | PdfErrorCode>(
-    'loading',
+  const renderKey = useMemo(
+    () => ({
+      controller,
+      index,
+      scale,
+      kind,
+      priority,
+      page: text.page,
+      width,
+      height,
+      preview,
+    }),
+    [
+      controller,
+      index,
+      scale,
+      kind,
+      priority,
+      text.page,
+      width,
+      height,
+      preview,
+    ],
   );
+  const [completed, setCompleted] = useState<{
+    key: object;
+    result: 'ready' | PdfErrorCode;
+  } | null>(null);
+  const result = completed?.key === renderKey ? completed.result : 'loading';
   useEffect(() => {
     const target = document.createElement('canvas');
     target.setAttribute('role', 'img');
+    if (kind === 'page' && !preview) target.setAttribute('aria-hidden', 'true');
     target.setAttribute('aria-label', `${text.page} ${index + 1}`);
     target.style.width = `${width}px`;
     target.style.height = `${height}px`;
@@ -50,11 +77,12 @@ export function CanvasPage({
     );
     ticket.promise.then(
       () => {
-        if (active) setResult('ready');
+        if (active) setCompleted({ key: renderKey, result: 'ready' });
       },
       (error: unknown) => {
         const code = pdfErrorCode(error);
-        if (active && code !== 'cancelled') setResult(code);
+        if (active && code !== 'cancelled')
+          setCompleted({ key: renderKey, result: code });
       },
     );
     return () => {
@@ -68,6 +96,7 @@ export function CanvasPage({
         });
     };
   }, [
+    renderKey,
     controller,
     index,
     scale,

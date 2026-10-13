@@ -261,3 +261,10 @@ See [DEV-05 architecture](docs/DEV_05_ARCHITECTURE.md) for image Worker ownershi
 exports, original preservation, color policy, bounded caches, device hints and scoped image I/O.
 The official [design system](docs/design/PDFNEKO_DESIGN_SYSTEM.md) now governs both shared frontends.
 No runtime dependency, upload path, ad SDK or separate Windows PDF engine was added.
+
+## DEV-06 reading extension
+
+Official PDF.js TextLayer is owned by the PDF adapter behind pdf-core contracts. ViewerController
+shares its priority queue/cache/cancellation with bounded page-by-page DocumentSearch. Shared UI owns
+virtual text/highlight DOM, navigation and local display calibration. Existing edit/export engines
+are unchanged. Details: [DEV-06 architecture](docs/DEV_06_ARCHITECTURE.md).

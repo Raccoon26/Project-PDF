@@ -119,6 +119,8 @@ test('range selection, duplicate, extraction and dirty close/replace with Cancel
 test('real drag reorder, keyboard undo, all-page delete protection and Worker cleanup', async ({
   page,
 }) => {
+  // Keep both real drag endpoints visible in the viewport-fitted workspace.
+  await page.setViewportSize({ width: 1280, height: 1100 });
   const live = new Set<string>();
   page.on('worker', (worker) => {
     const id = worker.url() + Math.random();
@@ -200,7 +202,7 @@ test('structure preservation gates leave viewer available; password regression a
 test('multi-page drag and long-drag autoscroll preserve virtualization; export cancellation cleans Worker', async ({
   page,
 }) => {
-  await page.setViewportSize({ width: 1280, height: 1100 });
+  await page.setViewportSize({ width: 1280, height: 1400 });
   await page.goto('/en/');
   await open(page, 'pages-1000.pdf');
   await button(page, 'Page 1').click();

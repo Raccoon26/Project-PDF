@@ -271,3 +271,6 @@ await writeFile(
   JSON.stringify(manifest, null, 2) + '\n',
 );
 console.log(`Generated ${manifest.length} synthetic PDF fixtures.`);
+
+// DEV-06 synthetic text/geometry inputs; no customer documents or remote assets.
+await import('./generate-reading-fixtures.mjs');

@@ -58,3 +58,15 @@ layout through usability feedback; extend screen-reader/PDF text accessibility i
 Windows/WebView2/physical HiDPI and filesystem release matrix remain unverified until actually run.
 Existing crash recovery, signed installers/updater and expanded PDF structure compatibility obligations
 remain tracked, not implicitly delivered by DEV-05. Do not start DEV-06 without separate instruction.
+
+## DEV-06 continuing maintenance
+
+Reading controls reuse the official DEV-05 system, compact font sizing with 40px control targets,
+progressively revealed search/calibration, and measured workspace height. [Actual screenshots and
+reference comparison](design/evidence/README.md) separate intentional differences from future polish.
+Nonblocking work: further toolbar grouping, complex-column/vertical text semantics and PDF/UA, larger
+font/corpus coverage, long memory soaks, real assistive technology and physical Windows/WebView2/ruler
+checks. No OCR, installer, updater or DEV-07 implementation is authorized. Any reproducible corruption,
+security issue, incorrect saved output or mandatory current regression is a fix gate, not future polish.
+Web drag/drop and earlier one-PC download reports are not presumed bugs: users confirmed normal
+operation elsewhere; existing real input/download regressions remain required.

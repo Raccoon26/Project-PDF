@@ -111,3 +111,20 @@ covers or gates the workspace. Development completion is separate from productio
 - A post-merge issue is reproduced, triaged, recorded and fixed through a normal fix/hotfix PR with
   regression/CI. Security, corruption or data loss is prioritized immediately.
 - Nonblocking refinements remain in PDFNEKO_FOLLOWUP.md/status; merged features remain maintained.
+
+## DEV-06 milestone gates (separate from full production release)
+
+- [x] Official virtual text selection/copy and local search/highlights, no OCR claim.
+- [x] Page edits/history/generation invalidate text/search, read-only dirty/source preservation.
+- [x] Navigation and distinct fit/manual/100%/calibrated-print modes, local ruler reset and warnings.
+- [x] JA/EN/KO, keyboard/focus, forced colors, narrow/HiDPI automated checks; shared Web/Desktop UI.
+- [x] Bounded extraction/search/cache/DOM, cancellation and resource cleanup; measured before/after.
+- [x] Latest bundled native build and 82 actual offline Linux checks passed.
+- [x] Final full foundation gate: 233 TS /16 Rust /70 Browser, both frontend builds.
+- [x] Source19928c1 hosted CI: 233 TS /16 Rust /70 Browser and both jobs PASS, no retry/flaky result.
+- [ ] Final documentation-head CI and Merge Commit delivery tracked in PR #11; Git/PR state is authoritative.
+- [ ] Actual Windows/WebView2/low-spec hardware, monitor/ruler and real screen-reader release matrix.
+
+Nonblocking maintenance: richer semantic/column/vertical text support, corpus and soak expansion,
+further contextual toolbar grouping. Current correctness, source safety, privacy, CI and required
+regressions cannot be deferred. DEV-07, installers and updater are not started.
