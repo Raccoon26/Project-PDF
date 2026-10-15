@@ -257,9 +257,9 @@ Platform limitations are explicit release follow-up, not passed tests.
 | 11 design/locales/accessibility | A     | Shared contextual inspector, labeled controls/focus, JA/EN/KO narrow screenshots, pointer and keyboard tests; manual assistive-tech follow-up        |
 | 12 performance/budgets          | A     | Queue16, one parser Worker, preview/history budgets, virtual DOM;100/500/1000 pages and5 conservative repeat sessions; same-host baseline documented |
 | 13 local-only/dependencies      | A     | Fixed local font allowlist, no document transfer or permission expansion; audit clean, browser privacy assertions and native empty routes            |
-| 14–16 integration/gates         | A     | 248 TS /16 Rust /80 browser; builds;92 offline Linux native; existing Merge/Split/geometry/conversion/reading regressions retained                   |
+| 14–16 integration/gates         | A     | 248 TS /16 Rust /81 browser; builds;92 offline Linux native; existing Merge/Split/geometry/conversion/reading regressions retained                   |
 | 17–18 audit/docs                | A     | Historical coverage below retained; architecture/provenance/guide/design/benchmarks/validation/resume updated                                        |
-| 19–20 hosted delivery/report    | B     | Normal commit/push, exact-head PR CI, conditional merge and final report pending; no premature DONE claim                                            |
+| 19–20 hosted delivery/report    | B     | Source normally pushed; PR #20 exists. CI correction locally verified; exact-head CI, conditional merge/report pending; no premature DONE claim      |
 
 DEV00 foundation/local-only boundaries, DEV01 file/password/viewer lifecycle, DEV02 pages/history,
 DEV03 Merge/Split and compatibility, DEV04 geometry, DEV05 conversion/design and DEV06 reading/search/

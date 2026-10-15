@@ -166,6 +166,7 @@ export function AppShell({
               tool === 'raster' ||
               !runtime.composition ? (
               <Viewer
+                interactive={interactive}
                 runtime={runtime}
                 rasterMode={tool === 'raster'}
                 allText={text}

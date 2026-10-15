@@ -56,12 +56,14 @@ export interface ViewerRuntime {
 }
 export function Viewer({
   runtime,
+  interactive,
   platform,
   text,
   registerGuard,
   allText,
   rasterMode = false,
 }: {
+  interactive: boolean;
   allText?: Messages;
   rasterMode?: boolean;
   registerGuard?: RegisterGuard;
@@ -468,7 +470,10 @@ export function Viewer({
           <button
             ref={chooseButton}
             disabled={
-              pickerOpen || rasterBusy || management.phase === 'exporting'
+              !interactive ||
+              pickerOpen ||
+              rasterBusy ||
+              management.phase === 'exporting'
             }
             type="button"
             onClick={() => void choose()}
@@ -478,6 +483,7 @@ export function Viewer({
           {runtime.fromFile && (
             <input
               ref={fileInput}
+              disabled={!interactive}
               className="sr-only"
               type="file"
               accept=".pdf,application/pdf"

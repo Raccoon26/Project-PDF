@@ -134,7 +134,7 @@ regressions cannot be deferred. DEV-07 is covered below; installers and updater 
 - [x] Real vector text and embedded CJK/Latin fonts, explicit missing-glyph errors, supported source structure preserved.
 - [x] Independent qpdf/Poppler actual glyph pixels/text/fonts plus PDF.js Unicode/coordinate validation.
 - [x] Shared text/page history, draft protection, pre-save search/copy, raster output and native Save As.
-- [x] Final local full gate: 248 TS /16 Rust /80 browser; native executable and 92 actual offline Linux checks.
+- [x] Final local full gate: 248 TS /16 Rust /81 browser; native executable and 92 actual offline Linux checks.
 - [x] Final added acceptance tests, design/JA/KO/EN narrow evidence and requirements review recorded.
 - [x] Same-host/same-input baseline comparison and memory limits recorded in DEV_07_BENCHMARK.
 - [ ] Final exact-head GitHub CI, PR, Merge Commit and post-merge main verified.

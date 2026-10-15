@@ -2,14 +2,14 @@
 
 Branch `dev/dev-07-pdf-text-editor`; base/HEAD at recovery
 `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`. All existing uncommitted work preserved.
-Remote main still matches; no DEV-07 remote branch/PR at latest check (2026-10-15 UTC).
+Remote main still matches the base; source23bbeea was pushed and PR #20 created (2026-10-15 UTC).
 Terminal/files/attached request/GitHub preflight succeeded. No workspace initialization failure.
 
 ## Executed current evidence
 
 - Frozen install PASS using pnpm11.19.0/Node24.19.0 and pinned lockfile.
 - Full `pnpm check:all` PASS: format, lint/boundaries, strict types, **248 TypeScript tests**,
-  Web/Desktop production builds, Rust fmt/clippy/check and **16 Rust tests**, **80 Browser E2E**
+  Web/Desktop production builds, Rust fmt/clippy/check and **16 Rust tests**, **81 Browser E2E**
   without retries. New focused coverage:12 output/history/geometry and3 Worker lifecycle tests.
 - Final inspector focus correction: lint/types/build and all10 text Browser E2E PASS; native executable
   rebuilt successfully and offline text10 rerun PASS. Other production engines were unchanged.
@@ -64,11 +64,34 @@ No real document data, secrets, build directories or temporary output PDFs belon
 
 ## Delivery and explicit limits
 
-Local acceptance complete; commit/push/PR/exact-head GitHub CI/conditional merge are still pending at
-this pre-delivery write. Remote checks supersede this dated state. Do not infer hosted success from
+Local acceptance complete; source commit/push and PR #20 exist. Corrected exact-head GitHub CI and
+conditional merge remain pending at this write. Remote checks supersede this dated state. Do not infer hosted success from
 local logs. The final Git delivery record will be appended after exact-head CI inspection.
 
 Actual Windows/WebView2/low-spec Windows/manual OS IME/physical ruler/manual screen reader are unverified.
 Synthetic composition and Linux native are not Windows hardware proof. Further script/vertical text,
 regional Han and reading-order refinement, longer memory soaks and real hardware testing are tracked
 follow-ups. Missing glyphs and unsupported PDF structures are explicitly refused; no silent loss.
+
+## First hosted CI correction (2026-10-15 UTC)
+
+Source23bbeeae94f5e821bcb3b5e452b24d32c7ff3105 was normally pushed, remote SHA matched, and
+[PR #20](https://github.com/Raccoon26/Project-PDF/pull/20) created. Push38661750407 and PR38661779417
+passed TS248/Rust16/builds but failed one browser case; the PR run also had two flaky intake cases.
+No merge was attempted. Both causes were reproduced locally using CI's Playwright Chromium153:
+
+- The duplicate-page test assumed page2 was mounted while still viewing page1. Conservative2-core/
+  2GiB policy intentionally has zero prefetch. The test now explicitly navigates to page2, retaining
+  the object-count, geometry/history, search and independent saved-PDF checks. Conservative hints are
+  forced in this test so the invalid offscreen-DOM assumption cannot return.
+- Server-rendered file controls were enabled before hydration attached handlers. A delayed-JavaScript
+  regression test proves the old button remained enabled. Viewer now reuses AppShell's existing
+  interactive state to disable chooser/file input until ready; intake tests wait for that observable
+  state before programmatically selecting a file. No arbitrary sleep or reduced assertion was added.
+
+Correction verification: all4 affected scenarios passed3 times each (12/12, no retries) on CI Chromium153.
+Full `pnpm check:all` then passed248 TS/16 Rust/**81 browser**, all builds/types/format/lint/boundaries.
+First-head CI failures remain historical evidence; the corrected HEAD still requires hosted CI.
+
+Rebuilt native executable after readiness correction PASS; offline viewer10 + text10 rerun PASS.
+Logs: `dev07-ci-fix-{full-gate,focused,native-build,native}.log`; reports refreshed in docs/validation/dev07.

@@ -693,3 +693,13 @@ See [validation](docs/DEV_07_VALIDATION.md), [benchmark](docs/DEV_07_BENCHMARK.m
 [coverage](docs/REQUIREMENTS_COVERAGE.md) and [guide](docs/PDF_TEXT_EDITING.md).
 Next: final staged artifact/secret review, commit/push, exact-head CI/PR review and authorized conditional
 merge; retain DEV branch and verify main CI. DEV-08/installers/updater remain outside scope.
+
+## DEV-07 first hosted CI and correction — 2026-10-15 UTC
+
+Source23bbeea normally pushed and remote verified; PR #20 created. Initial push38661750407 and
+PR38661779417 passed TS/Rust/builds but failed a test assuming offscreen page2 existed under zero
+prefetch. PR also had two flaky hydration intake cases. Reproduced both on CI Chromium153; preserved
+all output assertions, navigated explicitly under forced conservative hints, and reused AppShell's
+interactive state for file controls. Added delayed-script readiness regression; intake helpers await
+enabled controls. Focused4×3=12 PASS; full format/lint/types/boundaries/248 TS/16 Rust/builds/81 E2E
+PASS without retries. Native rebuild and offline viewer10 + text10 PASS; corrected-head hosted CI follows. No force/merge bypass.

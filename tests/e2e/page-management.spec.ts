@@ -6,6 +6,7 @@ const fixture = (name: string) => resolve('tests/fixtures/generated', name);
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page, name = 'mixed.pdf') {
+  await expect(page.locator('input[type=file]')).toBeEnabled();
   await page.locator('input[type=file]').setInputFiles(fixture(name));
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(

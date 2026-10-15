@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 const fixture = (name: string) => resolve('tests/fixtures/generated', name);
 async function open(page: Page, name: string) {
+  await expect(page.locator('input[type=file]')).toBeEnabled();
   await page.locator('input[type=file]').setInputFiles(fixture(name));
   await expect(
     page.locator('.pdf-page .canvas-surface[data-render-state=ready]').first(),
@@ -233,4 +234,36 @@ test('reapplying fit width during rendering preserves useful page and thumbnail 
     page.locator('.thumbnail [data-render-state=loading]'),
   ).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('file opening stays disabled until the server-rendered workspace is interactive', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const hydration = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/_astro/*.js', async (route) => {
+    await hydration;
+    await route.continue();
+  });
+  try {
+    await page.goto('/en/', { waitUntil: 'commit' });
+    await expect(
+      page
+        .getByRole('button', { name: 'Choose a PDF', exact: true })
+        .and(page.locator('button')),
+    ).toBeDisabled();
+    await expect(page.locator('input[type=file]')).toBeDisabled();
+    release();
+    await expect(
+      page
+        .getByRole('button', { name: 'Choose a PDF', exact: true })
+        .and(page.locator('button')),
+    ).toBeEnabled();
+    await expect(page.locator('input[type=file]')).toBeEnabled();
+    await open(page, 'pages-12.pdf');
+  } finally {
+    release();
+  }
 });

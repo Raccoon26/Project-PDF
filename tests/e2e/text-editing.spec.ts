@@ -237,11 +237,17 @@ test('IME composition stays in draft, cancel/replacement protects original and r
 test('page duplicate, rotation, Crop/Resize and deletion retain independent objects and shared history', async ({
   page,
 }) => {
+  await page.addInitScript(() => {
+    Object.defineProperty(navigator, 'hardwareConcurrency', { get: () => 2 });
+    Object.defineProperty(navigator, 'deviceMemory', { get: () => 2 });
+  });
   await open(page);
   await add(page, 'Page-linked text');
   await button(page, 'Select PDF text').click();
   await button(page, 'Page 1').click();
   await button(page, 'Duplicate').click();
+  // Conservative devices deliberately do not mount offscreen pages. Navigate as a user would.
+  await button(page, 'Page 2').click();
   await expect(
     page.locator('.pdf-page[data-page="2"] .text-object'),
   ).toHaveCount(1);
