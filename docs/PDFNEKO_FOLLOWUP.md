@@ -70,3 +70,12 @@ checks. No OCR, installer, updater or DEV-07 implementation is authorized. Any r
 security issue, incorrect saved output or mandatory current regression is a fix gate, not future polish.
 Web drag/drop and earlier one-PC download reports are not presumed bugs: users confirmed normal
 operation elsewhere; existing real input/download regressions remain required.
+
+## DEV-07 continuing maintenance
+
+DEV-07 is now authorized and supersedes older authorization notes above. Scope is newly added text,
+not advanced editing of source text. Refinements after the mandatory gate include broader script/
+regional Han/vertical text coverage, richer reading-order semantics, extended memory soaks, and actual
+Windows/WebView2/OS IME/manual screen-reader/low-spec verification. These do not excuse any current
+PDF/font corruption or regression. Static font padding and independent glyph rendering tests remain
+required when refreshing font assets or the subset library. No next milestone or installer is implied.

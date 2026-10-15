@@ -1,0 +1,30 @@
+import { createContext } from 'react';
+import type { AddedText, TextLayout } from '@pdf/pdf-core';
+import type { ViewerController, EditorState } from '@pdf/viewer';
+import type { Messages } from '@pdf/i18n';
+export type Copy = Messages['viewer']['textEditor'];
+export type Selection = { pageId: string; objectId: string };
+export interface Editing {
+  controller: ViewerController;
+  edit: EditorState;
+  text: Copy;
+  enabled: boolean;
+  mode: boolean;
+  setMode(value: boolean): void;
+  selection: Selection | null;
+  select(value: Selection | null): void;
+  draft: AddedText | null;
+  layout: TextLayout | null;
+  busy: boolean;
+  error: string;
+  object: AddedText | undefined;
+  place(index: number, x: number, y: number): void;
+  begin(pageId: string, object: AddedText): void;
+  change(value: Partial<AddedText>): void;
+  apply(): void;
+  cancel(): void;
+  remove(): void;
+  duplicate(): void;
+  commit(pageId: string, object: AddedText): Promise<void>;
+}
+export const EditingContext = createContext<Editing | null>(null);

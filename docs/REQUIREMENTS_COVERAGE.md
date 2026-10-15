@@ -240,3 +240,29 @@ authorized milestones; this audit does not assert those future features are impl
 
 DEV-06 source19928c1 hosted CI38376547534 also passed all233TS/16Rust/70Browser checks without flakiness.
 Final documentation and conditional delivery are tracked in PR #11; no source behavior changed on resume.
+
+## DEV-07 final local requirements audit
+
+The complete20-section [request](dev/DEV-07_REQUEST.md) is preserved. A means implemented and
+locally verified; B means delivery awaits remote evidence. No mandatory C/D/E item remains known.
+Platform limitations are explicit release follow-up, not passed tests.
+
+| Request                         | State | Implementation / executed evidence                                                                                                                   |
+| ------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1–2 recovery/reuse              | A     | Preserved diffs, original main/PR baseline, attached instructions; shared contracts/adapters/history                                                 |
+| 3–4 addition/edit/style/wrap    | A     | Click placement, Apply/Cancel, selection, pointer/keyboard move/resize/delete/duplicate; exact glyph preview/output; browser10 and integration12     |
+| 5–6 fonts/languages/IME         | A     | Licensed local CJK/Serif subsets; PDF.js and Poppler Unicode/fonts/pixels; synthetic composition; physical OS IME unverified                         |
+| 7–9 coordinates/UX/page history | A     | Source affine mapping, four rotations, nonzero Crop origin, UserUnit, Resize, blank/reorder/extract/duplicate/delete, shared undo and dirty guard    |
+| 10 vector output/compatibility  | A     | Existing streams/reference gates; reparsed fonts/content; qpdf, PDF.js and Poppler independent checks; native Save As/reopen                         |
+| 11 design/locales/accessibility | A     | Shared contextual inspector, labeled controls/focus, JA/EN/KO narrow screenshots, pointer and keyboard tests; manual assistive-tech follow-up        |
+| 12 performance/budgets          | A     | Queue16, one parser Worker, preview/history budgets, virtual DOM;100/500/1000 pages and5 conservative repeat sessions; same-host baseline documented |
+| 13 local-only/dependencies      | A     | Fixed local font allowlist, no document transfer or permission expansion; audit clean, browser privacy assertions and native empty routes            |
+| 14–16 integration/gates         | A     | 248 TS /16 Rust /80 browser; builds;92 offline Linux native; existing Merge/Split/geometry/conversion/reading regressions retained                   |
+| 17–18 audit/docs                | A     | Historical coverage below retained; architecture/provenance/guide/design/benchmarks/validation/resume updated                                        |
+| 19–20 hosted delivery/report    | B     | Normal commit/push, exact-head PR CI, conditional merge and final report pending; no premature DONE claim                                            |
+
+DEV00 foundation/local-only boundaries, DEV01 file/password/viewer lifecycle, DEV02 pages/history,
+DEV03 Merge/Split and compatibility, DEV04 geometry, DEV05 conversion/design and DEV06 reading/search/
+calibration remain represented in full regression sources and native reports. No discovered prior
+corruption/security failure is deferred. Advanced source-text rewrite, installer/updater and DEV08
+remain outside this request. Platform/corpus/soak enhancements are tracked in PDFNEKO_FOLLOWUP.

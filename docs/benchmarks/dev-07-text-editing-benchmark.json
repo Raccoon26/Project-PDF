@@ -1,0 +1,80 @@
+{
+  "date": "2026-10-14T12:57:31.019Z",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "browser": "154.0.8037.57",
+  "results": [
+    {
+      "pages": 100,
+      "count": 1,
+      "firstPageMs": 387.1101440000002,
+      "toolEntryMs": 128.17195100000026,
+      "firstInputMs": 816.8748390000001,
+      "populateMs": 4.186750999999276,
+      "moveMs": 15.291602000001149,
+      "zoomMs": 126.49561899999935,
+      "exportMs": 1757.9056560000008,
+      "outputBytes": 40167,
+      "fontBytes": 2192,
+      "heap": 5818016,
+      "processRss": 699691008,
+      "closedHeap": 5649780,
+      "retained": {
+        "dom": 179,
+        "objects": 1,
+        "canvas": 8,
+        "text": 3
+      }
+    },
+    {
+      "pages": 500,
+      "count": 25,
+      "firstPageMs": 356.00132400000075,
+      "toolEntryMs": 210.9957349999986,
+      "firstInputMs": 827.2907690000011,
+      "populateMs": 1295.0995770000009,
+      "moveMs": 10.535444999999527,
+      "zoomMs": 126.80381699999998,
+      "exportMs": 2150.961373000002,
+      "outputBytes": 203902,
+      "fontBytes": 2192,
+      "heap": 7005396,
+      "processRss": 747323392,
+      "closedHeap": 6171340,
+      "retained": {
+        "dom": 300,
+        "objects": 25,
+        "canvas": 8,
+        "text": 3
+      }
+    },
+    {
+      "pages": 1000,
+      "count": 100,
+      "firstPageMs": 875.1616890000005,
+      "toolEntryMs": 37.868249000002834,
+      "firstInputMs": 819.0699000000022,
+      "populateMs": 6908.940212999998,
+      "moveMs": 36.506044000001566,
+      "zoomMs": 101.74146100000144,
+      "exportMs": 2710.019629999999,
+      "outputBytes": 444787,
+      "fontBytes": 2192,
+      "heap": 9087232,
+      "processRss": 806146048,
+      "closedHeap": 6594088,
+      "retained": {
+        "dom": 632,
+        "objects": 100,
+        "canvas": 8,
+        "text": 3
+      }
+    }
+  ],
+  "heartbeat": {
+    "p95": 31.299999997019768,
+    "max": 93
+  },
+  "limits": "Synthetic fixtures and automation latency. Main heap excludes Worker/native/GPU memory; process RSS is aggregate sampled after output, not a peak or physical Windows claim."
+}

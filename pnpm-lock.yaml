@@ -192,6 +192,9 @@ importers:
 
   packages/mutation:
     dependencies:
+      '@pdf-lib/fontkit':
+        specifier: 1.1.1
+        version: 1.1.1
       '@pdf/core':
         specifier: workspace:*
         version: link:../core

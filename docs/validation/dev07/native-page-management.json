@@ -1,0 +1,25 @@
+{
+  "native": "Tauri bundled WebKitGTK",
+  "passed": [
+    "native picker",
+    "multi-selection",
+    "reorder",
+    "rotate",
+    "duplicate",
+    "delete confirmation",
+    "undo/redo",
+    "extract native Save As",
+    "full native Save As",
+    "qpdf output validation",
+    "output order/size/rotation validation",
+    "original unchanged",
+    "reopen output",
+    "native window close intercepted and canceled",
+    "dirty close discard",
+    "unknown output grant rejected"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "outputBytes": 1884,
+  "extractedBytes": 1134,
+  "limitations": "Linux GUI only; Windows/macOS remain release matrix checks."
+}

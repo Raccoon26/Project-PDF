@@ -30,7 +30,7 @@ jobs:
       - name: Install independent output validators
         run: |
           sudo apt-get update
-          sudo apt-get install -y --no-install-recommends python3 qpdf
+          sudo apt-get install -y --no-install-recommends python3 qpdf poppler-utils
       - run: pnpm check
       - run: pnpm exec playwright install --with-deps chromium
       - run: pnpm test:e2e

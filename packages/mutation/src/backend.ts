@@ -1,3 +1,4 @@
+import type { FontProvider } from './text-layout';
 import type { PDFDocument } from 'pdf-lib';
 import type { CompatibilityWarning, LogicalPage } from '@pdf/pdf-core';
 import { inspectCompatibility } from './compatibility';
@@ -14,6 +15,7 @@ export async function exportPages(
   pages: readonly LogicalPage[],
   progress: (value: number) => void,
   warnings: (value: readonly CompatibilityWarning[]) => void = () => {},
+  provideFont?: FontProvider,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const pdf = await loadLocalPdf(bytes);
   const compatibility = inspectCompatibility(pdf);
@@ -24,6 +26,7 @@ export async function exportPages(
     ),
     '',
     progress,
+    provideFont,
   );
   warnings(result.warnings);
   return result.bytes;

@@ -1,0 +1,87 @@
+{
+  "date": "2026-10-14T13:00:54.719Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "viewport": {
+    "width": 1280,
+    "height": 720
+  },
+  "results": [
+    {
+      "pages": 1,
+      "loadReadyMs": 289.1205489999993,
+      "firstPageMs": 307.9207979999992,
+      "firstPageAfterReadyMs": 18.800248999999894,
+      "nextPageMs": null,
+      "thumbnailWaitMs": 7.149768000001131,
+      "navigationMs": 54.77209599999878,
+      "zoomMs": 85.58125000000109,
+      "canvas": {
+        "count": 3,
+        "pixels": 1253840
+      },
+      "mainJsHeapBytes": 4922904,
+      "closedMainJsHeapBytes": 4891928
+    },
+    {
+      "pages": 100,
+      "loadReadyMs": 230.56912100000045,
+      "firstPageMs": 233.97736900000018,
+      "firstPageAfterReadyMs": 3.4082479999997304,
+      "nextPageMs": 55.92262800000026,
+      "thumbnailWaitMs": 8.736265999999887,
+      "navigationMs": 167.04554599999938,
+      "zoomMs": 80.43110100000013,
+      "canvas": {
+        "count": 8,
+        "pixels": 3681600
+      },
+      "mainJsHeapBytes": 5813852,
+      "closedMainJsHeapBytes": 5616248
+    },
+    {
+      "pages": 500,
+      "loadReadyMs": 228.27608099999998,
+      "firstPageMs": 242.59729999999945,
+      "firstPageAfterReadyMs": 14.321218999999473,
+      "nextPageMs": 53.50096399999893,
+      "thumbnailWaitMs": 7.799516000000949,
+      "navigationMs": 134.79728199999954,
+      "zoomMs": 142.8586409999989,
+      "canvas": {
+        "count": 8,
+        "pixels": 3681600
+      },
+      "mainJsHeapBytes": 6348936,
+      "closedMainJsHeapBytes": 5783984
+    },
+    {
+      "pages": 1000,
+      "loadReadyMs": 335.9319570000007,
+      "firstPageMs": 339.63212400000157,
+      "firstPageAfterReadyMs": 3.7001670000008744,
+      "nextPageMs": 40.45558399999936,
+      "thumbnailWaitMs": 2.899293000000398,
+      "navigationMs": 175.3374789999998,
+      "zoomMs": 96.68551900000057,
+      "canvas": {
+        "count": 8,
+        "pixels": 3681600
+      },
+      "mainJsHeapBytes": 6916320,
+      "closedMainJsHeapBytes": 5888424
+    }
+  ],
+  "closedHeaps": [
+    5885316, 5906032, 5929084, 5957068, 6104720, 6148072, 6156488, 6184024,
+    6194340, 6222884, 6230468, 6247972
+  ],
+  "peakWorkers": 2,
+  "heartbeat": {
+    "p95Ms": 29.099999997764826,
+    "maxMs": 85.19999999925494
+  },
+  "limits": "Synthetic lightweight PDFs; main heap excludes Worker/native/GPU memory. Timings include browser automation overhead; not a GB-scale or cross-platform guarantee."
+}

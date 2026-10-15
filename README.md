@@ -14,12 +14,18 @@ Local PDF viewing and non-destructive page management are implemented. DEV-03 ad
 workflows, local ZIP/native folder saving and compatibility expansion. DEV-04 adds visual/numeric Crop,
 Fit/canvas Resize and blank-page insertion with local save/reopen validation; evidence is recorded in
 [PROJECT_STATUS.md](PROJECT_STATUS.md). No accounts, servers, API keys, ads or uploads. DEV-05 adds local JPG/PNG/WebP ↔ PDF conversion, shared Web/Desktop design and bounded adaptive processing. OCR, Office conversion
-and content editing remain future work. See [image conversion](docs/PDF_IMAGE_CONVERSION.md). See [Merge/Split](docs/PDF_MERGE_SPLIT.md) and [page geometry](docs/PDF_PAGE_GEOMETRY.md).
+and advanced editing of original content remain future work. See [image conversion](docs/PDF_IMAGE_CONVERSION.md). See [Merge/Split](docs/PDF_MERGE_SPLIT.md) and [page geometry](docs/PDF_PAGE_GEOMETRY.md).
 
 DEV-06 adds real PDF text selection/copy, local whole-document search, first/last-page navigation,
 manual zoom and calibrated Actual Print Size in the shared Web/Desktop viewer. See the
 [reading guide](docs/PDF_READING.md), [validation](docs/DEV_06_VALIDATION.md) and
 [measured performance](docs/DEV_06_BENCHMARK.md). No OCR or physical-display accuracy guarantee.
+
+DEV-07 adds new-text insertion and editing (content, style, move/resize, duplicate/delete), shared page
+Undo/Redo, local licensed CJK/Latin subset fonts and actual vector PDF output. Search/copy works before
+save and after reopening. See the [text editing guide](docs/PDF_TEXT_EDITING.md),
+[architecture](docs/DEV_07_ARCHITECTURE.md) and [validation](docs/DEV_07_VALIDATION.md).
+Final acceptance/CI/delivery is tracked in PROJECT_STATUS; this is not advanced editing of source text.
 
 ## Requirements
 
@@ -79,7 +85,7 @@ documents and passwords are never persisted. A graphical session is needed for n
 | `pnpm audit:deps`                   | JavaScript dependency advisory check                           |
 
 Before browser tests, run `pnpm build` and `pnpm exec playwright install chromium`.
-Tests also require Python 3 and qpdf for independent ZIP/PDF validation (Debian/Ubuntu:
+Tests also require Python 3, qpdf and Poppler (`poppler-utils`) for independent ZIP/PDF validation (Debian/Ubuntu:
 `sudo apt-get install python3 qpdf`). Linux CI installs these and uses
 `pnpm exec playwright install --with-deps chromium`.
 For a native executable without a release installer:

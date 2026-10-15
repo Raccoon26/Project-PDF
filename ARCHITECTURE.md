@@ -1,6 +1,6 @@
 # Architecture
 
-Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition, DEV-04 geometry and DEV-05 image conversion/shared adaptive UI. Later obligations are distinguished
+Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition, DEV-04 geometry, DEV-05 image conversion/shared adaptive UI, DEV-06 reading and DEV-07 added-text editing. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 
 ## Repository and dependency direction
@@ -268,3 +268,11 @@ Official PDF.js TextLayer is owned by the PDF adapter behind pdf-core contracts.
 shares its priority queue/cache/cancellation with bounded page-by-page DocumentSearch. Shared UI owns
 virtual text/highlight DOM, navigation and local display calibration. Existing edit/export engines
 are unchanged. Details: [DEV-06 architecture](docs/DEV_06_ARCHITECTURE.md).
+
+## DEV-07 added-text editing
+
+The [DEV-07 architecture](docs/DEV_07_ARCHITECTURE.md) describes immutable affine text objects,
+shared PageEditor history, local font/layout Worker, bounded virtual previews, TextLayer/search/raster
+integration and verified subset-font vector output. Existing compatibility/save/security paths remain
+mandatory. New text is editable in the current session; advanced modification of source PDF text is
+future scope. Font assets are lazy local resources, not a network service or per-keystroke PDF rebuild.

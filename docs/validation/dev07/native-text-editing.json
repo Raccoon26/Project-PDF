@@ -1,0 +1,17 @@
+{
+  "native": "bundled Tauri/WebKitGTK",
+  "passed": [
+    "offline font Worker and vector preview",
+    "JA/KO/EN combining text commit",
+    "draft edit cancellation",
+    "shared object duplicate/delete/Undo/Redo",
+    "pre-save selectable original Unicode",
+    "native Save As",
+    "independent qpdf/Poppler text and embedded font",
+    "original file unchanged",
+    "saved vector PDF reopen as normal source text",
+    "close font/Canvas/TextLayer cleanup"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "limitations": "Linux only. Synthetic composition events/browser clipboard are separate tests; real Windows/WebView2, hardware IME and screen reader remain unverified."
+}

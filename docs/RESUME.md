@@ -1,6 +1,30 @@
 # Interruption / resume protocol
 
-## Current DEV-06 handoff — 2026-10-13 JST
+## Current DEV — DEV-07 (local acceptance complete; GitHub delivery pending, 2026-10-15 UTC)
+
+Existing work is preserved on `dev/dev-07-pdf-text-editor`. Base/last committed HEAD and remote main
+at this pre-delivery checkpoint: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+Terminal, files, attached instruction and GitHub preflight PASS. No DEV-07 remote branch/PR yet;
+new unrelated Dependabot PRs are not DEV-07 evidence and were not modified.
+
+- A: shared Web/Desktop real vector text editor, licensed embedded/subset fonts, JA/KO/EN/Unicode,
+  coordinates, page/history/search/raster integration, local resource limits and actual output checks.
+- A: frozen install; full format/lint/types/boundaries/build gate; **248 TypeScript /16 Rust /80 browser**
+  PASS (no retries); bundled native build and **92 offline Linux native checks** PASS.
+- A: final inspector focus correction verified by lint/types/build, all10 text browser cases and rebuilt
+  offline native text10; same-host benchmarks, screenshots, security/dependency and requirements audit.
+- B: conventional commit/push, remote SHA, PR, exact-head hosted CI and conditional Merge Commit remain.
+- C/D/E: no known mandatory partial/missing feature or failing test. Actual Windows/WebView2, physical
+  OS IME, low-spec hardware and manual screen reader remain explicitly unverified release follow-up.
+
+CJK subset glyph loss was caught by independent rendered-pixel tests and fixed with lossless glyph
+padding; output extraction alone was insufficient. No rasterization or test weakening was used.
+See [validation](DEV_07_VALIDATION.md), [benchmark](DEV_07_BENCHMARK.md),
+[coverage](REQUIREMENTS_COVERAGE.md) and [guide](PDF_TEXT_EDITING.md).
+Next: final staged artifact/secret review, commit/push, exact-head CI/PR review and authorized conditional
+merge; retain DEV branch and verify main CI. DEV-08/installers/updater remain outside scope.
+
+## Historical DEV-06 handoff — 2026-10-13 JST
 
 Implementation/validation DONE. Source `19928c128872691c865ba13c0d2918b388c2013e` equals verified remote source;
 [source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) passed both hosted jobs, with 233 TS /16 Rust /70 Browser and no flaky/retry result.

@@ -115,3 +115,15 @@ measures 100/500/1000 pages; serialize browser runners because they share ports 
 `tests/native/reading.py` adds actual offline Tauri/WebKitGTK checks using the existing native harness.
 Reports distinguish Linux from real Windows/WebView2. Before release, repeat search/copy/context menu,
 keyboard/screen reader, DPI/browser zoom, physical ruler and multi-monitor calibration on target PCs.
+
+## DEV-07 text editing
+
+`pnpm exec vitest run tests/integration/text-editing.test.ts tests/integration/text-session.test.ts`
+checks real glyph output/fonts/geometry/history and bounded Worker lifecycle. Install `qpdf` and
+Poppler (`poppler-utils`) for independent structure, font listing, extraction and actual PPM pixels.
+`pnpm exec playwright test tests/e2e/text-editing.spec.ts` after build checks real shared editor flows.
+`tests/native/text_editing.py` uses the actual bundled offline Tauri executable and native Save As;
+run with the same isolated namespace/driver as previous native suites. Do not claim Linux as Windows.
+`text-editing.benchmark.ts` covers 100/500/1000 pages and 1/25/100 objects; run via the existing benchmark
+config. Serialize browser/native result writers and preserve reports before starting another runner.
+FontTools4.61.1 is only for reproducible asset preparation, not normal build/runtime/test installation.

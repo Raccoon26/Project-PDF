@@ -1,13 +1,37 @@
 # Project status
 
-Updated: 2026-10-13 JST. Repository state and executed checks are authoritative.
+Updated: 2026-10-15 UTC. Repository state and executed checks are authoritative.
 
-## Current DEV — DEV-06
+## Current DEV — DEV-07 (local acceptance complete; GitHub delivery pending, 2026-10-15 UTC)
+
+Existing work is preserved on `dev/dev-07-pdf-text-editor`. Base/last committed HEAD and remote main
+at this pre-delivery checkpoint: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+Terminal, files, attached instruction and GitHub preflight PASS. No DEV-07 remote branch/PR yet;
+new unrelated Dependabot PRs are not DEV-07 evidence and were not modified.
+
+- A: shared Web/Desktop real vector text editor, licensed embedded/subset fonts, JA/KO/EN/Unicode,
+  coordinates, page/history/search/raster integration, local resource limits and actual output checks.
+- A: frozen install; full format/lint/types/boundaries/build gate; **248 TypeScript /16 Rust /80 browser**
+  PASS (no retries); bundled native build and **92 offline Linux native checks** PASS.
+- A: final inspector focus correction verified by lint/types/build, all10 text browser cases and rebuilt
+  offline native text10; same-host benchmarks, screenshots, security/dependency and requirements audit.
+- B: conventional commit/push, remote SHA, PR, exact-head hosted CI and conditional Merge Commit remain.
+- C/D/E: no known mandatory partial/missing feature or failing test. Actual Windows/WebView2, physical
+  OS IME, low-spec hardware and manual screen reader remain explicitly unverified release follow-up.
+
+CJK subset glyph loss was caught by independent rendered-pixel tests and fixed with lossless glyph
+padding; output extraction alone was insufficient. No rasterization or test weakening was used.
+See [validation](docs/DEV_07_VALIDATION.md), [benchmark](docs/DEV_07_BENCHMARK.md),
+[coverage](docs/REQUIREMENTS_COVERAGE.md) and [guide](docs/PDF_TEXT_EDITING.md).
+Next: final staged artifact/secret review, commit/push, exact-head CI/PR review and authorized conditional
+merge; retain DEV branch and verify main CI. DEV-08/installers/updater remain outside scope.
+
+## Historical DEV-06 completion record
 
 DEV-06 **DONE (implementation and validation)** on `dev/dev-06-text-search-navigation`, based on
 DEV-05 PR #10 merge `dc401089ff12e193327a92025cb0306a11cfdeb5`. Source `19928c128872691c865ba13c0d2918b388c2013e` is normally pushed and remote verified;
 [source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) passed (233 TS /16 Rust /70 Browser, no retry/flaky result).
-Delivery is tracked by [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11); its final documentation head must pass CI before Merge Commit. No DEV-07, installer or updater work started.
+Delivery is tracked by [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11); its final documentation head must pass CI before Merge Commit. DEV-07 is now explicitly authorized; see current status above.
 
 - Official virtual PDF.js TextLayer: real native selection/copy, multilingual and original Unicode.
 - Local progressive/cancellable full-document search, precise highlights/scroll, edit-generation cleanup.

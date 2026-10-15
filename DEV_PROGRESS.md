@@ -2,18 +2,19 @@
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                                                                   |
-| ------ | ----- | ------------------------------------------------------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint                                                        |
-| DEV-01 | DONE  | Local file pipeline and virtualized Viewer                                                              |
-| DEV-02 | DONE  | Page management, bounded undo and local export                                                          |
-| DEV-03 | DONE  | Merge/Split and compatibility Phase1                                                                    |
-| DEV-04 | DONE  | Crop/Resize/blank and geometry; merged PR #9                                                            |
-| DEV-05 | DONE  | Image conversion/design/adaptive safeguards; merged PR #10                                              |
-| DEV-06 | DONE  | Text/copy/search/navigation/calibrated zoom; implementation and validation complete, delivery in PR #11 |
+| DEV    | State       | Scope                                                                            |
+| ------ | ----------- | -------------------------------------------------------------------------------- |
+| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint                                 |
+| DEV-01 | DONE        | Local file pipeline and virtualized Viewer                                       |
+| DEV-02 | DONE        | Page management, bounded undo and local export                                   |
+| DEV-03 | DONE        | Merge/Split and compatibility Phase1                                             |
+| DEV-04 | DONE        | Crop/Resize/blank and geometry; merged PR #9                                     |
+| DEV-05 | DONE        | Image conversion/design/adaptive safeguards; merged PR #10                       |
+| DEV-06 | DONE        | Text/copy/search/navigation/calibrated zoom; merged PR #11                       |
+| DEV-07 | IN PROGRESS | Text insertion/editing/fonts; local acceptance complete, GitHub delivery pending |
 
 DONE here records implementation and validation. Actual merge/main status is authoritative in the
-linked PR and Git; final-head checks are mandatory before delivery. No DEV-07 or installer started.
+linked PR and Git; final-head checks are mandatory before delivery. DEV-07 local acceptance is complete; hosted delivery is pending. No installer started.
 
 ## DEV-05 final hosted validation — 2026-10-13 JST
 
@@ -624,3 +625,71 @@ source evidence; documentation format/diff checks run again. Final-head hosted C
 Next: commit/push these docs normally, verify remote, await exact-head push/PR CI and inspect flaky logs,
 then authorized Merge Commit only if mergeable/no blocker. Fetch/verify origin/main and two-parent merge,
 retain DEV branch, confirm post-merge CI. Do not report merged before GitHub confirms. No force/rewrite.
+
+## DEV-07 recovery and vector text foundation — 2026-10-14 JST
+
+Recovered existing `dev/dev-07-pdf-text-editor` with uncommitted request/design/font/dependency work.
+Local HEAD and verified origin/main: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+No remote DEV-07 branch or PR exists at recovery. DEV-06 PR #11 is merged; post-merge
+main CI38413928202 SUCCESS. Older pre-merge DEV-06 handoffs below are historical.
+
+- A: original request/design and unchanged DEV-06 baseline preserved; current environment restored.
+- B: local TrueType font subset proof reopens in qpdf/Poppler with JA/KO/EN text; full fonts/UI not certified.
+- C: immutable logical text objects/shared history, affine placement, glyph layout and vector output adapter
+  now under focused tests. No production editor UI is wired yet.
+- D: contextual Web/Desktop UI, Worker layout/cancellation, pre-save search/copy/raster integration,
+  all acceptance/regression/native/performance/accessibility/locales and final Git delivery remain.
+- E: recovered CFF WOFF crashes fontkit (`Unknown op: 9`); CFF OTF subset raises Poppler invalid-font
+  warning. These experimental assets are retained outside checkout under `.toolchains/dev07-font-probes`.
+  Official Noto TrueType instances pass initial output proof; test/asset review continues before shipping.
+
+No DEV-07 DONE/merge claim. Prior 233 TS /16 Rust /70 Browser /82 Linux are DEV-06 evidence only.
+Current checks and exact next actions: [DEV-07 validation](docs/DEV_07_VALIDATION.md).
+
+## DEV-07 integration and independent-render recovery — 2026-10-14 JST
+
+Existing work preserved on `dev/dev-07-pdf-text-editor`; HEAD/base/origin/main at recovery:
+`bedc6b7d403dec37651b11a9fed2419eec0aa0a0`. No DEV-07 remote branch/PR at last remote check.
+Terminal, repository, attached DEV-07 request and GitHub preflight succeeded; no workspace-init error.
+DEV-06 PR #11 and main CI38413928202 are historical PASS evidence, not DEV-07 validation.
+
+- A: focused output/history/geometry tests; real PDF.js extraction and qpdf/Poppler subset/font/pixel
+  validation; 19 reading/editor browser regression tests and subsequent 5 editor scenarios passed.
+- B: shared Web/Desktop editor, local font/layout Worker, preview, pre-save search/copy, image output,
+  affine source coordinates and unified page history implemented; final full regression still needed.
+- C: acceptance coverage, contextual sidebar UX, native text suite, benchmarks, limits/user docs,
+  historical coverage audit and Git delivery in progress.
+- D: actual Windows/WebView2/physical IME/low-spec hardware/manual screen reader remain unverified.
+- E: corrected a real CJK subset defect: odd glyph byte offsets were truncated by fontkit short-loca
+  serialization. Bundled assets now use lossless four-byte glyph padding; independent actual-render
+  checks catch the prior defect. Reading selection was pushed offscreen by a new toolbar row; entry
+  now reuses Reading Tools. Non-document rendering status is excluded from selection.
+
+Latest focused integration: 11 PASS; Worker lifecycle 3 PASS. Earlier full TS 242 PASS predates added
+checks. Current full gate first stopped at formatting (2 files); fix and rerun, not a product failure.
+After the sidebar and final reproducible fonts, rerun browser gates; previous results are not final.
+No DEV-07 DONE/merge claim. Details and next actions: [validation](docs/DEV_07_VALIDATION.md).
+
+## Current DEV — DEV-07 (local acceptance complete; GitHub delivery pending, 2026-10-15 UTC)
+
+Existing work is preserved on `dev/dev-07-pdf-text-editor`. Base/last committed HEAD and remote main
+at this pre-delivery checkpoint: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+Terminal, files, attached instruction and GitHub preflight PASS. No DEV-07 remote branch/PR yet;
+new unrelated Dependabot PRs are not DEV-07 evidence and were not modified.
+
+- A: shared Web/Desktop real vector text editor, licensed embedded/subset fonts, JA/KO/EN/Unicode,
+  coordinates, page/history/search/raster integration, local resource limits and actual output checks.
+- A: frozen install; full format/lint/types/boundaries/build gate; **248 TypeScript /16 Rust /80 browser**
+  PASS (no retries); bundled native build and **92 offline Linux native checks** PASS.
+- A: final inspector focus correction verified by lint/types/build, all10 text browser cases and rebuilt
+  offline native text10; same-host benchmarks, screenshots, security/dependency and requirements audit.
+- B: conventional commit/push, remote SHA, PR, exact-head hosted CI and conditional Merge Commit remain.
+- C/D/E: no known mandatory partial/missing feature or failing test. Actual Windows/WebView2, physical
+  OS IME, low-spec hardware and manual screen reader remain explicitly unverified release follow-up.
+
+CJK subset glyph loss was caught by independent rendered-pixel tests and fixed with lossless glyph
+padding; output extraction alone was insufficient. No rasterization or test weakening was used.
+See [validation](docs/DEV_07_VALIDATION.md), [benchmark](docs/DEV_07_BENCHMARK.md),
+[coverage](docs/REQUIREMENTS_COVERAGE.md) and [guide](docs/PDF_TEXT_EDITING.md).
+Next: final staged artifact/secret review, commit/push, exact-head CI/PR review and authorized conditional
+merge; retain DEV branch and verify main CI. DEV-08/installers/updater remain outside scope.
