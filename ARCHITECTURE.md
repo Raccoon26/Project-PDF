@@ -7,6 +7,9 @@ must carry an Error to keep native and PDF.js stream states consistent. See
 Reading search reuses the priority scheduler for at most two reads (one under conservative policy or
 pressure), keeps logical result order, and coalesces UI publication/task boundaries in bounded batches.
 No document-wide text index or new network/engine dependency was introduced.
+Viewer metadata/render readiness precedes an independent mutation-compatibility inspection. Save and
+editing controls remain disabled until that inspection succeeds; a visible Canvas alone is not save
+authorization. Tests observe these stages in order and gate a real inspection Worker to verify it.
 
 Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition, DEV-04 geometry, DEV-05 image conversion/shared adaptive UI, DEV-06 reading and DEV-07 added-text editing. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.

@@ -1,9 +1,9 @@
 # DEV-07 CI recovery — 2026-10-23 JST
 
-Status: IN PROGRESS. Source checkpoint ef0a9514fafed3ba66a491d2cbf0745e58d226f3 is pushed/verified.
-Push39903217990 and PR39903221463 both pass261 TS /16 Rust /82 Browser/native build, no retry/flaky.
-Additional local search timing corrections remain uncommitted; do not merge based only on these runs.
-This record supersedes the dated local-acceptance claim for delivery.
+Status: final local acceptance complete; delivery IN PROGRESS. Pushed source2631b5e passes both events
+with263 TS /16 Rust /82 Browser/native builds. Final readiness regression makes the suite83, passing
+twice locally with core12/post-edit10/readiness10 and final resource benchmarks3, no retries/flakes.
+Final83-case Push+PR and merge/main CI are still mandatory. This record supersedes dated acceptance.
 PR #20 remains the sole DEV-07 PR; no merge is authorized while a required defect/check remains.
 
 ## Recovery and comparison
@@ -144,7 +144,7 @@ all100/500/1000-page deadlines and resource checks. Final whole gates/repetition
 retry of the failed assertion. Self review also moved metadata admission outside its async body, so rejected work cannot
 briefly fill tracking with more rejected promises beyond the64-unsettled-operation limit.
 
-## Current checks and environment limits
+## Chronological checks and environment limits (final acceptance is below)
 
 The first refreshed whole-browser suite completed73/82, not a pass. Eight failures were missing
 Python/QPDF paths; the remaining post-rotation search deadline reached944/1000 at five seconds.
@@ -238,19 +238,30 @@ These unchanged transitive informational findings are recorded as nonblocking ma
 above scope evidence; no known exploitable PDF path was discovered. Runtime dependencies, lockfiles,
 permissions, CSP, network/ad/updater separation and original-document save guards are unchanged.
 
-## Remaining delivery
+## Final local acceptance and remaining delivery
 
-Finish final focused24 and refresh two independent browser suites after the last highlight correction.
-Source261/builds, performance/resource/security/dependency review pass as above. Complete documentation
-and diff review, create a conventional source checkpoint, normal push, verify remote SHA, inspect all push and PR
-jobs/logs without failed/retry/flaky results, conflicts/protection/reviews, and only then merge with a
-merge commit. Verify main SHA and post-merge CI; retain the DEV branch. DEV08/installers are not started.
-Raw local logs use ignored dev07-*.log; Playwright test-results is replaced by each subsequent run.
+Final local gate263 TS/33 files, format/lint/boundaries/types and Web/Desktop production builds PASS.
+Final83 Browser E2E pass twice independently (166 cases), core12, post-edit10, stage-readiness10 and
+final actual-output/resource benchmarks3 PASS, with zero failed/retried/flaky cases. Final83 suites
+include every original DEV00–07 regression plus the new delayed inspection Worker case. Earlier
+failed82-case runs remain failures and are not substituted. No local browser/server is retained.
 
-Latest checkpoint: source is uncommitted/partly staged at9f7fb4b. Refreshed whole pnpm check261 and
-final focused24 passed without failed/retried/flaky cases (dev07-final-focused-24.log). Fresh reading/
-profiler passed after page-local highlights (dev07-highlight-benchmarks.log). Full browser suites are
-running sequentially in dev07-delivery-browser-{1,2}.log, each with regenerated fixtures/fresh browser.
-Next normal source checkpoint/push/hosted verification, then final evidence documentation checkpoint
-after all suites and hosted jobs pass. No native process/server is intentionally retained after
-Playwright exits. Preserve raw failed logs, DEV branch and all earlier implementation commits.
+Pushed source2631b5ee11d7b6d657b542f5410968d1d271210e passes Push39920523885 and PR39920528983:
+263 TS /16 Rust /82 Browser/all builds, both attempt1, no failure/retry/flaky. All four complete logs
+are inspected: Node20/DEP0169 absent, warm pnpm and Rust cache restores, unchanged visible home-layout
+notice and no cache reservation warning on warm hits. Push web job's Ubuntu mirror fetched25.9MB in
+9min9s (47.3kB/s); Chromium downloads were normal. The run passed inside its unchanged15-minute
+budget. This was package-mirror latency, not PDF/E2E failure, and no speculative browser-cache or
+timeout change was added. New83-case readiness test still needs exact-head hosted verification.
+
+Final local logs: dev07-final-83-browser-{1,2}.log, dev07-final-core-12.log,
+dev07-ready-stages-10.log, dev07-resumed-post-edit-10.log, dev07-resumed-source-263.log and
+dev07-final-resource-benchmarks.log. Final reports: docs/benchmarks/dev-07-final-*.json.
+
+Next: final diff/docs/artifact/security review, conventional checkpoint/normal push, remote SHA match,
+all exact-head83-case Push+PR jobs/logs/annotations and review/conflict/protection check. Merge only
+with expected head/merge method merge, then verify main SHA/two parents/main CI and retained DEV
+branch. Repository auto_merge is disabled, so this agent enforces the condition before the ordinary
+merge API call; no setting/protection is changed. No DEV08/installer/release. Windows native GUI and
+physical-platform limits remain explicitly unverified. Final delivery result is authoritative in
+PR #20 and Git, rather than predicted hashes in a pre-merge document.

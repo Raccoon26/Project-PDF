@@ -1,19 +1,25 @@
 # DEV-07 validation
 
-Active2026-10-23 CI recovery is **IN PROGRESS**. The previous local acceptance record below does not
-override the confirmed push failure and flake. See [CI recovery](DEV_07_CI_RECOVERY.md) for compared
-Runner logs, Node/DEP0169 trace, stream cancellation cause, readiness correction and fresh checks.
-Preliminary Windows evidence: frozen install and full pnpm check PASS (260 TS; format/lint/boundaries/types,
-Web/Desktop production), two independent Browser E2E suites82/82 each with zero failed/retried/flaky
-cases. Earlier focused12/related58/final-reading12 repetitions also passed. Actual saved-output,
-font embedding/Unicode, geometry, duplicate/history, image conversion and1000-page regressions remain
-in these gates. A later benchmark found additional search layout overhead; the page-local subscription
-correction passes lint/types/focused units and the original reading benchmark. Refreshed whole source/
-browser gates and exact-head hosted jobs are tracked in recovery; prior passes are not substituted.
-Refreshed full source gate now PASS261 tests and all format/lint/types/boundaries/production builds
-with QPDF/Poppler/Python paths verified first. Final browser repetitions/suites remain pending here.
-Windows Rust/Tauri compilation is environment-blocked by missing MSVC link.exe; WebView2 GUI remains
-unverified. The following Linux248/16/81/92 evidence is historical, not a fresh Windows/native claim.
+## Final recovery acceptance — 2026-10-23 JST
+
+Local source gate PASS263 TS/33 files, format/lint/boundaries/strict types and Web/Desktop production
+builds, with independently verified Python/QPDF/Poppler. Final Browser E2E83/83 twice independently
+(166 cases), core12, post-edit10 and render/edit-readiness10 repetitions PASS; zero failure/retry/flaky
+results. Actual output/font/Unicode/colored-pixel/geometry/reopen and all DEV00–06 assertions remain.
+Final viewer/text/output and4x CPU repeated cleanup benchmarks3 PASS. Saved-output checks preserve
+original text/links/page structures; no rasterization or document upload was introduced.
+
+Pushed source2631b5e passed both Push39920523885 and PR39920528983:263 TS /16 Rust /82 Browser,
+all builds and warm caches, no deprecated Node API/runtime or flaky result. New readiness test83 and
+final documentation require exact-head Push+PR verification before merge. See [complete recovery
+record](DEV_07_CI_RECOVERY.md) for actual failing logs/negative controls, fixes, final delivery and warnings.
+
+Windows Rust/Tauri compilation is environment-blocked by absent MSVC link.exe; hosted Linux bundled
+native debug build/Rust16 PASS. Fresh offline native GUI is UNRUN, previous92 Linux checks are
+historical. Windows/WebView2/physical IME/manual screen reader remain UNVERIFIED. npm audit has no
+vulnerabilities; RustSec INFO2 reachability/upstream maintenance remains explicit, without ignore lists.
+
+## Historical local acceptance — 2026-10-15
 
 Branch `dev/dev-07-pdf-text-editor`; base/HEAD at recovery
 `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`. All existing uncommitted work preserved.

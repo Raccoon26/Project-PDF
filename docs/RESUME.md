@@ -1,41 +1,32 @@
 # Interruption / resume protocol
 
-## Active recovery — 2026-10-23 JST
+## DEV-07 delivery checkpoint — 2026-10-23 JST
 
-LATEST: HEAD/remote ef0a9514fafed3ba66a491d2cbf0745e58d226f3, source push39903217990 and PR39903221463
-PASS261/16/82/native build, logs fully inspected. PR #20 open; no merge. Additional uncommitted search
-progress/Segmenter changes and post-edit diagnostic source/report are preserved. Focused13 and three
-benchmarks pass. Full263/post-edit10 and first refreshed full E2E82/82 now pass without retries/flakes.
-Second full suite is running in dev07-resumed-browser-2.log (first: browser-1, gate: source-263,
-post-edit repetition: post-edit-10, all prefix dev07-resumed-). Next normal follow-up checkpoint/push.
-dev07-delivery-browser-1.log is a failed73/82 run (8 missing validators,1 search deadline); no run2.
-Do not rerun without the per-process Python/QPDF/Poppler setup documented in TESTING/recovery.
-No Playwright server is intentionally running now. Earlier notes below are dated checkpoints.
+Inspect Git before trusting this dated record. Branch dev/dev-07-pdf-text-editor; latest pushed source
+2631b5ee11d7b6d657b542f5410968d1d271210e. PR #20 stays the sole PR. Source push39920523885 and
+PR39920528983 both pass263/16/82 and native build; full logs show no Node20/DEP0169 and warm caches.
+Uncommitted final readiness regression/docs/reports add the83rd browser case. Full83 passes twice
+independently; final core12, post-edit10, readiness10 and resource benchmarks3 pass. No retry/flaky
+acceptance. Failed earlier runs remain in CI recovery and ignored dev07-*.log.
 
-Latest checkpoint supersedes early notes below: source is uncommitted/partly staged at9f7fb4b.
-Preliminary check260 and two independent82/82 browser runs passed with no failed/retry/flaky cases. Earlier
-focused12/related58/final-reading12 also passed. Final source includes
-bounded/coalesced search, cancellable task yield, admission64, stable geometry and exact CRLF copy tests.
-The later benchmark found another five-second search deadline; page-local stable highlight snapshots
-remove unchanged layout, same-byte profiler5.23→1.07s and original reading benchmark now pass.
-Current gate261 and final focused24 passed; logs dev07-source-gate-with-validators.log and
-dev07-final-focused-24.log. Current run two full E2E sequentially, dev07-delivery-browser-{1,2}.log;
-Windows worker budget1, CI Linux2. Inspect before restarting. Four other
-performance cases passed; raw reports are in docs/benchmarks/dev-07-ci-*.json. Refresh full E2E twice,
-then final docs/review,
-commit/push/exact-head jobs/conditional merge remain. RustSec INFO and all failed attempts
-are classified in DEV_07_CI_RECOVERY.md. Native MSVC/WebView2 GUI still environment-blocked/unverified.
+Current required next work: inspect final diff/stage for outputs/secrets, format documentation,
+conventional checkpoint and normal push; verify remote SHA; inspect every exact-head Push+PR job,
+log and annotation. Only after all conditions pass, merge PR #20 with a merge commit/expected head,
+verify main SHA/two parents/post-merge main CI and preserve the DEV branch. No reset/clean/rebase/
+force push, duplicate PR, next DEV, installer or release. Do not call a passing PR run sufficient.
 
-DEV-07 remains IN PROGRESS on `dev/dev-07-pdf-text-editor`, recovered9f7fb4b, PR #20 open.
-Read [current CI recovery audit](DEV_07_CI_RECOVERY.md) before the historical handoff below.
-Source fixes exist for Action Node24/bootstrap, Error-reason text stream cancellation, session drain,
-keyboard readiness and Windows PDB target naming. Final source261 passes; earlier browser suites
-precede the last highlight optimization, so two refreshed full suites are still required.
-Final performance/repeat results, docs/checkpoint/push/exact-head CI/merge remain pending.
-Windows Rust/Tauri is blocked by absent link.exe; do not relabel it as passing or assume WebView2 GUI.
-Inspect active sessions and ignored dev07-*.log before relaunching. Do not overlap Playwright servers.
-Local validators are under the OS temp pdfneko-dev07-tools folder; no project runtime dependency changed.
-No running server should be reused across Playwright invocations. No DEV08/installers/force/reset.
+Final local evidence logs: dev07-final-83-browser-{1,2}.log, dev07-final-core-12.log,
+dev07-resumed-post-edit-10.log, dev07-ready-stages-10.log, dev07-final-resource-benchmarks.log and
+dev07-resumed-source-263.log. Actual reports: docs/benchmarks/dev-07-final-*.json. No intentionally
+running Playwright/server/native process remains after these commands. Never overlap browser writers.
+
+Both source and browser gates need independent Python/QPDF/Poppler in the same terminal process.
+Prepared tools are in $env:TEMP/pdfneko-dev07-tools, Python runtime under the Codex runtime cache;
+set PATH/PYTHONHOME and verify python3 --version, qpdf --version, pdftotext -v before invoking gates.
+Per-process settings do not persist between tools. Windows Store aliases are not Python validators.
+Native Windows Rust/Tauri is blocked by missing MSVC link.exe; Linux hosted16/build pass. Fresh native
+GUI/WebView2, physical IME/manual assistive technology are unverified, not inferred from Chromium or
+historical Linux92. Remaining external notices/security INFO are classified in DEV_07_CI_RECOVERY.md.
 
 ## Historical DEV-07 checkpoint — 2026-10-15 UTC
 

@@ -1,0 +1,82 @@
+{
+  "date": "2026-10-23T08:11:17.265Z",
+  "cpu": "Intel(R) Core(TM) 3 N350",
+  "cpuCount": 8,
+  "hostMemoryBytes": 8247107584,
+  "browser": "153.0.8010.12",
+  "platform": "win32",
+  "rssMethod": "unavailable",
+  "results": [
+    {
+      "pages": 100,
+      "count": 1,
+      "firstPageMs": 1059.4035,
+      "toolEntryMs": 107.2230999999997,
+      "firstInputMs": 873.6877999999997,
+      "populateMs": 6.129299999999603,
+      "moveMs": 11.698999999999614,
+      "zoomMs": 111.67939999999999,
+      "exportMs": 1732.8575,
+      "outputBytes": 40167,
+      "fontBytes": 2192,
+      "heap": 5790648,
+      "processRss": null,
+      "closedHeap": 5602420,
+      "retained": {
+        "dom": 190,
+        "objects": 1,
+        "canvas": 9,
+        "text": 4
+      }
+    },
+    {
+      "pages": 500,
+      "count": 25,
+      "firstPageMs": 353.84560000000056,
+      "toolEntryMs": 271.4252999999999,
+      "firstInputMs": 863.1814999999997,
+      "populateMs": 1746.1975000000002,
+      "moveMs": 27.904100000001563,
+      "zoomMs": 146.1821,
+      "exportMs": 2714.2716999999993,
+      "outputBytes": 203902,
+      "fontBytes": 2192,
+      "heap": 6989952,
+      "processRss": null,
+      "closedHeap": 6131308,
+      "retained": {
+        "dom": 311,
+        "objects": 25,
+        "canvas": 9,
+        "text": 4
+      }
+    },
+    {
+      "pages": 1000,
+      "count": 100,
+      "firstPageMs": 365.04569999999876,
+      "toolEntryMs": 284.6885000000002,
+      "firstInputMs": 851.6496999999999,
+      "populateMs": 8717.536500000002,
+      "moveMs": 36.193999999999505,
+      "zoomMs": 172.87059999999838,
+      "exportMs": 3654.108799999998,
+      "outputBytes": 444787,
+      "fontBytes": 2192,
+      "heap": 9050916,
+      "processRss": null,
+      "closedHeap": 6551508,
+      "retained": {
+        "dom": 643,
+        "objects": 100,
+        "canvas": 9,
+        "text": 4
+      }
+    }
+  ],
+  "heartbeat": {
+    "p95": 40.10000002384186,
+    "max": 83.79999995231628
+  },
+  "limits": "Synthetic fixtures and automation latency. Main heap excludes Worker/native/GPU memory; Linux process RSS is aggregate sampled after output, Windows RSS is unavailable. Chromium is not native WebView2 evidence."
+}

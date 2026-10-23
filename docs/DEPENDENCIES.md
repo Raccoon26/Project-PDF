@@ -1,22 +1,26 @@
 # Dependency decisions
 
-## DEV-07 CI correction — 2026-10-23
+## DEV-07 CI recovery — 2026-10-23
 
-No project npm/Cargo dependency or lockfile changed. Both pnpm/action-setup references now pin official
-v6.0.10 SHA0977fd99725f1db4007ccb2928dbb4e90d06cc86 (MIT). Inspected Node24 action metadata and
-integrity-locked pnpm11.19.0 npm bootstrap. v4.4.0@fc06bc1 was evaluated but retains the pnpm8 installer
-that emits DEP0169 through registry-auth toNerfDart/url.parse. The selected release fixes that cause,
-while preserving project pnpm11.19.0, frozen-lockfile, setup-node pnpm caching and read-only permissions.
-No broad upgrade or verification bypass. Hosted verification and exact trace: [recovery](DEV_07_CI_RECOVERY.md).
-QPDF12.4.2 and Poppler26.09.0 Windows tools were checksum/digest-verified in OS temp for independent
-testing only; neither is added to application distribution. Previous font/runtime license decisions stand.
+No project npm/Cargo dependency, lockfile or runtime font/license changed. Both pnpm/action-setup
+references pin official MIT v6.0.10 SHA0977fd99725f1db4007ccb2928dbb4e90d06cc86: Node24 metadata,
+committed integrity-locked pnpm11.19.0 npm bootstrap, packageManager target pin. Evaluated v4.4.0
+fc06bc1257f339d1d5d8b3a19a8cae5388b55320 still bootstraps old pnpm8 registry-auth url.parse, so it does
+not solve DEP0169. v6.1.0's pnpm12 support is not needed for this pnpm11 project. No broad update,
+permission change or verification bypass. Source ef0a951/2631b5e hosted Push+PR installs/builds pass,
+Node20/DEP0169 gone; pnpm/Rust warm caches restored. Final-head evidence is in CI recovery.
 
-RustSec audit0.22.2/DB640bf5a9 inspected432 locked packages: zero vulnerabilities, visible informational
-RUSTSEC-2024-0370 (build proc-macro-error unmaintained) and RUSTSEC-2024-0429 (Linux GLib VariantStrIter
-unsoundness). Current source has no production caller of array_iter_str; Windows excludes this GTK
-path. Fixed GLib>=0.20 is incompatible with the GTK0.18 stack, so no isolated/broad platform upgrade
-or ignore list was introduced. Detailed reachability, upstream follow-up and tool digest are in
-[CI recovery](DEV_07_CI_RECOVERY.md). Reassess before new Variant API use or native stack upgrades.
+An upstream nonblocking pnpm-home layout notice remains visible: the action creates bootstrap shims
+in dest/node_modules/.bin, then adds PNPM_HOME/bin first for v11 self-update. Exact11.19.0, frozen
+install, store path and cache are verified. No environment/log suppression or action fork was added.
+QPDF12.4.2/Poppler26.09.0 and cargo-audit0.22.2 were official-asset checksum/digest verified in temporary
+validation tooling, not application distribution. Provenance/digests are recorded in CI recovery.
+
+npm audit629 entries: no vulnerabilities. RustSec DB640bf5a9/432 packages: zero vulnerability entries,
+visible INFO RUSTSEC-2024-0370 (build macro unmaintained) and RUSTSEC-2024-0429 (GLib VariantStrIter
+unsoundness). Current production source has no array_iter_str caller; Windows excludes this GTK path.
+GLib>=0.20 cannot replace the GTK0.18 types in isolation. Retain visible findings, coordinated-upstream
+follow-up and re-audit before new API/native stack use; no ignore list or unsafe policy relaxation.
 
 DEV-00 installs only shell/build/test dependencies; no PDF parser, OCR model, ad SDK, updater
 plugin, HTTP client or cloud service dependency is added to local domain packages.

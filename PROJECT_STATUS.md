@@ -1,35 +1,30 @@
 # Project status
 
-Updated: 2026-10-23 JST. Repository state and executed checks are authoritative.
+Updated: 2026-10-23 JST. Git and the live PR are authoritative.
 
-## Active DEV-07 CI recovery
+## DEV-07 — local acceptance complete; final delivery IN PROGRESS
 
-IN PROGRESS on `dev/dev-07-pdf-text-editor`, source HEAD/remote `ef0a9514fafed3ba66a491d2cbf0745e58d226f3`;
-PR #20 remains open. Push39903217990 and PR39903221463 both pass261 TS /16 Rust /82 Browser,
-including native build. All four full job logs confirm no Node20 runtime warning or DEP0169.
-Final local post-edit search timing and additional progress/segmentation corrections remain under
-validation; hosted success alone does not authorize merge. Current source changes are uncommitted.
-The push failure38662783763 (design failure plus viewer stream flake) requires corrected-head delivery
-despite PR CI38662788325 passing. [Recovery audit](docs/DEV_07_CI_RECOVERY.md) records actual logs,
-causes, fixes, failed attempts and current gates. All earlier acceptance entries below are historical.
-Before the last highlight optimization, frozen install and pnpm check passed260 TS, both builds and
-two independent82/82 browser suites. The later benchmark exposed an additional search deadline;
-page-local highlights now eliminate repeated unchanged layout. Refreshed pnpm check passes261 TS,
-format/lint/types/boundaries and both production builds, including independent PDF/font/pixel checks.
-The100/500/1000-page reading benchmark passes (same-byte profiler5.23→1.07s).
-Windows Rust/Tauri is blocked by missing MSVC linker; native WebView2 GUI remains unverified.
-No merge/DONE claim, next DEV, installer or history rewrite. Preserve all existing DEV-07 work.
-Earlier repeated12/58 and final reading12 passed. Full-suite failures discovered during recovery were
-corrected without relaxing deadlines. Bounded search reduces publication/task overhead; same-byte
-profile and fresh performance reports include noisy samples/limits rather than a universal speedup.
-Final focused24 passed without failed/retried/flaky cases after261 source gate. The first refreshed
-whole browser run finished73 pass/9 fail (8 missing per-process validators,1 post-rotation search
-deadline at944/1000); the second was not run. CPU profiling found Canvas/text already ready, disproving
-the render-overlap hypothesis. Reuse Intl.Segmenter, rate-bound progress and CPU-aware/capped task
-yields now pass focused units and three real benchmarks; post-edit profile remains about2.9s, so no
-speedup is claimed for that case. Refreshed full263 gate and post-edit10 pass; first final whole E2E
-passes82/82 without retries/flakes and the second is running with verified validators. Next normal
-follow-up checkpoint/push/exact-head CI. RustSec has zero vulnerabilities/two INFO.
+Existing branch `dev/dev-07-pdf-text-editor`, PR #20. Source `2631b5ee11d7b6d657b542f5410968d1d271210e`
+is normally pushed/remote verified; push39920523885 and PR39920528983 both pass263 TS /16 Rust /82
+Browser plus Web/Desktop/native builds. Node20/DEP0169 are absent and pnpm/Rust caches restore.
+The final readiness regression adds one browser case; its83-case head still requires both hosted events.
+
+Fresh local acceptance: full263 TS/format/lint/types/boundaries/both production builds;83 Browser E2E
+passed twice independently (166 cases, no failures/retries/flakes). Final core12, post-edit10 and
+stage-readiness10 repetitions pass. Real PDF/font/Unicode/pixel/reopen, DEV00–06 regression, large-page
+virtualization, actual output benchmarks and4x CPU/repeated resource cleanup pass. Failed attempts
+and their causes remain in [CI recovery](docs/DEV_07_CI_RECOVERY.md); they are not counted as passes.
+
+Fixes cover Node24 action/bootstrap, Error-reason stream acknowledgement/session drain, hydration/
+keyboard readiness, stable page-local highlights, bounded search work and distinct render/edit-check
+readiness. No feature, existing assertion/deadline, dependency, permission, lockfile or privacy boundary
+was removed or relaxed. Final diff/docs/checkpoint and exact-head Push+PR CI precede conditional normal
+merge; verify main CI and preserve the DEV branch. DEV08/installers/releases are not started.
+
+Local Windows native compilation remains environment-blocked by missing MSVC link.exe. Hosted Linux
+Rust16/Tauri bundled debug build pass. Fresh native GUI is unrun; prior92 offline Linux checks are
+historical. Windows/WebView2, physical IME/manual assistive technology remain unverified. Visible
+nonblocking upstream bootstrap notice, RustSec INFO2 and tool diagnostics are classified in recovery.
 
 ## Historical DEV-07 checkpoint — 2026-10-15 UTC
 

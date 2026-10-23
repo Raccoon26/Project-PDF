@@ -2,12 +2,14 @@
 
 ## Active DEV-07 CI correction — 2026-10-23 JST
 
-- [ ] Corrected-head focused repetitions, whole regression, independent PDF/fonts and resource checks verified.
-- [ ] Node24 action/bootstrap install/cache and absence of DEP0169 confirmed in both push and PR logs.
+- [x] Corrected local263 TS,83 Browser twice, core12/post-edit10/readiness10, independent PDF/fonts and resource checks verified.
+- [x] Node24 action/bootstrap, frozen install/warm caches and absence of Node20/DEP0169 confirmed in both source Push/PR logs.
 - [ ] Both final-head hosted jobs pass without failed/retry/flaky results; ordinary merge commit and main CI verified.
 - [ ] Windows native WebView2/physical IME/low-spec/manual screen-reader release matrix (still unverified).
 
 See [CI recovery](docs/DEV_07_CI_RECOVERY.md). Previous local acceptance checkmarks below are historical.
+Final83-case HEAD must pass both events before the authorized conditional merge; the live PR/Git
+delivery record is authoritative for merge/main SHA and post-merge main CI. No release is published.
 Missing Windows MSVC linker is an environment blocker, not successful native compilation. No installer work.
 
 DEV-00 is a foundation preview, **not a production release**. Unchecked items are intentional future gates.

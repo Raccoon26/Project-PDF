@@ -1,17 +1,23 @@
 # PDFNeko UI/UX follow-up
 
-## Current DEV-07 correction is a merge gate
+## DEV-07 recovery and nonblocking maintenance
 
-The2026-10-23 [CI recovery](DEV_07_CI_RECOVERY.md) addresses confirmed design/stream CI failures and
-deprecated Action/bootstrap behavior. These are current blocking work, not future polish. Keep
-physical Windows/WebView2/OS IME/screen-reader/long-soak follow-up separate from actual CI correctness.
-New native build observation: absent MSVC link.exe blocks local Windows validation; distinct Rust lib
-target naming resolves the PDB filename collision in configuration, with compilation verification pending.
+Confirmed CI hydration/keyboard/stream defects, Node20/bootstrap url.parse and search publication
+costs are fixed with preserved assertions. Final local263/83x2 and focused/output/resource checks
+pass; final83-case Push+PR and merge/main verification remain a current delivery gate, not future polish.
+See [CI recovery](DEV_07_CI_RECOVERY.md). Distinct Rust library/executable names compile in hosted Linux;
+Windows native link.exe is missing, so actual Windows PDB/native behavior is unverified.
 
-Nonblocking upstream maintenance: retain visible RustSec INFO findings for Linux GTK's unused
-VariantStrIter API (RUSTSEC-2024-0429) and build-time proc-macro-error (RUSTSEC-2024-0370). Re-audit
-reachability before adding GLib variant-string iteration and evaluate a coordinated compatible native
-stack update; do not force an incompatible GLib major upgrade or silence audit findings.
+Keep physical Windows/WebView2/OS IME/manual screen reader/long-soak follow-up separate. Visible
+RustSec INFO findings remain: Linux GTK's unused VariantStrIter (RUSTSEC-2024-0429), build-time
+proc-macro-error (RUSTSEC-2024-0370). Re-audit reachability before new Variant API use; evaluate a
+coordinated compatible native stack upgrade. No incompatible isolated GLib upgrade or audit filter.
+
+The official pinned action emits a nonblocking pnpm11 home-layout migration notice; exact version,
+PATH/store, frozen install and warm cache are verified. Track an upstream compatible layout correction,
+not a warning filter/action fork. One source Push's Ubuntu mirror fetched25.9MB in9min9s at47.3kB/s;
+Chromium downloaded normally and all tests passed. Keep runner/network variance separate from PDF
+runtime performance; no test/workflow timeout was increased and Desktop stays independent of it.
 
 The user confirmed on 2026-10-07 that the recently discussed PDFNeko UI/UX principles guide future
 work, but DEV-01 must not be rebuilt or rolled back to apply a broad redesign.

@@ -1,5 +1,25 @@
 # DEV-07 performance and resource evidence
 
+## Final Windows rerun — 2026-10-23 JST
+
+Final source full263 and two83-case suites, core12/post-edit10/readiness10 repetitions all pass without
+failed/retried/flaky results. Final actual-output/resource benchmarks3 pass on N350/8 logical cores,
+8.25GB/Chromium153.0.8010.12. Raw dev-07-final-{viewer,text-editing,text-conservative}.json reports
+supersede earlier timing samples for current resource acceptance; historical matched comparisons remain.
+
+| Pages / added objects | First input | Real PDF export | Main heap / closed heap |
+| --------------------- | ----------: | --------------: | ----------------------: |
+| 100 /1                |       874ms |          1733ms |           5.52 /5.34MiB |
+| 500 /25               |       863ms |          2714ms |           6.67 /5.85MiB |
+| 1000 /100             |       852ms |          3654ms |           8.63 /6.25MiB |
+
+Output reparses with real searchable/embedded text; retained maximum643 DOM/9 Canvas. Text heartbeat
+p95 40.1ms/max83.8ms. Viewer first page383/307/304/893ms for1/100/500/1000 pages; zoom70–209ms,
+heartbeat p95 31.6ms/max75.4ms. Five2-core/2GiB-hint sessions at4x CPU close with zero owned resources;
+closed main heaps5.58,5.75,5.89,5.97,6.12MiB (last three within0.23MiB). These are short synthetic
+samples, not a long-term leak, physical RAM cap or universal speed guarantee. Windows RSS remains
+null/unavailable; main heap excludes native/Worker/GPU. Native WebView2 is unverified.
+
 2026-10-23 correction: the original measurements below remain historical Linux evidence. Stream
 cancellation now sends an Error and awaits acknowledgement, while session teardown drains in-flight
 work under the existing hard deadline. No parser/font/output algorithm, cache budget, quality policy

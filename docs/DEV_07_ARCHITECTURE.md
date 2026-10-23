@@ -21,6 +21,9 @@ chunks retain their cancellation boundary. Progress is time-bound rather than on
 Mounted TextPage subscribes to a stable page-local highlight snapshot: unrelated progress no longer
 rebuilds identical DOM ranges/marks or forces layout. Match/selection/revision plus scale/readiness
 still invalidate actual geometry. One snapshot lives per mounted page, with no document-wide index.
+Viewer readiness then triggers PageManagement's separate compatibility inspection. Rendering may
+finish while that Worker is still checking; Save stays disabled until inspection succeeds. The final
+readiness regression gates the actual Worker script and checks both stages plus close cleanup.
 
 `pdf-core/text-editor` owns immutable TextBox/AddedText/style/layout contracts, budget validation and
 affine placement. AddedText attaches to stable LogicalPage instances; no PDF bytes enter history.

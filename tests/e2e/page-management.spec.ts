@@ -8,11 +8,50 @@ const button = (page: Page, name: string) =>
 async function open(page: Page, name = 'mixed.pdf') {
   await expect(page.locator('input[type=file]')).toBeEnabled();
   await page.locator('input[type=file]').setInputFiles(fixture(name));
-  await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
   ).toBeVisible();
+  // Editing inspection starts only after Viewer metadata readiness. Observe the
+  // actual rendered workspace before testing the separate editing capability.
+  await expect(button(page, 'Save a copy')).toBeEnabled();
 }
+
+test('render readiness and independent edit inspection remain separate observable stages', async ({
+  page,
+  context,
+}) => {
+  let release!: () => void;
+  const inspection = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await context.route('**/_astro/worker-*.js', async (route) => {
+    await inspection;
+    await route.continue();
+  });
+  try {
+    await page.goto('/en/');
+    await expect(page.locator('input[type=file]')).toBeEnabled();
+    await page
+      .locator('input[type=file]')
+      .setInputFiles(fixture('pages-12.pdf'));
+    await expect(
+      page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
+    ).toBeVisible();
+    await expect(
+      page.getByText('Checking editing support…', { exact: true }),
+    ).toBeVisible();
+    await expect(button(page, 'Save a copy')).toBeDisabled();
+    release();
+    await expect(button(page, 'Save a copy')).toBeEnabled();
+    await expect(
+      page.getByText('Checking editing support…', { exact: true }),
+    ).toHaveCount(0);
+    await button(page, 'Close document').click();
+    await expect.poll(() => page.workers().length).toBe(0);
+  } finally {
+    release();
+  }
+});
 async function download(page: Page, name: string) {
   const next = page.waitForEvent('download');
   await button(page, name).click();

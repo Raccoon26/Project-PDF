@@ -1,20 +1,21 @@
 # Historical requirements coverage
 
-## Active DEV-07 correction audit — 2026-10-23 JST
+## DEV-07 final correction audit — 2026-10-23 JST
 
-Delivery remains B (pending), with the historical push CI design/stream defects requiring corrected-head
-verification. [CI recovery](DEV_07_CI_RECOVERY.md) supersedes earlier final-local claims for current status.
-DEV00–07 implementation inventory below is preserved. No core feature, output fidelity assertion,
-privacy boundary, JA/EN/KO resource, compatibility gate or future requirement was removed. Regressions
-must include the original duplicate-text/geometry/save/reopen/1000-page virtualization cases as well
-as new Error-reason stream cancellation, Worker drain and delayed-hydration keyboard cases.
-Actual Windows/WebView2/IME/manual assistive technology remain unverified; Linux history is not a pass here.
-Additional audit evidence: source gate now passes260 TS tests; source/read pipeline regression fixes
-preserve the exact1000-page, copy/Unicode, geometry and saved-output checks. Windows-specific CRLF and
-test-host scheduling are explicit, without relaxing original deadlines. Two independent final whole
-browser runs passed82/82 each without retry/flaky cases; exact-head hosted delivery remains required.
-Full260/82 regression includes every existing DEV00–07 test, independent output/fonts and local-only
-assertions. No current requirement was retired or substituted by fixture scaffolding.
+Implementation inventory DEV00–07 below is preserved. Latest local gates PASS263 TS, both production
+builds,83 Browser twice, core12/post-edit10/readiness10 and real output/resource benchmarks. Hosted
+source2631b5e passes263/16/82/native on both events; the final83-case head still needs both events.
+Delivery remains B until exact-head checks/merge/main CI complete; live PR #20/Git are authoritative.
+
+No core feature, fidelity/Unicode/geometry/count assertion, JA/EN/KO copy, privacy boundary, supported
+format or future inventory was removed. New regressions cover Error-reason cancellation/ack/drain,
+closed-session admission, delayed hydration/keyboard focus, stationary-clock cached-search cancellation,
+page-local highlights and independently delayed render/edit readiness. Existing duplicate objects,
+Crop/Resize/Rotate/UserUnit, native copy, save/image output/reopen and1000-page virtualization pass.
+No remaining mandatory DEV00–07 implementation omission was discovered in this audit. Future Office/
+OCR/original-text-rewrite requirements remain in their planned milestones; they are not relabeled done.
+Actual native Windows/WebView2/IME/manual assistive technology remain unverified. Historical Linux
+GUI evidence is separated from fresh Windows Chromium and hosted Linux build/tests.
 
 Review and update this map on **every DEV**, including regressions to prior requirements.
 Master spec IDs preserve the original DEV-00 request sections. “Foundation” never means the final

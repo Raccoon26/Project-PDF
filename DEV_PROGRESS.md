@@ -1,45 +1,28 @@
 # Development progress
 
-## DEV-07 CI recovery — 2026-10-23 JST (IN PROGRESS)
+## DEV-07 final recovery checkpoint — 2026-10-23 JST (IN PROGRESS delivery)
 
-Latest source checkpoint ef0a9514fafed3ba66a491d2cbf0745e58d226f3 normally pushed and remote verified.
-Push39903217990/PR39903221463 both passed261 TS /16 Rust /82 Browser and native build, no flakes/retries.
-Full logs confirm Node20/DEP0169 gone; visible pnpm bootstrap layout notice and cache race classified
-in recovery. Local refreshed suite73pass/9fail:8 missing validator PATH and1 post-edit search deadline.
-No second run or merge. Profile showed Canvas/text ready and about2.9s, not a render-overlap cause.
-Uncommitted follow-up bounds progress by time, reuses Segmenter and yields by actual work/32-page cap;
-13 focused units/three benchmarks pass. Full263 and post-edit10 now PASS; first final browser82/82
-passes with no retries/flakes, second runs. Logs dev07-resumed-{source-263,post-edit-10,browser-1,browser-2}.log.
-Next normal follow-up checkpoint/hosted gates/final evidence. Earlier notes below are chronology.
+Source2631b5ee11d7b6d657b542f5410968d1d271210e is pushed/remote verified. Push39920523885 and
+PR39920528983 pass263 TS /16 Rust /82 Browser and all builds, no retry/flaky results. Full job logs
+confirm Node20/DEP0169 gone, caches restored; pnpm's own legacy-layout notice remains visible.
+The new readiness regression makes the final suite83: fresh local runs83/83 twice, core12,
+post-edit10 and staged-readiness10 all pass without failures/retries/flakes. Final actual-output and
+conservative4x CPU/repeated-cleanup benchmarks3 also pass. Current logs: dev07-final-83-browser-{1,2},
+final-core-12, final-resource-benchmarks, resumed-source-263, resumed-post-edit-10, ready-stages-10
+(all .log with dev07- prefix). No Playwright/native server is intentionally retained.
 
-Latest continuation: preliminary pnpm check260 passed, followed by two independent whole-browser82/82 runs
-with zero failed/retried/flaky cases. Earlier focused12/related58 and final reading12 repetitions passed.
-First whole browser run78/82 exposed Windows clipboard CRLF, non-atomic/stale geometry measurements,
-and paired1000-page task timing. Existing assertions/deadlines retained; readiness/atomic coordinates/
-exact OS clipboard checks plus bounded/coalesced search and Windows test-host isolation added.
-Measured search8.03→3.44s on identical synthetic bytes/Windows N3508GB; raw reports preserved.
-The later benchmark exposed a five-second deadline at864/1000 pages. Page-local stable highlight
-snapshots now avoid unchanged layout on every progress update; same-byte profiler5.23→1.07s and
-original reading benchmark100/500/1000-page deadlines pass. Latest lint/types/12 focused units pass.
-Refreshed whole261 source gate and final focused24 pass with no failed/retry/flaky cases; logs
-dev07-source-gate-with-validators.log / dev07-final-focused-24.log. Four other benchmark cases passed
-before the final highlight correction; fresh reading/diagnostic passes after it. Current command:
-two full E2E runs sequentially, dev07-delivery-browser-{1,2}.log. Normal source checkpoint/push next.
-The initial reading benchmark lost its Cancel button to warm-cache completion; this failed attempt is
-recorded and the measurement now holds one actual search task only for cancellation. No timeout raised.
-Remote CI remains pending. No source checkpoint yet; HEAD9f7fb4b, partial stage.
-RustSec432 entries: zero vulnerabilities, two reviewed INFO findings; see CI recovery for reachability.
+Compared original push/PR logs, traced legacy pnpm8 registry-auth url.parse, replaced the action with
+Node24 v6.0.10@0977fd99725f1db4007ccb2928dbb4e90d06cc86, fixed PDF.js Error cancellation/acknowledgement
+and owned-operation drain/admission. Keyboard focus/readiness, Windows LF/CRLF, page-local highlights,
+progress budgets and independent render/edit-inspection readiness now have actual regressions.
+No blanket exception suppression, fixed sleep, original timeout/assertion reduction or dependency sweep.
 
-Recovered clean Windows main bedc6b7 to existing remote dev/dev-07-pdf-text-editor9f7fb4b; PR #20 open.
-Compared both requested hosted logs: same tooling/image, push design1failed/viewer1flaky versus PR81pass.
-Traced bootstrap DEP0169 to pnpm8.15.9 registry-auth url.parse; selected official Node24 action
-v6.0.10@0977fd99725f1db4007ccb2928dbb4e90d06cc86 with pnpm11.19.0 integrity-locked bootstrap.
-Found invalid reader.cancel(undefined) before PDF.js isClosed update; corrected reason/ack/error handling
-and session-owned cancellation/drain. Added deterministic regressions; old stream code fails2, fixed7pass.
-Initial TS overlapped resource-heavy work and timed out; final serialized260 passes. Native cargo/Tauri
-blocked by missing MSVC link.exe; PDB target naming fixed, hosted native verification remains required.
-Detailed failures, pending commands, limits and delivery gate: docs/DEV_07_CI_RECOVERY.md. Active local
-logs dev07-*.log. No merge or DEV07 DONE claim before corrected-head hosted delivery.
+All failed experiments and superseded counts remain in docs/DEV_07_CI_RECOVERY.md. Security audit:
+no npm vulnerabilities; RustSec no vulnerability entries/two reviewed INFO findings. Windows native
+compile is environment-blocked; native GUI/WebView2/physical IME/manual screen reader stay unverified.
+Earlier Linux92 GUI checks are historical. Next: final diff/checkpoint/push,83-case exact-head Push+PR
+jobs/log/annotation audit, conditional merge commit, main SHA/CI verification and retained DEV branch.
+DEV08/installers are not authorized by milestone completion.
 
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
