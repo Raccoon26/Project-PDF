@@ -1,8 +1,29 @@
 # Project status
 
-Updated: 2026-10-15 UTC. Repository state and executed checks are authoritative.
+Updated: 2026-10-23 JST. Repository state and executed checks are authoritative.
 
-## Current DEV — DEV-07 (local correction verified; final CI pending, 2026-10-15 UTC)
+## Active DEV-07 CI recovery
+
+IN PROGRESS on `dev/dev-07-pdf-text-editor`, recovered HEAD/remote `9f7fb4b`; PR #20 is open.
+The push failure38662783763 (design failure plus viewer stream flake) requires corrected-head delivery
+despite PR CI38662788325 passing. [Recovery audit](docs/DEV_07_CI_RECOVERY.md) records actual logs,
+causes, fixes, failed attempts and current gates. All earlier acceptance entries below are historical.
+Before the last highlight optimization, frozen install and pnpm check passed260 TS, both builds and
+two independent82/82 browser suites. The later benchmark exposed an additional search deadline;
+page-local highlights now eliminate repeated unchanged layout. Refreshed pnpm check passes261 TS,
+format/lint/types/boundaries and both production builds, including independent PDF/font/pixel checks.
+The100/500/1000-page reading benchmark passes (same-byte profiler5.23→1.07s).
+Windows Rust/Tauri is blocked by missing MSVC linker; native WebView2 GUI remains unverified.
+No merge/DONE claim, next DEV, installer or history rewrite. Preserve all existing DEV-07 work.
+Earlier repeated12/58 and final reading12 passed. Full-suite failures discovered during recovery were
+corrected without relaxing deadlines. Bounded search reduces publication/task overhead; same-byte
+profile and fresh performance reports include noisy samples/limits rather than a universal speedup.
+Source is partly staged and uncommitted at9f7fb4b; final focused24 passed without failed/retried/flaky
+cases after261 source gate. Whole browser runs dev07-delivery-browser-{1,2}.log are running sequentially.
+Next normal source checkpoint/push and final evidence documentation after all gates, then
+checkpoint/push and both exact-head hosted events. RustSec has zero vulnerabilities/two reviewed INFO.
+
+## Historical DEV-07 checkpoint — 2026-10-15 UTC
 
 Existing work is preserved on `dev/dev-07-pdf-text-editor`. DEV-06 base and remote main
 at recovery: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.

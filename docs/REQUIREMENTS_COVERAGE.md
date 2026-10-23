@@ -1,5 +1,21 @@
 # Historical requirements coverage
 
+## Active DEV-07 correction audit — 2026-10-23 JST
+
+Delivery remains B (pending), with the historical push CI design/stream defects requiring corrected-head
+verification. [CI recovery](DEV_07_CI_RECOVERY.md) supersedes earlier final-local claims for current status.
+DEV00–07 implementation inventory below is preserved. No core feature, output fidelity assertion,
+privacy boundary, JA/EN/KO resource, compatibility gate or future requirement was removed. Regressions
+must include the original duplicate-text/geometry/save/reopen/1000-page virtualization cases as well
+as new Error-reason stream cancellation, Worker drain and delayed-hydration keyboard cases.
+Actual Windows/WebView2/IME/manual assistive technology remain unverified; Linux history is not a pass here.
+Additional audit evidence: source gate now passes260 TS tests; source/read pipeline regression fixes
+preserve the exact1000-page, copy/Unicode, geometry and saved-output checks. Windows-specific CRLF and
+test-host scheduling are explicit, without relaxing original deadlines. Two independent final whole
+browser runs passed82/82 each without retry/flaky cases; exact-head hosted delivery remains required.
+Full260/82 regression includes every existing DEV00–07 test, independent output/fonts and local-only
+assertions. No current requirement was retired or substituted by fixture scaffolding.
+
 Review and update this map on **every DEV**, including regressions to prior requirements.
 Master spec IDs preserve the original DEV-00 request sections. “Foundation” never means the final
 PDF feature works. Track actual completion and evidence in status/progress and validation records.

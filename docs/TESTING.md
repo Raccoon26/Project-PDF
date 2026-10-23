@@ -1,5 +1,35 @@
 # Testing and fixture policy
 
+## DEV-07 CI recovery checks
+
+See [recovery evidence](DEV_07_CI_RECOVERY.md). Vitest bounds concurrent workers to2 without changing
+assertions, isolation or test deadlines. Playwright failOnFlakyTests rejects retry-only success in CI.
+Focus-based keyboard tests must await enabled controls and verify actual focus; focus() alone does
+not wait for disabled SSR controls. The delayed-JavaScript test proves intake/tool/language readiness.
+text-stream tests require Error cancellation reasons, acknowledgement, lock release, normal EOF,
+malformed/budget failures and observable cancellation-protocol errors. DocumentJobs tests verify drain
+and closed-session rejection. The real-Worker lifecycle test gates an actual text read, navigates past
+overscan, observes cancellation, resumes, replaces/closes/reopens and checks zero Workers at4x CPU.
+Run focused repetitions with --retries=0, then related/full browser suites sequentially. Preserve failed
+evidence and diagnose every failure; passing repetitions do not erase an unresolved cause.
+Additional Windows cases retain exact120–150px geometry bounds with an atomic stable layout snapshot,
+and validate exact native clipboard CRLF encoding rather than assuming Linux LF. Search deadlines
+are unchanged; cancellable task yields remove per-page timer-clamp overhead. Channel tests verify
+real task boundaries, abort and both-port cleanup. Admission tests bound old outstanding acknowledgements.
+Read-ahead tests additionally verify a two-read bound, ordered publication, immediate first result,
+both-job cancellation and early observation of a later-page failure. Windows runs one browser to avoid
+multiplying independently detected PDF worker budgets on a shared8GB host; hosted Linux remains at2.
+The independent4x CPU/conservative-device stress still runs, with no existing assertion/deadline removed.
+Page-local search snapshot coverage verifies stable other-page progress and invalidation on local
+content, active selection and generation changes. Reading benchmarks hold one newly-created real
+search task only during cancellation measurement; do not intercept existing React scheduler channels.
+Normal search timing and its original five-second acceptance assertions remain ungated.
+On Windows the independent Python/QPDF/Poppler tools must be on PATH for both pnpm check and E2E
+(conversion/EXIF tests also call Python). Per-process environment does not carry between terminal
+tool invocations. Verify python3 --version, qpdf --version and pdftotext -v in the same process first;
+do not let Windows Store aliases substitute for the prepared Python runtime. Set its PYTHONHOME
+when using the bundled runtime copy. Temporary validation binaries are never shipped with the app.
+
 | Level        | DEV-00 evidence / command                                                    | Future responsibility                                               |
 | ------------ | ---------------------------------------------------------------------------- | ------------------------------------------------------------------- |
 | Unit         | `pnpm test`: budgets, cancellation, i18n, SEO, provider failure handling     | Every use case and engine adapter                                   |

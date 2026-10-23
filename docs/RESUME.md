@@ -1,6 +1,33 @@
 # Interruption / resume protocol
 
-## Current DEV — DEV-07 (local correction verified; final CI pending, 2026-10-15 UTC)
+## Active recovery — 2026-10-23 JST
+
+Latest checkpoint supersedes early notes below: source is uncommitted/partly staged at9f7fb4b.
+Preliminary check260 and two independent82/82 browser runs passed with no failed/retry/flaky cases. Earlier
+focused12/related58/final-reading12 also passed. Final source includes
+bounded/coalesced search, cancellable task yield, admission64, stable geometry and exact CRLF copy tests.
+The later benchmark found another five-second search deadline; page-local stable highlight snapshots
+remove unchanged layout, same-byte profiler5.23→1.07s and original reading benchmark now pass.
+Current gate261 and final focused24 passed; logs dev07-source-gate-with-validators.log and
+dev07-final-focused-24.log. Current run two full E2E sequentially, dev07-delivery-browser-{1,2}.log;
+Windows worker budget1, CI Linux2. Inspect before restarting. Four other
+performance cases passed; raw reports are in docs/benchmarks/dev-07-ci-*.json. Refresh full E2E twice,
+then final docs/review,
+commit/push/exact-head jobs/conditional merge remain. RustSec INFO and all failed attempts
+are classified in DEV_07_CI_RECOVERY.md. Native MSVC/WebView2 GUI still environment-blocked/unverified.
+
+DEV-07 remains IN PROGRESS on `dev/dev-07-pdf-text-editor`, recovered9f7fb4b, PR #20 open.
+Read [current CI recovery audit](DEV_07_CI_RECOVERY.md) before the historical handoff below.
+Source fixes exist for Action Node24/bootstrap, Error-reason text stream cancellation, session drain,
+keyboard readiness and Windows PDB target naming. Final source261 passes; earlier browser suites
+precede the last highlight optimization, so two refreshed full suites are still required.
+Final performance/repeat results, docs/checkpoint/push/exact-head CI/merge remain pending.
+Windows Rust/Tauri is blocked by absent link.exe; do not relabel it as passing or assume WebView2 GUI.
+Inspect active sessions and ignored dev07-*.log before relaunching. Do not overlap Playwright servers.
+Local validators are under the OS temp pdfneko-dev07-tools folder; no project runtime dependency changed.
+No running server should be reused across Playwright invocations. No DEV08/installers/force/reset.
+
+## Historical DEV-07 checkpoint — 2026-10-15 UTC
 
 Existing work is preserved on `dev/dev-07-pdf-text-editor`. DEV-06 base and remote main
 at recovery: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.

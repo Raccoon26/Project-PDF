@@ -1,5 +1,18 @@
 # PDFNeko UI/UX follow-up
 
+## Current DEV-07 correction is a merge gate
+
+The2026-10-23 [CI recovery](DEV_07_CI_RECOVERY.md) addresses confirmed design/stream CI failures and
+deprecated Action/bootstrap behavior. These are current blocking work, not future polish. Keep
+physical Windows/WebView2/OS IME/screen-reader/long-soak follow-up separate from actual CI correctness.
+New native build observation: absent MSVC link.exe blocks local Windows validation; distinct Rust lib
+target naming resolves the PDB filename collision in configuration, with compilation verification pending.
+
+Nonblocking upstream maintenance: retain visible RustSec INFO findings for Linux GTK's unused
+VariantStrIter API (RUSTSEC-2024-0429) and build-time proc-macro-error (RUSTSEC-2024-0370). Re-audit
+reachability before adding GLib variant-string iteration and evaluate a coordinated compatible native
+stack update; do not force an incompatible GLib major upgrade or silence audit findings.
+
 The user confirmed on 2026-10-07 that the recently discussed PDFNeko UI/UX principles guide future
 work, but DEV-01 must not be rebuilt or rolled back to apply a broad redesign.
 

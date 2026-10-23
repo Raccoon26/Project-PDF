@@ -19,6 +19,7 @@ test('DEV-07 real edit/output with 1/25/100 objects and 100/500/1000 pages, boun
   const session = await page.context().newCDPSession(page);
   const system = await browser.newBrowserCDPSession();
   const rss = async () => {
+    if (process.platform !== 'linux') return null;
     const info = await system.send('SystemInfo.getProcessInfo');
     return (
       await Promise.all(
@@ -193,13 +194,16 @@ test('DEV-07 real edit/output with 1/25/100 objects and 100/500/1000 pages, boun
         cpuCount: cpus().length,
         hostMemoryBytes: totalmem(),
         browser: browser.version(),
+        platform: process.platform,
+        rssMethod:
+          process.platform === 'linux' ? 'linux-proc-status' : 'unavailable',
         results,
         heartbeat: {
           p95: gaps[Math.floor(gaps.length * 0.95)],
           max: gaps.at(-1),
         },
         limits:
-          'Synthetic fixtures and automation latency. Main heap excludes Worker/native/GPU memory; process RSS is aggregate sampled after output, not a peak or physical Windows claim.',
+          'Synthetic fixtures and automation latency. Main heap excludes Worker/native/GPU memory; Linux process RSS is aggregate sampled after output, Windows RSS is unavailable. Chromium is not native WebView2 evidence.',
       },
       null,
       2,
@@ -297,7 +301,7 @@ test('conservative device hints and repeated same-document text sessions release
           hints: { logicalCpus: 2, deviceMemoryGiB: 2, cpuThrottle: 4 },
           cycles,
           limits:
-            'CPU throttling and conservative device hints, not a physical RAM cgroup or Windows hardware test. Main heap excludes native/Worker/GPU. Five-cycle bounded check is not a long-term leak guarantee.',
+            'CPU throttling and conservative device hints, not a physical RAM cgroup or native WebView2 test. Main heap excludes native/Worker/GPU. Five-cycle bounded check is not a long-term leak guarantee.',
         },
         null,
         2,

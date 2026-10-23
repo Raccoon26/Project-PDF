@@ -1,5 +1,24 @@
 # DEV-07 architecture
 
+## Corrected renderer ownership
+
+2026-10-23: [CI recovery](DEV_07_CI_RECOVERY.md) adds adapter-local DocumentJobs ownership for pending
+metrics/text/render work. Its abort signal rejects work after close; cancellation/drain precedes
+loading-task/Worker destruction under the unchanged one-second termination deadline. Bounded local
+range transport and ViewerController generation checks remain. readTextStream supplies an Error reason
+to PDF.js cancellation, awaits the single cancellation acknowledgement, releases its reader lock and
+keeps genuine failures observable. EOF does not trigger redundant cancellation. No UI or engine types
+cross domain boundaries, no whole-document copy/network path/permission or dependency was added.
+Pending cancellation acknowledgements are capped at64 before admitting more I/O. Search and bounded
+normalization now yield through cancellable MessageChannel tasks, closing both ports every time;
+this preserves responsiveness without per-page timer overhead across thousands of pages. A maximum
+two-page read-ahead window uses the existing priority scheduler, dropping to one under conservative
+policy/pressure. Publication is immediate for the first result and coalesced at eight pages or50ms,
+with final completion always published. Result order, normalization offsets and cancellation remain exact.
+Mounted TextPage subscribes to a stable page-local highlight snapshot: unrelated progress no longer
+rebuilds identical DOM ranges/marks or forces layout. Match/selection/revision plus scale/readiness
+still invalidate actual geometry. One snapshot lives per mounted page, with no document-wide index.
+
 `pdf-core/text-editor` owns immutable TextBox/AddedText/style/layout contracts, budget validation and
 affine placement. AddedText attaches to stable LogicalPage instances; no PDF bytes enter history.
 `PageEditor.setText` commits one transaction alongside page operations. Nested values are owned/frozen;

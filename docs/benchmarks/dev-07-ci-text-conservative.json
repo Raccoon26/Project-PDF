@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-23T04:34:33.909Z",
+  "browser": "153.0.8010.12",
+  "cpu": "Intel(R) Core(TM) 3 N350",
+  "hints": {
+    "logicalCpus": 2,
+    "deviceMemoryGiB": 2,
+    "cpuThrottle": 4
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "firstPageMs": 3650.342199999999,
+      "inputMs": 1273.245299999995,
+      "liveWorkers": 2,
+      "closedHeap": 5834896
+    },
+    {
+      "cycle": 2,
+      "firstPageMs": 4455.70199999999,
+      "inputMs": 3372.002899999992,
+      "liveWorkers": 2,
+      "closedHeap": 6043216
+    },
+    {
+      "cycle": 3,
+      "firstPageMs": 1427.3738000000012,
+      "inputMs": 1802.1747000000032,
+      "liveWorkers": 2,
+      "closedHeap": 6192652
+    },
+    {
+      "cycle": 4,
+      "firstPageMs": 1984.419000000009,
+      "inputMs": 1536.5252999999939,
+      "liveWorkers": 2,
+      "closedHeap": 6287196
+    },
+    {
+      "cycle": 5,
+      "firstPageMs": 1300.7946999999986,
+      "inputMs": 1430.4744000000064,
+      "liveWorkers": 2,
+      "closedHeap": 6427728
+    }
+  ],
+  "limits": "CPU throttling and conservative device hints, not a physical RAM cgroup or Windows hardware test. Main heap excludes native/Worker/GPU. Five-cycle bounded check is not a long-term leak guarantee."
+}

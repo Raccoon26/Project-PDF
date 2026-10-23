@@ -1,0 +1,14 @@
+{
+  "date": "2026-10-23T04:00:24.512Z",
+  "browser": "153.0.8010.12",
+  "platform": "win32",
+  "cpu": "Intel(R) Core(TM) 3 N350",
+  "cpuCount": 8,
+  "hostMemoryBytes": 8247107584,
+  "fixtureSha256": "51b73858d125bc7c0b2725de897fe24aa6d7fce040ddd6d92239c268545e10ab",
+  "elapsedMs": 3438.6857999999993,
+  "readMs": 5254.8000010252,
+  "reads": 1003,
+  "yieldMs": 721,
+  "yields": 126
+}

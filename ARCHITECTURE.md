@@ -1,5 +1,13 @@
 # Architecture
 
+DEV-07 renderer lifecycle correction: adapter-owned pending operations drain after cancellation and
+before Worker teardown, retaining the hard deadline and domain generation checks. Text stream cancel
+must carry an Error to keep native and PDF.js stream states consistent. See
+[DEV-07 architecture](docs/DEV_07_ARCHITECTURE.md) and [CI recovery](docs/DEV_07_CI_RECOVERY.md).
+Reading search reuses the priority scheduler for at most two reads (one under conservative policy or
+pressure), keeps logical result order, and coalesces UI publication/task boundaries in bounded batches.
+No document-wide text index or new network/engine dependency was introduced.
+
 Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition, DEV-04 geometry, DEV-05 image conversion/shared adaptive UI, DEV-06 reading and DEV-07 added-text editing. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 

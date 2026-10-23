@@ -1,11 +1,26 @@
-# DEV-07 validation — local acceptance complete
+# DEV-07 validation
+
+Active2026-10-23 CI recovery is **IN PROGRESS**. The previous local acceptance record below does not
+override the confirmed push failure and flake. See [CI recovery](DEV_07_CI_RECOVERY.md) for compared
+Runner logs, Node/DEP0169 trace, stream cancellation cause, readiness correction and fresh checks.
+Preliminary Windows evidence: frozen install and full pnpm check PASS (260 TS; format/lint/boundaries/types,
+Web/Desktop production), two independent Browser E2E suites82/82 each with zero failed/retried/flaky
+cases. Earlier focused12/related58/final-reading12 repetitions also passed. Actual saved-output,
+font embedding/Unicode, geometry, duplicate/history, image conversion and1000-page regressions remain
+in these gates. A later benchmark found additional search layout overhead; the page-local subscription
+correction passes lint/types/focused units and the original reading benchmark. Refreshed whole source/
+browser gates and exact-head hosted jobs are tracked in recovery; prior passes are not substituted.
+Refreshed full source gate now PASS261 tests and all format/lint/types/boundaries/production builds
+with QPDF/Poppler/Python paths verified first. Final browser repetitions/suites remain pending here.
+Windows Rust/Tauri compilation is environment-blocked by missing MSVC link.exe; WebView2 GUI remains
+unverified. The following Linux248/16/81/92 evidence is historical, not a fresh Windows/native claim.
 
 Branch `dev/dev-07-pdf-text-editor`; base/HEAD at recovery
 `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`. All existing uncommitted work preserved.
 Remote main still matches the base; source23bbeea was pushed and PR #20 created (2026-10-15 UTC).
 Terminal/files/attached request/GitHub preflight succeeded. No workspace initialization failure.
 
-## Executed current evidence
+## Historical executed evidence — 2026-10-15
 
 - Frozen install PASS using pnpm11.19.0/Node24.19.0 and pinned lockfile.
 - Full `pnpm check:all` PASS: format, lint/boundaries, strict types, **248 TypeScript tests**,

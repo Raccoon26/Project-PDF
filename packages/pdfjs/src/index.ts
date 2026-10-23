@@ -1,4 +1,5 @@
 import { extractText } from './text';
+import { DocumentJobs } from './document-jobs';
 import {
   getDocument,
   PDFDataRangeTransport,
@@ -129,6 +130,7 @@ export class PdfJsEngine implements PdfViewerEngine {
     let destroyed = false;
     let destruction: Promise<void> | undefined;
     let fatal: PdfError | undefined;
+    const jobs = new DocumentJobs();
     let rejectFailure: (error: PdfError) => void = () => {};
     const failure = new Promise<never>((_, reject) => {
       rejectFailure = reject;
@@ -150,7 +152,7 @@ export class PdfJsEngine implements PdfViewerEngine {
         }, 1000);
       });
       destruction = Promise.race([
-        Promise.resolve(loading?.destroy()).catch(() => {}),
+        jobs.stop().then(() => loading?.destroy()),
         deadline,
       ]).finally(() => {
         clearTimeout(terminate);
@@ -162,7 +164,8 @@ export class PdfJsEngine implements PdfViewerEngine {
     const fail = (error: PdfError) => {
       fatal = error;
       rejectFailure(error);
-      void destroy();
+      // Failure is already delivered through failure/promise; teardown owns its worker.
+      void destroy().catch(() => {});
     };
     const range = new LocalRangeTransport(source, context, fail);
     nativeWorker.addEventListener(
@@ -226,25 +229,38 @@ export class PdfJsEngine implements PdfViewerEngine {
           id: loading!.docId as DocumentId,
           pageCount: proxy.numPages,
           close: destroy,
-          pageMetrics: async (index, job) => {
-            try {
-              throwIfCancelled(job.signal);
-              const page = await proxy.getPage(index + 1);
-              throwIfCancelled(job.signal);
-              const viewport = page.getViewport({ scale: 1 });
-              page.cleanup();
-              return {
-                width: viewport.width,
-                height: viewport.height,
-                rotation: viewport.rotation,
-              };
-            } catch (error) {
-              throw mapPdfJsError(error, 'corrupted-pdf');
-            }
+          pageMetrics: (index, job) => {
+            const scoped = jobs.context(job);
+            return jobs.track(
+              (async () => {
+                try {
+                  throwIfCancelled(scoped.signal);
+                  const page = await proxy.getPage(index + 1);
+                  throwIfCancelled(scoped.signal);
+                  const viewport = page.getViewport({ scale: 1 });
+                  page.cleanup();
+                  return {
+                    width: viewport.width,
+                    height: viewport.height,
+                    rotation: viewport.rotation,
+                  };
+                } catch (error) {
+                  throw mapPdfJsError(error, 'corrupted-pdf');
+                }
+              })(),
+            );
           },
-          textPage: (request, job) => extractText(proxy, request, job),
-          renderPage: (request, job) =>
-            this.render(proxy, request, job, () => fatal),
+          textPage: (request, job) =>
+            jobs.track(extractText(proxy, request, jobs.context(job))),
+          renderPage: (request, job) => {
+            const task = this.render(
+              proxy,
+              request,
+              jobs.context(job),
+              () => fatal,
+            );
+            return { ...task, promise: jobs.track(task.promise) };
+          },
         };
       })
       .catch((error: unknown) => {

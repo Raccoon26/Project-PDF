@@ -1,5 +1,58 @@
 # DEV-07 performance and resource evidence
 
+2026-10-23 correction: the original measurements below remain historical Linux evidence. Stream
+cancellation now sends an Error and awaits acknowledgement, while session teardown drains in-flight
+work under the existing hard deadline. No parser/font/output algorithm, cache budget, quality policy
+or document copy was added. Fresh corrected-source timing/resource checks below are Windows Chromium
+evidence; do not claim Linux /proc RSS measurements as Windows memory evidence. See [recovery](DEV_07_CI_RECOVERY.md).
+
+## Recovery search profile — Windows, 2026-10-23
+
+Intel Core3 N350,8 logical CPUs,8.25GB host memory, Chromium153.0.8010.12. Identical generated1000-page
+fixture SHA25651b73858d125bc7c0b2725de897fe24aa6d7fce040ddd6d92239c268545e10ab.
+
+| Recovery implementation                      |  Elapsed | Aggregate stream waits | Task yields / aggregate wait |
+| -------------------------------------------- | -------: | ---------------------: | ---------------------------: |
+| Per-page MessageChannel prototype            | 8028.3ms |               3778.5ms |               1001 /3571.2ms |
+| Bounded read-ahead and coalesced publication | 3438.7ms |               5254.8ms |                 126 /721.0ms |
+
+Read-ahead waits overlap, so aggregate waits are not additive elapsed time. This is an instrumented
+single sample comparison within the recovery, not a DEV06 baseline or universal speedup. Counters also
+include the initial visible-page extraction. The before report's host/hash metadata was annotated
+after capture; unchanged fixture mtime predates baseline capture. Raw reports:
+dev-07-ci-search-before.json and dev-07-ci-search-after.json under docs/benchmarks. Original per-page
+timers alone were not the only bottleneck: reducing task count, UI publication/layout and Worker idle
+gaps mattered. Test deadlines and exact1000-page assertions were preserved.
+
+Subsequent measurement exposed a five-second deadline failure at864/1000 pages. Whole-suite passes
+were not used to dismiss it. TextPage rebuilt unchanged visible highlights/layout on every search
+progress array. Its new page-local stable snapshot retains visible matches across other-page progress,
+while selection/content/revision/scale/readiness still invalidate. Same-host/same-byte instrumented
+comparison (fixture SHA256cb8523083e5ccc518b35ed823ab04eac31e7d48d79901d0fdc9ced9b2378de5b):
+
+| Highlight subscription     |  Elapsed | Aggregate stream waits | Task yields / aggregate wait |
+| -------------------------- | -------: | ---------------------: | ---------------------------: |
+| Whole search snapshot      | 5228.0ms |               8121.4ms |                126 /1075.0ms |
+| Page-local stable snapshot | 1070.0ms |               1498.8ms |                 126 /155.9ms |
+
+Reports: dev-07-ci-search-before-highlight.json / dev-07-ci-search-after-highlight.json. This isolates
+a recovery architecture correction on one synthetic input; it is not a cross-host or general speedup.
+The reading workload also passes all original deadlines for100/500/1000 pages. Only cancellation
+measurement holds one newly-created real search task, ensuring Cancel exists even with warm caches;
+normal first-result/whole-search timings are ungated. Failed instrumentation attempts remain recorded.
+
+Fresh Windows text editing:100/500/1000 pages with1/25/100 added objects exported real PDFs in
+2410/2616/11246ms; first text input947/876/874ms. Source text/font bytes/output checks remain exact;
+these slower physical-host timings must not be compared as a regression against the historical EPYC
+Linux numbers. Text editing retained at most643 DOM elements and9 canvases. Five conservative2-core/
+2GiB-hint,4x CPU sessions closed with zero owned resources, heaps5.56→6.13MiB (last three within0.23MiB).
+Viewer12 repeat-close heaps5.58→5.94MiB, peak2 Workers; close assertions require zero Workers/Canvas.
+Main heap excludes Worker/native/GPU, and Windows process RSS is explicitly null/unavailable. Samples
+and short soak bounds are not a long-term no-leak guarantee. Fresh raw reports are the
+dev-07-ci-{viewer,reading,text-editing,text-conservative}.json files under docs/benchmarks.
+
+## Historical Linux comparison — 2026-10-14
+
 Measured 2026-10-14 on AMD EPYC 9V74, 5 visible logical CPUs, Chromium154.0.8037.57.
 DEV-06 `bedc6b7d403dec37651b11a9fed2419eec0aa0a0` was exported with `git archive` into a separate
 non-Git temporary directory, installed/built with the same pinned tools, then measured with the same

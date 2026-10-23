@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-23T04:47:31.196Z",
+  "browser": "153.0.8010.12",
+  "cpu": "Intel(R) Core(TM) 3 N350",
+  "cpuCount": 8,
+  "hostMemoryBytes": 8247107584,
+  "results": [
+    {
+      "pages": 100,
+      "firstPageMs": 1090.6678000000002,
+      "textReadyMs": 1098.4434,
+      "firstResultMs": 289.74630000000025,
+      "completeMs": 400.57880000000023,
+      "navigationMs": 197.4358000000002,
+      "zoomMs": 136.45409999999993,
+      "cancelMs": 53.39170000000013,
+      "retained": {
+        "dom": 189,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 7,
+        "canvasPixels": 3636600
+      },
+      "heap": 5825960,
+      "closedHeap": 5539032
+    },
+    {
+      "pages": 500,
+      "firstPageMs": 408.91030000000046,
+      "textReadyMs": 432.5502000000006,
+      "firstResultMs": 312.22630000000026,
+      "completeMs": 1194.8528000000006,
+      "navigationMs": 191.57150000000001,
+      "zoomMs": 247.71810000000005,
+      "cancelMs": 54.90230000000065,
+      "retained": {
+        "dom": 188,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 7,
+        "canvasPixels": 3636600
+      },
+      "heap": 7054200,
+      "closedHeap": 5793340
+    },
+    {
+      "pages": 1000,
+      "firstPageMs": 874.7491,
+      "textReadyMs": 881.6319000000003,
+      "firstResultMs": 315.2322000000004,
+      "completeMs": 2218.5031,
+      "navigationMs": 208.26590000000033,
+      "zoomMs": 311.4431999999997,
+      "cancelMs": 70.97409999999945,
+      "retained": {
+        "dom": 188,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 7,
+        "canvasPixels": 3636600
+      },
+      "heap": 8453820,
+      "closedHeap": 6018368
+    }
+  ],
+  "heartbeat": {
+    "p95": 34,
+    "max": 109.69999992847443
+  },
+  "limits": "Synthetic local PDFs on Windows Chromium; automation/debounce included. Only cancellation holds one real search task to guarantee in-flight work. Heap excludes Worker/native/GPU memory; not WebView2 or a long-term leak guarantee."
+}

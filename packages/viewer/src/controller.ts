@@ -125,6 +125,7 @@ export class ViewerController {
     (page, signal) => this.readText(page, signal, 3),
     () => this.state.pages.length,
     (page) => this.navigate(page),
+    () => (this.pressure ? 1 : this.resources.maxConcurrency),
   );
   private clearText(): void {
     this.textAbort.abort();

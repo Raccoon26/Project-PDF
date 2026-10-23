@@ -107,6 +107,7 @@ export function AppShell({
         <label className="locale-picker">
           {text.language}
           <select
+            disabled={!interactive}
             value={locale}
             onChange={(event) => changeLocale(event.target.value)}
           >

@@ -1,5 +1,23 @@
 # Dependency decisions
 
+## DEV-07 CI correction — 2026-10-23
+
+No project npm/Cargo dependency or lockfile changed. Both pnpm/action-setup references now pin official
+v6.0.10 SHA0977fd99725f1db4007ccb2928dbb4e90d06cc86 (MIT). Inspected Node24 action metadata and
+integrity-locked pnpm11.19.0 npm bootstrap. v4.4.0@fc06bc1 was evaluated but retains the pnpm8 installer
+that emits DEP0169 through registry-auth toNerfDart/url.parse. The selected release fixes that cause,
+while preserving project pnpm11.19.0, frozen-lockfile, setup-node pnpm caching and read-only permissions.
+No broad upgrade or verification bypass. Hosted verification and exact trace: [recovery](DEV_07_CI_RECOVERY.md).
+QPDF12.4.2 and Poppler26.09.0 Windows tools were checksum/digest-verified in OS temp for independent
+testing only; neither is added to application distribution. Previous font/runtime license decisions stand.
+
+RustSec audit0.22.2/DB640bf5a9 inspected432 locked packages: zero vulnerabilities, visible informational
+RUSTSEC-2024-0370 (build proc-macro-error unmaintained) and RUSTSEC-2024-0429 (Linux GLib VariantStrIter
+unsoundness). Current source has no production caller of array_iter_str; Windows excludes this GTK
+path. Fixed GLib>=0.20 is incompatible with the GTK0.18 stack, so no isolated/broad platform upgrade
+or ignore list was introduced. Detailed reachability, upstream follow-up and tool digest are in
+[CI recovery](DEV_07_CI_RECOVERY.md). Reassess before new Variant API use or native stack upgrades.
+
 DEV-00 installs only shell/build/test dependencies; no PDF parser, OCR model, ad SDK, updater
 plugin, HTTP client or cloud service dependency is added to local domain packages.
 

@@ -32,9 +32,19 @@ test('real text selection, native copy event, precise highlights and unchanged d
     .locator('.pdf-page[data-page="1"] .textLayer span')
     .filter({ hasText: 'Local PDF fixture' });
   await expect(span).toHaveText('Local PDF fixture - page 1 of 12');
-  const box = await span.boundingBox();
-  expect(box).not.toBeNull();
-  const sheet = await page.locator('.pdf-page[data-page="1"]').boundingBox();
+  await expect(
+    page.getByRole('button', { name: 'Save a copy', exact: true }),
+  ).toBeEnabled();
+  await expect(
+    page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
+  ).toBeVisible();
+  await span.scrollIntoViewIfNeeded();
+  // One layout snapshot: asynchronous toolbar/viewport movement must not be
+  // mistaken for a text-versus-page coordinate error or stale drag coordinates.
+  const { box, sheet } = await span.evaluate((el) => ({
+    box: el.getBoundingClientRect().toJSON(),
+    sheet: el.closest('.pdf-page')!.getBoundingClientRect().toJSON(),
+  }));
   expect(box!.x - sheet!.x).toBeCloseTo(40, 0);
   expect(box!.y - sheet!.y).toBeGreaterThan(120);
   expect(box!.y - sheet!.y).toBeLessThan(150);
@@ -47,10 +57,13 @@ test('real text selection, native copy event, precise highlights and unchanged d
   await expect
     .poll(() => page.evaluate(() => getSelection()?.toString()))
     .toBe('Local PDF fixture - page 1 of 12');
-  await page.keyboard.press('Control+c');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    'Local PDF fixture - page 1 of 12',
+  await page.evaluate(() =>
+    navigator.clipboard.writeText('PDFNeko native-copy pending'),
   );
+  await page.keyboard.press('Control+c');
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe('Local PDF fixture - page 1 of 12');
   await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
   expect(await page.evaluate(() => getSelection()?.toString())).toBe(
     'Local PDF fixture - page 1 of 12',
@@ -462,6 +475,9 @@ test('search cancellation is explicit, restarting after edits uses the current p
   await expect(
     page.getByRole('status', { name: 'Search results' }),
   ).toContainText('1 / 1');
+  await expect(
+    page.getByRole('button', { name: 'Save a copy', exact: true }),
+  ).toBeEnabled();
   await page.getByRole('button', { name: 'Page 1', exact: true }).click();
   await page.getByRole('button', { name: 'Rotate right', exact: true }).click();
   await page.getByRole('searchbox', { name: 'Find text' }).press('Enter');
@@ -577,10 +593,17 @@ test('native multiline and adjacent mounted page selection keeps the original st
   });
   expect(selected).toContain('Local PDF fixture - page 1 of 12');
   expect(selected).toContain('Local PDF fixture - page 2 of 12');
-  await page.keyboard.press('Control+c');
-  expect(await page.evaluate(() => navigator.clipboard.readText())).toBe(
-    selected,
+  await page.evaluate(() =>
+    navigator.clipboard.writeText('PDFNeko native-copy pending'),
   );
+  await page.keyboard.press('Control+c');
+  await expect
+    .poll(() => page.evaluate(() => navigator.clipboard.readText()))
+    .toBe(
+      process.platform === 'win32'
+        ? selected.replace(/\r?\n/g, '\r\n')
+        : selected,
+    );
   await expect(page.locator('.document-name')).not.toContainText(
     'Unsaved changes',
   );
