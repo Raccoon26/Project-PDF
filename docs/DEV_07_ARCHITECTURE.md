@@ -13,8 +13,11 @@ Pending cancellation acknowledgements are capped at64 before admitting more I/O.
 normalization now yield through cancellable MessageChannel tasks, closing both ports every time;
 this preserves responsiveness without per-page timer overhead across thousands of pages. A maximum
 two-page read-ahead window uses the existing priority scheduler, dropping to one under conservative
-policy/pressure. Publication is immediate for the first result and coalesced at eight pages or50ms,
+policy/pressure. Publication is immediate for the first result and coalesced at50ms,
 with final completion always published. Result order, normalization offsets and cancellation remain exact.
+One immutable grapheme segmenter is reused. Task yielding counts processing time separately from
+Worker I/O wait:8ms processing or32 tiny cached pages ends a batch, while1024-grapheme normalization
+chunks retain their cancellation boundary. Progress is time-bound rather than one update every8 pages.
 Mounted TextPage subscribes to a stable page-local highlight snapshot: unrelated progress no longer
 rebuilds identical DOM ranges/marks or forces layout. Match/selection/revision plus scale/readiness
 still invalidate actual geometry. One snapshot lives per mounted page, with no document-wide index.

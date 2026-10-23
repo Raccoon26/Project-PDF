@@ -24,6 +24,9 @@ Page-local search snapshot coverage verifies stable other-page progress and inva
 content, active selection and generation changes. Reading benchmarks hold one newly-created real
 search task only during cancellation measurement; do not intercept existing React scheduler channels.
 Normal search timing and its original five-second acceptance assertions remain ungated.
+Burst-search tests additionally verify bounded subscriber publication and cancellation by a real UI
+task even with a stationary clock. Post-edit diagnostics capture actual render readiness and CPU samples;
+their longer profiling wait is not substituted for the unchanged five-second acceptance assertion.
 On Windows the independent Python/QPDF/Poppler tools must be on PATH for both pnpm check and E2E
 (conversion/EXIF tests also call Python). Per-process environment does not carry between terminal
 tool invocations. Verify python3 --version, qpdf --version and pdftotext -v in the same process first;

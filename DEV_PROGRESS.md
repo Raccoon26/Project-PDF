@@ -2,6 +2,16 @@
 
 ## DEV-07 CI recovery — 2026-10-23 JST (IN PROGRESS)
 
+Latest source checkpoint ef0a9514fafed3ba66a491d2cbf0745e58d226f3 normally pushed and remote verified.
+Push39903217990/PR39903221463 both passed261 TS /16 Rust /82 Browser and native build, no flakes/retries.
+Full logs confirm Node20/DEP0169 gone; visible pnpm bootstrap layout notice and cache race classified
+in recovery. Local refreshed suite73pass/9fail:8 missing validator PATH and1 post-edit search deadline.
+No second run or merge. Profile showed Canvas/text ready and about2.9s, not a render-overlap cause.
+Uncommitted follow-up bounds progress by time, reuses Segmenter and yields by actual work/32-page cap;
+13 focused units/three benchmarks pass. Full263 and post-edit10 now PASS; first final browser82/82
+passes with no retries/flakes, second runs. Logs dev07-resumed-{source-263,post-edit-10,browser-1,browser-2}.log.
+Next normal follow-up checkpoint/hosted gates/final evidence. Earlier notes below are chronology.
+
 Latest continuation: preliminary pnpm check260 passed, followed by two independent whole-browser82/82 runs
 with zero failed/retried/flaky cases. Earlier focused12/related58 and final reading12 repetitions passed.
 First whole browser run78/82 exposed Windows clipboard CRLF, non-atomic/stale geometry measurements,

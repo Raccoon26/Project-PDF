@@ -51,6 +51,14 @@ Main heap excludes Worker/native/GPU, and Windows process RSS is explicitly null
 and short soak bounds are not a long-term no-leak guarantee. Fresh raw reports are the
 dev-07-ci-{viewer,reading,text-editing,text-conservative}.json files under docs/benchmarks.
 
+The later post-rotation deadline failure was retained rather than dismissed by successful hosted CI.
+CPU diagnostics show Canvas/text already ready, and2.87s before/2.89s after the follow-up; no speedup
+is claimed there. New progress scheduling is time-bound, with reused segmentation and CPU-aware/
+32-page capped yields. Its normal profiler sample is942ms/32 yields on a different generated fixture
+hash, so it is a separate observation, not another matched speedup claim. Raw reading/search-progress
+and both post-edit diagnostic JSON reports are under docs/benchmarks. Full source263, post-edit10 and
+first refreshed82-case suite pass; second whole suite is pending at this checkpoint.
+
 ## Historical Linux comparison — 2026-10-14
 
 Measured 2026-10-14 on AMD EPYC 9V74, 5 visible logical CPUs, Chromium154.0.8037.57.

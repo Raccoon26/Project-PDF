@@ -4,7 +4,11 @@ Updated: 2026-10-23 JST. Repository state and executed checks are authoritative.
 
 ## Active DEV-07 CI recovery
 
-IN PROGRESS on `dev/dev-07-pdf-text-editor`, recovered HEAD/remote `9f7fb4b`; PR #20 is open.
+IN PROGRESS on `dev/dev-07-pdf-text-editor`, source HEAD/remote `ef0a9514fafed3ba66a491d2cbf0745e58d226f3`;
+PR #20 remains open. Push39903217990 and PR39903221463 both pass261 TS /16 Rust /82 Browser,
+including native build. All four full job logs confirm no Node20 runtime warning or DEP0169.
+Final local post-edit search timing and additional progress/segmentation corrections remain under
+validation; hosted success alone does not authorize merge. Current source changes are uncommitted.
 The push failure38662783763 (design failure plus viewer stream flake) requires corrected-head delivery
 despite PR CI38662788325 passing. [Recovery audit](docs/DEV_07_CI_RECOVERY.md) records actual logs,
 causes, fixes, failed attempts and current gates. All earlier acceptance entries below are historical.
@@ -18,10 +22,14 @@ No merge/DONE claim, next DEV, installer or history rewrite. Preserve all existi
 Earlier repeated12/58 and final reading12 passed. Full-suite failures discovered during recovery were
 corrected without relaxing deadlines. Bounded search reduces publication/task overhead; same-byte
 profile and fresh performance reports include noisy samples/limits rather than a universal speedup.
-Source is partly staged and uncommitted at9f7fb4b; final focused24 passed without failed/retried/flaky
-cases after261 source gate. Whole browser runs dev07-delivery-browser-{1,2}.log are running sequentially.
-Next normal source checkpoint/push and final evidence documentation after all gates, then
-checkpoint/push and both exact-head hosted events. RustSec has zero vulnerabilities/two reviewed INFO.
+Final focused24 passed without failed/retried/flaky cases after261 source gate. The first refreshed
+whole browser run finished73 pass/9 fail (8 missing per-process validators,1 post-rotation search
+deadline at944/1000); the second was not run. CPU profiling found Canvas/text already ready, disproving
+the render-overlap hypothesis. Reuse Intl.Segmenter, rate-bound progress and CPU-aware/capped task
+yields now pass focused units and three real benchmarks; post-edit profile remains about2.9s, so no
+speedup is claimed for that case. Refreshed full263 gate and post-edit10 pass; first final whole E2E
+passes82/82 without retries/flakes and the second is running with verified validators. Next normal
+follow-up checkpoint/push/exact-head CI. RustSec has zero vulnerabilities/two INFO.
 
 ## Historical DEV-07 checkpoint — 2026-10-15 UTC
 

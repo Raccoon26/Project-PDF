@@ -17,6 +17,56 @@ const content = (text: string): PdfTextPage => ({
   },
 });
 
+it('coalesces burst progress without hiding the first match or final count', async () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+  try {
+    const search = new DocumentSearch(
+      async () => content('hit'),
+      () => 1000,
+      () => {},
+    );
+    let publications = 0;
+    search.subscribe(() => publications++);
+    await search.find('hit');
+    expect(search.getSnapshot()).toMatchObject({
+      phase: 'complete',
+      scanned: 1000,
+      current: 0,
+    });
+    expect(search.getSnapshot().results).toHaveLength(1000);
+    expect(publications).toBeLessThan(100);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+it('allows a UI task to cancel a burst of cached pages even without elapsed-clock progress', async () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+  try {
+    let reads = 0;
+    const search = new DocumentSearch(
+      async () => {
+        reads++;
+        return content('hit');
+      },
+      () => 1000,
+      () => {},
+    );
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      channel.port2.close();
+      search.cancel();
+    };
+    channel.port2.postMessage(null);
+    await search.find('hit');
+    expect(reads).toBeLessThan(1000);
+    expect(search.getSnapshot().phase).toBe('cancelled');
+  } finally {
+    clock.mockRestore();
+  }
+});
+
 it('bounds read-ahead to two, publishes in page order and keeps first-result progress', async () => {
   const release: (() => void)[] = [];
   const gates = Array.from(

@@ -1,6 +1,9 @@
 # DEV-07 CI recovery — 2026-10-23 JST
 
-Status: IN PROGRESS. This record supersedes the dated local-acceptance claim for delivery.
+Status: IN PROGRESS. Source checkpoint ef0a9514fafed3ba66a491d2cbf0745e58d226f3 is pushed/verified.
+Push39903217990 and PR39903221463 both pass261 TS /16 Rust /82 Browser/native build, no retry/flaky.
+Additional local search timing corrections remain uncommitted; do not merge based only on these runs.
+This record supersedes the dated local-acceptance claim for delivery.
 PR #20 remains the sole DEV-07 PR; no merge is authorized while a required defect/check remains.
 
 ## Recovery and comparison
@@ -39,7 +42,8 @@ Inspected action.yml, installer and committed bootstrap lock: Node24; npm ci wit
 pnpm11.19.0, followed by the packageManager-pinned target. MIT action; no application dependency
 or repository lockfile change. Existing read-only permissions, persist-credentials:false, setup-node
 cache and frozen project installation remain unchanged. Both references in the sole workflow changed.
-Exact-head hosted installation/cache/runtime-warning verification is pending.
+Source ef0a951 hosted installation/cache/runtime verification passed both events; no Node20 warning
+or DEP0169 in all four complete job logs. Final follow-up head must repeat both events.
 
 Reproduced the old bootstrap under Node24.19.0 with --trace-deprecation using the official pnpm8.15.9
 tarball (the old action lock pins that version). The exact bundled code path is:
@@ -141,6 +145,34 @@ retry of the failed assertion. Self review also moved metadata admission outside
 briefly fill tracking with more rejected promises beyond the64-unsettled-operation limit.
 
 ## Current checks and environment limits
+
+The first refreshed whole-browser suite completed73/82, not a pass. Eight failures were missing
+Python/QPDF paths; the remaining post-rotation search deadline reached944/1000 at five seconds.
+No second full run started and no merge followed. Post-edit CPU diagnostics captured Canvas/text
+already ready, disproving the suspected render-overlap cause. Profiling measured2.87s before and
+2.89s after the follow-up on this host: no post-edit speedup is claimed. Repeated normalization was
+the largest attributed JS function (~274ms); native/Worker work and program time dominate. Progress
+previously published every8 pages regardless of time; it now publishes first/final/50ms progress,
+reuses one immutable Intl.Segmenter and yields after8ms processing or32 small pages, excluding Worker
+wait from the CPU budget. Normalization's1024-grapheme cancellation remains. New tests ensure cached
+bursts neither flood UI subscribers nor starve a real cancellation task, even with a stationary clock.
+Focused13 and reading/normal-search/post-edit diagnostic3 pass. Refreshed whole source263 and post-edit
+regression10/10 pass; first final full suite82/82 passes without retries/flakes, second runs with verified
+validators. Logs dev07-resumed-source-263.log, post-edit-10.log and browser-{1,2}.log (same prefix).
+All source CI check runs at ef0a951 report zero annotations; old9f7 checks had one each (failed web two).
+The connector does not expose annotation-body endpoints; actual original warning text/job logs and
+the new action.yml/runtime plus complete successful logs provide the cause/removal evidence.
+
+Hosted source logs also contain an external bootstrap notice: pnpm/action-setup sets PNPM_HOME to
+dest/node_modules/.bin, which its pnpm11 self-update recognizes as legacy v10 layout. It refreshes
+shims, and the action already adds PNPM_HOME/bin before the bootstrap path. Exact11.19.0, install,
+store path/cache and all jobs pass. Official v6.0.10 installer source confirms this code path; latest
+v6.1.0 changes support for pnpm12, not a minimal reason to alter this project's bootstrap again.
+Retain this nonblocking migration notice visibly; no environment/log suppression or action fork.
+Two native jobs also lost a benign cache reservation race to concurrently successful cache writers;
+the web jobs saved the pnpm key and native cache saved normally. A warm final run must verify restore.
+Git's default-branch initialization hint is also nonblocking setup text. No TS/Rust/browser errors,
+test retries/flakes or deprecated Node APIs were present in the successful source CI logs.
 
 - Frozen installation passed with the unchanged lockfile and pnpm11.19.0.
 - A later refreshed gate initially ran without the per-process validator PATH:258/261 passed,

@@ -1,0 +1,138 @@
+{
+  "date": "2026-10-23T05:05:20.359Z",
+  "browser": "153.0.8010.12",
+  "platform": "win32",
+  "cpu": "Intel(R) Core(TM) 3 N350",
+  "elapsedMs": 2868.7057999999997,
+  "atStart": {
+    "canvas": "ready",
+    "text": "ready"
+  },
+  "topFunctions": [
+    {
+      "function": "(program)",
+      "url": "",
+      "ms": 1508.3000000000022
+    },
+    {
+      "function": "(idle)",
+      "url": "",
+      "ms": 353.54400000000004
+    },
+    {
+      "function": "Se",
+      "url": "http://127.0.0.1:4321/_astro/WebApp.BcI9Y1lp.js",
+      "ms": 274.24599999999975
+    },
+    {
+      "function": "Ta",
+      "url": "http://127.0.0.1:4321/_astro/src.Do6zkZGK.js",
+      "ms": 119.89899999999999
+    },
+    {
+      "function": "#u",
+      "url": "http://127.0.0.1:4321/_astro/src.Do6zkZGK.js",
+      "ms": 111.769
+    },
+    {
+      "function": "postMessage",
+      "url": "",
+      "ms": 35.404
+    },
+    {
+      "function": "(garbage collector)",
+      "url": "",
+      "ms": 31.851
+    },
+    {
+      "function": "find",
+      "url": "http://127.0.0.1:4321/_astro/WebApp.BcI9Y1lp.js",
+      "ms": 28.980000000000004
+    },
+    {
+      "function": "any",
+      "url": "",
+      "ms": 24.658000000000005
+    },
+    {
+      "function": "ReadableStream",
+      "url": "",
+      "ms": 22.074
+    },
+    {
+      "function": "timeout",
+      "url": "",
+      "ms": 20.634
+    },
+    {
+      "function": "any",
+      "url": "",
+      "ms": 17.116000000000003
+    },
+    {
+      "function": "postMessage",
+      "url": "",
+      "ms": 15.918000000000001
+    },
+    {
+      "function": "releaseLock",
+      "url": "",
+      "ms": 15.282000000000002
+    },
+    {
+      "function": "Ce",
+      "url": "http://127.0.0.1:4321/_astro/WebApp.BcI9Y1lp.js",
+      "ms": 14.081000000000001
+    },
+    {
+      "function": "#f",
+      "url": "http://127.0.0.1:4321/_astro/src.Do6zkZGK.js",
+      "ms": 13.981999999999998
+    },
+    {
+      "function": "",
+      "url": "",
+      "ms": 13.938000000000002
+    },
+    {
+      "function": "Ea",
+      "url": "http://127.0.0.1:4321/_astro/src.Do6zkZGK.js",
+      "ms": 11.596999999999998
+    },
+    {
+      "function": "enqueue",
+      "url": "",
+      "ms": 11.421000000000001
+    },
+    {
+      "function": "sendWithStream",
+      "url": "http://127.0.0.1:4321/_astro/src.Do6zkZGK.js",
+      "ms": 11.08
+    },
+    {
+      "function": "pull",
+      "url": "http://127.0.0.1:4321/_astro/src.Do6zkZGK.js",
+      "ms": 10.818999999999999
+    },
+    {
+      "function": "Ta",
+      "url": "http://127.0.0.1:4321/_astro/src.Do6zkZGK.js",
+      "ms": 10.706000000000001
+    },
+    {
+      "function": "addEventListener",
+      "url": "",
+      "ms": 10.509
+    },
+    {
+      "function": "removeEventListener",
+      "url": "",
+      "ms": 10.283
+    },
+    {
+      "function": "queueMicrotask",
+      "url": "",
+      "ms": 10.236
+    }
+  ]
+}

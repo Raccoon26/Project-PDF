@@ -9,6 +9,8 @@ import {
 } from '@pdf/pdf-core';
 import { yieldTask } from './yield-task';
 
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
+
 /** Match-only normalization, retaining offsets across PDF item boundaries and graphemes.
  * Typed maps bound transient indexing memory; cooperative batches keep cancellation responsive. */
 function* normalizedBatches(items: readonly PdfTextItem[]) {
@@ -26,9 +28,7 @@ function* normalizedBatches(items: readonly PdfTextItem[]) {
   let value = '',
     count = 0,
     processed = 0;
-  for (const part of new Intl.Segmenter(undefined, {
-    granularity: 'grapheme',
-  }).segment(source)) {
+  for (const part of graphemes.segment(source)) {
     for (const char of part.segment.normalize('NFKC').toLowerCase()) {
       const text = /\s/u.test(char) ? ' ' : char;
       if (text === ' ' && value.endsWith(' ')) continue;
@@ -179,7 +179,8 @@ export class DocumentSearch {
       | { readonly ok: false; readonly error: unknown };
     const pending = new Map<number, Promise<ReadResult>>();
     const results: SearchResult[] = [];
-    let publishedAt = performance.now();
+    let publishedAt = performance.now(),
+      workSinceYield = 0;
     const request = (page: number) => {
       // Observe rejection immediately even if a later page finishes before its turn.
       pending.set(
@@ -199,6 +200,7 @@ export class DocumentSearch {
         throwIfCancelled(abort.signal);
         if (!result.ok) throw result.error;
         if (page + width < total) request(page + width);
+        const workStarted = performance.now();
         const content = result.content;
         const matches = (
           await matchTextAsync(
@@ -215,7 +217,6 @@ export class DocumentSearch {
         // updates without delaying visible progress on a slower page.
         if (
           first ||
-          (page + 1) % 8 === 0 ||
           page + 1 === total ||
           performance.now() - publishedAt >= 50
         ) {
@@ -227,9 +228,13 @@ export class DocumentSearch {
           publishedAt = performance.now();
         }
         if (first) this.navigate(page + 1);
-        // Reads already cross a Worker task boundary. Bound cached-page CPU batches
-        // without adding a platform scheduling delay to every tiny page.
-        if ((page + 1) % 8 === 0) await yieldTask(abort.signal);
+        // Worker wait time is already cooperative. Bound actual processing work
+        // and cached-page microtask bursts independently of I/O latency.
+        workSinceYield += performance.now() - workStarted;
+        if (workSinceYield >= 8 || (page + 1) % 32 === 0) {
+          await yieldTask(abort.signal);
+          workSinceYield = 0;
+        }
       }
       throwIfCancelled(abort.signal);
       this.set({ phase: 'complete' });

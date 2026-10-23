@@ -2,6 +2,16 @@
 
 ## Active recovery — 2026-10-23 JST
 
+LATEST: HEAD/remote ef0a9514fafed3ba66a491d2cbf0745e58d226f3, source push39903217990 and PR39903221463
+PASS261/16/82/native build, logs fully inspected. PR #20 open; no merge. Additional uncommitted search
+progress/Segmenter changes and post-edit diagnostic source/report are preserved. Focused13 and three
+benchmarks pass. Full263/post-edit10 and first refreshed full E2E82/82 now pass without retries/flakes.
+Second full suite is running in dev07-resumed-browser-2.log (first: browser-1, gate: source-263,
+post-edit repetition: post-edit-10, all prefix dev07-resumed-). Next normal follow-up checkpoint/push.
+dev07-delivery-browser-1.log is a failed73/82 run (8 missing validators,1 search deadline); no run2.
+Do not rerun without the per-process Python/QPDF/Poppler setup documented in TESTING/recovery.
+No Playwright server is intentionally running now. Earlier notes below are dated checkpoints.
+
 Latest checkpoint supersedes early notes below: source is uncommitted/partly staged at9f7fb4b.
 Preliminary check260 and two independent82/82 browser runs passed with no failed/retry/flaky cases. Earlier
 focused12/related58/final-reading12 also passed. Final source includes

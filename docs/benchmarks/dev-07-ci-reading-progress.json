@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-23T05:09:19.175Z",
+  "browser": "153.0.8010.12",
+  "cpu": "Intel(R) Core(TM) 3 N350",
+  "cpuCount": 8,
+  "hostMemoryBytes": 8247107584,
+  "results": [
+    {
+      "pages": 100,
+      "firstPageMs": 1074.6870999999996,
+      "textReadyMs": 1086.1482999999998,
+      "firstResultMs": 368.0988000000002,
+      "completeMs": 504.87909999999965,
+      "navigationMs": 186.85179999999946,
+      "zoomMs": 236.9978000000001,
+      "cancelMs": 65.3789999999999,
+      "retained": {
+        "dom": 187,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 7,
+        "canvasPixels": 3636600
+      },
+      "heap": 5813080,
+      "closedHeap": 5525008
+    },
+    {
+      "pages": 500,
+      "firstPageMs": 903.9573999999993,
+      "textReadyMs": 913.0778999999993,
+      "firstResultMs": 308.1998999999996,
+      "completeMs": 1163.3171000000002,
+      "navigationMs": 152.03059999999914,
+      "zoomMs": 204.6229000000003,
+      "cancelMs": 58.76300000000083,
+      "retained": {
+        "dom": 190,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 7,
+        "canvasPixels": 3636600
+      },
+      "heap": 7046820,
+      "closedHeap": 5774288
+    },
+    {
+      "pages": 1000,
+      "firstPageMs": 904.7868999999992,
+      "textReadyMs": 913.1167999999998,
+      "firstResultMs": 311.8572000000004,
+      "completeMs": 1726.451500000001,
+      "navigationMs": 178.61739999999918,
+      "zoomMs": 174.03590000000077,
+      "cancelMs": 57.93000000000029,
+      "retained": {
+        "dom": 188,
+        "textLayers": 3,
+        "textSpans": 6,
+        "canvases": 7,
+        "canvasPixels": 3636600
+      },
+      "heap": 8397368,
+      "closedHeap": 5952584
+    }
+  ],
+  "heartbeat": {
+    "p95": 40.89999997615814,
+    "max": 116.70000004768372
+  },
+  "limits": "Synthetic local PDFs on Windows Chromium; automation/debounce included. Only cancellation holds one real search task to guarantee in-flight work. Heap excludes Worker/native/GPU memory; not WebView2 or a long-term leak guarantee."
+}
