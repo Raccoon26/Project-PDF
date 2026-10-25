@@ -35,6 +35,7 @@ for (const locale of locales) {
     }
     await expect(button(text.viewer.choose)).toBeVisible();
     await layout('home');
+    await expect(button(text.conversion.imagesToPdf)).toBeEnabled();
     await button(text.conversion.imagesToPdf).focus();
     await expect(button(text.conversion.imagesToPdf)).toBeFocused();
     await page.keyboard.press('Enter');
@@ -85,7 +86,9 @@ test('HiDPI and forced-colors keep conversion controls keyboard-operable', async
       name: 'Images to PDF',
       exact: true,
     });
+    await expect(tool).toBeEnabled();
     await tool.focus();
+    await expect(tool).toBeFocused();
     await page.keyboard.press('Enter');
     await expect(
       page.getByRole('heading', { name: 'Images to PDF', exact: true }),

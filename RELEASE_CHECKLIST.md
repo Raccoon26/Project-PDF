@@ -1,5 +1,17 @@
 # Production release checklist
 
+## Active DEV-07 CI correction — 2026-10-23 JST
+
+- [x] Corrected local263 TS,83 Browser twice, core12/post-edit10/readiness10, independent PDF/fonts and resource checks verified.
+- [x] Node24 action/bootstrap, frozen install/warm caches and absence of Node20/DEP0169 confirmed in both source Push/PR logs.
+- [ ] Both final-head hosted jobs pass without failed/retry/flaky results; ordinary merge commit and main CI verified.
+- [ ] Windows native WebView2/physical IME/low-spec/manual screen-reader release matrix (still unverified).
+
+See [CI recovery](docs/DEV_07_CI_RECOVERY.md). Previous local acceptance checkmarks below are historical.
+Final83-case HEAD must pass both events before the authorized conditional merge; the live PR/Git
+delivery record is authoritative for merge/main SHA and post-merge main CI. No release is published.
+Missing Windows MSVC linker is an environment blocker, not successful native compilation. No installer work.
+
 DEV-00 is a foundation preview, **not a production release**. Unchecked items are intentional future gates.
 
 ## Product and privacy
@@ -122,9 +134,26 @@ covers or gates the workspace. Development completion is separate from productio
 - [x] Latest bundled native build and 82 actual offline Linux checks passed.
 - [x] Final full foundation gate: 233 TS /16 Rust /70 Browser, both frontend builds.
 - [x] Source19928c1 hosted CI: 233 TS /16 Rust /70 Browser and both jobs PASS, no retry/flaky result.
-- [ ] Final documentation-head CI and Merge Commit delivery tracked in PR #11; Git/PR state is authoritative.
+- [x] DEV-06 PR #11 merged at bedc6b7; main CI passed.
 - [ ] Actual Windows/WebView2/low-spec hardware, monitor/ruler and real screen-reader release matrix.
 
 Nonblocking maintenance: richer semantic/column/vertical text support, corpus and soak expansion,
 further contextual toolbar grouping. Current correctness, source safety, privacy, CI and required
-regressions cannot be deferred. DEV-07, installers and updater are not started.
+regressions cannot be deferred. DEV-07 is covered below; installers and updater are not started.
+
+## DEV-07 acceptance and release follow-up
+
+- [x] Real vector text and embedded CJK/Latin fonts, explicit missing-glyph errors, supported source structure preserved.
+- [x] Independent qpdf/Poppler actual glyph pixels/text/fonts plus PDF.js Unicode/coordinate validation.
+- [x] Shared text/page history, draft protection, pre-save search/copy, raster output and native Save As.
+- [x] Final hosted source42924e5:263 TS /16 Rust /83 browser, both Push/PR and native executable build; earlier Linux92 is historical.
+- [x] Final added acceptance tests, design/JA/KO/EN narrow evidence and requirements review recorded.
+- [x] Same-host/same-input baseline comparison and memory limits recorded in DEV_07_BENCHMARK.
+- [x] Source42924e5 Push39923962459 and PR39923971350 passed without retries/flakes; Node20/DEP0169 absent.
+- [ ] Final documentation-head CI, conditional Merge Commit and main CI: authoritative delivery tracked in PR #20.
+- [ ] Production release: real Windows/WebView2, low-RAM hardware, physical IME and screen-reader matrix.
+- [ ] Expand complex script/vertical text/overlapping-object reading order only with fidelity evidence.
+
+The last two are explicit platform/longer-term release follow-up, not claims of completed testing.
+Any reproducible output corruption, data loss, privacy violation or current mandatory failure remains
+a pre-merge blocker. No DEV-08, source-text rewrite, installer or updater development is authorized.

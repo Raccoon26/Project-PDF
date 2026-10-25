@@ -1,8 +1,7 @@
 import { TextLayer, type PDFDocumentProxy } from 'pdfjs-dist';
-import type { TextContent, TextItem } from 'pdfjs-dist/types/src/display/api';
+import type { TextItem } from 'pdfjs-dist/types/src/display/api';
+import { readTextStream } from './text-stream';
 import {
-  PdfError,
-  textPolicy,
   throwIfCancelled,
   multiplyMatrices,
   invertMatrix,
@@ -25,45 +24,10 @@ export async function extractText(
   throwIfCancelled(context.signal);
   const page = await proxy.getPage(request.pageIndex + 1);
   throwIfCancelled(context.signal);
-  const reader = page
-    .streamTextContent({ disableNormalization: true })
-    .getReader();
-  const abort = () => {
-    void reader.cancel().catch(() => {});
-  };
-  context.signal.addEventListener('abort', abort, { once: true });
-  const content: TextContent = { items: [], styles: {}, lang: null };
-  let characters = 0;
-  try {
-    for (;;) {
-      const { value, done } = await reader.read();
-      throwIfCancelled(context.signal);
-      if (done) break;
-      Object.assign(content.styles, value.styles);
-      content.lang = value.lang;
-      for (const item of value.items) {
-        if (!('str' in item)) continue;
-        if (
-          item.transform.length !== 6 ||
-          !item.transform.every(Number.isFinite) ||
-          !Number.isFinite(item.width) ||
-          !Number.isFinite(item.height)
-        )
-          throw new PdfError('corrupted-pdf');
-        characters += item.str.length;
-        if (
-          characters > textPolicy.maxCharacters ||
-          content.items.length >= textPolicy.maxItems
-        )
-          throw new PdfError('resource-limit');
-        content.items.push(item);
-      }
-    }
-  } finally {
-    context.signal.removeEventListener('abort', abort);
-    await reader.cancel().catch(() => {});
-    reader.releaseLock();
-  }
+  const { content, characters } = await readTextStream(
+    page.streamTextContent({ disableNormalization: true }),
+    context.signal,
+  );
   // TextLayer internally uses raw unrotated PDF units. Transform its official layout with
   // the SAME PDF→visible affine map as canvas, including UserUnit, edit matrix and rotation.
   const base = page.getViewport({ scale: 1 / page.userUnit, rotation: 0 });

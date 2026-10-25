@@ -386,6 +386,7 @@ test('PDF image output applies Crop, Rotate and UserUnit and preserves editing h
   await page.goto('/en/');
   const source = resolve('tests/fixtures/generated/geometry.pdf');
   const before = await readFile(source);
+  await expect(page.locator('input[type=file]')).toBeEnabled();
   await page.locator('input[type=file]').setInputFiles(source);
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await button(page, 'Page 2').click();

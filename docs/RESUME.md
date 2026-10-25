@@ -1,6 +1,80 @@
 # Interruption / resume protocol
 
-## Current DEV-06 handoff — 2026-10-13 JST
+## DEV-07 final hosted acceptance — 2026-10-25 JST
+
+Implementation and required source validation DONE. Verified source
+`42924e52aefb122206d354f6f856e3b045dae0d2` equals remote PR #20 head.
+Push [39923962459](https://github.com/Raccoon26/Project-PDF/actions/runs/39923962459) and
+PR [39923971350](https://github.com/Raccoon26/Project-PDF/actions/runs/39923971350) both passed on
+attempt1:263 TypeScript /16 Rust /83 Browser, both production builds and bundled native build.
+All four full job logs inspected: no failure/retry/flaky, Node20 warning or DEP0169. The visible pnpm
+legacy-layout auto-repair notice and reviewed RustSec INFO findings remain classified in CI recovery.
+PR is conflict-free with no requested review and main reports protected:false; no protection changed.
+
+The prior cloud draft at9f7fb4b was preserved in Git stash and an external patch before a normal
+fast-forward to the newer verified remote work. It is superseded by the committed stream/job/search
+fixes, not silently discarded or applied over newer work. No feature was reimplemented.
+
+This documentation checkpoint changes no product behavior. Final documentation-head Push+PR checks
+must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
+DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
+and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.
+
+## DEV-07 delivery checkpoint — 2026-10-23 JST
+
+Inspect Git before trusting this dated record. Branch dev/dev-07-pdf-text-editor; latest pushed source
+2631b5ee11d7b6d657b542f5410968d1d271210e. PR #20 stays the sole PR. Source push39920523885 and
+PR39920528983 both pass263/16/82 and native build; full logs show no Node20/DEP0169 and warm caches.
+Uncommitted final readiness regression/docs/reports add the83rd browser case. Full83 passes twice
+independently; final core12, post-edit10, readiness10 and resource benchmarks3 pass. No retry/flaky
+acceptance. Failed earlier runs remain in CI recovery and ignored dev07-*.log.
+
+Current required next work: inspect final diff/stage for outputs/secrets, format documentation,
+conventional checkpoint and normal push; verify remote SHA; inspect every exact-head Push+PR job,
+log and annotation. Only after all conditions pass, merge PR #20 with a merge commit/expected head,
+verify main SHA/two parents/post-merge main CI and preserve the DEV branch. No reset/clean/rebase/
+force push, duplicate PR, next DEV, installer or release. Do not call a passing PR run sufficient.
+
+Final local evidence logs: dev07-final-83-browser-{1,2}.log, dev07-final-core-12.log,
+dev07-resumed-post-edit-10.log, dev07-ready-stages-10.log, dev07-final-resource-benchmarks.log and
+dev07-resumed-source-263.log. Actual reports: docs/benchmarks/dev-07-final-*.json. No intentionally
+running Playwright/server/native process remains after these commands. Never overlap browser writers.
+
+Both source and browser gates need independent Python/QPDF/Poppler in the same terminal process.
+Prepared tools are in $env:TEMP/pdfneko-dev07-tools, Python runtime under the Codex runtime cache;
+set PATH/PYTHONHOME and verify python3 --version, qpdf --version, pdftotext -v before invoking gates.
+Per-process settings do not persist between tools. Windows Store aliases are not Python validators.
+Native Windows Rust/Tauri is blocked by missing MSVC link.exe; Linux hosted16/build pass. Fresh native
+GUI/WebView2, physical IME/manual assistive technology are unverified, not inferred from Chromium or
+historical Linux92. Remaining external notices/security INFO are classified in DEV_07_CI_RECOVERY.md.
+
+## Historical DEV-07 checkpoint — 2026-10-15 UTC
+
+Existing work is preserved on `dev/dev-07-pdf-text-editor`. DEV-06 base and remote main
+at recovery: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+Terminal, files, attached instruction and GitHub preflight PASS. Source `23bbeeae94f5e821bcb3b5e452b24d32c7ff3105` pushed/verified; PR #20 exists;
+new unrelated Dependabot PRs are not DEV-07 evidence and were not modified.
+
+- A: shared Web/Desktop real vector text editor, licensed embedded/subset fonts, JA/KO/EN/Unicode,
+  coordinates, page/history/search/raster integration, local resource limits and actual output checks.
+- A: frozen install; full format/lint/types/boundaries/build gate; **248 TypeScript /16 Rust /81 browser**
+  PASS (no retries); bundled native build and **92 offline Linux native checks** PASS.
+- A: final inspector focus correction verified by lint/types/build, all10 text browser cases and rebuilt
+  offline native text10; same-host benchmarks, screenshots, security/dependency and requirements audit.
+- B/E: first hosted CI failed one offscreen-page DOM assertion and two intake cases were flaky.
+  Both causes reproduced and fixed; focused12 and full248/16/81 local gates now PASS.
+  Rebuilt native viewer10 + text10 also PASS offline; exact-head hosted CI remains conditional.
+- C/D: no missing implementation requirement known. Actual Windows/WebView2, physical
+  OS IME, low-spec hardware and manual screen reader remain explicitly unverified release follow-up.
+
+CJK subset glyph loss was caught by independent rendered-pixel tests and fixed with lossless glyph
+padding; output extraction alone was insufficient. No rasterization or test weakening was used.
+See [validation](DEV_07_VALIDATION.md), [benchmark](DEV_07_BENCHMARK.md),
+[coverage](REQUIREMENTS_COVERAGE.md) and [guide](PDF_TEXT_EDITING.md).
+Next: final staged artifact/secret review, commit/push, exact-head CI/PR review and authorized conditional
+merge; retain DEV branch and verify main CI. DEV-08/installers/updater remain outside scope.
+
+## Historical DEV-06 handoff — 2026-10-13 JST
 
 Implementation/validation DONE. Source `19928c128872691c865ba13c0d2918b388c2013e` equals verified remote source;
 [source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) passed both hosted jobs, with 233 TS /16 Rust /70 Browser and no flaky/retry result.
@@ -113,3 +187,9 @@ then merge commit only if green/mergeable/no blocker. Verify final main/two-pare
 post-merge CI; retain DEV branch. Do not mark delivery complete while hosted checks remain pending.
 Activate `. /workspace/.toolchains/activate.sh`; logs dev06-final-*.log; no local test/server left running.
 GitHub permission works. DEV-07/installers/updater are not authorized. Prior partial entries are historical.
+
+Fresh Linux delivery verification, 2026-10-25 JST: frozen install and rebuilt Tauri executable PASS.
+All seven actual offline GUI suites PASS92/92 (text10, reading13, viewer10, pages16, composition15,
+geometry15, conversion13), with empty external routes and independent saved-output checks. Reports
+refreshed in docs/validation/dev07; logs dev07-delivery-{install,native-build,offline}.log. This
+updates the earlier historical-only Linux note; Windows/WebView2/physical hardware remain unverified.

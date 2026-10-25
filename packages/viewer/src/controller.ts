@@ -1,3 +1,4 @@
+import type { TextLayoutEngine, TextBox, TextLayout } from '@pdf/pdf-core';
 import { DocumentSearch } from './search';
 import { textPolicy, type PdfTextPage } from '@pdf/pdf-core';
 import { performancePolicy, type JobContext } from '@pdf/core';
@@ -108,10 +109,23 @@ export class ViewerController {
   private textAbort = new AbortController();
   private textCache = new Map<string, PdfTextPage>();
   private textBytes = 0;
+  private textEditor: Promise<TextLayoutEngine> | undefined;
+  private textTools(): Promise<TextLayoutEngine> {
+    if (!this.createTextEditor)
+      return Promise.reject(new PdfError('unsupported-feature'));
+    return (this.textEditor ??= this.createTextEditor());
+  }
+  async layoutText(box: TextBox, signal: AbortSignal): Promise<TextLayout> {
+    const engine = await this.textTools();
+    throwIfCancelled(signal);
+    return engine.layout(box, this.context(signal));
+  }
+
   readonly search = new DocumentSearch(
     (page, signal) => this.readText(page, signal, 3),
     () => this.state.pages.length,
     (page) => this.navigate(page),
+    () => (this.pressure ? 1 : this.resources.maxConcurrency),
   );
   private clearText(): void {
     this.textAbort.abort();
@@ -175,6 +189,15 @@ export class ViewerController {
           combined,
         );
       }
+      if (logical.addedText?.length)
+        result = await (
+          await this.textTools()
+        ).augment(
+          result!,
+          logical.addedText,
+          this.editor.geometry(logical),
+          this.context(combined),
+        );
       throwIfCancelled(combined);
     });
     const cancel = () => ticket.cancel();
@@ -205,6 +228,7 @@ export class ViewerController {
   constructor(
     private readonly engine: () => Promise<PdfViewerEngine>,
     private readonly device: DeviceContext,
+    private readonly createTextEditor?: () => Promise<TextLayoutEngine>,
   ) {
     this.scheduler.configure(
       this.resources.maxConcurrency,
@@ -214,10 +238,22 @@ export class ViewerController {
     this.editor.subscribe(() => {
       const pages = this.editor.getSnapshot().pages;
       if (pages === this.logicalPages) return;
+      const textOnly =
+        pages.length === this.logicalPages.length &&
+        pages.every((page, i) => {
+          const old = this.logicalPages[i]!;
+          return (
+            page.id === old.id &&
+            page.kind === old.kind &&
+            page.rotation === old.rotation &&
+            page.edit === old.edit
+          );
+        });
       const activeId = this.logicalPages[this.state.currentPage - 1]?.id;
       this.logicalPages = pages;
       this.clearText();
       if (this.state.phase !== 'ready') return;
+      if (textOnly) return;
       const currentIndex = pages.findIndex((page) => page.id === activeId);
       this.set({
         pages: pages.map((page) => {
@@ -494,6 +530,15 @@ export class ViewerController {
           if (!drawing) throw new PdfError('render-failed');
           drawing.fillStyle = '#ffffff';
           drawing.fillRect(0, 0, canvas.width, canvas.height);
+          if (logical.addedText?.length && (kind === 'thumbnail' || preview))
+            await (
+              await this.textTools()
+            ).paint(
+              canvas,
+              logical.addedText,
+              preview ?? this.editor.geometry(logical),
+              this.context(signal),
+            );
           throwIfCancelled(signal);
           return;
         }
@@ -517,6 +562,15 @@ export class ViewerController {
           this.context(signal),
         );
         await render.promise;
+        if (logical?.addedText?.length && (kind === 'thumbnail' || preview))
+          await (
+            await this.textTools()
+          ).paint(
+            canvas,
+            logical.addedText,
+            preview ?? this.editor.geometry(logical),
+            this.context(signal),
+          );
         if (!this.current(session) || signal.aborted)
           throw new PdfError('cancelled');
         const samples =
@@ -589,6 +643,13 @@ export class ViewerController {
         signal,
       );
     }
+    if (logical.addedText?.length)
+      await (
+        await this.textTools()
+      ).paint(canvas, logical.addedText, this.editor.geometry(logical), {
+        ...context,
+        signal,
+      });
     throwIfCancelled(signal);
   }
   reportInputError(code: PdfErrorCode): void {
@@ -599,6 +660,8 @@ export class ViewerController {
     const old = this.session;
     this.session = undefined;
     this.scheduler.cancelAll();
+    void this.textEditor?.then((engine) => engine.dispose()).catch(() => {});
+    this.textEditor = undefined;
     this.clearText();
     this.state = emptyState(this.state.generation + 1);
     this.originalPages = [];

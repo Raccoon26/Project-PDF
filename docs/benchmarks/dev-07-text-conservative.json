@@ -1,0 +1,48 @@
+{
+  "date": "2026-10-14T13:04:18.639Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "hints": {
+    "logicalCpus": 2,
+    "deviceMemoryGiB": 2,
+    "cpuThrottle": 4
+  },
+  "cycles": [
+    {
+      "cycle": 1,
+      "firstPageMs": 814.0636969999998,
+      "inputMs": 1091.0411750000003,
+      "liveWorkers": 2,
+      "closedHeap": 5895088
+    },
+    {
+      "cycle": 2,
+      "firstPageMs": 488.624812,
+      "inputMs": 1056.9316989999998,
+      "liveWorkers": 2,
+      "closedHeap": 6065524
+    },
+    {
+      "cycle": 3,
+      "firstPageMs": 370.9176380000008,
+      "inputMs": 610.0459620000001,
+      "liveWorkers": 2,
+      "closedHeap": 6202784
+    },
+    {
+      "cycle": 4,
+      "firstPageMs": 485.8760050000019,
+      "inputMs": 1062.7316910000009,
+      "liveWorkers": 2,
+      "closedHeap": 6315176
+    },
+    {
+      "cycle": 5,
+      "firstPageMs": 541.0647050000007,
+      "inputMs": 1105.0164989999976,
+      "liveWorkers": 2,
+      "closedHeap": 6460208
+    }
+  ],
+  "limits": "CPU throttling and conservative device hints, not a physical RAM cgroup or Windows hardware test. Main heap excludes native/Worker/GPU. Five-cycle bounded check is not a long-term leak guarantee."
+}

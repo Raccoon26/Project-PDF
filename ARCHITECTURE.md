@@ -1,6 +1,17 @@
 # Architecture
 
-Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition, DEV-04 geometry and DEV-05 image conversion/shared adaptive UI. Later obligations are distinguished
+DEV-07 renderer lifecycle correction: adapter-owned pending operations drain after cancellation and
+before Worker teardown, retaining the hard deadline and domain generation checks. Text stream cancel
+must carry an Error to keep native and PDF.js stream states consistent. See
+[DEV-07 architecture](docs/DEV_07_ARCHITECTURE.md) and [CI recovery](docs/DEV_07_CI_RECOVERY.md).
+Reading search reuses the priority scheduler for at most two reads (one under conservative policy or
+pressure), keeps logical result order, and coalesces UI publication/task boundaries in bounded batches.
+No document-wide text index or new network/engine dependency was introduced.
+Viewer metadata/render readiness precedes an independent mutation-compatibility inspection. Save and
+editing controls remain disabled until that inspection succeeds; a visible Canvas alone is not save
+authorization. Tests observe these stages in order and gate a real inspection Worker to verify it.
+
+Status: DEV-00 foundation, DEV-01 viewer, DEV-02 page management DEV-03 composition, DEV-04 geometry, DEV-05 image conversion/shared adaptive UI, DEV-06 reading and DEV-07 added-text editing. Later obligations are distinguished
 from implemented contracts. See `PROJECT_MASTER_SPEC.md` for the complete feature inventory.
 
 ## Repository and dependency direction
@@ -268,3 +279,11 @@ Official PDF.js TextLayer is owned by the PDF adapter behind pdf-core contracts.
 shares its priority queue/cache/cancellation with bounded page-by-page DocumentSearch. Shared UI owns
 virtual text/highlight DOM, navigation and local display calibration. Existing edit/export engines
 are unchanged. Details: [DEV-06 architecture](docs/DEV_06_ARCHITECTURE.md).
+
+## DEV-07 added-text editing
+
+The [DEV-07 architecture](docs/DEV_07_ARCHITECTURE.md) describes immutable affine text objects,
+shared PageEditor history, local font/layout Worker, bounded virtual previews, TextLayer/search/raster
+integration and verified subset-font vector output. Existing compatibility/save/security paths remain
+mandatory. New text is editable in the current session; advanced modification of source PDF text is
+future scope. Font assets are lazy local resources, not a network service or per-keystroke PDF rebuild.

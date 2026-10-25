@@ -7,6 +7,9 @@ import {
   type TextMatch,
   type TextPosition,
 } from '@pdf/pdf-core';
+import { yieldTask } from './yield-task';
+
+const graphemes = new Intl.Segmenter(undefined, { granularity: 'grapheme' });
 
 /** Match-only normalization, retaining offsets across PDF item boundaries and graphemes.
  * Typed maps bound transient indexing memory; cooperative batches keep cancellation responsive. */
@@ -25,9 +28,7 @@ function* normalizedBatches(items: readonly PdfTextItem[]) {
   let value = '',
     count = 0,
     processed = 0;
-  for (const part of new Intl.Segmenter(undefined, {
-    granularity: 'grapheme',
-  }).segment(source)) {
+  for (const part of graphemes.segment(source)) {
     for (const char of part.segment.normalize('NFKC').toLowerCase()) {
       const text = /\s/u.test(char) ? ' ' : char;
       if (text === ' ' && value.endsWith(' ')) continue;
@@ -101,7 +102,7 @@ export async function matchTextAsync(
     throwIfCancelled(signal);
     const next = batches.next();
     if (next.done) return matchesIn(next.value, query, limit);
-    await new Promise<void>((resolve) => setTimeout(resolve, 0));
+    await yieldTask(signal);
   }
 }
 export interface SearchResult extends TextMatch {
@@ -125,7 +126,7 @@ const initial = (revision: number): SearchState => ({
   total: 0,
   revision,
 });
-/** One extraction at a time; results capped explicitly. No document-wide retained text index. */
+/** At most two policy-scheduled reads; no document-wide retained text index. */
 export class DocumentSearch {
   private state = initial(0);
   private listeners = new Set<() => void>();
@@ -137,6 +138,7 @@ export class DocumentSearch {
     ) => Promise<PdfTextPage>,
     private readonly count: () => number,
     private readonly navigate: (page: number) => void,
+    private readonly parallelism: () => number = () => 1,
   ) {}
   getSnapshot = () => this.state;
   subscribe = (listener: () => void) => {
@@ -170,38 +172,79 @@ export class DocumentSearch {
     const abort = new AbortController();
     this.abort = abort;
     this.set({ query, phase: 'searching', total: this.count() });
+    const total = this.state.total;
+    const width = this.parallelism() > 1 ? 2 : 1;
+    type ReadResult =
+      | { readonly ok: true; readonly content: PdfTextPage }
+      | { readonly ok: false; readonly error: unknown };
+    const pending = new Map<number, Promise<ReadResult>>();
+    const results: SearchResult[] = [];
+    let publishedAt = performance.now(),
+      workSinceYield = 0;
+    const request = (page: number) => {
+      // Observe rejection immediately even if a later page finishes before its turn.
+      pending.set(
+        page,
+        this.read(page, abort.signal).then(
+          (content): ReadResult => ({ ok: true, content }),
+          (error: unknown): ReadResult => ({ ok: false, error }),
+        ),
+      );
+    };
     try {
-      for (let page = 0; page < this.state.total; page++) {
+      for (let page = 0; page < Math.min(width, total); page++) request(page);
+      for (let page = 0; page < total; page++) {
         throwIfCancelled(abort.signal);
-        const content = await this.read(page, abort.signal);
+        const result = await pending.get(page)!;
+        pending.delete(page);
         throwIfCancelled(abort.signal);
+        if (!result.ok) throw result.error;
+        if (page + width < total) request(page + width);
+        const workStarted = performance.now();
+        const content = result.content;
         const matches = (
           await matchTextAsync(
             content.items,
             query,
             abort.signal,
-            textPolicy.maxResults - this.state.results.length,
+            textPolicy.maxResults - results.length,
           )
         ).map((match) => ({ ...match, page }));
         throwIfCancelled(abort.signal);
         const first = this.state.current < 0 && matches.length > 0;
-        this.set({
-          results: matches.length
-            ? [...this.state.results, ...matches]
-            : this.state.results,
-          scanned: page + 1,
-          ...(first ? { current: 0 } : {}),
-        });
+        results.push(...matches);
+        // Keep first result immediate; coalesce expensive React/highlight layout
+        // updates without delaying visible progress on a slower page.
+        if (
+          first ||
+          page + 1 === total ||
+          performance.now() - publishedAt >= 50
+        ) {
+          this.set({
+            results: [...results],
+            scanned: page + 1,
+            ...(first ? { current: 0 } : {}),
+          });
+          publishedAt = performance.now();
+        }
         if (first) this.navigate(page + 1);
-        // Yield between page batches so input, cancellation and visible rendering win.
-        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+        // Worker wait time is already cooperative. Bound actual processing work
+        // and cached-page microtask bursts independently of I/O latency.
+        workSinceYield += performance.now() - workStarted;
+        if (workSinceYield >= 8 || (page + 1) % 32 === 0) {
+          await yieldTask(abort.signal);
+          workSinceYield = 0;
+        }
       }
       throwIfCancelled(abort.signal);
       this.set({ phase: 'complete' });
     } catch {
-      if (this.abort === abort && !abort.signal.aborted)
+      if (this.abort === abort && !abort.signal.aborted) {
+        abort.abort();
         this.set({ phase: 'error' });
+      }
     } finally {
+      pending.clear();
       if (this.abort === abort) this.abort = undefined;
     }
   }

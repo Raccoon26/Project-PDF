@@ -7,6 +7,33 @@ test('real text/search 100/500/1000 pages, interaction and released resources', 
   browser,
 }) => {
   const session = await page.context().newCDPSession(page);
+  await page.addInitScript(() => {
+    // Gate one real search task only during the cancellation measurement. A warm
+    // cached search can finish before automation clicks its transient Cancel UI.
+    const gate = { armed: false, blocked: false, release: () => {} };
+    Reflect.set(window, 'readingCancelGate', gate);
+    const Channel = MessageChannel;
+    Reflect.set(
+      window,
+      'MessageChannel',
+      class extends Channel {
+        constructor() {
+          super();
+          // Leave already-created React/Worker scheduling channels untouched.
+          if (!gate.armed) return;
+          gate.armed = false;
+          const post = this.port2.postMessage.bind(this.port2);
+          Object.defineProperty(this.port2, 'postMessage', {
+            value: (...args: unknown[]) => {
+              const send = () => Reflect.apply(post, this.port2, args);
+              gate.blocked = true;
+              gate.release = send;
+            },
+          });
+        }
+      },
+    );
+  });
   await page.goto('/en/');
   await page.waitForFunction(
     () => !document.querySelector('astro-island[ssr]'),
@@ -78,18 +105,26 @@ test('real text/search 100/500/1000 pages, interaction and released resources', 
     expect(retained.canvases).toBeLessThanOrEqual(26);
     await session.send('HeapProfiler.collectGarbage');
     const heap = (await session.send('Runtime.getHeapUsage')).usedSize;
+    await page.evaluate(() => {
+      const gate = Reflect.get(window, 'readingCancelGate');
+      gate.blocked = false;
+      gate.armed = true;
+    });
     await page
       .getByRole('searchbox', { name: 'Find text' })
       .fill('nonexistent');
-    await expect(
-      page.getByRole('button', { name: 'Cancel', exact: true }),
-    ).toBeVisible();
+    await page.waitForFunction(
+      () => Reflect.get(window, 'readingCancelGate').blocked,
+    );
     const cancelStarted = performance.now();
     await page.getByRole('button', { name: 'Cancel', exact: true }).click();
     await expect(
       page.getByRole('status', { name: 'Search results' }),
     ).toContainText('Search stopped');
     const cancelMs = performance.now() - cancelStarted;
+    await page.evaluate(() =>
+      Reflect.get(window, 'readingCancelGate').release(),
+    );
     await page.getByRole('button', { name: 'Close document' }).click();
     await expect(page.locator('.textLayer,canvas')).toHaveCount(0);
     await expect.poll(() => page.workers().length).toBe(0);
@@ -128,7 +163,7 @@ test('real text/search 100/500/1000 pages, interaction and released resources', 
           max: gaps.at(-1),
         },
         limits:
-          'Synthetic local PDFs; automation/debounce included. Heap excludes Worker/native/GPU memory. Not physical Windows or a long-term leak guarantee.',
+          'Synthetic local PDFs on Windows Chromium; automation/debounce included. Only cancellation holds one real search task to guarantee in-flight work. Heap excludes Worker/native/GPU memory; not WebView2 or a long-term leak guarantee.',
       },
       null,
       2,

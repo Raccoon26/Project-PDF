@@ -107,6 +107,7 @@ export function AppShell({
         <label className="locale-picker">
           {text.language}
           <select
+            disabled={!interactive}
             value={locale}
             onChange={(event) => changeLocale(event.target.value)}
           >
@@ -166,6 +167,7 @@ export function AppShell({
               tool === 'raster' ||
               !runtime.composition ? (
               <Viewer
+                interactive={interactive}
                 runtime={runtime}
                 rasterMode={tool === 'raster'}
                 allText={text}

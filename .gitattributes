@@ -1,0 +1,15 @@
+# Keep formatter/build inputs identical on Windows and Linux; binary assets stay binary.
+* text=auto eol=lf
+*.pdf binary
+*.ttf binary
+*.otf binary
+*.woff binary
+*.woff2 binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.ico binary
+*.zip binary
+*.icc binary
+*.wasm binary

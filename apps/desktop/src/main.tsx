@@ -27,6 +27,8 @@ const runtime: ViewerRuntime = {
     ...(isTauri() ? { listenManyDrops: listenNativeManyDrops } : {}),
   },
   saveTarget: nativeSaveTarget,
+  createTextEditor: async () =>
+    new (await import('@pdf/mutation')).LocalTextEditor(),
   createMutationEngine: async () =>
     new (await import('@pdf/mutation')).WorkerMutationEngine(),
   ...(isTauri() ? { listenClose: listenNativeClose } : {}),

@@ -1,6 +1,7 @@
 import {
   useEffect,
   useLayoutEffect,
+  useMemo,
   useRef,
   useState,
   useSyncExternalStore,
@@ -8,6 +9,7 @@ import {
 import { pdfErrorCode, type PdfTextSurface } from '@pdf/pdf-core';
 import type { ViewerController } from '@pdf/viewer';
 import type { Messages } from '@pdf/i18n';
+import { textSearchSnapshot } from './text-search-snapshot';
 
 export function TextPage({
   controller,
@@ -24,12 +26,16 @@ export function TextPage({
   const surface = useRef<PdfTextSurface | null>(null);
   const currentScale = useRef(scale);
   const [status, setStatus] = useState('loading');
+  const pageSearch = useMemo(
+    () => textSearchSnapshot(controller.search.getSnapshot, index),
+    [controller, index],
+  );
   const search = useSyncExternalStore(
     controller.search.subscribe,
-    controller.search.getSnapshot,
-    controller.search.getSnapshot,
+    pageSearch,
+    pageSearch,
   );
-  const { results, current: activeResult, revision } = search;
+  const { results, active, revision } = search;
   const highlights = useRef<HTMLDivElement>(null);
   useLayoutEffect(() => {
     currentScale.current = scale;
@@ -73,8 +79,7 @@ export function TextPage({
     const bounds = host.getBoundingClientRect();
     const spans = surface.current.spans;
     let selected: HTMLElement | undefined;
-    results.forEach((match, resultIndex) => {
-      if (match.page !== index) return;
+    results.forEach((match) => {
       const start = spans[match.start.item]?.firstChild,
         end = spans[match.end.item]?.firstChild;
       if (!start || !end) return;
@@ -94,8 +99,7 @@ export function TextPage({
         const height = Math.min(bounds.height, rect.bottom - bounds.top) - top;
         if (width <= 0 || height <= 0) continue;
         const mark = document.createElement('span');
-        mark.className =
-          resultIndex === activeResult ? 'text-match active' : 'text-match';
+        mark.className = match === active ? 'text-match active' : 'text-match';
         Object.assign(mark.style, {
           left: `${left}px`,
           top: `${top}px`,
@@ -103,7 +107,7 @@ export function TextPage({
           height: `${height}px`,
         });
         host.append(mark);
-        if (resultIndex === activeResult) selected ??= mark;
+        if (match === active) selected ??= mark;
       }
     });
     // Run after page navigation has positioned its virtualized surface. Nested scrolling
@@ -112,7 +116,7 @@ export function TextPage({
       selected?.scrollIntoView({ block: 'nearest', inline: 'nearest' }),
     );
     return () => cancelAnimationFrame(frame);
-  }, [results, activeResult, revision, index, scale, status]);
+  }, [results, active, revision, index, scale, status]);
   return (
     <>
       <div className="text-clip" data-text-state={status}>

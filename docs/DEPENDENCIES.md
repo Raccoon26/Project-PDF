@@ -1,5 +1,27 @@
 # Dependency decisions
 
+## DEV-07 CI recovery — 2026-10-23
+
+No project npm/Cargo dependency, lockfile or runtime font/license changed. Both pnpm/action-setup
+references pin official MIT v6.0.10 SHA0977fd99725f1db4007ccb2928dbb4e90d06cc86: Node24 metadata,
+committed integrity-locked pnpm11.19.0 npm bootstrap, packageManager target pin. Evaluated v4.4.0
+fc06bc1257f339d1d5d8b3a19a8cae5388b55320 still bootstraps old pnpm8 registry-auth url.parse, so it does
+not solve DEP0169. v6.1.0's pnpm12 support is not needed for this pnpm11 project. No broad update,
+permission change or verification bypass. Source ef0a951/2631b5e hosted Push+PR installs/builds pass,
+Node20/DEP0169 gone; pnpm/Rust warm caches restored. Final-head evidence is in CI recovery.
+
+An upstream nonblocking pnpm-home layout notice remains visible: the action creates bootstrap shims
+in dest/node_modules/.bin, then adds PNPM_HOME/bin first for v11 self-update. Exact11.19.0, frozen
+install, store path and cache are verified. No environment/log suppression or action fork was added.
+QPDF12.4.2/Poppler26.09.0 and cargo-audit0.22.2 were official-asset checksum/digest verified in temporary
+validation tooling, not application distribution. Provenance/digests are recorded in CI recovery.
+
+npm audit629 entries: no vulnerabilities. RustSec DB640bf5a9/432 packages: zero vulnerability entries,
+visible INFO RUSTSEC-2024-0370 (build macro unmaintained) and RUSTSEC-2024-0429 (GLib VariantStrIter
+unsoundness). Current production source has no array_iter_str caller; Windows excludes this GTK path.
+GLib>=0.20 cannot replace the GTK0.18 types in isolation. Retain visible findings, coordinated-upstream
+follow-up and re-audit before new API/native stack use; no ignore list or unsafe policy relaxation.
+
 DEV-00 installs only shell/build/test dependencies; no PDF parser, OCR model, ad SDK, updater
 plugin, HTTP client or cloud service dependency is added to local domain packages.
 

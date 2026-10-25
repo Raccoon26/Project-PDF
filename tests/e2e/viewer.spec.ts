@@ -2,6 +2,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
 const fixture = (name: string) => resolve('tests/fixtures/generated', name);
 async function open(page: Page, name: string) {
+  await expect(page.locator('input[type=file]')).toBeEnabled();
   await page.locator('input[type=file]').setInputFiles(fixture(name));
   await expect(
     page.locator('.pdf-page .canvas-surface[data-render-state=ready]').first(),
@@ -21,7 +22,7 @@ test('real Worker renders local pages; navigation, zoom, thumbnails, replacement
   page.on('worker', (worker) => {
     if (/pdf.worker/.test(worker.url())) workers.push(worker.url());
   });
-  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('pageerror', (error) => errors.push(error.stack ?? error.message));
   page.on('request', (request) => {
     if (
       !request.url().startsWith('http://127.0.0.1:4321/') ||
@@ -233,4 +234,56 @@ test('reapplying fit width during rendering preserves useful page and thumbnail 
     page.locator('.thumbnail [data-render-state=loading]'),
   ).toHaveCount(0);
   await expect(page.getByRole('alert')).toHaveCount(0);
+});
+
+test('file opening, language and keyboard tools stay disabled until hydration completes', async ({
+  page,
+}) => {
+  let release!: () => void;
+  const hydration = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route('**/_astro/*.js', async (route) => {
+    await hydration;
+    await route.continue();
+  });
+  try {
+    await page.goto('/en/', { waitUntil: 'commit' });
+    await expect(
+      page
+        .getByRole('button', { name: 'Choose a PDF', exact: true })
+        .and(page.locator('button')),
+    ).toBeDisabled();
+    await expect(page.locator('input[type=file]')).toBeDisabled();
+    const tool = page.getByRole('button', {
+      name: 'Images to PDF',
+      exact: true,
+    });
+    await expect(tool).toBeDisabled();
+    await expect(
+      page.getByRole('combobox', { name: 'Language' }),
+    ).toBeDisabled();
+    await tool.focus();
+    await expect(tool).not.toBeFocused();
+    release();
+    await expect(
+      page
+        .getByRole('button', { name: 'Choose a PDF', exact: true })
+        .and(page.locator('button')),
+    ).toBeEnabled();
+    await expect(page.locator('input[type=file]')).toBeEnabled();
+    await expect(tool).toBeEnabled();
+    await tool.focus();
+    await expect(tool).toBeFocused();
+    await page.keyboard.press('Enter');
+    await expect(
+      page.getByRole('heading', { name: 'Images to PDF', exact: true }),
+    ).toBeVisible();
+    await page
+      .getByRole('button', { name: 'View / Edit', exact: true })
+      .click();
+    await open(page, 'pages-12.pdf');
+  } finally {
+    release();
+  }
 });

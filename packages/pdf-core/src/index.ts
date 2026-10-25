@@ -101,3 +101,5 @@ export * from './images';
 export * from './image-color';
 
 export * from './text';
+
+export * from './text-editor';

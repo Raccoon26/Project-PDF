@@ -7,6 +7,7 @@ const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page, name = 'pages-12.pdf') {
   await page.goto('/en/');
+  await expect(page.locator('input[type=file]')).toBeEnabled();
   await page
     .locator('input[type=file]')
     .setInputFiles(resolve('tests/fixtures/generated', name));

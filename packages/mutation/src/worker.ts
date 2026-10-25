@@ -1,3 +1,4 @@
+import { localFont } from './text-font-assets';
 import {
   MutationError,
   GeometryError,
@@ -42,6 +43,7 @@ async function next(): Promise<void> {
         (value) => {
           warnings = value;
         },
+        localFont,
       );
       send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {

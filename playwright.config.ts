@@ -3,8 +3,11 @@ export default defineConfig({
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,
+  failOnFlakyTests: true,
   retries: process.env.CI ? 1 : 0,
-  workers: 2,
+  // Each browser independently budgets PDF workers from device hints. Avoid
+  // multiplying that budget on Windows development hosts; hosted Linux stays at two.
+  workers: process.platform === 'win32' ? 1 : 2,
   use: {
     baseURL: 'http://127.0.0.1:4321',
     browserName: 'chromium',

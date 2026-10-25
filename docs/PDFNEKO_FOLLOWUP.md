@@ -1,5 +1,24 @@
 # PDFNeko UI/UX follow-up
 
+## DEV-07 recovery and nonblocking maintenance
+
+Confirmed CI hydration/keyboard/stream defects, Node20/bootstrap url.parse and search publication
+costs are fixed with preserved assertions. Final local263/83x2 and focused/output/resource checks
+pass; final83-case Push+PR and merge/main verification remain a current delivery gate, not future polish.
+See [CI recovery](DEV_07_CI_RECOVERY.md). Distinct Rust library/executable names compile in hosted Linux;
+Windows native link.exe is missing, so actual Windows PDB/native behavior is unverified.
+
+Keep physical Windows/WebView2/OS IME/manual screen reader/long-soak follow-up separate. Visible
+RustSec INFO findings remain: Linux GTK's unused VariantStrIter (RUSTSEC-2024-0429), build-time
+proc-macro-error (RUSTSEC-2024-0370). Re-audit reachability before new Variant API use; evaluate a
+coordinated compatible native stack upgrade. No incompatible isolated GLib upgrade or audit filter.
+
+The official pinned action emits a nonblocking pnpm11 home-layout migration notice; exact version,
+PATH/store, frozen install and warm cache are verified. Track an upstream compatible layout correction,
+not a warning filter/action fork. One source Push's Ubuntu mirror fetched25.9MB in9min9s at47.3kB/s;
+Chromium downloaded normally and all tests passed. Keep runner/network variance separate from PDF
+runtime performance; no test/workflow timeout was increased and Desktop stays independent of it.
+
 The user confirmed on 2026-10-07 that the recently discussed PDFNeko UI/UX principles guide future
 work, but DEV-01 must not be rebuilt or rolled back to apply a broad redesign.
 
@@ -70,3 +89,12 @@ checks. No OCR, installer, updater or DEV-07 implementation is authorized. Any r
 security issue, incorrect saved output or mandatory current regression is a fix gate, not future polish.
 Web drag/drop and earlier one-PC download reports are not presumed bugs: users confirmed normal
 operation elsewhere; existing real input/download regressions remain required.
+
+## DEV-07 continuing maintenance
+
+DEV-07 is now authorized and supersedes older authorization notes above. Scope is newly added text,
+not advanced editing of source text. Refinements after the mandatory gate include broader script/
+regional Han/vertical text coverage, richer reading-order semantics, extended memory soaks, and actual
+Windows/WebView2/OS IME/manual screen-reader/low-spec verification. These do not excuse any current
+PDF/font corruption or regression. Static font padding and independent glyph rendering tests remain
+required when refreshing font assets or the subset library. No next milestone or installer is implied.

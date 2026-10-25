@@ -17,6 +17,8 @@ const runtime: ViewerRuntime = {
       new (await import('@pdf/mutation')).WorkerCompositionEngine(),
   },
   saveTarget: browserSaveTarget,
+  createTextEditor: async () =>
+    new (await import('@pdf/mutation')).LocalTextEditor(),
   createMutationEngine: async () =>
     new (await import('@pdf/mutation')).WorkerMutationEngine(),
   fromFile: (file) => new BrowserFileSource(file),

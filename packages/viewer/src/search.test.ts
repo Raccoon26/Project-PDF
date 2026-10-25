@@ -1,4 +1,4 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 import { DocumentSearch, matchText } from './search';
 import {
   calibrationFromRuler,
@@ -15,6 +15,129 @@ const content = (text: string): PdfTextPage => ({
   mount: () => {
     throw new Error('No DOM during search');
   },
+});
+
+it('coalesces burst progress without hiding the first match or final count', async () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+  try {
+    const search = new DocumentSearch(
+      async () => content('hit'),
+      () => 1000,
+      () => {},
+    );
+    let publications = 0;
+    search.subscribe(() => publications++);
+    await search.find('hit');
+    expect(search.getSnapshot()).toMatchObject({
+      phase: 'complete',
+      scanned: 1000,
+      current: 0,
+    });
+    expect(search.getSnapshot().results).toHaveLength(1000);
+    expect(publications).toBeLessThan(100);
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+it('allows a UI task to cancel a burst of cached pages even without elapsed-clock progress', async () => {
+  const clock = vi.spyOn(performance, 'now').mockReturnValue(0);
+  try {
+    let reads = 0;
+    const search = new DocumentSearch(
+      async () => {
+        reads++;
+        return content('hit');
+      },
+      () => 1000,
+      () => {},
+    );
+    const channel = new MessageChannel();
+    channel.port1.onmessage = () => {
+      channel.port1.close();
+      channel.port2.close();
+      search.cancel();
+    };
+    channel.port2.postMessage(null);
+    await search.find('hit');
+    expect(reads).toBeLessThan(1000);
+    expect(search.getSnapshot().phase).toBe('cancelled');
+  } finally {
+    clock.mockRestore();
+  }
+});
+
+it('bounds read-ahead to two, publishes in page order and keeps first-result progress', async () => {
+  const release: (() => void)[] = [];
+  const gates = Array.from(
+    { length: 4 },
+    () => new Promise<void>((resolve) => release.push(resolve)),
+  );
+  let active = 0,
+    peak = 0;
+  const search = new DocumentSearch(
+    async (index) => {
+      peak = Math.max(peak, ++active);
+      await gates[index];
+      active--;
+      return content(`hit ${index}`);
+    },
+    () => 4,
+    () => {},
+    () => 2,
+  );
+  const pending = search.find('hit');
+  expect(active).toBe(2);
+  release[1]!();
+  await Promise.resolve();
+  expect(search.getSnapshot().scanned).toBe(0);
+  release[0]!();
+  await vi.waitFor(() => expect(search.getSnapshot().scanned).toBe(1));
+  release[2]!();
+  release[3]!();
+  await pending;
+  expect(search.getSnapshot().results.map((item) => item.page)).toEqual([
+    0, 1, 2, 3,
+  ]);
+  expect(search.getSnapshot().phase).toBe('complete');
+  expect(peak).toBe(2);
+});
+
+it('cancels both scheduled reads and observes out-of-order read failures', async () => {
+  let cancelled = 0;
+  const search = new DocumentSearch(
+    (_index, signal) =>
+      new Promise((_resolve, reject) => {
+        signal.addEventListener(
+          'abort',
+          () => {
+            cancelled++;
+            reject(new Error('cancelled'));
+          },
+          { once: true },
+        );
+      }),
+    () => 10,
+    () => {},
+    () => 2,
+  );
+  const pending = search.find('hit');
+  search.cancel();
+  await pending;
+  expect(cancelled).toBe(2);
+  expect(search.getSnapshot().phase).toBe('cancelled');
+  const failing = new DocumentSearch(
+    async (index) => {
+      if (index === 1) throw new Error('failed ahead of current page');
+      return content('hit');
+    },
+    () => 2,
+    () => {},
+    () => 2,
+  );
+  await failing.find('hit');
+  expect(failing.getSnapshot().phase).toBe('error');
+  expect(failing.getSnapshot().scanned).toBe(1);
 });
 describe('local search offsets and bounded lifecycle', () => {
   it('matches item boundaries, multiline, case, fullwidth, ligatures and composed scripts without changing originals', () => {

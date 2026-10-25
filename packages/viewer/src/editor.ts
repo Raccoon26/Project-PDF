@@ -1,5 +1,13 @@
 import {
   MutationError,
+  validateAddedText,
+  validateTextPlan,
+  textEditorPolicy,
+  type AddedText,
+  type PageBox,
+  invertMatrix,
+  transformBox,
+  visibleBox,
   mutationPolicy,
   cropMargins,
   resizePage,
@@ -63,6 +71,7 @@ export class PageEditor {
   private saved: readonly LogicalPage[] = [];
   private anchor: string | undefined;
   private serial = 0;
+  private textSizes = new WeakMap<readonly AddedText[], number>();
   private geometries: readonly PdfPageGeometry[] = [];
   private listeners = new Set<() => void>();
   getSnapshot = (): EditorState => this.state;
@@ -123,7 +132,9 @@ export class PageEditor {
             other.kind === 'source' &&
             page.sourceIndex !== other.sourceIndex) ||
           page.rotation !== other.rotation ||
-          JSON.stringify(page.edit) !== JSON.stringify(other.edit)
+          JSON.stringify(page.edit) !== JSON.stringify(other.edit) ||
+          (page.addedText !== other.addedText &&
+            JSON.stringify(page.addedText) !== JSON.stringify(other.addedText))
         );
       });
     this.state = {
@@ -202,6 +213,25 @@ export class PageEditor {
                   command.height,
                   command.mode,
                 );
+          if (command.kind === 'resize' && page.addedText?.length) {
+            const clip = transformBox(
+              invertMatrix(current.transform),
+              visibleBox(current.geometry),
+            );
+            const addedText = page.addedText.map((object) => {
+              const old = object.clip;
+              const x0 = Math.max(old?.[0] ?? clip[0], clip[0]),
+                y0 = Math.max(old?.[1] ?? clip[1], clip[1]);
+              const bounded: PageBox = [
+                x0,
+                y0,
+                Math.max(x0, Math.min(old?.[2] ?? clip[2], clip[2])),
+                Math.max(y0, Math.min(old?.[3] ?? clip[3], clip[3])),
+              ];
+              return { ...object, clip: bounded };
+            });
+            return { ...page, rotation: 0, edit, addedText };
+          }
           return { ...page, rotation: 0, edit };
         });
         break;
@@ -289,14 +319,67 @@ export class PageEditor {
       next.every((page, index) => page === pages[index])
     )
       return false;
+    validateTextPlan(next);
     this.past.push({ pages, selected });
     this.future = [];
     this.trimHistory();
     this.publish(next, selection);
     return true;
   }
+  /** One committed object transaction shares page Undo/Redo; drafts never enter history. */
+  setText(pageId: string, values: readonly AddedText[]): boolean {
+    const { pages, selected } = this.state;
+    const index = pages.findIndex((page) => page.id === pageId);
+    if (index < 0) throw new MutationError('invalid-operation');
+    if (
+      values.length > textEditorPolicy.maxPageObjects ||
+      new Set(values.map((v) => v.id)).size !== values.length
+    )
+      throw new MutationError('invalid-operation');
+    values.forEach(validateAddedText);
+    if (
+      JSON.stringify(pages[index]!.addedText ?? []) === JSON.stringify(values)
+    )
+      return false;
+    // Own nested values so a caller cannot mutate a committed/history snapshot.
+    const owned = values.map((v) =>
+      Object.freeze({
+        ...v,
+        style: Object.freeze({ ...v.style }),
+        ...(v.clip ? { clip: Object.freeze([...v.clip]) as PageBox } : {}),
+        matrix: Object.freeze([...v.matrix]) as AddedText['matrix'],
+      }),
+    );
+    const next = pages.map((page, i) =>
+      i === index ? { ...page, addedText: Object.freeze(owned) } : page,
+    );
+    validateTextPlan(next);
+    this.past.push({ pages, selected });
+    this.future = [];
+    this.trimHistory();
+    this.publish(next, selected);
+    return true;
+  }
   private trimHistory(): void {
+    const historyBytes = () => {
+      const seen = new Set<readonly AddedText[]>();
+      let bytes = 0;
+      for (const entry of [...this.past, ...this.future])
+        for (const page of entry.pages) {
+          if (page.addedText && !seen.has(page.addedText)) {
+            seen.add(page.addedText);
+            let size = this.textSizes.get(page.addedText);
+            if (size === undefined) {
+              size = JSON.stringify(page.addedText).length * 2;
+              this.textSizes.set(page.addedText, size);
+            }
+            bytes += size;
+          }
+        }
+      return bytes;
+    };
     while (
+      historyBytes() > textEditorPolicy.maxHistoryBytes ||
       this.past.length + this.future.length > mutationPolicy.maxHistory ||
       [...this.past, ...this.future].reduce(
         (sum, entry) => sum + entry.pages.length,

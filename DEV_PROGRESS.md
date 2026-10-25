@@ -1,19 +1,64 @@
 # Development progress
 
+## DEV-07 final hosted acceptance — 2026-10-25 JST
+
+Implementation and required source validation DONE. Verified source
+`42924e52aefb122206d354f6f856e3b045dae0d2` equals remote PR #20 head.
+Push [39923962459](https://github.com/Raccoon26/Project-PDF/actions/runs/39923962459) and
+PR [39923971350](https://github.com/Raccoon26/Project-PDF/actions/runs/39923971350) both passed on
+attempt1:263 TypeScript /16 Rust /83 Browser, both production builds and bundled native build.
+All four full job logs inspected: no failure/retry/flaky, Node20 warning or DEP0169. The visible pnpm
+legacy-layout auto-repair notice and reviewed RustSec INFO findings remain classified in CI recovery.
+PR is conflict-free with no requested review and main reports protected:false; no protection changed.
+
+The prior cloud draft at9f7fb4b was preserved in Git stash and an external patch before a normal
+fast-forward to the newer verified remote work. It is superseded by the committed stream/job/search
+fixes, not silently discarded or applied over newer work. No feature was reimplemented.
+
+This documentation checkpoint changes no product behavior. Final documentation-head Push+PR checks
+must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
+DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
+and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.
+
+## DEV-07 final recovery checkpoint — 2026-10-23 JST (IN PROGRESS delivery)
+
+Source2631b5ee11d7b6d657b542f5410968d1d271210e is pushed/remote verified. Push39920523885 and
+PR39920528983 pass263 TS /16 Rust /82 Browser and all builds, no retry/flaky results. Full job logs
+confirm Node20/DEP0169 gone, caches restored; pnpm's own legacy-layout notice remains visible.
+The new readiness regression makes the final suite83: fresh local runs83/83 twice, core12,
+post-edit10 and staged-readiness10 all pass without failures/retries/flakes. Final actual-output and
+conservative4x CPU/repeated-cleanup benchmarks3 also pass. Current logs: dev07-final-83-browser-{1,2},
+final-core-12, final-resource-benchmarks, resumed-source-263, resumed-post-edit-10, ready-stages-10
+(all .log with dev07- prefix). No Playwright/native server is intentionally retained.
+
+Compared original push/PR logs, traced legacy pnpm8 registry-auth url.parse, replaced the action with
+Node24 v6.0.10@0977fd99725f1db4007ccb2928dbb4e90d06cc86, fixed PDF.js Error cancellation/acknowledgement
+and owned-operation drain/admission. Keyboard focus/readiness, Windows LF/CRLF, page-local highlights,
+progress budgets and independent render/edit-inspection readiness now have actual regressions.
+No blanket exception suppression, fixed sleep, original timeout/assertion reduction or dependency sweep.
+
+All failed experiments and superseded counts remain in docs/DEV_07_CI_RECOVERY.md. Security audit:
+no npm vulnerabilities; RustSec no vulnerability entries/two reviewed INFO findings. Windows native
+compile is environment-blocked; native GUI/WebView2/physical IME/manual screen reader stay unverified.
+Earlier Linux92 GUI checks are historical. Next: final diff/checkpoint/push,83-case exact-head Push+PR
+jobs/log/annotation audit, conditional merge commit, main SHA/CI verification and retained DEV branch.
+DEV08/installers are not authorized by milestone completion.
+
 Allowed states: NOT STARTED, IN PROGRESS, BLOCKED, DONE.
 
-| DEV    | State | Scope                                                                                                   |
-| ------ | ----- | ------------------------------------------------------------------------------------------------------- |
-| DEV-00 | DONE  | Foundation, validation and tested Git checkpoint                                                        |
-| DEV-01 | DONE  | Local file pipeline and virtualized Viewer                                                              |
-| DEV-02 | DONE  | Page management, bounded undo and local export                                                          |
-| DEV-03 | DONE  | Merge/Split and compatibility Phase1                                                                    |
-| DEV-04 | DONE  | Crop/Resize/blank and geometry; merged PR #9                                                            |
-| DEV-05 | DONE  | Image conversion/design/adaptive safeguards; merged PR #10                                              |
-| DEV-06 | DONE  | Text/copy/search/navigation/calibrated zoom; implementation and validation complete, delivery in PR #11 |
+| DEV    | State       | Scope                                                                            |
+| ------ | ----------- | -------------------------------------------------------------------------------- |
+| DEV-00 | DONE        | Foundation, validation and tested Git checkpoint                                 |
+| DEV-01 | DONE        | Local file pipeline and virtualized Viewer                                       |
+| DEV-02 | DONE        | Page management, bounded undo and local export                                   |
+| DEV-03 | DONE        | Merge/Split and compatibility Phase1                                             |
+| DEV-04 | DONE        | Crop/Resize/blank and geometry; merged PR #9                                     |
+| DEV-05 | DONE        | Image conversion/design/adaptive safeguards; merged PR #10                       |
+| DEV-06 | DONE        | Text/copy/search/navigation/calibrated zoom; merged PR #11                       |
+| DEV-07 | IN PROGRESS | Text insertion/editing/fonts; local acceptance complete, GitHub delivery pending |
 
 DONE here records implementation and validation. Actual merge/main status is authoritative in the
-linked PR and Git; final-head checks are mandatory before delivery. No DEV-07 or installer started.
+linked PR and Git; final-head checks are mandatory before delivery. DEV-07 local acceptance is complete; hosted delivery is pending. No installer started.
 
 ## DEV-05 final hosted validation — 2026-10-13 JST
 
@@ -624,3 +669,81 @@ source evidence; documentation format/diff checks run again. Final-head hosted C
 Next: commit/push these docs normally, verify remote, await exact-head push/PR CI and inspect flaky logs,
 then authorized Merge Commit only if mergeable/no blocker. Fetch/verify origin/main and two-parent merge,
 retain DEV branch, confirm post-merge CI. Do not report merged before GitHub confirms. No force/rewrite.
+
+## DEV-07 recovery and vector text foundation — 2026-10-14 JST
+
+Recovered existing `dev/dev-07-pdf-text-editor` with uncommitted request/design/font/dependency work.
+Local HEAD and verified origin/main: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+No remote DEV-07 branch or PR exists at recovery. DEV-06 PR #11 is merged; post-merge
+main CI38413928202 SUCCESS. Older pre-merge DEV-06 handoffs below are historical.
+
+- A: original request/design and unchanged DEV-06 baseline preserved; current environment restored.
+- B: local TrueType font subset proof reopens in qpdf/Poppler with JA/KO/EN text; full fonts/UI not certified.
+- C: immutable logical text objects/shared history, affine placement, glyph layout and vector output adapter
+  now under focused tests. No production editor UI is wired yet.
+- D: contextual Web/Desktop UI, Worker layout/cancellation, pre-save search/copy/raster integration,
+  all acceptance/regression/native/performance/accessibility/locales and final Git delivery remain.
+- E: recovered CFF WOFF crashes fontkit (`Unknown op: 9`); CFF OTF subset raises Poppler invalid-font
+  warning. These experimental assets are retained outside checkout under `.toolchains/dev07-font-probes`.
+  Official Noto TrueType instances pass initial output proof; test/asset review continues before shipping.
+
+No DEV-07 DONE/merge claim. Prior 233 TS /16 Rust /70 Browser /82 Linux are DEV-06 evidence only.
+Current checks and exact next actions: [DEV-07 validation](docs/DEV_07_VALIDATION.md).
+
+## DEV-07 integration and independent-render recovery — 2026-10-14 JST
+
+Existing work preserved on `dev/dev-07-pdf-text-editor`; HEAD/base/origin/main at recovery:
+`bedc6b7d403dec37651b11a9fed2419eec0aa0a0`. No DEV-07 remote branch/PR at last remote check.
+Terminal, repository, attached DEV-07 request and GitHub preflight succeeded; no workspace-init error.
+DEV-06 PR #11 and main CI38413928202 are historical PASS evidence, not DEV-07 validation.
+
+- A: focused output/history/geometry tests; real PDF.js extraction and qpdf/Poppler subset/font/pixel
+  validation; 19 reading/editor browser regression tests and subsequent 5 editor scenarios passed.
+- B: shared Web/Desktop editor, local font/layout Worker, preview, pre-save search/copy, image output,
+  affine source coordinates and unified page history implemented; final full regression still needed.
+- C: acceptance coverage, contextual sidebar UX, native text suite, benchmarks, limits/user docs,
+  historical coverage audit and Git delivery in progress.
+- D: actual Windows/WebView2/physical IME/low-spec hardware/manual screen reader remain unverified.
+- E: corrected a real CJK subset defect: odd glyph byte offsets were truncated by fontkit short-loca
+  serialization. Bundled assets now use lossless four-byte glyph padding; independent actual-render
+  checks catch the prior defect. Reading selection was pushed offscreen by a new toolbar row; entry
+  now reuses Reading Tools. Non-document rendering status is excluded from selection.
+
+Latest focused integration: 11 PASS; Worker lifecycle 3 PASS. Earlier full TS 242 PASS predates added
+checks. Current full gate first stopped at formatting (2 files); fix and rerun, not a product failure.
+After the sidebar and final reproducible fonts, rerun browser gates; previous results are not final.
+No DEV-07 DONE/merge claim. Details and next actions: [validation](docs/DEV_07_VALIDATION.md).
+
+## Current DEV — DEV-07 (local acceptance complete; GitHub delivery pending, 2026-10-15 UTC)
+
+Existing work is preserved on `dev/dev-07-pdf-text-editor`. Base/last committed HEAD and remote main
+at this pre-delivery checkpoint: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+Terminal, files, attached instruction and GitHub preflight PASS. No DEV-07 remote branch/PR yet;
+new unrelated Dependabot PRs are not DEV-07 evidence and were not modified.
+
+- A: shared Web/Desktop real vector text editor, licensed embedded/subset fonts, JA/KO/EN/Unicode,
+  coordinates, page/history/search/raster integration, local resource limits and actual output checks.
+- A: frozen install; full format/lint/types/boundaries/build gate; **248 TypeScript /16 Rust /80 browser**
+  PASS (no retries); bundled native build and **92 offline Linux native checks** PASS.
+- A: final inspector focus correction verified by lint/types/build, all10 text browser cases and rebuilt
+  offline native text10; same-host benchmarks, screenshots, security/dependency and requirements audit.
+- B: conventional commit/push, remote SHA, PR, exact-head hosted CI and conditional Merge Commit remain.
+- C/D/E: no known mandatory partial/missing feature or failing test. Actual Windows/WebView2, physical
+  OS IME, low-spec hardware and manual screen reader remain explicitly unverified release follow-up.
+
+CJK subset glyph loss was caught by independent rendered-pixel tests and fixed with lossless glyph
+padding; output extraction alone was insufficient. No rasterization or test weakening was used.
+See [validation](docs/DEV_07_VALIDATION.md), [benchmark](docs/DEV_07_BENCHMARK.md),
+[coverage](docs/REQUIREMENTS_COVERAGE.md) and [guide](docs/PDF_TEXT_EDITING.md).
+Next: final staged artifact/secret review, commit/push, exact-head CI/PR review and authorized conditional
+merge; retain DEV branch and verify main CI. DEV-08/installers/updater remain outside scope.
+
+## DEV-07 first hosted CI and correction — 2026-10-15 UTC
+
+Source23bbeea normally pushed and remote verified; PR #20 created. Initial push38661750407 and
+PR38661779417 passed TS/Rust/builds but failed a test assuming offscreen page2 existed under zero
+prefetch. PR also had two flaky hydration intake cases. Reproduced both on CI Chromium153; preserved
+all output assertions, navigated explicitly under forced conservative hints, and reused AppShell's
+interactive state for file controls. Added delayed-script readiness regression; intake helpers await
+enabled controls. Focused4×3=12 PASS; full format/lint/types/boundaries/248 TS/16 Rust/builds/81 E2E
+PASS without retries. Native rebuild and offline viewer10 + text10 PASS; corrected-head hosted CI follows. No force/merge bypass.

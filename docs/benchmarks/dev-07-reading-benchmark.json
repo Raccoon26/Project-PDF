@@ -1,0 +1,71 @@
+{
+  "date": "2026-10-14T12:57:09.883Z",
+  "browser": "154.0.8037.57",
+  "cpu": "AMD EPYC 9V74 80-Core Processor",
+  "cpuCount": 5,
+  "hostMemoryBytes": 35743784960,
+  "results": [
+    {
+      "pages": 100,
+      "firstPageMs": 305.1227859999999,
+      "textReadyMs": 319.5567940000001,
+      "firstResultMs": 251.368377,
+      "completeMs": 441.6718430000001,
+      "navigationMs": 107.93320199999994,
+      "zoomMs": 101.40383999999995,
+      "cancelMs": 45.76869499999975,
+      "retained": {
+        "dom": 175,
+        "textLayers": 2,
+        "textSpans": 4,
+        "canvases": 6,
+        "canvasPixels": 2437840
+      },
+      "heap": 5960492,
+      "closedHeap": 5625112
+    },
+    {
+      "pages": 500,
+      "firstPageMs": 340.769718,
+      "textReadyMs": 344.8215559999999,
+      "firstResultMs": 234.4775880000002,
+      "completeMs": 1541.7868649999996,
+      "navigationMs": 113.82520199999999,
+      "zoomMs": 107.92240899999979,
+      "cancelMs": 50.21584799999982,
+      "retained": {
+        "dom": 176,
+        "textLayers": 2,
+        "textSpans": 4,
+        "canvases": 6,
+        "canvasPixels": 2437840
+      },
+      "heap": 7626952,
+      "closedHeap": 6013180
+    },
+    {
+      "pages": 1000,
+      "firstPageMs": 321.7255670000004,
+      "textReadyMs": 325.31543899999997,
+      "firstResultMs": 228.61077900000055,
+      "completeMs": 2044.8086540000004,
+      "navigationMs": 106.0608830000001,
+      "zoomMs": 94.75640500000009,
+      "cancelMs": 49.10222799999974,
+      "retained": {
+        "dom": 177,
+        "textLayers": 2,
+        "textSpans": 4,
+        "canvases": 6,
+        "canvasPixels": 2437840
+      },
+      "heap": 9343012,
+      "closedHeap": 6210824
+    }
+  ],
+  "heartbeat": {
+    "p95": 23.399999998509884,
+    "max": 68.5
+  },
+  "limits": "Synthetic local PDFs; automation/debounce included. Heap excludes Worker/native/GPU memory. Not physical Windows or a long-term leak guarantee."
+}

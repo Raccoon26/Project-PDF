@@ -1,5 +1,22 @@
 # Historical requirements coverage
 
+## DEV-07 final correction audit — 2026-10-23 JST
+
+Implementation inventory DEV00–07 below is preserved. Latest local gates PASS263 TS, both production
+builds,83 Browser twice, core12/post-edit10/readiness10 and real output/resource benchmarks. Hosted
+source2631b5e passes263/16/82/native on both events; the final83-case head still needs both events.
+Delivery remains B until exact-head checks/merge/main CI complete; live PR #20/Git are authoritative.
+
+No core feature, fidelity/Unicode/geometry/count assertion, JA/EN/KO copy, privacy boundary, supported
+format or future inventory was removed. New regressions cover Error-reason cancellation/ack/drain,
+closed-session admission, delayed hydration/keyboard focus, stationary-clock cached-search cancellation,
+page-local highlights and independently delayed render/edit readiness. Existing duplicate objects,
+Crop/Resize/Rotate/UserUnit, native copy, save/image output/reopen and1000-page virtualization pass.
+No remaining mandatory DEV00–07 implementation omission was discovered in this audit. Future Office/
+OCR/original-text-rewrite requirements remain in their planned milestones; they are not relabeled done.
+Actual native Windows/WebView2/IME/manual assistive technology remain unverified. Historical Linux
+GUI evidence is separated from fresh Windows Chromium and hosted Linux build/tests.
+
 Review and update this map on **every DEV**, including regressions to prior requirements.
 Master spec IDs preserve the original DEV-00 request sections. “Foundation” never means the final
 PDF feature works. Track actual completion and evidence in status/progress and validation records.
@@ -240,3 +257,49 @@ authorized milestones; this audit does not assert those future features are impl
 
 DEV-06 source19928c1 hosted CI38376547534 also passed all233TS/16Rust/70Browser checks without flakiness.
 Final documentation and conditional delivery are tracked in PR #11; no source behavior changed on resume.
+
+## DEV-07 final local requirements audit
+
+The complete20-section [request](dev/DEV-07_REQUEST.md) is preserved. A means implemented and
+locally verified; B means delivery awaits remote evidence. No mandatory C/D/E item remains known.
+Platform limitations are explicit release follow-up, not passed tests.
+
+| Request                         | State | Implementation / executed evidence                                                                                                                   |
+| ------------------------------- | ----- | ---------------------------------------------------------------------------------------------------------------------------------------------------- |
+| 1–2 recovery/reuse              | A     | Preserved diffs, original main/PR baseline, attached instructions; shared contracts/adapters/history                                                 |
+| 3–4 addition/edit/style/wrap    | A     | Click placement, Apply/Cancel, selection, pointer/keyboard move/resize/delete/duplicate; exact glyph preview/output; browser10 and integration12     |
+| 5–6 fonts/languages/IME         | A     | Licensed local CJK/Serif subsets; PDF.js and Poppler Unicode/fonts/pixels; synthetic composition; physical OS IME unverified                         |
+| 7–9 coordinates/UX/page history | A     | Source affine mapping, four rotations, nonzero Crop origin, UserUnit, Resize, blank/reorder/extract/duplicate/delete, shared undo and dirty guard    |
+| 10 vector output/compatibility  | A     | Existing streams/reference gates; reparsed fonts/content; qpdf, PDF.js and Poppler independent checks; native Save As/reopen                         |
+| 11 design/locales/accessibility | A     | Shared contextual inspector, labeled controls/focus, JA/EN/KO narrow screenshots, pointer and keyboard tests; manual assistive-tech follow-up        |
+| 12 performance/budgets          | A     | Queue16, one parser Worker, preview/history budgets, virtual DOM;100/500/1000 pages and5 conservative repeat sessions; same-host baseline documented |
+| 13 local-only/dependencies      | A     | Fixed local font allowlist, no document transfer or permission expansion; audit clean, browser privacy assertions and native empty routes            |
+| 14–16 integration/gates         | A     | 248 TS /16 Rust /81 browser; builds;92 offline Linux native; existing Merge/Split/geometry/conversion/reading regressions retained                   |
+| 17–18 audit/docs                | A     | Historical coverage below retained; architecture/provenance/guide/design/benchmarks/validation/resume updated                                        |
+| 19–20 hosted delivery/report    | B     | Source normally pushed; PR #20 exists. CI correction locally verified; exact-head CI, conditional merge/report pending; no premature DONE claim      |
+
+DEV00 foundation/local-only boundaries, DEV01 file/password/viewer lifecycle, DEV02 pages/history,
+DEV03 Merge/Split and compatibility, DEV04 geometry, DEV05 conversion/design and DEV06 reading/search/
+calibration remain represented in full regression sources and native reports. No discovered prior
+corruption/security failure is deferred. Advanced source-text rewrite, installer/updater and DEV08
+remain outside this request. Platform/corpus/soak enhancements are tracked in PDFNEKO_FOLLOWUP.
+
+## DEV-07 final hosted acceptance — 2026-10-25 JST
+
+Implementation and required source validation DONE. Verified source
+`42924e52aefb122206d354f6f856e3b045dae0d2` equals remote PR #20 head.
+Push [39923962459](https://github.com/Raccoon26/Project-PDF/actions/runs/39923962459) and
+PR [39923971350](https://github.com/Raccoon26/Project-PDF/actions/runs/39923971350) both passed on
+attempt1:263 TypeScript /16 Rust /83 Browser, both production builds and bundled native build.
+All four full job logs inspected: no failure/retry/flaky, Node20 warning or DEP0169. The visible pnpm
+legacy-layout auto-repair notice and reviewed RustSec INFO findings remain classified in CI recovery.
+PR is conflict-free with no requested review and main reports protected:false; no protection changed.
+
+The prior cloud draft at9f7fb4b was preserved in Git stash and an external patch before a normal
+fast-forward to the newer verified remote work. It is superseded by the committed stream/job/search
+fixes, not silently discarded or applied over newer work. No feature was reimplemented.
+
+This documentation checkpoint changes no product behavior. Final documentation-head Push+PR checks
+must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
+DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
+and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.

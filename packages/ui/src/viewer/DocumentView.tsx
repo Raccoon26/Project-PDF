@@ -1,3 +1,4 @@
+import { TextObjects, TextTools } from './TextEditing';
 import { TextPage } from './TextPage';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
@@ -54,7 +55,7 @@ export function DocumentView({
     };
     const controls = new ResizeObserver(resizeHeight);
     for (const element of document.querySelectorAll(
-      '.viewer-toolbar, .reading-tools, .page-tools, .document-name, .tool-navigation',
+      '.viewer-toolbar, .reading-tools, .page-tools, .document-name, .tool-navigation, .text-tools',
     ))
       controls.observe(element);
     window.addEventListener('resize', resizeHeight);
@@ -280,6 +281,7 @@ export function DocumentView({
                     scale={scale}
                     width={metrics.width * scale}
                     height={metrics.height * scale}
+                    textRevision={edit.pages[index]?.addedText}
                     kind="thumbnail"
                     priority={2}
                     text={text}
@@ -353,7 +355,9 @@ export function DocumentView({
                 }
                 text={text}
               />
+              <TextObjects index={page.index} scale={page.scale} />
               <TextPage
+                key={JSON.stringify(edit.pages[page.index]?.addedText)}
                 controller={controller}
                 index={page.index}
                 scale={page.scale}
@@ -363,6 +367,7 @@ export function DocumentView({
           ))}
         </div>
       </div>
+      <TextTools />
     </div>
   );
 }

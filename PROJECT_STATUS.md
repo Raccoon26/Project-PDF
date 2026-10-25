@@ -1,13 +1,83 @@
 # Project status
 
-Updated: 2026-10-13 JST. Repository state and executed checks are authoritative.
+## DEV-07 final hosted acceptance — 2026-10-25 JST
 
-## Current DEV — DEV-06
+Implementation and required source validation DONE. Verified source
+`42924e52aefb122206d354f6f856e3b045dae0d2` equals remote PR #20 head.
+Push [39923962459](https://github.com/Raccoon26/Project-PDF/actions/runs/39923962459) and
+PR [39923971350](https://github.com/Raccoon26/Project-PDF/actions/runs/39923971350) both passed on
+attempt1:263 TypeScript /16 Rust /83 Browser, both production builds and bundled native build.
+All four full job logs inspected: no failure/retry/flaky, Node20 warning or DEP0169. The visible pnpm
+legacy-layout auto-repair notice and reviewed RustSec INFO findings remain classified in CI recovery.
+PR is conflict-free with no requested review and main reports protected:false; no protection changed.
+
+The prior cloud draft at9f7fb4b was preserved in Git stash and an external patch before a normal
+fast-forward to the newer verified remote work. It is superseded by the committed stream/job/search
+fixes, not silently discarded or applied over newer work. No feature was reimplemented.
+
+This documentation checkpoint changes no product behavior. Final documentation-head Push+PR checks
+must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
+DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
+and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.
+
+Updated: 2026-10-25 JST. Git and the live PR are authoritative.
+
+## DEV-07 — local acceptance complete; final delivery IN PROGRESS
+
+Existing branch `dev/dev-07-pdf-text-editor`, PR #20. Source `2631b5ee11d7b6d657b542f5410968d1d271210e`
+is normally pushed/remote verified; push39920523885 and PR39920528983 both pass263 TS /16 Rust /82
+Browser plus Web/Desktop/native builds. Node20/DEP0169 are absent and pnpm/Rust caches restore.
+The final readiness regression adds one browser case; its83-case head still requires both hosted events.
+
+Fresh local acceptance: full263 TS/format/lint/types/boundaries/both production builds;83 Browser E2E
+passed twice independently (166 cases, no failures/retries/flakes). Final core12, post-edit10 and
+stage-readiness10 repetitions pass. Real PDF/font/Unicode/pixel/reopen, DEV00–06 regression, large-page
+virtualization, actual output benchmarks and4x CPU/repeated resource cleanup pass. Failed attempts
+and their causes remain in [CI recovery](docs/DEV_07_CI_RECOVERY.md); they are not counted as passes.
+
+Fixes cover Node24 action/bootstrap, Error-reason stream acknowledgement/session drain, hydration/
+keyboard readiness, stable page-local highlights, bounded search work and distinct render/edit-check
+readiness. No feature, existing assertion/deadline, dependency, permission, lockfile or privacy boundary
+was removed or relaxed. Final diff/docs/checkpoint and exact-head Push+PR CI precede conditional normal
+merge; verify main CI and preserve the DEV branch. DEV08/installers/releases are not started.
+
+Local Windows native compilation remains environment-blocked by missing MSVC link.exe. Hosted Linux
+Rust16/Tauri bundled debug build pass. Fresh native GUI is unrun; prior92 offline Linux checks are
+historical. Windows/WebView2, physical IME/manual assistive technology remain unverified. Visible
+nonblocking upstream bootstrap notice, RustSec INFO2 and tool diagnostics are classified in recovery.
+
+## Historical DEV-07 checkpoint — 2026-10-15 UTC
+
+Existing work is preserved on `dev/dev-07-pdf-text-editor`. DEV-06 base and remote main
+at recovery: `bedc6b7d403dec37651b11a9fed2419eec0aa0a0`.
+Terminal, files, attached instruction and GitHub preflight PASS. Source `23bbeeae94f5e821bcb3b5e452b24d32c7ff3105` pushed/verified; PR #20 exists;
+new unrelated Dependabot PRs are not DEV-07 evidence and were not modified.
+
+- A: shared Web/Desktop real vector text editor, licensed embedded/subset fonts, JA/KO/EN/Unicode,
+  coordinates, page/history/search/raster integration, local resource limits and actual output checks.
+- A: frozen install; full format/lint/types/boundaries/build gate; **248 TypeScript /16 Rust /81 browser**
+  PASS (no retries); bundled native build and **92 offline Linux native checks** PASS.
+- A: final inspector focus correction verified by lint/types/build, all10 text browser cases and rebuilt
+  offline native text10; same-host benchmarks, screenshots, security/dependency and requirements audit.
+- B/E: first hosted CI failed one offscreen-page DOM assertion and two intake cases were flaky.
+  Both causes reproduced and fixed; focused12 and full248/16/81 local gates now PASS.
+  Rebuilt native viewer10 + text10 also PASS offline; exact-head hosted CI remains conditional.
+- C/D: no missing implementation requirement known. Actual Windows/WebView2, physical
+  OS IME, low-spec hardware and manual screen reader remain explicitly unverified release follow-up.
+
+CJK subset glyph loss was caught by independent rendered-pixel tests and fixed with lossless glyph
+padding; output extraction alone was insufficient. No rasterization or test weakening was used.
+See [validation](docs/DEV_07_VALIDATION.md), [benchmark](docs/DEV_07_BENCHMARK.md),
+[coverage](docs/REQUIREMENTS_COVERAGE.md) and [guide](docs/PDF_TEXT_EDITING.md).
+Next: final staged artifact/secret review, commit/push, exact-head CI/PR review and authorized conditional
+merge; retain DEV branch and verify main CI. DEV-08/installers/updater remain outside scope.
+
+## Historical DEV-06 completion record
 
 DEV-06 **DONE (implementation and validation)** on `dev/dev-06-text-search-navigation`, based on
 DEV-05 PR #10 merge `dc401089ff12e193327a92025cb0306a11cfdeb5`. Source `19928c128872691c865ba13c0d2918b388c2013e` is normally pushed and remote verified;
 [source CI 38376547534](https://github.com/Raccoon26/Project-PDF/actions/runs/38376547534) passed (233 TS /16 Rust /70 Browser, no retry/flaky result).
-Delivery is tracked by [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11); its final documentation head must pass CI before Merge Commit. No DEV-07, installer or updater work started.
+Delivery is tracked by [PR #11](https://github.com/Raccoon26/Project-PDF/pull/11); its final documentation head must pass CI before Merge Commit. DEV-07 is now explicitly authorized; see current status above.
 
 - Official virtual PDF.js TextLayer: real native selection/copy, multilingual and original Unicode.
 - Local progressive/cancellable full-document search, precise highlights/scroll, edit-generation cleanup.

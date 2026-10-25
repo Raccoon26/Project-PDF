@@ -1,4 +1,10 @@
-import { useEffect, useRef, useState, useSyncExternalStore } from 'react';
+import {
+  useEffect,
+  useRef,
+  useState,
+  useSyncExternalStore,
+  type ReactNode,
+} from 'react';
 import {
   calibrationFromRuler,
   parseCalibration,
@@ -22,10 +28,12 @@ export function ReadingTools({
   controller,
   text,
   scale,
+  children,
 }: {
   controller: ViewerController;
   text: Messages['viewer'];
   scale: number;
+  children?: ReactNode;
 }) {
   const t = text.reading;
   const [open, setOpen] = useState(false),
@@ -108,6 +116,7 @@ export function ReadingTools({
   return (
     <div className="reading-tools">
       <div className="search-bar" role="group" aria-label={t.tools}>
+        {children}
         <button
           ref={opener}
           type="button"
