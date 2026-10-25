@@ -11,22 +11,14 @@ import {
 } from 'pdf-lib';
 import {
   imageLayout,
+  orientationMatrices,
   jpegColorProfile,
   MutationError,
   type ImageInfo,
   type ImagePdfOptions,
 } from '@pdf/pdf-core';
 /** EXIF transform on a unit square in PDF's bottom-left coordinate system; JPEG stream stays intact. */
-export const orientationMatrices = [
-  [1, 0, 0, 1, 0, 0],
-  [-1, 0, 0, 1, 1, 0],
-  [-1, 0, 0, -1, 1, 1],
-  [1, 0, 0, -1, 0, 1],
-  [0, -1, -1, 0, 1, 1],
-  [0, -1, 1, 0, 0, 1],
-  [0, 1, 1, 0, 0, 0],
-  [0, 1, -1, 0, 1, 0],
-] as const;
+export { orientationMatrices } from '@pdf/pdf-core';
 export async function appendImage(
   pdf: PDFDocument,
   bytes: Uint8Array,

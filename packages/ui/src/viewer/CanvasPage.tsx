@@ -2,7 +2,6 @@ import { useEffect, useMemo, useRef, useState } from 'react';
 import {
   pdfErrorCode,
   type PageGeometryEdit,
-  type AddedText,
   type PdfErrorCode,
 } from '@pdf/pdf-core';
 import type { ViewerController } from '@pdf/viewer';
@@ -20,7 +19,7 @@ export function CanvasPage({
   textRevision,
 }: {
   controller: ViewerController;
-  textRevision?: readonly AddedText[] | undefined;
+  textRevision?: unknown;
   preview?: PageGeometryEdit;
   index: number;
   scale: number;

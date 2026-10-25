@@ -2,6 +2,7 @@ import {
   MutationError,
   type ImageConversionEngine,
   type ImagePreview,
+  type ImageAsset,
   type MutationErrorCode,
 } from '@pdf/pdf-core';
 import type { JobContext } from '@pdf/core';
@@ -46,6 +47,7 @@ function run<T>(message: ImageWorkerInput, context: JobContext): Promise<T> {
       total: number;
       preview: ImagePreview;
       bytes: Uint8Array<ArrayBuffer>;
+      asset: ImageAsset;
     }>) => {
       if (data.kind === 'progress') {
         context.onProgress?.(data);
@@ -53,7 +55,14 @@ function run<T>(message: ImageWorkerInput, context: JobContext): Promise<T> {
       }
       stop();
       if (data.kind === 'error') reject(new MutationError(data.code));
-      else resolve((data.kind === 'preview' ? data.preview : data.bytes) as T);
+      else
+        resolve(
+          (data.kind === 'asset'
+            ? data.asset
+            : data.kind === 'preview'
+              ? data.preview
+              : data.bytes) as T,
+        );
     };
     try {
       worker.postMessage(message);
@@ -98,3 +107,21 @@ export const imageConversionEngine: ImageConversionEngine = {
       context,
     ),
 };
+
+export function importGraphicImage(
+  file: File,
+  context: JobContext,
+): Promise<ImageAsset> {
+  return run(
+    {
+      kind: 'asset',
+      file,
+      maxBytes: Math.min(20 * 1024 * 1024, context.budget.maxMemoryBytes / 4),
+      maxPixels: Math.min(
+        32_000_000,
+        Math.floor(context.budget.maxMemoryBytes / 16),
+      ),
+    },
+    context,
+  );
+}

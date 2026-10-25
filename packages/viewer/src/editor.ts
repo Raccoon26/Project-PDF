@@ -1,5 +1,11 @@
 import {
   MutationError,
+  validateGraphicPlan,
+  orderedPageObjects,
+  type AddedGraphic,
+  type ImageAsset,
+  graphicPolicy,
+  type PageObjects,
   validateAddedText,
   validateTextPlan,
   textEditorPolicy,
@@ -20,6 +26,16 @@ import {
   type PageGeometryEdit,
   type PageMargins,
 } from '@pdf/pdf-core';
+const ownedAssets = new WeakMap<ImageAsset, ImageAsset>();
+function ownAsset(value: ImageAsset): ImageAsset {
+  let owned = ownedAssets.get(value);
+  if (!owned) {
+    owned = Object.freeze({ ...value });
+    ownedAssets.set(value, owned);
+    ownedAssets.set(owned, owned);
+  }
+  return owned;
+}
 export const normalizeRotation = (degrees: number): number =>
   ((degrees % 360) + 360) % 360;
 export type PageCommand =
@@ -127,6 +143,9 @@ export class PageEditor {
         const other = this.saved[index];
         return (
           !other ||
+          JSON.stringify(page.graphics) !== JSON.stringify(other.graphics) ||
+          JSON.stringify(page.objectOrder) !==
+            JSON.stringify(other.objectOrder) ||
           page.kind !== other.kind ||
           (page.kind === 'source' &&
             other.kind === 'source' &&
@@ -213,12 +232,17 @@ export class PageEditor {
                   command.height,
                   command.mode,
                 );
-          if (command.kind === 'resize' && page.addedText?.length) {
+          if (
+            command.kind === 'resize' &&
+            (page.addedText?.length || page.graphics?.length)
+          ) {
             const clip = transformBox(
               invertMatrix(current.transform),
               visibleBox(current.geometry),
             );
-            const addedText = page.addedText.map((object) => {
+            const clipped = <T extends { readonly clip?: PageBox }>(
+              object: T,
+            ): T => {
               const old = object.clip;
               const x0 = Math.max(old?.[0] ?? clip[0], clip[0]),
                 y0 = Math.max(old?.[1] ?? clip[1], clip[1]);
@@ -229,8 +253,18 @@ export class PageEditor {
                 Math.max(y0, Math.min(old?.[3] ?? clip[3], clip[3])),
               ];
               return { ...object, clip: bounded };
-            });
-            return { ...page, rotation: 0, edit, addedText };
+            };
+            return {
+              ...page,
+              rotation: 0,
+              edit,
+              ...(page.addedText
+                ? { addedText: page.addedText.map(clipped) }
+                : {}),
+              ...(page.graphics
+                ? { graphics: page.graphics.map(clipped) }
+                : {}),
+            };
           }
           return { ...page, rotation: 0, edit };
         });
@@ -320,6 +354,7 @@ export class PageEditor {
     )
       return false;
     validateTextPlan(next);
+    validateGraphicPlan(next);
     this.past.push({ pages, selected });
     this.future = [];
     this.trimHistory();
@@ -328,7 +363,7 @@ export class PageEditor {
   }
   /** One committed object transaction shares page Undo/Redo; drafts never enter history. */
   setText(pageId: string, values: readonly AddedText[]): boolean {
-    const { pages, selected } = this.state;
+    const { pages } = this.state;
     const index = pages.findIndex((page) => page.id === pageId);
     if (index < 0) throw new MutationError('invalid-operation');
     if (
@@ -350,10 +385,67 @@ export class PageEditor {
         matrix: Object.freeze([...v.matrix]) as AddedText['matrix'],
       }),
     );
-    const next = pages.map((page, i) =>
-      i === index ? { ...page, addedText: Object.freeze(owned) } : page,
+    return this.setPageObjects(pageId, { addedText: Object.freeze(owned) });
+  }
+  setGraphics(pageId: string, values: readonly AddedGraphic[]): boolean {
+    const owned = values.map((v) =>
+      Object.freeze({
+        ...v,
+        matrix: Object.freeze([...v.matrix]) as AddedGraphic['matrix'],
+        ...(v.clip ? { clip: Object.freeze([...v.clip]) as PageBox } : {}),
+        ...(v.kind === 'shape'
+          ? {
+              start: Object.freeze([...v.start]) as readonly [number, number],
+              end: Object.freeze([...v.end]) as readonly [number, number],
+            }
+          : { asset: ownAsset(v.asset) }),
+      }),
+    );
+    return this.setPageObjects(pageId, { graphics: Object.freeze(owned) });
+  }
+  reorderObject(
+    pageId: string,
+    id: string,
+    move: 'forward' | 'backward' | 'front' | 'back',
+  ): boolean {
+    const page = this.state.pages.find((p) => p.id === pageId);
+    if (!page) throw new MutationError('invalid-operation');
+    const order = orderedPageObjects(page).map((v) => v.id),
+      index = order.indexOf(id);
+    if (index < 0) throw new MutationError('invalid-operation');
+    const target =
+      move === 'front'
+        ? order.length - 1
+        : move === 'back'
+          ? 0
+          : Math.max(
+              0,
+              Math.min(order.length - 1, index + (move === 'forward' ? 1 : -1)),
+            );
+    order.splice(index, 1);
+    order.splice(target, 0, id);
+    return this.setPageObjects(pageId, { objectOrder: order });
+  }
+  private setPageObjects(pageId: string, patch: Partial<PageObjects>): boolean {
+    const { pages, selected } = this.state;
+    const index = pages.findIndex((p) => p.id === pageId);
+    if (index < 0) throw new MutationError('invalid-operation');
+    const old = pages[index]!,
+      value = { ...old, ...patch };
+    const ids = [...(value.addedText ?? []), ...(value.graphics ?? [])].map(
+      (v) => v.id,
+    );
+    const prior = patch.objectOrder ?? orderedPageObjects(old).map((v) => v.id);
+    const objectOrder = [
+      ...prior.filter((id) => ids.includes(id)),
+      ...ids.filter((id) => !prior.includes(id)),
+    ];
+    const next = pages.map((p, i) =>
+      i === index ? { ...value, objectOrder: Object.freeze(objectOrder) } : p,
     );
     validateTextPlan(next);
+    validateGraphicPlan(next);
+    if (JSON.stringify(old) === JSON.stringify(next[index])) return false;
     this.past.push({ pages, selected });
     this.future = [];
     this.trimHistory();
@@ -363,9 +455,21 @@ export class PageEditor {
   private trimHistory(): void {
     const historyBytes = () => {
       const seen = new Set<readonly AddedText[]>();
-      let bytes = 0;
+      let bytes = 0,
+        assetBytes = 0;
+      const assets = new Set<Blob>();
+      const graphics = new Set<readonly AddedGraphic[]>();
       for (const entry of [...this.past, ...this.future])
         for (const page of entry.pages) {
+          if (page.graphics && !graphics.has(page.graphics)) {
+            graphics.add(page.graphics);
+            bytes += JSON.stringify(page.graphics).length * 2;
+            for (const v of page.graphics)
+              if (v.kind === 'image' && !assets.has(v.asset.blob)) {
+                assets.add(v.asset.blob);
+                assetBytes += v.asset.blob.size;
+              }
+          }
           if (page.addedText && !seen.has(page.addedText)) {
             seen.add(page.addedText);
             let size = this.textSizes.get(page.addedText);
@@ -376,10 +480,11 @@ export class PageEditor {
             bytes += size;
           }
         }
-      return bytes;
+      return { metadata: bytes, assets: assetBytes };
     };
     while (
-      historyBytes() > textEditorPolicy.maxHistoryBytes ||
+      historyBytes().metadata > textEditorPolicy.maxHistoryBytes ||
+      historyBytes().assets > graphicPolicy.maxDocumentBytes ||
       this.past.length + this.future.length > mutationPolicy.maxHistory ||
       [...this.past, ...this.future].reduce(
         (sum, entry) => sum + entry.pages.length,

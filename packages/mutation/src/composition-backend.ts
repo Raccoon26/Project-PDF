@@ -1,3 +1,4 @@
+import { GraphicOutput } from './graphic-output';
 import { TextOutput } from './text-output';
 import type { FontProvider } from './text-layout';
 import { readPageGeometry } from './page-geometry';
@@ -27,6 +28,9 @@ import {
   MutationError,
   mutationPolicy,
   validateTextPlan,
+  validateGraphicPlan,
+  orderedPageObjects,
+  isGraphic,
   type CompatibilityWarning,
   type CompositionPage,
   type GeneratedBlankPage,
@@ -93,6 +97,7 @@ export async function composePdf(
   if (!pages.length || pages.length > mutationPolicy.maxPages)
     throw new MutationError('invalid-operation');
   validateTextPlan(pages);
+  validateGraphicPlan(pages);
   const byId = new Map(sources.map((s) => [s.id, s]));
   if (
     byId.size !== sources.length ||
@@ -121,6 +126,19 @@ export async function composePdf(
           (() => Promise.reject(new MutationError('unsupported-feature'))),
       )
     : undefined;
+  const graphicsOutput = pages.some((p) => p.graphics?.length)
+    ? new GraphicOutput(output)
+    : undefined;
+  const appendObjects = async (
+    page: PDFPage,
+    logical: (typeof pages)[number],
+  ) => {
+    for (const object of orderedPageObjects(logical)) {
+      if (isGraphic(object))
+        await graphicsOutput!.append(page, object, logical.edit?.transform);
+      else await textOutput!.append(page, [object], logical.edit?.transform);
+    }
+  };
   const copiers = new Map(
     used.map((s) => [s.id, PDFObjectCopier.for(s.pdf.context, output.context)]),
   );
@@ -146,11 +164,7 @@ export async function composePdf(
         rotation: rotation(logical.edit.geometry.rotation, logical.rotation),
       };
       writeGeometry(page, geometry);
-      await textOutput?.append(
-        page,
-        logical.addedText ?? [],
-        logical.edit.transform,
-      );
+      await appendObjects(page, logical);
       expectedGeometry.push(geometry);
       expectedDigests.push(await contentDigest(output, page));
       continue;
@@ -184,11 +198,7 @@ export async function composePdf(
     };
     writeGeometry(page, geometry);
     if (logical.edit) transformContent(page, logical.edit);
-    await textOutput?.append(
-      page,
-      logical.addedText ?? [],
-      logical.edit?.transform,
-    );
+    await appendObjects(page, logical);
     expectedGeometry.push(geometry);
     expectedDigests.push(await contentDigest(output, page));
     if (!instances.has(identity) && logical.edit)
@@ -456,6 +466,7 @@ export async function composePdf(
     });
     if (reopened.getPageCount() !== pages.length) throw new Error();
     await textOutput?.verify(reopened);
+    graphicsOutput?.verify(reopened);
     inspectCompatibility(reopened); // catches stale annotation ownership, destinations and outline references
     for (let i = 0; i < pages.length; i++) {
       const actual = reopened.getPage(i);

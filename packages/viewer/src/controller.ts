@@ -1,4 +1,9 @@
-import type { TextLayoutEngine, TextBox, TextLayout } from '@pdf/pdf-core';
+import type {
+  TextLayoutEngine,
+  TextBox,
+  TextLayout,
+  ImageAsset,
+} from '@pdf/pdf-core';
 import { DocumentSearch } from './search';
 import { textPolicy, type PdfTextPage } from '@pdf/pdf-core';
 import { performancePolicy, type JobContext } from '@pdf/core';
@@ -114,6 +119,12 @@ export class ViewerController {
     if (!this.createTextEditor)
       return Promise.reject(new PdfError('unsupported-feature'));
     return (this.textEditor ??= this.createTextEditor());
+  }
+  async importImage(file: File, signal: AbortSignal): Promise<ImageAsset> {
+    const engine = await this.textTools();
+    throwIfCancelled(signal);
+    if (!engine.importImage) throw new PdfError('unsupported-feature');
+    return engine.importImage(file, this.context(signal));
   }
   async layoutText(box: TextBox, signal: AbortSignal): Promise<TextLayout> {
     const engine = await this.textTools();
@@ -530,14 +541,19 @@ export class ViewerController {
           if (!drawing) throw new PdfError('render-failed');
           drawing.fillStyle = '#ffffff';
           drawing.fillRect(0, 0, canvas.width, canvas.height);
-          if (logical.addedText?.length && (kind === 'thumbnail' || preview))
+          if (
+            (logical.addedText?.length || logical.graphics?.length) &&
+            (kind === 'thumbnail' || preview)
+          )
             await (
               await this.textTools()
             ).paint(
               canvas,
-              logical.addedText,
+              logical.addedText ?? [],
               preview ?? this.editor.geometry(logical),
               this.context(signal),
+              logical.graphics,
+              logical.objectOrder,
             );
           throwIfCancelled(signal);
           return;
@@ -562,14 +578,19 @@ export class ViewerController {
           this.context(signal),
         );
         await render.promise;
-        if (logical?.addedText?.length && (kind === 'thumbnail' || preview))
+        if (
+          (logical?.addedText?.length || logical?.graphics?.length) &&
+          (kind === 'thumbnail' || preview)
+        )
           await (
             await this.textTools()
           ).paint(
             canvas,
-            logical.addedText,
+            logical.addedText ?? [],
             preview ?? this.editor.geometry(logical),
             this.context(signal),
+            logical.graphics,
+            logical.objectOrder,
           );
         if (!this.current(session) || signal.aborted)
           throw new PdfError('cancelled');
@@ -643,13 +664,20 @@ export class ViewerController {
         signal,
       );
     }
-    if (logical.addedText?.length)
+    if (logical.addedText?.length || logical.graphics?.length)
       await (
         await this.textTools()
-      ).paint(canvas, logical.addedText, this.editor.geometry(logical), {
-        ...context,
-        signal,
-      });
+      ).paint(
+        canvas,
+        logical.addedText ?? [],
+        this.editor.geometry(logical),
+        {
+          ...context,
+          signal,
+        },
+        logical.graphics,
+        logical.objectOrder,
+      );
     throwIfCancelled(signal);
   }
   reportInputError(code: PdfErrorCode): void {

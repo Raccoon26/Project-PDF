@@ -157,3 +157,12 @@ regressions cannot be deferred. DEV-07 is covered below; installers and updater 
 The last two are explicit platform/longer-term release follow-up, not claims of completed testing.
 Any reproducible output corruption, data loss, privacy violation or current mandatory failure remains
 a pre-merge blocker. No DEV-08, source-text rewrite, installer or updater development is authorized.
+
+## DEV-08 mandatory acceptance (in progress)
+
+- [x] Durable scope/design; first real vector/image output and shared history/UI slice.
+- [ ] Independent pixel/coordinate/order/alpha, corruption/error/cancel and page integration audit.
+- [ ] All locales/responsive/forced-colors/keyboard/pointer/IME and actual native scope recorded.
+- [ ] Bounded resource/matched performance and security/dependency/historical audits.
+- [ ] Final frozen/format/lint/types/boundaries/TS/Rust/E2E/build/native/offline gates.
+- [ ] Final Push+PR logs without retries/flakes, conditional Merge Commit/main CI, branch retained.

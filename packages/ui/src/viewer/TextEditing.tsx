@@ -7,6 +7,10 @@ import {
   transformPoint,
   mutationErrorCode,
   type AddedText,
+  type AddedGraphic,
+  type ImageAsset,
+  type ShapeKind,
+  validateGraphic,
   type TextLayout,
 } from '@pdf/pdf-core';
 import type { ViewerController, EditorState } from '@pdf/viewer';
@@ -43,12 +47,80 @@ export function TextEditingProvider({
         .find((p) => p.id === selection.pageId)
         ?.addedText?.find((v) => v.id === selection.objectId)
     : undefined;
+  const [placing, setPlacing] = useState(false);
+  const [tool, setTool] = useState<'text' | 'image' | ShapeKind>('text');
+  const [asset, setAsset] = useState<ImageAsset | null>(null);
+  const [graphicDraft, setGraphicDraft] = useState<AddedGraphic | null>(null);
+  const graphic = selection
+    ? edit.pages
+        .find((p) => p.id === selection.pageId)
+        ?.graphics?.find((v) => v.id === selection.objectId)
+    : undefined;
   const abort = useRef(new AbortController());
+  function chooseTool(value: typeof tool) {
+    if (draft || graphicDraft || !enabled) return;
+    setTool(value);
+    setPlacing(true);
+    setMode(true);
+    select(null);
+  }
+  async function importImage(file: File) {
+    if (!enabled || draft || graphicDraft || busy) return;
+    setBusy(true);
+    setError('');
+    try {
+      const value = await controller.importImage(file, abort.current.signal);
+      if (!abort.current.signal.aborted) {
+        setAsset(value);
+        setTool('image');
+        setPlacing(true);
+        setMode(true);
+        select(null);
+      }
+    } catch {
+      if (!abort.current.signal.aborted) setError(text.graphicInvalid);
+    } finally {
+      if (!abort.current.signal.aborted) setBusy(false);
+    }
+  }
+  function commitGraphic(pageId: string, value: AddedGraphic) {
+    if (!enabled || abort.current.signal.aborted) return false;
+    const page = controller.editor
+      .getSnapshot()
+      .pages.find((p) => p.id === pageId);
+    if (!page) return false;
+    try {
+      validateGraphic(value);
+      const values = page.graphics ?? [];
+      controller.editor.setGraphics(
+        pageId,
+        values.some((v) => v.id === value.id)
+          ? values.map((v) => (v.id === value.id ? value : v))
+          : [...values, value],
+      );
+      select({ pageId, objectId: value.id });
+      setPlacing(false);
+      setError('');
+      return true;
+    } catch {
+      setError(text.graphicInvalid);
+      return false;
+    }
+  }
+  function reorder(move: 'forward' | 'backward' | 'front' | 'back') {
+    if (enabled && selection && !draft && !graphicDraft)
+      controller.editor.reorderObject(
+        selection.pageId,
+        selection.objectId,
+        move,
+      );
+  }
+
   useEffect(() => () => abort.current.abort(), []);
   useEffect(() => {
-    onDraft(draft !== null);
+    onDraft(draft !== null || graphicDraft !== null || busy);
     return () => onDraft(false);
-  }, [draft, onDraft]);
+  }, [draft, graphicDraft, busy, onDraft]);
   useEffect(() => {
     if (!draft) return;
     const job = new AbortController();
@@ -83,6 +155,8 @@ export function TextEditingProvider({
   function begin(pageId: string, value: AddedText) {
     if (!enabled || draft) return;
     setMode(true);
+    setTool('text');
+    setPlacing(false);
     select({ pageId, objectId: value.id });
     setDraft(value);
     setLayout(null);
@@ -90,6 +164,42 @@ export function TextEditingProvider({
   function place(index: number, x: number, y: number) {
     const page = edit.pages[index];
     if (!page || !enabled || draft) return;
+    if (tool !== 'text') {
+      if (graphicDraft) return;
+      const frame = {
+        id: crypto.randomUUID(),
+        matrix: textPlacement(controller.editor.geometry(page), x, y),
+        width: 160,
+        height: 100,
+      };
+      if (tool === 'image') {
+        if (!asset) return;
+        const swapped = asset.orientation >= 5;
+        const ratio = swapped
+          ? asset.height / asset.width
+          : asset.width / asset.height;
+        commitGraphic(page.id, {
+          ...frame,
+          kind: 'image',
+          asset,
+          height: 160 / ratio,
+          aspectLocked: true,
+          opacity: 1,
+        });
+      } else
+        commitGraphic(page.id, {
+          ...frame,
+          kind: 'shape',
+          shape: tool,
+          stroke: '#306ed8',
+          fill: null,
+          strokeWidth: 2,
+          opacity: 1,
+          start: [0, 0],
+          end: [160, 100],
+        });
+      return;
+    }
     const value: AddedText = {
       id: crypto.randomUUID(),
       text: '',
@@ -151,6 +261,16 @@ export function TextEditingProvider({
     }
   }
   function apply() {
+    if (graphicDraft && selection) {
+      try {
+        validateGraphic(graphicDraft);
+        if (commitGraphic(selection.pageId, graphicDraft))
+          setGraphicDraft(null);
+      } catch {
+        setError(text.invalid);
+      }
+      return;
+    }
     if (!draft || !layout || !selection || busy || !draft.text.trim()) return;
     const value = { ...draft, height: Math.max(draft.height, layout.height) };
     const page = edit.pages.find((p) => p.id === selection.pageId);
@@ -171,6 +291,7 @@ export function TextEditingProvider({
     }
   }
   function cancel() {
+    setGraphicDraft(null);
     setBusy(false);
     setDraft(null);
     setLayout(null);
@@ -181,6 +302,14 @@ export function TextEditingProvider({
     if (!enabled || draft || !selection) return;
     const page = edit.pages.find((p) => p.id === selection.pageId);
     if (!page) return;
+    if (graphic) {
+      controller.editor.setGraphics(
+        page.id,
+        (page.graphics ?? []).filter((v) => v.id !== selection.objectId),
+      );
+      select(null);
+      return;
+    }
     controller.editor.setText(
       page.id,
       (page.addedText ?? []).filter((v) => v.id !== selection.objectId),
@@ -188,7 +317,24 @@ export function TextEditingProvider({
     select(null);
   }
   function duplicate() {
-    if (!enabled || draft || !selection || !object) return;
+    if (!enabled || draft || graphicDraft || !selection) return;
+    if (graphic) {
+      const m = graphic.matrix;
+      commitGraphic(selection.pageId, {
+        ...graphic,
+        id: crypto.randomUUID(),
+        matrix: [
+          m[0],
+          m[1],
+          m[2],
+          m[3],
+          m[4] + 10 * m[0] + 10 * m[2],
+          m[5] + 10 * m[1] + 10 * m[3],
+        ],
+      });
+      return;
+    }
+    if (!object) return;
     const page = edit.pages.find((p) => p.id === selection.pageId);
     if (!page) return;
     const inverse = invertMatrix(
@@ -217,6 +363,15 @@ export function TextEditingProvider({
     <EditingContext.Provider
       value={{
         controller,
+        tool,
+        placing,
+        chooseTool,
+        graphic,
+        graphicDraft,
+        changeGraphic: setGraphicDraft,
+        commitGraphic,
+        importImage,
+        reorder,
         edit,
         text,
         enabled,

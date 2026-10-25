@@ -1241,3 +1241,21 @@ button {
     max-height: 300px;
   }
 }
+
+.graphic-endpoint {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--accent, #306ed8);
+  background: white;
+  border-radius: 50%;
+  cursor: crosshair;
+  pointer-events: auto;
+}
+@media (forced-colors: active) {
+  .graphic-endpoint {
+    border-color: Highlight;
+    background: Canvas;
+  }
+}

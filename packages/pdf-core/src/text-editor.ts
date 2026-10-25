@@ -1,3 +1,4 @@
+import type { ImageAsset, AddedGraphic } from './graphic-editor';
 import type { PdfTextPage } from './text';
 import type { JobContext } from '@pdf/core';
 import {
@@ -50,6 +51,7 @@ export interface TextLayout {
   readonly path: string;
 }
 export interface TextLayoutEngine {
+  importImage?(file: File, context: JobContext): Promise<ImageAsset>;
   layout(box: TextBox, context: JobContext): Promise<TextLayout>;
   augment(
     base: PdfTextPage,
@@ -62,6 +64,8 @@ export interface TextLayoutEngine {
     objects: readonly AddedText[],
     edit: PageGeometryEdit,
     context: JobContext,
+    graphics?: readonly AddedGraphic[],
+    order?: readonly string[],
   ): Promise<void>;
   dispose(): void;
 }
@@ -116,6 +120,17 @@ export function validateTextBox(box: TextBox): void {
 }
 export function validateAddedText(value: AddedText): void {
   validateTextBox(value);
+  validateObjectFrame(value);
+}
+export function validateObjectFrame(
+  value: Pick<AddedText, 'id' | 'matrix' | 'clip' | 'width' | 'height'>,
+): void {
+  if (
+    ![value.width, value.height].every(
+      (n) => Number.isFinite(n) && n >= 1 && n <= textEditorPolicy.maxDimension,
+    )
+  )
+    throw new MutationError('invalid-operation');
   if (
     value.clip &&
     (value.clip.length !== 4 ||
@@ -136,7 +151,7 @@ export function validateAddedText(value: AddedText): void {
     throw new MutationError('invalid-operation');
 }
 export function textVisibleMatrix(
-  object: AddedText,
+  object: Pick<AddedText, 'matrix'>,
   edit: PageGeometryEdit,
 ): PageMatrix {
   return multiplyMatrices(
@@ -156,7 +171,7 @@ export function textPlacement(
 }
 
 export function textClipPolygon(
-  object: AddedText,
+  object: Pick<AddedText, 'matrix' | 'clip'>,
 ): readonly (readonly [number, number])[] | undefined {
   if (!object.clip) return undefined;
   const [x0, y0, x1, y1] = object.clip,

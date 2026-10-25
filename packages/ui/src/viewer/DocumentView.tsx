@@ -281,7 +281,7 @@ export function DocumentView({
                     scale={scale}
                     width={metrics.width * scale}
                     height={metrics.height * scale}
-                    textRevision={edit.pages[index]?.addedText}
+                    textRevision={edit.pages[index]}
                     kind="thumbnail"
                     priority={2}
                     text={text}

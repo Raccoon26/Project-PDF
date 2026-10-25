@@ -1,3 +1,4 @@
+import { GraphicTools, ObjectOrderTools } from './GraphicTools';
 import { useContext, useEffect, useRef } from 'react';
 import type { TextStyle } from '@pdf/pdf-core';
 import { EditingContext } from './text-editing-context';
@@ -9,9 +10,10 @@ export function TextModeButton() {
     <button
       type="button"
       aria-pressed={mode}
-      disabled={!ctx.enabled || !!draft}
+      disabled={!ctx.enabled || !!draft || !!ctx.graphicDraft || ctx.busy}
       onClick={() => {
-        setMode(!mode);
+        if (!mode) ctx.chooseTool('text');
+        else setMode(false);
         ctx.select(null);
       }}
     >
@@ -30,6 +32,7 @@ export function TextTools() {
   if (!ctx) return null;
   const { text, mode, draft, object, change, layout, busy, error } = ctx;
   if (!mode || !ctx.enabled) return null;
+  if (ctx.graphic || ctx.graphicDraft) return <GraphicTools />;
   const value = draft ?? object;
   const field = (patch: Partial<TextStyle>) => {
     if (value) change({ style: { ...value.style, ...patch } });
@@ -37,7 +40,9 @@ export function TextTools() {
   return (
     <div className="text-tools" data-text-editing={mode}>
       <div className="text-tool-actions" role="group" aria-label={text.tools}>
-        {mode && <span>{text.hint}</span>}
+        {mode && (
+          <span>{ctx.tool === 'text' ? text.hint : text.graphicHint}</span>
+        )}
         {object && !draft && (
           <>
             <button
@@ -193,6 +198,7 @@ export function TextTools() {
           )}
         </form>
       )}
+      <ObjectOrderTools />
       {busy && <span role="status">{text.preparing}</span>}
       {error && <p role="alert">{error}</p>}
     </div>

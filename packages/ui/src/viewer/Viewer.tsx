@@ -1,3 +1,4 @@
+import { GraphicModeButtons } from './GraphicTools';
 import { TextEditingProvider, TextModeButton } from './TextEditing';
 import { ReadingTools } from './ReadingTools';
 import { PdfToImages } from '../conversion/PdfToImages';
@@ -623,7 +624,12 @@ export function Viewer({
             text={text}
             scale={scale}
           >
-            {!rasterMode && <TextModeButton />}
+            {!rasterMode && (
+              <>
+                <TextModeButton />
+                <GraphicModeButtons />
+              </>
+            )}
           </ReadingTools>
         )}
         {inputError && <p role="alert">{text.errors[inputError]}</p>}
