@@ -146,10 +146,11 @@ regressions cannot be deferred. DEV-07 is covered below; installers and updater 
 - [x] Real vector text and embedded CJK/Latin fonts, explicit missing-glyph errors, supported source structure preserved.
 - [x] Independent qpdf/Poppler actual glyph pixels/text/fonts plus PDF.js Unicode/coordinate validation.
 - [x] Shared text/page history, draft protection, pre-save search/copy, raster output and native Save As.
-- [x] Final local full gate: 248 TS /16 Rust /81 browser; native executable and 92 actual offline Linux checks.
+- [x] Final hosted source42924e5:263 TS /16 Rust /83 browser, both Push/PR and native executable build; earlier Linux92 is historical.
 - [x] Final added acceptance tests, design/JA/KO/EN narrow evidence and requirements review recorded.
 - [x] Same-host/same-input baseline comparison and memory limits recorded in DEV_07_BENCHMARK.
-- [ ] Final exact-head GitHub CI, PR, Merge Commit and post-merge main verified.
+- [x] Source42924e5 Push39923962459 and PR39923971350 passed without retries/flakes; Node20/DEP0169 absent.
+- [ ] Final documentation-head CI, conditional Merge Commit and main CI: authoritative delivery tracked in PR #20.
 - [ ] Production release: real Windows/WebView2, low-RAM hardware, physical IME and screen-reader matrix.
 - [ ] Expand complex script/vertical text/overlapping-object reading order only with fidelity evidence.
 

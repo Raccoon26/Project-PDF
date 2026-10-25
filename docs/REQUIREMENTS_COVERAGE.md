@@ -283,3 +283,23 @@ DEV03 Merge/Split and compatibility, DEV04 geometry, DEV05 conversion/design and
 calibration remain represented in full regression sources and native reports. No discovered prior
 corruption/security failure is deferred. Advanced source-text rewrite, installer/updater and DEV08
 remain outside this request. Platform/corpus/soak enhancements are tracked in PDFNEKO_FOLLOWUP.
+
+## DEV-07 final hosted acceptance — 2026-10-25 JST
+
+Implementation and required source validation DONE. Verified source
+`42924e52aefb122206d354f6f856e3b045dae0d2` equals remote PR #20 head.
+Push [39923962459](https://github.com/Raccoon26/Project-PDF/actions/runs/39923962459) and
+PR [39923971350](https://github.com/Raccoon26/Project-PDF/actions/runs/39923971350) both passed on
+attempt1:263 TypeScript /16 Rust /83 Browser, both production builds and bundled native build.
+All four full job logs inspected: no failure/retry/flaky, Node20 warning or DEP0169. The visible pnpm
+legacy-layout auto-repair notice and reviewed RustSec INFO findings remain classified in CI recovery.
+PR is conflict-free with no requested review and main reports protected:false; no protection changed.
+
+The prior cloud draft at9f7fb4b was preserved in Git stash and an external patch before a normal
+fast-forward to the newer verified remote work. It is superseded by the committed stream/job/search
+fixes, not silently discarded or applied over newer work. No feature was reimplemented.
+
+This documentation checkpoint changes no product behavior. Final documentation-head Push+PR checks
+must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
+DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
+and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.

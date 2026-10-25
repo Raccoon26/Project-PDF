@@ -1,6 +1,6 @@
 # DEV-07 CI recovery — 2026-10-23 JST
 
-Status: final local acceptance complete; delivery IN PROGRESS. Pushed source2631b5e passes both events
+Historical pre-delivery status (superseded by final hosted acceptance below): Pushed source2631b5e passes both events
 with263 TS /16 Rust /82 Browser/native builds. Final readiness regression makes the suite83, passing
 twice locally with core12/post-edit10/readiness10 and final resource benchmarks3, no retries/flakes.
 Final83-case Push+PR and merge/main CI are still mandatory. This record supersedes dated acceptance.
@@ -265,3 +265,29 @@ branch. Repository auto_merge is disabled, so this agent enforces the condition 
 merge API call; no setting/protection is changed. No DEV08/installer/release. Windows native GUI and
 physical-platform limits remain explicitly unverified. Final delivery result is authoritative in
 PR #20 and Git, rather than predicted hashes in a pre-merge document.
+
+## DEV-07 final hosted acceptance — 2026-10-25 JST
+
+Implementation and required source validation DONE. Verified source
+`42924e52aefb122206d354f6f856e3b045dae0d2` equals remote PR #20 head.
+Push [39923962459](https://github.com/Raccoon26/Project-PDF/actions/runs/39923962459) and
+PR [39923971350](https://github.com/Raccoon26/Project-PDF/actions/runs/39923971350) both passed on
+attempt1:263 TypeScript /16 Rust /83 Browser, both production builds and bundled native build.
+All four full job logs inspected: no failure/retry/flaky, Node20 warning or DEP0169. The visible pnpm
+legacy-layout auto-repair notice and reviewed RustSec INFO findings remain classified in CI recovery.
+PR is conflict-free with no requested review and main reports protected:false; no protection changed.
+
+The prior cloud draft at9f7fb4b was preserved in Git stash and an external patch before a normal
+fast-forward to the newer verified remote work. It is superseded by the committed stream/job/search
+fixes, not silently discarded or applied over newer work. No feature was reimplemented.
+
+This documentation checkpoint changes no product behavior. Final documentation-head Push+PR checks
+must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
+DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
+and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.
+
+Fresh Linux delivery verification, 2026-10-25 JST: frozen install and rebuilt Tauri executable PASS.
+All seven actual offline GUI suites PASS92/92 (text10, reading13, viewer10, pages16, composition15,
+geometry15, conversion13), with empty external routes and independent saved-output checks. Reports
+refreshed in docs/validation/dev07; logs dev07-delivery-{install,native-build,offline}.log. This
+updates the earlier historical-only Linux note; Windows/WebView2/physical hardware remain unverified.

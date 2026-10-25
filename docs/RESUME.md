@@ -1,5 +1,25 @@
 # Interruption / resume protocol
 
+## DEV-07 final hosted acceptance — 2026-10-25 JST
+
+Implementation and required source validation DONE. Verified source
+`42924e52aefb122206d354f6f856e3b045dae0d2` equals remote PR #20 head.
+Push [39923962459](https://github.com/Raccoon26/Project-PDF/actions/runs/39923962459) and
+PR [39923971350](https://github.com/Raccoon26/Project-PDF/actions/runs/39923971350) both passed on
+attempt1:263 TypeScript /16 Rust /83 Browser, both production builds and bundled native build.
+All four full job logs inspected: no failure/retry/flaky, Node20 warning or DEP0169. The visible pnpm
+legacy-layout auto-repair notice and reviewed RustSec INFO findings remain classified in CI recovery.
+PR is conflict-free with no requested review and main reports protected:false; no protection changed.
+
+The prior cloud draft at9f7fb4b was preserved in Git stash and an external patch before a normal
+fast-forward to the newer verified remote work. It is superseded by the committed stream/job/search
+fixes, not silently discarded or applied over newer work. No feature was reimplemented.
+
+This documentation checkpoint changes no product behavior. Final documentation-head Push+PR checks
+must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
+DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
+and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.
+
 ## DEV-07 delivery checkpoint — 2026-10-23 JST
 
 Inspect Git before trusting this dated record. Branch dev/dev-07-pdf-text-editor; latest pushed source
@@ -167,3 +187,9 @@ then merge commit only if green/mergeable/no blocker. Verify final main/two-pare
 post-merge CI; retain DEV branch. Do not mark delivery complete while hosted checks remain pending.
 Activate `. /workspace/.toolchains/activate.sh`; logs dev06-final-*.log; no local test/server left running.
 GitHub permission works. DEV-07/installers/updater are not authorized. Prior partial entries are historical.
+
+Fresh Linux delivery verification, 2026-10-25 JST: frozen install and rebuilt Tauri executable PASS.
+All seven actual offline GUI suites PASS92/92 (text10, reading13, viewer10, pages16, composition15,
+geometry15, conversion13), with empty external routes and independent saved-output checks. Reports
+refreshed in docs/validation/dev07; logs dev07-delivery-{install,native-build,offline}.log. This
+updates the earlier historical-only Linux note; Windows/WebView2/physical hardware remain unverified.

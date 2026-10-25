@@ -19,7 +19,7 @@
     "unknown output grant rejected"
   ],
   "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
-  "outputBytes": 1884,
-  "extractedBytes": 1134,
+  "outputBytes": 1885,
+  "extractedBytes": 1132,
   "limitations": "Linux GUI only; Windows/macOS remain release matrix checks."
 }
