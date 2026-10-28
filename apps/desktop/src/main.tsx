@@ -27,6 +27,19 @@ const runtime: ViewerRuntime = {
     ...(isTauri() ? { listenManyDrops: listenNativeManyDrops } : {}),
   },
   saveTarget: nativeSaveTarget,
+  ...(isTauri()
+    ? {
+        chooseObjectImages: (title, context) =>
+          chooseNativeImages(title, context, {
+            perFile: 20 * 1024 * 1024,
+            total: Math.min(
+              64 * 1024 * 1024,
+              context.budget.maxMemoryBytes / 3,
+            ),
+            maxFiles: 1,
+          }),
+      }
+    : {}),
   createTextEditor: async () =>
     new (await import('@pdf/mutation')).LocalTextEditor(),
   createMutationEngine: async () =>

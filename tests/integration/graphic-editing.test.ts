@@ -230,3 +230,139 @@ it('embeds alpha PNG once across duplicate pages and retains a soft mask', async
   if (!(x instanceof PDFRawStream)) throw new Error('not an image stream');
   expect(x.dict.has(key('SMask'))).toBe(true);
 });
+
+function ppmPixel(data: Buffer, x: number, y: number): readonly number[] {
+  const match = /^P6\s+(\d+)\s+(\d+)\s+255\s/.exec(
+    data.toString('latin1', 0, 256),
+  );
+  if (!match) throw new Error('Unexpected PPM header');
+  const width = Number(match[1]),
+    height = Number(match[2]);
+  if (x < 0 || y < 0 || x >= width || y >= height)
+    throw new Error('Pixel outside image');
+  const start = match[0].length + (y * width + x) * 3;
+  return [...data.subarray(start, start + 3)];
+}
+
+it('independently renders alpha and mixed object stacking in the saved PDF', async () => {
+  const { editor, id, bytes } = await setup();
+  const png = await image(editor);
+  const background = {
+    ...shape(editor, 'green'),
+    matrix: png.matrix,
+    width: png.width,
+    height: png.height,
+    fill: '#00ff00',
+    stroke: '#00ff00',
+    opacity: 1,
+  };
+  editor.setGraphics(id, [background, png]);
+  const dir = await mkdtemp(join(tmpdir(), 'pdfneko-layer-'));
+  try {
+    const render = async () => {
+      const output = await exportPages(
+        bytes,
+        editor.getSnapshot().pages,
+        () => {},
+      );
+      const file = join(dir, 'layers.pdf');
+      await writeFile(file, output);
+      execFileSync('qpdf', ['--check', file]);
+      return execFileSync(
+        'pdftoppm',
+        ['-f', '1', '-singlefile', '-r', '72', file],
+        { maxBuffer: 16 * 1024 * 1024 },
+      );
+    };
+    let result = await render();
+    const blended = ppmPixel(result, 60, 60),
+      transparent = ppmPixel(result, 110, 35);
+    expect(blended[0]).toBeGreaterThan(115);
+    expect(blended[0]).toBeLessThan(140);
+    expect(blended[1]).toBeGreaterThan(115);
+    expect(blended[1]).toBeLessThan(140);
+    expect(blended[2]).toBeLessThan(10);
+    expect(transparent).toEqual([0, 255, 0]);
+    editor.reorderObject(id, 'green', 'front');
+    result = await render();
+    expect(ppmPixel(result, 60, 60)).toEqual([0, 255, 0]);
+    editor.undo();
+    result = await render();
+    expect(ppmPixel(result, 60, 60)[0]).toBeGreaterThan(115);
+  } finally {
+    await rm(dir, { recursive: true, force: true });
+  }
+});
+
+it.each([0, 90, 180, 270])(
+  'keeps vector placement with rotation %i, nonzero CropBox and UserUnit',
+  async (rotation) => {
+    const { pdf, editor } = await setup();
+    const p = pdf.getPage(0);
+    p.node.set(key('MediaBox'), pdf.context.obj([-30, 20, 570, 820]));
+    p.node.set(key('CropBox'), pdf.context.obj([10, 40, 510, 780]));
+    p.node.set(key('Rotate'), pdf.context.obj(rotation));
+    p.node.set(key('UserUnit'), pdf.context.obj(2));
+    editor.setGeometries([readPageGeometry(p)]);
+    const id = editor.getSnapshot().pages[0]!.id;
+    editor.setGraphics(id, [
+      { ...shape(editor), fill: '#00ff00', stroke: '#00ff00', opacity: 1 },
+    ]);
+    const dir = await mkdtemp(join(tmpdir(), 'pdfneko-rotation-'));
+    try {
+      const file = join(dir, 'rotation.pdf');
+      await writeFile(
+        file,
+        await exportPages(
+          await pdf.save(),
+          editor.getSnapshot().pages,
+          () => {},
+        ),
+      );
+      execFileSync('qpdf', ['--check', file]);
+      // Poppler's fixed-DPI raster ignores UserUnit; 144 DPI makes its sample grid match physical points.
+      const pixels = execFileSync(
+        'pdftoppm',
+        ['-f', '1', '-singlefile', '-cropbox', '-r', '144', file],
+        { maxBuffer: 16 * 1024 * 1024 },
+      );
+      expect(ppmPixel(pixels, 80, 100)).toEqual([0, 255, 0]);
+      expect(ppmPixel(pixels, 20, 20)).toEqual([255, 255, 255]);
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  },
+);
+
+it('keeps independent graphics through duplicate, rotate, crop, resize and history', async () => {
+  const { editor, id, bytes } = await setup();
+  editor.setGraphics(id, [await image(editor), shape(editor)]);
+  editor.select(0);
+  editor.apply({ kind: 'duplicate' });
+  const duplicateId = editor.getSnapshot().pages[1]!.id;
+  editor.select(1);
+  editor.apply({ kind: 'rotate', degrees: 90 });
+  editor.apply({
+    kind: 'crop',
+    margins: { top: 10, bottom: 10, left: 10, right: 10 },
+  });
+  editor.apply({ kind: 'resize', width: 400, height: 600, mode: 'fit' });
+  const duplicate = editor.getSnapshot().pages[1]!;
+  expect(duplicate.graphics).toHaveLength(2);
+  expect(duplicate.graphics![0]!.clip).toBeDefined();
+  editor.setGraphics(duplicateId, [
+    { ...duplicate.graphics![0]!, width: 90 },
+    duplicate.graphics![1]!,
+  ]);
+  expect(editor.getSnapshot().pages[0]!.graphics![0]!.width).toBe(120);
+  editor.undo();
+  expect(editor.getSnapshot().pages[1]!.graphics![0]!.width).toBe(120);
+  editor.redo();
+  const output = await exportPages(bytes, editor.getSnapshot().pages, () => {});
+  const reopened = await PDFDocument.load(output);
+  expect(reopened.getPageCount()).toBe(2);
+  for (const page of reopened.getPages())
+    expect(
+      page.node.Resources()!.lookup(key('XObject'), PDFDict).entries(),
+    ).toHaveLength(1);
+});

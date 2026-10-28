@@ -283,6 +283,12 @@
       "graphicInvalid": "이미지 또는 도형을 안전하게 처리할 수 없습니다. 파일, 크기와 설정을 확인하세요.",
       "imageObject": "이미지 객체",
       "shapeObject": "도형 객체",
+      "singleImage": "이미지를 한 번에 하나씩 선택하세요.",
+      "cancelImport": "이미지 가져오기 취소",
+      "duplicateObject": "객체 복제",
+      "removeObject": "객체 삭제",
+      "applyObject": "변경 적용",
+      "cancelObject": "변경 취소",
       "graphicHint": "페이지를 클릭하여 선택한 도구를 배치하세요. 객체를 선택하면 이동하거나 변경할 수 있습니다."
     }
   },

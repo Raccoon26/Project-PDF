@@ -4,6 +4,7 @@ import {
   PDFName,
   PDFNumber,
   PDFRawStream,
+  type PDFRef,
   type PDFDocument,
   type PDFPage,
   type PDFImage,
@@ -36,6 +37,7 @@ export function pdfPath(path: readonly PathSegment[]): string {
 /** Append local vector/image objects while isolating source streams and shared page resources. */
 export class GraphicOutput {
   private images = new Map<Blob, Promise<PDFImage>>();
+  private imageRefs = new Set<PDFRef>();
   constructor(private readonly pdf: PDFDocument) {}
   private image(asset: ImageAsset): Promise<PDFImage> {
     let result = this.images.get(asset.blob);
@@ -56,6 +58,7 @@ export class GraphicOutput {
         if (image.width !== asset.width || image.height !== asset.height)
           throw new MutationError('invalid-output');
         await image.embed();
+        this.imageRefs.add(image.ref);
         const profile =
           asset.format === 'jpeg' ? jpegColorProfile(bytes) : undefined;
         if (profile) {
@@ -159,19 +162,14 @@ export class GraphicOutput {
     );
   }
   verify(reopened: PDFDocument): void {
-    for (const page of reopened.getPages()) {
-      const resources = page.node.Resources();
-      const objects = resources?.lookupMaybe(name('XObject'), PDFDict);
-      for (const [key, ref] of objects?.entries() ?? []) {
-        if (!key.asString().startsWith('/PDFNekoImage')) continue;
-        const image = reopened.context.lookup(ref);
-        if (
-          !(image instanceof PDFRawStream) ||
-          image.dict.get(name('Subtype')) !== name('Image') ||
-          !image.contents.length
-        )
-          throw new MutationError('invalid-output');
-      }
+    for (const ref of this.imageRefs) {
+      const image = reopened.context.lookup(ref);
+      if (
+        !(image instanceof PDFRawStream) ||
+        image.dict.get(name('Subtype')) !== name('Image') ||
+        !image.contents.length
+      )
+        throw new MutationError('invalid-output');
     }
   }
 }

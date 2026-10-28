@@ -19,6 +19,7 @@ export interface Editing {
   changeGraphic(value: AddedGraphic): void;
   commitGraphic(pageId: string, value: AddedGraphic): boolean;
   importImage(file: File): Promise<void>;
+  chooseImage?(): Promise<void>;
   reorder(move: 'forward' | 'backward' | 'front' | 'back'): void;
   edit: EditorState;
   text: Copy;

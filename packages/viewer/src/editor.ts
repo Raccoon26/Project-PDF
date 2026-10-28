@@ -91,6 +91,21 @@ export class PageEditor {
   private geometries: readonly PdfPageGeometry[] = [];
   private listeners = new Set<() => void>();
   getSnapshot = (): EditorState => this.state;
+  /** Assets owned by the live document, saved checkpoint and undo/redo history. */
+  imageAssets(): readonly ImageAsset[] {
+    const assets = new Map<string, ImageAsset>();
+    for (const pages of [
+      this.state.pages,
+      this.saved,
+      ...this.past.map((v) => v.pages),
+      ...this.future.map((v) => v.pages),
+    ])
+      for (const page of pages)
+        for (const graphic of page.graphics ?? [])
+          if (graphic.kind === 'image')
+            assets.set(graphic.asset.id, graphic.asset);
+    return [...assets.values()];
+  }
   subscribe = (listener: () => void): (() => void) => {
     this.listeners.add(listener);
     return () => {

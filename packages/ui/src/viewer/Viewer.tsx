@@ -50,6 +50,10 @@ export interface ViewerRuntime {
   listenClose?(guard: (close: () => void) => void): Promise<() => void>;
   fromFile?(file: File): PdfDocumentSource;
   choose?(title: string): Promise<PdfDocumentSource | null>;
+  chooseObjectImages?(
+    title: string,
+    context: JobContext,
+  ): Promise<readonly File[]>;
   listenDrops?(
     receive: (source: PdfDocumentSource) => void,
     fail: () => void,
@@ -343,6 +347,10 @@ export function Viewer({
       key={state.generation}
       controller={controller}
       edit={edit}
+      currentPageId={edit.pages[state.currentPage - 1]?.id}
+      {...(runtime.chooseObjectImages
+        ? { chooseImages: runtime.chooseObjectImages }
+        : {})}
       enabled={
         management.phase === 'ready' &&
         !rasterBusy &&

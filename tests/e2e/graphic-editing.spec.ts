@@ -58,7 +58,7 @@ test('real alpha image, vector shapes and text share ordering/history and save a
   await place(page, 110, 130);
   await page.getByLabel('No fill', { exact: true }).uncheck();
   await page.getByLabel('Fill color', { exact: true }).fill('#ee2200');
-  await button(page, 'Apply text').click();
+  await button(page, 'Apply changes').click();
   await button(page, 'Send to back').click();
   await button(page, 'Undo').click();
   await button(page, 'Redo').click();
@@ -125,7 +125,7 @@ test('all five shapes expose valid inspector controls, line endpoints, keyboard 
   await expect(page.locator('[data-kind=shape]')).toHaveCount(5);
   await page.getByLabel('End X', { exact: true }).fill('90');
   await page.getByLabel('Opacity', { exact: true }).fill('0.4');
-  await button(page, 'Apply text').click();
+  await button(page, 'Apply changes').click();
   const selected = page.locator('[data-kind=shape][data-selected=true]');
   await selected.focus();
   const before = await selected.getAttribute('style');
@@ -137,7 +137,7 @@ test('all five shapes expose valid inspector controls, line endpoints, keyboard 
   await expect(page.locator('[data-kind=shape]')).toHaveCount(5);
   await page.locator('[data-kind=shape]').last().focus();
   await button(page, 'Rotate object 90°').click();
-  await button(page, 'Cancel text edit').click();
+  await button(page, 'Cancel changes').click();
   await save(page);
 });
 for (const file of ['orientation-6.jpg', 'quadrants.webp'])
@@ -148,8 +148,44 @@ for (const file of ['orientation-6.jpg', 'quadrants.webp'])
     await addImage(page, file);
     await place(page);
     await button(page, 'Rotate object 90°').click();
-    await button(page, 'Apply text').click();
+    await button(page, 'Apply changes').click();
     const out = await save(page);
     const bytes = new Uint8Array(await readFile((await out.path())!));
     expect((await PDFDocument.load(bytes)).getPageCount()).toBe(1);
   });
+
+test('invalid graphic drafts recover preview and aspect without console errors', async ({
+  page,
+}) => {
+  const errors: string[] = [];
+  page.on('pageerror', (error) => errors.push(error.message));
+  page.on('console', (message) => {
+    if (message.type() === 'error') errors.push(message.text());
+  });
+  await open(page);
+  await addImage(page, 'alpha.png');
+  await place(page);
+  const width = page.getByLabel('Box width (pt)', { exact: true });
+  await width.fill('');
+  await expect(button(page, 'Apply changes')).toBeDisabled();
+  await expect(page.getByRole('alert')).toBeVisible();
+  await width.fill('240');
+  await expect(page.getByLabel('Box height (pt)', { exact: true })).toHaveValue(
+    '160',
+  );
+  await expect(page.locator('[data-kind=image] image')).toHaveAttribute(
+    'href',
+    /^blob:/,
+  );
+  await button(page, 'Apply changes').click();
+  await page
+    .getByRole('combobox', { name: 'Add shape', exact: true })
+    .selectOption('arrow');
+  await place(page, 100, 150);
+  await page.getByLabel('End X', { exact: true }).fill('');
+  await expect(button(page, 'Apply changes')).toBeDisabled();
+  await page.getByLabel('End X', { exact: true }).fill('90');
+  await button(page, 'Apply changes').click();
+  await save(page);
+  expect(errors).toEqual([]);
+});

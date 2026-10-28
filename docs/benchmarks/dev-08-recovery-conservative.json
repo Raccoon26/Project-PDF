@@ -1,0 +1,159 @@
+{
+  "date": "2026-10-28T04:18:15.941Z",
+  "browser": "154.0.8037.57",
+  "cpu": "INTEL(R) XEON(R) PLATINUM 8573C",
+  "logicalCpus": 5,
+  "totalMemory": 35743760384,
+  "hints": {
+    "logicalCpus": 2,
+    "deviceMemoryGiB": 2,
+    "cpuThrottle": 4
+  },
+  "results": [
+    {
+      "pages": 100,
+      "objects": 10,
+      "firstPageMs": 1440.5613230000001,
+      "imageMs": 669.0904140000002,
+      "moveMs": 48.058250000000044,
+      "saveMs": 2286.2172630000005,
+      "outputBytes": 43793,
+      "heapBytes": 6657716,
+      "closedHeapBytes": 6423588,
+      "cpu": [
+        {
+          "name": "TaskDuration",
+          "seconds": 5.844218
+        },
+        {
+          "name": "ThreadTime",
+          "seconds": 8.408209
+        }
+      ],
+      "retained": {
+        "workers": 2,
+        "canvases": 7,
+        "dom": 258,
+        "urls": 1,
+        "rssBytes": 679579648
+      }
+    },
+    {
+      "pages": 100,
+      "objects": 10,
+      "firstPageMs": 877.1559870000001,
+      "imageMs": 533.5701009999993,
+      "moveMs": 27.437513999999283,
+      "saveMs": 2182.1836349999976,
+      "outputBytes": 43793,
+      "heapBytes": 6925484,
+      "closedHeapBytes": 6648928,
+      "cpu": [
+        {
+          "name": "TaskDuration",
+          "seconds": 4.8067210000000005
+        },
+        {
+          "name": "ThreadTime",
+          "seconds": 7.1378840000000014
+        }
+      ],
+      "retained": {
+        "workers": 2,
+        "canvases": 7,
+        "dom": 258,
+        "urls": 1,
+        "rssBytes": 711163904
+      }
+    },
+    {
+      "pages": 100,
+      "objects": 10,
+      "firstPageMs": 802.0202949999984,
+      "imageMs": 444.73259300000063,
+      "moveMs": 50.773513000000094,
+      "saveMs": 2314.605153999997,
+      "outputBytes": 43793,
+      "heapBytes": 7149052,
+      "closedHeapBytes": 6881384,
+      "cpu": [
+        {
+          "name": "TaskDuration",
+          "seconds": 5.238890999999999
+        },
+        {
+          "name": "ThreadTime",
+          "seconds": 7.608577999999998
+        }
+      ],
+      "retained": {
+        "workers": 2,
+        "canvases": 7,
+        "dom": 258,
+        "urls": 1,
+        "rssBytes": 729702400
+      }
+    },
+    {
+      "pages": 100,
+      "objects": 10,
+      "firstPageMs": 1136.4141820000004,
+      "imageMs": 950.9397339999996,
+      "moveMs": 46.78821600000083,
+      "saveMs": 2400.6730549999993,
+      "outputBytes": 43793,
+      "heapBytes": 7295700,
+      "closedHeapBytes": 7017728,
+      "cpu": [
+        {
+          "name": "TaskDuration",
+          "seconds": 6.346509000000001
+        },
+        {
+          "name": "ThreadTime",
+          "seconds": 8.892681999999997
+        }
+      ],
+      "retained": {
+        "workers": 2,
+        "canvases": 7,
+        "dom": 258,
+        "urls": 1,
+        "rssBytes": 745697280
+      }
+    },
+    {
+      "pages": 100,
+      "objects": 10,
+      "firstPageMs": 904.7061329999997,
+      "imageMs": 733.7494119999974,
+      "moveMs": 56.59541099999478,
+      "saveMs": 2237.626884000005,
+      "outputBytes": 43793,
+      "heapBytes": 7525852,
+      "closedHeapBytes": 7275096,
+      "cpu": [
+        {
+          "name": "TaskDuration",
+          "seconds": 5.5479379999999985
+        },
+        {
+          "name": "ThreadTime",
+          "seconds": 7.9218759999999975
+        }
+      ],
+      "retained": {
+        "workers": 2,
+        "canvases": 7,
+        "dom": 258,
+        "urls": 1,
+        "rssBytes": 766570496
+      }
+    }
+  ],
+  "heartbeat": {
+    "p95Ms": 67,
+    "maxMs": 257.19999999925494
+  },
+  "limits": "RSS sampled after save, not peak; main heap excludes Worker/GPU/native; synthetic short sessions cannot prove long-term leaks or actual Windows/WebView2."
+}

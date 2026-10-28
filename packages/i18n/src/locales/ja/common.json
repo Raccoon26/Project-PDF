@@ -283,6 +283,12 @@
       "graphicInvalid": "画像または図形を安全に処理できません。ファイル、サイズ、設定を確認してください。",
       "imageObject": "画像オブジェクト",
       "shapeObject": "図形オブジェクト",
+      "singleImage": "画像を1枚ずつ選択してください。",
+      "cancelImport": "画像の読み込みをキャンセル",
+      "duplicateObject": "オブジェクトを複製",
+      "removeObject": "オブジェクトを削除",
+      "applyObject": "変更を適用",
+      "cancelObject": "変更をキャンセル",
       "graphicHint": "ページをクリックして配置します。オブジェクトを選択すると移動・変更できます。"
     }
   },

@@ -1,4 +1,4 @@
-import { useContext, useRef, useState, useEffect } from 'react';
+import { useContext, useRef, useEffect } from 'react';
 import {
   validateGraphic,
   multiplyMatrices,
@@ -9,15 +9,7 @@ import { EditingContext } from './text-editing-context';
 export function GraphicModeButtons() {
   const ctx = useContext(EditingContext),
     input = useRef<HTMLInputElement>(null);
-  const [picking, setPicking] = useState(false);
-  useEffect(() => {
-    const target = input.current;
-    if (!picking || !target) return;
-    const cancel = () => setPicking(false);
-    target.addEventListener('cancel', cancel, { once: true });
-    target.click();
-    return () => target.removeEventListener('cancel', cancel);
-  }, [picking]);
+  useEffect(() => () => input.current?.remove(), []);
   if (!ctx) return null;
   const disabled =
     !ctx.enabled || !!ctx.draft || !!ctx.graphicDraft || ctx.busy;
@@ -29,26 +21,49 @@ export function GraphicModeButtons() {
         aria-pressed={ctx.mode && ctx.tool === 'image'}
         onClick={() => {
           ctx.chooseTool('image');
-          setPicking(true);
+          if (ctx.chooseImage) {
+            void ctx.chooseImage();
+            return;
+          }
+          input.current?.remove();
+          const chooser = document.createElement('input');
+          chooser.type = 'file';
+          chooser.accept =
+            'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';
+          chooser.hidden = true;
+          chooser.setAttribute('aria-label', ctx.text.imageFile);
+          input.current = chooser;
+          const finish = () => {
+            chooser.remove();
+            if (input.current === chooser) input.current = null;
+          };
+          chooser.addEventListener(
+            'cancel',
+            () => {
+              finish();
+              ctx.cancel();
+            },
+            { once: true },
+          );
+          chooser.addEventListener(
+            'change',
+            () => {
+              const file = chooser.files?.[0];
+              finish();
+              if (file) void ctx.importImage(file);
+            },
+            { once: true },
+          );
+          document.body.append(chooser);
+          chooser.click();
         }}
       >
         {ctx.text.image}
       </button>
-      {picking && (
-        <input
-          ref={input}
-          className="sr-only"
-          type="file"
-          accept="image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp"
-          aria-label={ctx.text.imageFile}
-          disabled={disabled}
-          onChange={(event) => {
-            const file = event.currentTarget.files?.[0];
-            event.currentTarget.value = '';
-            setPicking(false);
-            if (file) void ctx.importImage(file);
-          }}
-        />
+      {ctx.busy && !ctx.draft && (
+        <button type="button" onClick={ctx.cancel}>
+          {ctx.text.cancelImport}
+        </button>
       )}
       <label>
         {ctx.text.shape}
@@ -106,6 +121,20 @@ export function GraphicTools() {
     valid = false;
   }
   const change = (value: AddedGraphic) => ctx.changeGraphic(value);
+  const ratioFrame =
+    Number.isFinite(object.width) &&
+    object.width > 0 &&
+    Number.isFinite(object.height) &&
+    object.height > 0
+      ? object
+      : ctx.graphic;
+  const aspectRatio = ratioFrame
+    ? ratioFrame.width / ratioFrame.height
+    : object.kind === 'image'
+      ? object.asset.orientation >= 5
+        ? object.asset.height / object.asset.width
+        : object.asset.width / object.asset.height
+      : 1;
   const number = (
     label: string,
     value: number,
@@ -117,7 +146,7 @@ export function GraphicTools() {
       {label}
       <input
         type="number"
-        value={value}
+        value={Number.isFinite(value) ? value : ''}
         min={min}
         max={max}
         step="any"
@@ -133,14 +162,14 @@ export function GraphicTools() {
           disabled={!!ctx.graphicDraft}
           onClick={ctx.duplicate}
         >
-          {ctx.text.duplicate}
+          {ctx.text.duplicateObject}
         </button>
         <button
           type="button"
           disabled={!!ctx.graphicDraft}
           onClick={ctx.remove}
         >
-          {ctx.text.remove}
+          {ctx.text.removeObject}
         </button>
       </div>
       <form
@@ -166,7 +195,7 @@ export function GraphicTools() {
               ...object,
               width: n,
               ...(object.kind === 'image' && object.aspectLocked
-                ? { height: (n * object.height) / object.width }
+                ? { height: n / aspectRatio }
                 : {}),
             }),
           1,
@@ -179,7 +208,7 @@ export function GraphicTools() {
               ...object,
               height: n,
               ...(object.kind === 'image' && object.aspectLocked
-                ? { width: (n * object.width) / object.height }
+                ? { width: n * aspectRatio }
                 : {}),
             }),
           1,
@@ -296,10 +325,10 @@ export function GraphicTools() {
         {ctx.graphicDraft && (
           <>
             <button type="submit" className="primary" disabled={!valid}>
-              {ctx.text.apply}
+              {ctx.text.applyObject}
             </button>
             <button type="button" onClick={ctx.cancel}>
-              {ctx.text.cancel}
+              {ctx.text.cancelObject}
             </button>
           </>
         )}

@@ -190,7 +190,11 @@ function TextObject({
       tabIndex={interactive ? 0 : undefined}
       aria-label={
         interactive
-          ? `${ctx.text.object}: ${isGraphic(object) ? (object.kind === 'image' ? ctx.text.imageObject : ctx.text.shapeObject) : object.text.slice(0, 50)}`
+          ? isGraphic(object)
+            ? object.kind === 'image'
+              ? ctx.text.imageObject
+              : ctx.text.shapeObject
+            : `${ctx.text.object}: ${object.text.slice(0, 50)}`
           : undefined
       }
       data-kind={isGraphic(object) ? object.kind : 'text'}
@@ -428,7 +432,14 @@ function TextObject({
             key={endpoint}
             className="graphic-endpoint"
             data-endpoint={endpoint}
-            style={{ left: current[endpoint][0], top: current[endpoint][1] }}
+            style={{
+              left: Number.isFinite(current[endpoint][0])
+                ? current[endpoint][0]
+                : 0,
+              top: Number.isFinite(current[endpoint][1])
+                ? current[endpoint][1]
+                : 0,
+            }}
             aria-hidden="true"
           />
         ))}

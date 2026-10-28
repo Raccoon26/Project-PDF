@@ -1,5 +1,21 @@
 # DEV-08 validation — IN PROGRESS
 
+## DEV-08 workspace recovery — 2026-10-28 JST
+
+This execution workspace differs from the prior session: the prior uncommitted DEV-08 edits,
+local DEV07 stash and `/workspace/.toolchains/dev08-*` logs were not present. We did not delete
+or reset them. The only recoverable DEV-08 checkpoint is remote branch
+`dev/dev-08-image-shape-editor` at `cb7927d189f4926244fde9d00cd2e10308957c45`, based on
+main `70b25c78fa0a668ffbbb5ab9da1193ff6966551d`; push CI 40183801297 passed for that
+checkpoint only. No DEV-08 PR exists. Earlier local validation claims below cannot be repeated
+from their missing logs; re-run and preserve new evidence before acceptance. The working tree
+contains new recovery fixes and tests; inspect `git status` before continuing. Current work is
+in progress: native image picker, image metadata safety, object selection and draft recovery,
+independent PDF validation and memory-lifetime review. Full performance, browser/native,
+security and final exact-head Push/PR CI gates remain open; do not merge yet. Actual Windows
+GUI is unavailable in this Linux environment. Next: finish current focused fixes, run typecheck,
+lint, focused TS and browser tests, followed by all required gates and documented benchmarks.
+
 ## DEV-08 — IN PROGRESS (2026-10-25 JST)
 
 Branch dev/dev-08-image-shape-editor, base main70b25c78fa0a668ffbbb5ab9da1193ff6966551d.
@@ -30,3 +46,31 @@ check:all/native/offline/benchmark/security; preserve verified checkpoints by no
 Never discard current work or replay the older DEV07 stash. No future DEV/installer/updater/release.
 
 Mandatory acceptance remains open; implementation is not release validation.
+
+### Recovery work and validation (2026-10-28 JST)
+
+- HEAD and remote: `cb7927d189f4926244fde9d00cd2e10308957c45`; main
+  `70b25c78fa0a668ffbbb5ab9da1193ff6966551d`. New recovery changes are uncommitted; use
+  `git status --short` for the precise list. No PR or merge.
+- Restored native local picker with pre-read limits, unified placement and draft recovery, image
+  asset history reachability, JPEG private APP2 filtering, and collision-safe output verification.
+- Frozen install, format/lint/typecheck/boundary/build and 283 TS tests passed; Rust checks and
+  16 tests passed. Focused Chromium 15 passed before a final locale-string change; independent
+  qpdf/Poppler geometry/alpha/order and metadata/lifetime tests passed. pnpm audit initially found
+  13 issues, then passed after targeted compatible transitive fixes; see `pnpm-workspace.yaml`.
+- Same-host benchmark normal and 4x CPU repeat passed; raw evidence and caveats are in
+  `docs/DEV_08_BENCHMARK.md`. Full Browser E2E was running when this record was written; inspect
+  `/workspace/.toolchains/dev08-recovery-full-e2e.log` before claiming its result.
+- Remaining: full E2E result, bundled native build and offline GUI (Windows remains unverified),
+  additional coverage/accessibility/memory/security and historical audit, documentation, final
+  review, normal commit/push and exact-head Push+PR CI. No automatic merge until all pass.
+
+### Latest recovery verification
+
+Full Browser E2E 88/88 passed on system Chromium; six additional graphic-specific regressions
+passed separately after that run. Tauri debug native build passed. Linux offline native graphic
+flow passed 10 checks and evidence is in `docs/validation/dev08/`. The following existing native
+text-editing suite failed its Poppler text assertion; root cause remains under investigation and
+all subsequent native suites have not yet run. Initial graphic native test failed at a button
+selector including an icon; the selector was corrected without weakening the output assertions.
+Do not merge until the native text failure is resolved and required verification is complete.

@@ -1,3 +1,4 @@
+import type { JobContext } from '@pdf/core';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   defaultTextStyle,
@@ -24,6 +25,8 @@ export { TextObjects } from './TextObjects';
 export function TextEditingProvider({
   controller,
   edit,
+  currentPageId,
+  chooseImages,
   enabled,
   text,
   onDraft,
@@ -31,6 +34,11 @@ export function TextEditingProvider({
 }: {
   controller: ViewerController;
   edit: EditorState;
+  currentPageId: string | undefined;
+  chooseImages?: (
+    title: string,
+    context: JobContext,
+  ) => Promise<readonly File[]>;
   enabled: boolean;
   text: Copy;
   onDraft(value: boolean): void;
@@ -42,19 +50,27 @@ export function TextEditingProvider({
     [layout, setLayout] = useState<TextLayout | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const object = selection
+  const activeSelection =
+    selection && (selection.pageId === currentPageId || draft)
+      ? selection
+      : null;
+  const object = activeSelection
     ? edit.pages
-        .find((p) => p.id === selection.pageId)
-        ?.addedText?.find((v) => v.id === selection.objectId)
+        .find((p) => p.id === activeSelection.pageId)
+        ?.addedText?.find((v) => v.id === activeSelection.objectId)
     : undefined;
   const [placing, setPlacing] = useState(false);
   const [tool, setTool] = useState<'text' | 'image' | ShapeKind>('text');
   const [asset, setAsset] = useState<ImageAsset | null>(null);
   const [graphicDraft, setGraphicDraft] = useState<AddedGraphic | null>(null);
-  const graphic = selection
+  const currentSelection =
+    selection && (selection.pageId === currentPageId || draft || graphicDraft)
+      ? selection
+      : null;
+  const graphic = currentSelection
     ? edit.pages
-        .find((p) => p.id === selection.pageId)
-        ?.graphics?.find((v) => v.id === selection.objectId)
+        .find((p) => p.id === currentSelection.pageId)
+        ?.graphics?.find((v) => v.id === currentSelection.objectId)
     : undefined;
   const abort = useRef(new AbortController());
   function chooseTool(value: typeof tool) {
@@ -64,24 +80,58 @@ export function TextEditingProvider({
     setMode(true);
     select(null);
   }
-  async function importImage(file: File) {
-    if (!enabled || draft || graphicDraft || busy) return;
+  const importJob = useRef<AbortController | null>(null);
+  async function loadImage(file: File, job: AbortController) {
+    const value = await controller.importImage(file, job.signal);
+    if (!job.signal.aborted && !abort.current.signal.aborted) {
+      setAsset(value);
+      setTool('image');
+      setPlacing(true);
+      setMode(true);
+      select(null);
+    }
+  }
+  async function imageOperation(
+    operation: (job: AbortController) => Promise<void>,
+  ) {
+    if (!enabled || draft || graphicDraft || importJob.current) return;
+    const job = new AbortController();
+    importJob.current = job;
     setBusy(true);
     setError('');
     try {
-      const value = await controller.importImage(file, abort.current.signal);
-      if (!abort.current.signal.aborted) {
-        setAsset(value);
-        setTool('image');
-        setPlacing(true);
-        setMode(true);
-        select(null);
-      }
+      await operation(job);
     } catch {
-      if (!abort.current.signal.aborted) setError(text.graphicInvalid);
+      if (!job.signal.aborted && !abort.current.signal.aborted)
+        setError(text.graphicInvalid);
     } finally {
-      if (!abort.current.signal.aborted) setBusy(false);
+      if (importJob.current === job) {
+        importJob.current = null;
+        if (!abort.current.signal.aborted) setBusy(false);
+      }
     }
+  }
+  async function importImage(file: File) {
+    await imageOperation((job) => loadImage(file, job));
+  }
+  async function chooseNativeImage() {
+    if (!chooseImages) return;
+    await imageOperation(async (job) => {
+      const files = await controller.chooseImages(
+        chooseImages,
+        text.imageFile,
+        job.signal,
+      );
+      if (files.length > 1) {
+        setError(text.singleImage);
+        return;
+      }
+      if (files[0]) await loadImage(files[0], job);
+      else if (!job.signal.aborted) {
+        setMode(false);
+        setPlacing(false);
+      }
+    });
   }
   function commitGraphic(pageId: string, value: AddedGraphic) {
     if (!enabled || abort.current.signal.aborted) return false;
@@ -116,7 +166,13 @@ export function TextEditingProvider({
       );
   }
 
-  useEffect(() => () => abort.current.abort(), []);
+  useEffect(
+    () => () => {
+      abort.current.abort();
+      importJob.current?.abort();
+    },
+    [],
+  );
   useEffect(() => {
     onDraft(draft !== null || graphicDraft !== null || busy);
     return () => onDraft(false);
@@ -291,6 +347,12 @@ export function TextEditingProvider({
     }
   }
   function cancel() {
+    importJob.current?.abort();
+    importJob.current = null;
+    if (!asset && tool === 'image') {
+      setMode(false);
+      setPlacing(false);
+    }
     setGraphicDraft(null);
     setBusy(false);
     setDraft(null);
@@ -371,14 +433,18 @@ export function TextEditingProvider({
         changeGraphic: setGraphicDraft,
         commitGraphic,
         importImage,
+        ...(chooseImages ? { chooseImage: chooseNativeImage } : {}),
         reorder,
         edit,
         text,
         enabled,
         mode,
         setMode,
-        selection,
-        select,
+        selection: currentSelection,
+        select: (value) => {
+          if (value) setPlacing(false);
+          select(value);
+        },
         draft,
         layout,
         busy,

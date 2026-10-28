@@ -283,6 +283,12 @@
       "graphicInvalid": "The image or shape cannot be processed safely. Check its file, dimensions and settings.",
       "imageObject": "Image object",
       "shapeObject": "Shape object",
+      "singleImage": "Select one image at a time.",
+      "cancelImport": "Cancel image import",
+      "duplicateObject": "Duplicate object",
+      "removeObject": "Delete object",
+      "applyObject": "Apply changes",
+      "cancelObject": "Cancel changes",
       "graphicHint": "Click the page to place the selected tool. Select an object to move or change it."
     }
   },

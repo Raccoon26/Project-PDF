@@ -51,6 +51,8 @@ export interface TextLayout {
   readonly path: string;
 }
 export interface TextLayoutEngine {
+  /** Keep only image assets reachable from the current document or its history. */
+  retainImageAssets?(assets: readonly ImageAsset[]): void;
   importImage?(file: File, context: JobContext): Promise<ImageAsset>;
   layout(box: TextBox, context: JobContext): Promise<TextLayout>;
   augment(

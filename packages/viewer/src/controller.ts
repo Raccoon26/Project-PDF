@@ -120,10 +120,21 @@ export class ViewerController {
       return Promise.reject(new PdfError('unsupported-feature'));
     return (this.textEditor ??= this.createTextEditor());
   }
+  async chooseImages(
+    picker: (title: string, context: JobContext) => Promise<readonly File[]>,
+    title: string,
+    signal: AbortSignal,
+  ): Promise<readonly File[]> {
+    throwIfCancelled(signal);
+    const files = await picker(title, this.context(signal));
+    throwIfCancelled(signal);
+    return files;
+  }
   async importImage(file: File, signal: AbortSignal): Promise<ImageAsset> {
     const engine = await this.textTools();
     throwIfCancelled(signal);
     if (!engine.importImage) throw new PdfError('unsupported-feature');
+    engine.retainImageAssets?.(this.editor.imageAssets());
     return engine.importImage(file, this.context(signal));
   }
   async layoutText(box: TextBox, signal: AbortSignal): Promise<TextLayout> {

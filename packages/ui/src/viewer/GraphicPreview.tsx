@@ -1,4 +1,4 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useCallback } from 'react';
 import {
   validateGraphic,
   shapePaths,
@@ -33,11 +33,24 @@ export function GraphicPreview({ object }: { object: AddedGraphic }) {
       ? (object.asset.preview ?? object.asset.blob)
       : null;
   const image = useRef<SVGImageElement>(null);
+  const resource = useRef<{ blob: Blob; url: string } | null>(null);
+  const bindImage = useCallback(
+    (node: SVGImageElement | null) => {
+      image.current = node;
+      if (node && resource.current?.blob === blob)
+        node.setAttribute('href', resource.current.url);
+    },
+    [blob],
+  );
   useEffect(() => {
     if (!blob) return;
     const value = retainPreview(blob);
+    resource.current = { blob, url: value.url };
     image.current?.setAttribute('href', value.url);
-    return value.release;
+    return () => {
+      resource.current = null;
+      value.release();
+    };
   }, [blob]);
   try {
     validateGraphic(object);
@@ -89,7 +102,7 @@ export function GraphicPreview({ object }: { object: AddedGraphic }) {
       opacity={object.opacity}
     >
       <image
-        ref={image}
+        ref={bindImage}
         width="1"
         height="1"
         preserveAspectRatio="none"

@@ -23,9 +23,15 @@ export function stripJpegMetadata(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
     if (length < 2 || offset + length > bytes.length)
       throw new MutationError('invalid-output');
     offset += length;
-    // JFIF/ICC/Adobe preserve color interpretation; remove EXIF/IPTC/comments and unknown APP data.
+    // Only ICC APP2 is needed for color interpretation. Other APP2 segments can
+    // contain unrelated private data and must not be copied into the PDF.
+    const icc =
+      marker === 0xe2 &&
+      String.fromCharCode(
+        ...bytes.subarray(offset - length + 2, offset - length + 14),
+      ) === 'ICC_PROFILE\0';
     if (!(
-      (marker >= 0xe1 && marker <= 0xef && ![0xe2, 0xee].includes(marker)) ||
+      (marker >= 0xe1 && marker <= 0xef && marker !== 0xee && !icc) ||
       marker === 0xfe
     ))
       parts.push(bytes.subarray(start, offset));
