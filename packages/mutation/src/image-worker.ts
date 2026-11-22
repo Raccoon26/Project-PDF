@@ -10,6 +10,7 @@ import {
 } from '@pdf/pdf-core';
 import { appendImage } from './image-pdf';
 export type ImageWorkerInput =
+  | { kind: 'asset'; file: File; maxPixels: number; maxBytes: number }
   | { kind: 'inspect'; file: File; maxPixels: number; maxBytes: number }
   | {
       kind: 'pdf';
@@ -43,7 +44,18 @@ async function decoded(file: Blob, info: ImageInfo) {
 }
 onmessage = async ({ data }: MessageEvent<ImageWorkerInput>) => {
   try {
-    if (data.kind === 'inspect') {
+    if (data.kind === 'asset') {
+      const { bytes, info } = await read(
+        data.file,
+        data.maxPixels,
+        data.maxBytes,
+      );
+      const { prepareImageAsset } = await import('./image-asset');
+      postMessage({
+        kind: 'asset',
+        asset: await prepareImageAsset(bytes, info),
+      });
+    } else if (data.kind === 'inspect') {
       const { info } = await read(data.file, data.maxPixels, data.maxBytes);
       const bitmap = await decoded(data.file, info);
       try {

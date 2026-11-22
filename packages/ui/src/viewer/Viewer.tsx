@@ -1,4 +1,7 @@
+import { GraphicModeButtons } from './GraphicTools';
 import { TextEditingProvider, TextModeButton } from './TextEditing';
+import { ObjectPropertiesButton, TextPlacementStatus } from './TextTools';
+import { ViewerDropZone } from './ViewerDropZone';
 import { ReadingTools } from './ReadingTools';
 import { PdfToImages } from '../conversion/PdfToImages';
 import type { ImageConversionEngine, PdfBatchSaveTarget } from '@pdf/pdf-core';
@@ -49,6 +52,14 @@ export interface ViewerRuntime {
   listenClose?(guard: (close: () => void) => void): Promise<() => void>;
   fromFile?(file: File): PdfDocumentSource;
   choose?(title: string): Promise<PdfDocumentSource | null>;
+  chooseObjectImages?(
+    title: string,
+    context: JobContext,
+  ): Promise<readonly File[]>;
+  readDroppedImage?(
+    source: PdfDocumentSource,
+    context: JobContext,
+  ): Promise<File>;
   listenDrops?(
     receive: (source: PdfDocumentSource) => void,
     fail: () => void,
@@ -227,41 +238,18 @@ export function Viewer({
     },
     [controller],
   );
-  useEffect(() => {
-    let active = true;
-    let stop: (() => void) | undefined;
-    runtime
-      .listenDrops?.(
-        (source) => {
-          if (active) {
-            inputSequence.current++;
-            request(
-              () => {
-                setInputError(null);
-                void controller.open(source);
-              },
-              () => {
-                void source.close();
-              },
-            );
-          } else void source.close();
-        },
-        () => {
-          if (active) reportInputError('file-read');
-        },
-      )
-      .then((unsubscribe) => {
-        if (active) stop = unsubscribe;
-        else unsubscribe();
-      })
-      .catch(() => {
-        if (active) reportInputError('file-read');
-      });
-    return () => {
-      active = false;
-      stop?.();
-    };
-  }, [runtime, controller, request, reportInputError]);
+  function openDroppedSource(source: PdfDocumentSource) {
+    inputSequence.current++;
+    request(
+      () => {
+        setInputError(null);
+        void controller.open(source);
+      },
+      () => {
+        void source.close();
+      },
+    );
+  }
   useEffect(() => {
     if (state.phase === 'password') {
       dialog.current?.showModal();
@@ -342,6 +330,9 @@ export function Viewer({
       key={state.generation}
       controller={controller}
       edit={edit}
+      {...(runtime.chooseObjectImages
+        ? { chooseImages: runtime.chooseObjectImages }
+        : {})}
       enabled={
         management.phase === 'ready' &&
         !rasterBusy &&
@@ -351,19 +342,16 @@ export function Viewer({
       text={text.textEditor}
       onDraft={setDraftActive}
     >
-      <section
+      <ViewerDropZone
         ref={view}
         className="viewer"
         data-empty={state.phase === 'idle'}
-        onDragOver={(event) => {
-          if (runtime.fromFile) event.preventDefault();
-        }}
-        onDrop={(event) => {
-          if (runtime.fromFile) {
-            event.preventDefault();
-            openFile(event.dataTransfer.files[0]);
-          }
-        }}
+        data-document={state.phase === 'ready' && !rasterMode}
+        listenDrops={runtime.listenDrops}
+        readDroppedImage={runtime.readDroppedImage}
+        openSource={openDroppedSource}
+        openFile={runtime.fromFile ? openFile : undefined}
+        fail={() => reportInputError('file-read')}
         onKeyDown={(event) => {
           if (
             state.phase === 'ready' &&
@@ -462,209 +450,220 @@ export function Viewer({
             <p>{allText.conversion.homeBody}</p>
           </header>
         )}
-        <div
-          className="viewer-toolbar"
-          role="group"
-          aria-label={text.workspace}
-        >
-          <button
-            ref={chooseButton}
-            disabled={
-              !interactive ||
-              pickerOpen ||
-              rasterBusy ||
-              management.phase === 'exporting'
-            }
-            type="button"
-            onClick={() => void choose()}
+        <div className="viewer-controls">
+          <div
+            className="viewer-toolbar"
+            role="group"
+            aria-label={text.workspace}
           >
-            {text.choose}
-          </button>
-          {runtime.fromFile && (
-            <input
-              ref={fileInput}
-              disabled={!interactive}
-              className="sr-only"
-              type="file"
-              accept=".pdf,application/pdf"
-              aria-label={text.choose}
-              onChange={(event) => {
-                openFile(event.currentTarget.files?.[0]);
-                event.currentTarget.value = '';
-              }}
-            />
-          )}
-          {state.phase !== 'idle' && (
             <button
+              ref={chooseButton}
+              disabled={
+                !interactive ||
+                pickerOpen ||
+                rasterBusy ||
+                management.phase === 'exporting'
+              }
               type="button"
-              disabled={management.phase === 'exporting'}
-              onClick={() => request(close)}
+              onClick={() => void choose()}
             >
-              {text.close}
+              {text.choose}
             </button>
-          )}
-          {state.phase === 'ready' && (
-            <>
-              <button
-                type="button"
-                aria-pressed={thumbnails}
-                onClick={() => setThumbnails(!thumbnails)}
-              >
-                {text.thumbnails}
-              </button>
-              <button
-                type="button"
-                disabled={state.currentPage === 1}
-                onClick={() => controller.navigate(1)}
-              >
-                {text.reading.first}
-              </button>
-              <button
-                type="button"
-                disabled={state.currentPage === 1}
-                onClick={() => controller.navigate(state.currentPage - 1)}
-              >
-                {text.previous}
-              </button>
-              <form
-                className="page-form"
-                onSubmit={(event) => {
-                  event.preventDefault();
-                  const page = parsePageInput(
-                    pageInput ?? String(state.currentPage),
-                    state.pages.length,
-                  );
-                  setInvalidPage(page === null);
-                  if (page !== null) {
-                    controller.navigate(page);
-                    setPageInput(null);
-                  }
+            {runtime.fromFile && (
+              <input
+                ref={fileInput}
+                disabled={!interactive}
+                className="sr-only"
+                type="file"
+                accept=".pdf,application/pdf"
+                aria-label={text.choose}
+                onChange={(event) => {
+                  openFile(event.currentTarget.files?.[0]);
+                  event.currentTarget.value = '';
                 }}
+              />
+            )}
+            {state.phase !== 'idle' && (
+              <button
+                type="button"
+                disabled={management.phase === 'exporting'}
+                onClick={() => request(close)}
               >
-                <label>
-                  {text.page}
-                  <input
-                    aria-invalid={invalidPage}
-                    inputMode="numeric"
-                    value={pageInput ?? String(state.currentPage)}
-                    onFocus={() => setPageInput(String(state.currentPage))}
-                    onChange={(event) => {
-                      setPageInput(event.target.value);
-                      setInvalidPage(false);
-                    }}
-                    onBlur={() => {
+                {text.close}
+              </button>
+            )}
+            {state.phase === 'ready' && (
+              <>
+                <button
+                  type="button"
+                  aria-pressed={thumbnails}
+                  onClick={() => setThumbnails(!thumbnails)}
+                >
+                  {text.thumbnails}
+                </button>
+                <button
+                  type="button"
+                  disabled={state.currentPage === 1}
+                  onClick={() => controller.navigate(1)}
+                >
+                  {text.reading.first}
+                </button>
+                <button
+                  type="button"
+                  disabled={state.currentPage === 1}
+                  onClick={() => controller.navigate(state.currentPage - 1)}
+                >
+                  {text.previous}
+                </button>
+                <form
+                  className="page-form"
+                  onSubmit={(event) => {
+                    event.preventDefault();
+                    const page = parsePageInput(
+                      pageInput ?? String(state.currentPage),
+                      state.pages.length,
+                    );
+                    setInvalidPage(page === null);
+                    if (page !== null) {
+                      controller.navigate(page);
                       setPageInput(null);
-                      setInvalidPage(false);
-                    }}
-                  />
-                </label>
-                <span>
-                  {text.of} {state.pages.length}
-                </span>
-              </form>
-              <button
-                type="button"
-                disabled={state.currentPage === state.pages.length}
-                onClick={() => controller.navigate(state.currentPage + 1)}
-              >
-                {text.next}
-              </button>
-              <button
-                type="button"
-                disabled={state.currentPage === state.pages.length}
-                onClick={() => controller.navigate(state.pages.length)}
-              >
-                {text.reading.last}
-              </button>
-              <button
-                type="button"
-                title={text.zoomOut}
-                disabled={scale <= viewerPolicy.minZoom}
-                onClick={() => zoom(1 / viewerPolicy.zoomStep)}
-              >
-                {text.zoomOut}
-              </button>
-              <output aria-label={text.actual}>
-                {Math.round(scale * 100)}%
-              </output>
-              <button
-                type="button"
-                title={text.zoomIn}
-                disabled={scale >= viewerPolicy.maxZoom}
-                onClick={() => zoom(viewerPolicy.zoomStep)}
-              >
-                {text.zoomIn}
-              </button>
-              <button
-                type="button"
-                onClick={() => controller.setZoom({ kind: 'manual', scale: 1 })}
-              >
-                {text.actual}
-              </button>
-              <button
-                type="button"
-                onClick={() => controller.setZoom({ kind: 'width' })}
-              >
-                {text.fitWidth}
-              </button>
-              <button
-                type="button"
-                onClick={() => controller.setZoom({ kind: 'page' })}
-              >
-                {text.fitPage}
-              </button>
-            </>
+                    }
+                  }}
+                >
+                  <label>
+                    {text.page}
+                    <input
+                      aria-invalid={invalidPage}
+                      inputMode="numeric"
+                      value={pageInput ?? String(state.currentPage)}
+                      onFocus={() => setPageInput(String(state.currentPage))}
+                      onChange={(event) => {
+                        setPageInput(event.target.value);
+                        setInvalidPage(false);
+                      }}
+                      onBlur={() => {
+                        setPageInput(null);
+                        setInvalidPage(false);
+                      }}
+                    />
+                  </label>
+                  <span>
+                    {text.of} {state.pages.length}
+                  </span>
+                </form>
+                <button
+                  type="button"
+                  disabled={state.currentPage === state.pages.length}
+                  onClick={() => controller.navigate(state.currentPage + 1)}
+                >
+                  {text.next}
+                </button>
+                <button
+                  type="button"
+                  disabled={state.currentPage === state.pages.length}
+                  onClick={() => controller.navigate(state.pages.length)}
+                >
+                  {text.reading.last}
+                </button>
+                <button
+                  type="button"
+                  title={text.zoomOut}
+                  disabled={scale <= viewerPolicy.minZoom}
+                  onClick={() => zoom(1 / viewerPolicy.zoomStep)}
+                >
+                  {text.zoomOut}
+                </button>
+                <output aria-label={text.actual}>
+                  {Math.round(scale * 100)}%
+                </output>
+                <button
+                  type="button"
+                  title={text.zoomIn}
+                  disabled={scale >= viewerPolicy.maxZoom}
+                  onClick={() => zoom(viewerPolicy.zoomStep)}
+                >
+                  {text.zoomIn}
+                </button>
+                <button
+                  type="button"
+                  onClick={() =>
+                    controller.setZoom({ kind: 'manual', scale: 1 })
+                  }
+                >
+                  {text.actual}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => controller.setZoom({ kind: 'width' })}
+                >
+                  {text.fitWidth}
+                </button>
+                <button
+                  type="button"
+                  onClick={() => controller.setZoom({ kind: 'page' })}
+                >
+                  {text.fitPage}
+                </button>
+              </>
+            )}
+          </div>
+          {state.phase === 'ready' && (
+            <ReadingTools
+              key={`reading:${state.generation}`}
+              controller={controller}
+              text={text}
+              scale={scale}
+            >
+              {!rasterMode && (
+                <>
+                  <TextModeButton />
+                  <GraphicModeButtons />
+                  <ObjectPropertiesButton />
+                </>
+              )}
+            </ReadingTools>
           )}
+          {inputError && <p role="alert">{text.errors[inputError]}</p>}
+          {invalidPage && <p role="alert">{text.invalidPage}</p>}
+          {state.name && (
+            <p className="document-name">
+              {state.name}
+              {edit.dirty && <strong> ● {text.management.dirty}</strong>}
+            </p>
+          )}
+          {state.phase === 'ready' && !rasterBusy && (
+            <fieldset className="page-tools-fieldset" disabled={draftActive}>
+              <PageTools
+                controller={controller}
+                viewerText={text}
+                editor={controller.editor}
+                edit={edit}
+                manager={manager}
+                management={management}
+                text={text.management}
+              />
+            </fieldset>
+          )}
+          {state.phase === 'ready' &&
+            rasterMode &&
+            runtime.conversion &&
+            allText && (
+              <PdfToImages
+                controller={controller}
+                runtime={runtime}
+                text={allText}
+                disabled={management.phase === 'exporting'}
+                platform={platform}
+                onBusy={setRasterBusy}
+              />
+            )}
+          {state.large && (
+            <p className="viewer-notice" role="status">
+              {text.large}
+            </p>
+          )}
+          <TextPlacementStatus />
         </div>
-        {state.phase === 'ready' && (
-          <ReadingTools
-            key={`reading:${state.generation}`}
-            controller={controller}
-            text={text}
-            scale={scale}
-          >
-            {!rasterMode && <TextModeButton />}
-          </ReadingTools>
-        )}
-        {inputError && <p role="alert">{text.errors[inputError]}</p>}
-        {invalidPage && <p role="alert">{text.invalidPage}</p>}
-        {state.name && (
-          <p className="document-name">
-            {state.name}
-            {edit.dirty && <strong> ● {text.management.dirty}</strong>}
-          </p>
-        )}
-        {state.phase === 'ready' && !rasterBusy && (
-          <fieldset className="page-tools-fieldset" disabled={draftActive}>
-            <PageTools
-              controller={controller}
-              viewerText={text}
-              editor={controller.editor}
-              edit={edit}
-              manager={manager}
-              management={management}
-              text={text.management}
-            />
-          </fieldset>
-        )}
-        {state.phase === 'ready' &&
-          rasterMode &&
-          runtime.conversion &&
-          allText && (
-            <PdfToImages
-              controller={controller}
-              runtime={runtime}
-              text={allText}
-              disabled={management.phase === 'exporting'}
-              platform={platform}
-              onBusy={setRasterBusy}
-            />
-          )}
-        {state.large && (
-          <p className="viewer-notice" role="status">
-            {text.large}
-          </p>
-        )}
         {state.phase === 'idle' && (
           <div className="file-welcome">
             <p>{text.drop}</p>
@@ -796,7 +795,7 @@ export function Viewer({
           </Modal>
         )}
         <p className="shortcut-help">{text.shortcut}</p>
-      </section>
+      </ViewerDropZone>
     </TextEditingProvider>
   );
 }

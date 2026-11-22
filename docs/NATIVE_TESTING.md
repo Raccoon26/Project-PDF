@@ -38,6 +38,13 @@ GSettings paths from `/workspace/.toolchains/sysroot`; standard system installs 
 Cloud-specific tested harness: `/workspace/.cache/dev02-offline-run.sh` (not a repository file).
 That helper is retained setup state, not a running service; processes must restart.
 
+Foundation CI runs the existing text and graphic suites against the rebuilt Linux desktop.
+The Ubuntu runner provides WebKitWebDriver, Xvfb, D-Bus, the dialog driver, QPDF and Poppler.
+After generating the synthetic fixtures, the job starts the GUI and driver as the runner user
+inside a loopback-only network namespace. Its logs record the extraction checks and route table.
+The graphic suite verifies that the enabled Add image button receives pointer hit testing
+before using WebDriver to open the real GTK file dialog.
+
 Outputs: ignored `test-results/native-{viewer,page-management}.json`. Save reviewed aggregates
 before other Playwright runs clear `test-results/`. DEV-02 evidence is retained in
 `docs/validation/dev-02-native-{viewer,pages}.json`. Viewer suite checks ten flows including

@@ -1,3 +1,4 @@
+import { GraphicTools, ObjectOrderTools } from './GraphicTools';
 import { useContext, useEffect, useRef } from 'react';
 import type { TextStyle } from '@pdf/pdf-core';
 import { EditingContext } from './text-editing-context';
@@ -9,13 +10,58 @@ export function TextModeButton() {
     <button
       type="button"
       aria-pressed={mode}
-      disabled={!ctx.enabled || !!draft}
+      disabled={!ctx.enabled || !!draft || !!ctx.graphicDraft || ctx.busy}
       onClick={() => {
-        setMode(!mode);
+        if (!mode) ctx.chooseTool('text');
+        else setMode(false);
         ctx.select(null);
       }}
     >
       {mode ? text.read : text.add}
+    </button>
+  );
+}
+export function TextPlacementStatus() {
+  const ctx = useContext(EditingContext);
+  if (
+    !ctx?.enabled ||
+    ctx.draft ||
+    ctx.graphicDraft ||
+    ctx.object ||
+    ctx.graphic
+  )
+    return null;
+  if (ctx.error)
+    return (
+      <p className="placement-status" role="alert">
+        {ctx.error}
+      </p>
+    );
+  if (ctx.busy)
+    return (
+      <p className="placement-status" role="status">
+        {ctx.text.preparing}
+      </p>
+    );
+  if (ctx.mode && ctx.placing)
+    return (
+      <p className="placement-status" role="status">
+        {ctx.tool === 'text' ? ctx.text.hint : ctx.text.graphicHint}
+      </p>
+    );
+  return null;
+}
+export function ObjectPropertiesButton() {
+  const ctx = useContext(EditingContext);
+  if (!ctx?.mode || !ctx.enabled || (!ctx.object && !ctx.graphic)) return null;
+  return (
+    <button
+      type="button"
+      aria-expanded={ctx.showProperties || !!ctx.draft || !!ctx.graphicDraft}
+      disabled={!!ctx.draft || !!ctx.graphicDraft}
+      onClick={() => ctx.setShowProperties(!ctx.showProperties)}
+    >
+      {ctx.text.graphicOptions}
     </button>
   );
 }
@@ -29,15 +75,21 @@ export function TextTools() {
   }, [draftId]);
   if (!ctx) return null;
   const { text, mode, draft, object, change, layout, busy, error } = ctx;
-  if (!mode || !ctx.enabled) return null;
+  if (
+    !mode ||
+    !ctx.enabled ||
+    (!ctx.showProperties && !draft && !ctx.graphicDraft)
+  )
+    return null;
+  if (ctx.graphic || ctx.graphicDraft) return <GraphicTools />;
   const value = draft ?? object;
+  if (!value) return null;
   const field = (patch: Partial<TextStyle>) => {
     if (value) change({ style: { ...value.style, ...patch } });
   };
   return (
     <div className="text-tools" data-text-editing={mode}>
       <div className="text-tool-actions" role="group" aria-label={text.tools}>
-        {mode && <span>{text.hint}</span>}
         {object && !draft && (
           <>
             <button
@@ -193,6 +245,7 @@ export function TextTools() {
           )}
         </form>
       )}
+      <ObjectOrderTools />
       {busy && <span role="status">{text.preparing}</span>}
       {error && <p role="alert">{error}</p>}
     </div>

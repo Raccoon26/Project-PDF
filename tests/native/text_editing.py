@@ -71,7 +71,7 @@ try:
         output=Path(directory)/'text.pdf';save(output)
         subprocess.run(['qpdf','--check',str(output)],check=True,capture_output=True)
         actual=subprocess.check_output(['pdftotext','-enc','UTF-8',str(output),'-'],text=True)
-        assert '日本語 한국어 English' in actual and 'Local PDF fixture' in actual
+        assert '日本語 한국어 English' in actual and 'Local PDF fixture' in actual, repr(actual[:1024])
         listing=subprocess.check_output(['pdffonts',str(output)],text=True)
         assert 'NotoSansCJKjp-Regular' in listing
         assert Path('/tmp/dev01-native.pdf').read_bytes()==original

@@ -1223,21 +1223,168 @@ button {
   }
 }
 
+/* An open document owns the available window. Only the panes scroll vertically. */
+.app-shell:has(.viewer[data-document='true']) {
+  height: max(420px, 100dvh);
+}
+.app-shell:has(.viewer[data-document='true']) .site-header {
+  padding-block: 4px;
+}
+.app-shell:has(.viewer[data-document='true']) .locale-picker {
+  flex-direction: row;
+  align-items: center;
+}
+.app-shell:has(.viewer[data-document='true']) .workspace {
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 0;
+  padding: 0 8px 6px;
+}
+.app-shell:has(.viewer[data-document='true']) .workspace > h1,
+.app-shell:has(.viewer[data-document='true']) .offline-note {
+  line-height: 1.3;
+  font-size: 0.8rem;
+  margin: 4px 0 0;
+}
+.app-shell:has(.viewer[data-document='true']) .tool-navigation {
+  margin-block: 1px;
+  padding-block: 3px;
+  font-size: 0.875rem;
+}
+.app-shell:has(.viewer[data-document='true']) .tool-navigation > button {
+  min-height: 36px;
+  padding-block: 3px;
+}
+.app-shell:has(.viewer[data-document='true']) .site-footer {
+  display: none;
+}
+.viewer[data-document='true'] {
+  display: flex;
+  flex: 1;
+  min-height: 0;
+  flex-direction: column;
+}
+.viewer[data-document='true'] .viewer-controls {
+  flex: 0 1 auto;
+  max-height: 47dvh;
+  overflow: auto;
+}
+.viewer[data-document='true'] .viewer-toolbar,
+.viewer[data-document='true'] .search-bar,
+.viewer[data-document='true'] .page-tools {
+  gap: 4px;
+  padding: 3px 4px;
+}
+.viewer[data-document='true'] .viewer-controls :is(button, input, select) {
+  min-height: 36px;
+  padding-block: 3px;
+}
+.viewer[data-document='true'] .viewer-toolbar button,
+.viewer[data-document='true'] .page-toolbar button {
+  padding-inline: 8px;
+}
+.viewer[data-document='true'] .page-form input {
+  width: 3.25rem;
+}
+.page-toolbar,
+.document-actions {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.page-toolbar > .page-actions {
+  flex: 1;
+  min-width: 0;
+}
+.document-actions {
+  flex: none;
+}
+.viewer[data-document='true'] .document-name,
+.viewer[data-document='true'] .viewer-controls p,
+.viewer[data-document='true'] .shortcut-help {
+  margin-block: 3px;
+  font-size: 0.8rem;
+}
+.viewer[data-document='true'] .document-layout {
+  flex: 1;
+  height: auto;
+  min-height: 0;
+}
+.document-layout {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  grid-template-rows: minmax(0, 1fr);
+}
+.document-layout > .thumbnail-sidebar {
+  grid-column: 1;
+}
+.document-layout > .pdf-viewport {
+  grid-column: 2;
+}
+.document-layout > .text-tools {
+  grid-column: 3;
+}
+.document-layout > * {
+  grid-row: 1;
+  min-height: 0;
+}
+
+.app-shell:has(.viewer[data-document='true']) .tool-navigation,
+.viewer[data-document='true'] .viewer-toolbar,
+.viewer[data-document='true'] .page-toolbar > .page-actions {
+  flex-wrap: nowrap;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+.app-shell:has(.viewer[data-document='true']) .tool-navigation > *,
+.viewer[data-document='true'] .viewer-toolbar > *,
+.viewer[data-document='true'] .page-toolbar > .page-actions > :not(dialog) {
+  flex-shrink: 0;
+  white-space: nowrap;
+}
 @media (max-width: 850px) {
   .document-layout:has(.text-tools) {
-    flex-wrap: wrap;
-    overflow: auto;
-  }
-  .document-layout:has(.text-tools) > .pdf-viewport {
-    flex-basis: calc(100% - 144px);
-    min-height: 280px;
-  }
-  .document-layout:has(.text-tools) > .thumbnail-sidebar {
-    height: 280px;
+    grid-template-columns: auto minmax(0, 1fr);
+    grid-template-rows: minmax(0, 1fr) auto;
   }
   .document-layout > .text-tools {
-    flex: 1 1 100%;
+    grid-area: 2 / 1 / 3 / -1;
+    width: auto;
+    max-height: min(15rem, 26dvh);
+  }
+}
+@media (max-width: 700px) {
+  .viewer[data-document='true'] .viewer-controls {
+    max-height: 30dvh;
+  }
+  .viewer[data-document='true'] .page-toolbar {
+    align-items: flex-start;
+    flex-direction: column;
+    gap: 3px;
+  }
+  .viewer[data-document='true'] .page-toolbar > .page-actions {
     width: 100%;
-    max-height: 300px;
+  }
+  .viewer[data-document='true'] .viewer-controls :is(button, input, select) {
+    min-height: 44px;
+  }
+}
+
+.graphic-endpoint {
+  position: absolute;
+  width: 12px;
+  height: 12px;
+  transform: translate(-50%, -50%);
+  border: 2px solid var(--accent, #306ed8);
+  background: white;
+  border-radius: 50%;
+  cursor: crosshair;
+  pointer-events: auto;
+}
+@media (forced-colors: active) {
+  .graphic-endpoint {
+    border-color: Highlight;
+    background: Canvas;
   }
 }

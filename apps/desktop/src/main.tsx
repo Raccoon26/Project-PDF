@@ -6,6 +6,8 @@ import { AppShell, type ViewerRuntime } from '@pdf/ui';
 import { isTauri } from '@tauri-apps/api/core';
 import {
   chooseNative,
+  chooseNativeObjectImage,
+  readNativeObjectImage,
   listenNativeDrops,
   chooseNativeMany,
   listenNativeManyDrops,
@@ -27,6 +29,12 @@ const runtime: ViewerRuntime = {
     ...(isTauri() ? { listenManyDrops: listenNativeManyDrops } : {}),
   },
   saveTarget: nativeSaveTarget,
+  ...(isTauri()
+    ? {
+        chooseObjectImages: chooseNativeObjectImage,
+        readDroppedImage: readNativeObjectImage,
+      }
+    : {}),
   createTextEditor: async () =>
     new (await import('@pdf/mutation')).LocalTextEditor(),
   createMutationEngine: async () =>

@@ -1,0 +1,17 @@
+{
+  "native": "Tauri/WebKitGTK offline Linux",
+  "passed": [
+    "native local image picker without document replacement",
+    "offline image Worker and alpha preview",
+    "vector double-arrow preview",
+    "mixed order and unified undo/redo",
+    "mixed multilingual text/image/vector editing",
+    "native Save As",
+    "independent qpdf/Poppler text/image/alpha validation",
+    "original unchanged",
+    "saved mixed PDF reopen as ordinary PDF content",
+    "document close object DOM cleanup"
+  ],
+  "networkRoutes": "Iface\tDestination\tGateway \tFlags\tRefCnt\tUse\tMetric\tMask\t\tMTU\tWindow\tIRTT                                                       \n",
+  "limitations": "Not Windows/WebView2, physical pen/touch/IME or manual assistive technology."
+}

@@ -1,5 +1,12 @@
+import { importGraphicImage } from './image-session';
+import { paintGraphic } from './graphic-paint';
 import {
   MutationError,
+  orderedPageObjects,
+  isGraphic,
+  graphicPolicy,
+  type ImageAsset,
+  type AddedGraphic,
   throwIfCancelled,
   textEditorPolicy,
   textVisibleMatrix,
@@ -38,6 +45,62 @@ export class LocalTextEditor implements TextLayoutEngine {
     { face: FontFace; promise: Promise<FontFace> }
   >();
   private disposed = false;
+  private assets = new Map<string, ImageAsset>();
+  private reachable = new Set<string>();
+  private pendingAsset: ImageAsset | undefined;
+  private importing = false;
+  retainImageAssets(assets: readonly ImageAsset[]): void {
+    this.reachable = new Set(assets.map((a) => a.id));
+    for (const asset of assets)
+      if (!this.assets.has(asset.id)) this.assets.set(asset.id, asset);
+    this.pruneAssets();
+  }
+  private pruneAssets(): void {
+    for (const id of this.assets.keys())
+      if (!this.reachable.has(id) && id !== this.pendingAsset?.id)
+        this.assets.delete(id);
+  }
+  async importImage(file: File, context: JobContext): Promise<ImageAsset> {
+    if (this.disposed || this.importing) throw new MutationError('cancelled');
+    this.importing = true;
+    try {
+      const asset = await importGraphicImage(file, context);
+      throwIfCancelled(context.signal);
+      if (this.disposed) throw new MutationError('cancelled');
+      const existing = this.assets.get(asset.id);
+      if (existing) {
+        this.pendingAsset = existing;
+        this.pruneAssets();
+        return existing;
+      }
+      if (
+        [...this.assets.values()].reduce(
+          (n, a) => n + a.blob.size + (a.preview?.size ?? 0),
+          asset.blob.size + (asset.preview?.size ?? 0),
+        ) >
+        Math.min(
+          graphicPolicy.maxDocumentBytes,
+          Math.floor(context.budget.maxMemoryBytes / 3),
+        )
+      )
+        throw new MutationError('memory-pressure');
+      const previewBytes = [...this.assets.values(), asset].reduce(
+        (n, a) => n + Math.min(512, a.width) * Math.min(512, a.height) * 4,
+        0,
+      );
+      if (
+        previewBytes >
+        Math.min(32 * 1024 * 1024, context.budget.maxMemoryBytes / 4)
+      )
+        throw new MutationError('memory-pressure');
+      this.assets.set(asset.id, asset);
+      this.pendingAsset = asset;
+      this.pruneAssets();
+      return asset;
+    } finally {
+      this.importing = false;
+    }
+  }
   layout(box: TextBox, context: JobContext): Promise<TextLayout> {
     if (this.disposed || context.signal.aborted)
       return Promise.reject(new MutationError('cancelled'));
@@ -290,32 +353,50 @@ export class LocalTextEditor implements TextLayoutEngine {
     objects: readonly AddedText[],
     edit: PageGeometryEdit,
     context: JobContext,
+    graphics: readonly AddedGraphic[] = [],
+    objectOrder?: readonly string[],
   ): Promise<void> {
     const drawing = canvas.getContext('2d');
     if (!drawing) throw new MutationError('export-failed');
     const [width, height] = visibleSize(edit.geometry);
-    for (const object of objects) {
-      const layout = await this.layout(object, context);
+    for (const object of orderedPageObjects({
+      addedText: objects,
+      graphics,
+      ...(objectOrder ? { objectOrder } : {}),
+    })) {
+      const layout = isGraphic(object)
+        ? null
+        : await this.layout(object, context);
       throwIfCancelled(context.signal);
       drawing.save();
-      drawing.scale(canvas.width / width, canvas.height / height);
-      drawing.transform(...textVisibleMatrix(object, edit));
-      const clip = textClipPolygon(object);
-      if (clip) {
-        drawing.beginPath();
-        drawing.moveTo(...clip[0]!);
-        for (const p of clip.slice(1)) drawing.lineTo(...p);
-        drawing.closePath();
-        drawing.clip();
+      try {
+        drawing.scale(canvas.width / width, canvas.height / height);
+        drawing.transform(...textVisibleMatrix(object, edit));
+        const clip = textClipPolygon(object);
+        if (clip) {
+          drawing.beginPath();
+          drawing.moveTo(...clip[0]!);
+          for (const p of clip.slice(1)) drawing.lineTo(...p);
+          drawing.closePath();
+          drawing.clip();
+        }
+        if (isGraphic(object))
+          await paintGraphic(drawing, object, context.signal);
+        else {
+          drawing.fillStyle = object.style.color;
+          drawing.fill(new Path2D(layout!.path));
+        }
+      } finally {
+        drawing.restore();
       }
-      drawing.fillStyle = object.style.color;
-      drawing.fill(new Path2D(layout.path));
-      drawing.restore();
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
   }
   dispose(): void {
     this.disposed = true;
+    this.assets.clear();
+    this.reachable.clear();
+    this.pendingAsset = undefined;
     this.worker?.terminate();
     this.worker = undefined;
     clearTimeout(this.timer);

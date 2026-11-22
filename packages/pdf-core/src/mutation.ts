@@ -1,3 +1,4 @@
+import type { AddedGraphic } from './graphic-editor';
 import type { AddedText } from './text-editor';
 import type { PageGeometryEdit, PdfPageGeometry } from './geometry';
 import type { CompatibilityWarning } from './composition';
@@ -12,6 +13,8 @@ export interface SourceLogicalPage {
   readonly sourceIndex: number;
   readonly rotation: number;
   readonly addedText?: readonly AddedText[];
+  readonly graphics?: readonly AddedGraphic[];
+  readonly objectOrder?: readonly string[];
   readonly edit?: PageGeometryEdit;
 }
 export interface GeneratedBlankPage {
@@ -19,6 +22,8 @@ export interface GeneratedBlankPage {
   readonly id: string;
   readonly rotation: number;
   readonly addedText?: readonly AddedText[];
+  readonly graphics?: readonly AddedGraphic[];
+  readonly objectOrder?: readonly string[];
   readonly edit: PageGeometryEdit;
 }
 export type LogicalPage = SourceLogicalPage | GeneratedBlankPage;

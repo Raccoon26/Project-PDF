@@ -1,3 +1,4 @@
+import type { JobContext } from '@pdf/core';
 import { useEffect, useRef, useState, type ReactNode } from 'react';
 import {
   defaultTextStyle,
@@ -7,6 +8,10 @@ import {
   transformPoint,
   mutationErrorCode,
   type AddedText,
+  type AddedGraphic,
+  type ImageAsset,
+  type ShapeKind,
+  validateGraphic,
   type TextLayout,
 } from '@pdf/pdf-core';
 import type { ViewerController, EditorState } from '@pdf/viewer';
@@ -20,6 +25,7 @@ export { TextObjects } from './TextObjects';
 export function TextEditingProvider({
   controller,
   edit,
+  chooseImages,
   enabled,
   text,
   onDraft,
@@ -27,6 +33,10 @@ export function TextEditingProvider({
 }: {
   controller: ViewerController;
   edit: EditorState;
+  chooseImages?: (
+    title: string,
+    context: JobContext,
+  ) => Promise<readonly File[]>;
   enabled: boolean;
   text: Copy;
   onDraft(value: boolean): void;
@@ -38,17 +48,141 @@ export function TextEditingProvider({
     [layout, setLayout] = useState<TextLayout | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const object = selection
-    ? edit.pages
-        .find((p) => p.id === selection.pageId)
-        ?.addedText?.find((v) => v.id === selection.objectId)
+  const selectedPage = selection
+    ? edit.pages.find((page) => page.id === selection.pageId)
     : undefined;
+  const object = selectedPage?.addedText?.find(
+    (value) => value.id === selection?.objectId,
+  );
+  const [placing, setPlacing] = useState(false);
+  const [showProperties, setShowProperties] = useState(true);
+  const [tool, setTool] = useState<'text' | 'image' | ShapeKind>('text');
+  const [asset, setAsset] = useState<ImageAsset | null>(null);
+  const [graphicDraft, setGraphicDraft] = useState<AddedGraphic | null>(null);
+  const graphic = selectedPage?.graphics?.find(
+    (value) => value.id === selection?.objectId,
+  );
   const abort = useRef(new AbortController());
-  useEffect(() => () => abort.current.abort(), []);
+  function chooseTool(value: typeof tool) {
+    if (draft || graphicDraft || !enabled) return;
+    if (value === 'image') setAsset(null);
+    setTool(value);
+    setPlacing(true);
+    setMode(true);
+    select(null);
+  }
+  const importJob = useRef<AbortController | null>(null);
+  async function loadImage(file: File, job: AbortController) {
+    const value = await controller.importImage(file, job.signal);
+    if (!job.signal.aborted && !abort.current.signal.aborted) {
+      setAsset(value);
+      setTool('image');
+      setPlacing(true);
+      setMode(true);
+      select(null);
+    }
+  }
+  async function imageOperation(
+    operation: (job: AbortController) => Promise<void>,
+  ) {
+    if (!enabled || draft || graphicDraft || importJob.current) return;
+    const job = new AbortController();
+    importJob.current = job;
+    setBusy(true);
+    setError('');
+    try {
+      await operation(job);
+    } catch {
+      if (!job.signal.aborted && !abort.current.signal.aborted)
+        setError(text.graphicInvalid);
+    } finally {
+      if (importJob.current === job) {
+        importJob.current = null;
+        if (!abort.current.signal.aborted) setBusy(false);
+      }
+    }
+  }
+  async function importImage(
+    input: File | ((context: JobContext) => Promise<File>),
+  ) {
+    await imageOperation(async (job) => {
+      const file =
+        typeof input === 'function'
+          ? (
+              await controller.chooseImages(
+                async (_title, context) => [await input(context)],
+                text.imageFile,
+                job.signal,
+              )
+            )[0]!
+          : input;
+      await loadImage(file, job);
+    });
+  }
+  async function chooseNativeImage() {
+    if (!chooseImages) return;
+    await imageOperation(async (job) => {
+      const files = await controller.chooseImages(
+        chooseImages,
+        text.imageFile,
+        job.signal,
+      );
+      if (files.length > 1) {
+        setError(text.singleImage);
+        return;
+      }
+      if (files[0]) await loadImage(files[0], job);
+      else if (!job.signal.aborted) {
+        setMode(false);
+        setPlacing(false);
+      }
+    });
+  }
+  function commitGraphic(pageId: string, value: AddedGraphic) {
+    if (!enabled || abort.current.signal.aborted) return false;
+    const page = controller.editor
+      .getSnapshot()
+      .pages.find((p) => p.id === pageId);
+    if (!page) return false;
+    try {
+      validateGraphic(value);
+      const values = page.graphics ?? [];
+      controller.editor.setGraphics(
+        pageId,
+        values.some((v) => v.id === value.id)
+          ? values.map((v) => (v.id === value.id ? value : v))
+          : [...values, value],
+      );
+      select({ pageId, objectId: value.id });
+      setPlacing(false);
+      setError('');
+      return true;
+    } catch {
+      setError(text.graphicInvalid);
+      return false;
+    }
+  }
+  function reorder(move: 'forward' | 'backward' | 'front' | 'back') {
+    if (enabled && selection && !draft && !graphicDraft)
+      controller.editor.reorderObject(
+        selection.pageId,
+        selection.objectId,
+        move,
+      );
+  }
+
   useEffect(() => {
-    onDraft(draft !== null);
+    const lifetime = new AbortController();
+    abort.current = lifetime;
+    return () => {
+      lifetime.abort();
+      importJob.current?.abort();
+    };
+  }, []);
+  useEffect(() => {
+    onDraft(draft !== null || graphicDraft !== null || busy);
     return () => onDraft(false);
-  }, [draft, onDraft]);
+  }, [draft, graphicDraft, busy, onDraft]);
   useEffect(() => {
     if (!draft) return;
     const job = new AbortController();
@@ -83,6 +217,8 @@ export function TextEditingProvider({
   function begin(pageId: string, value: AddedText) {
     if (!enabled || draft) return;
     setMode(true);
+    setTool('text');
+    setPlacing(false);
     select({ pageId, objectId: value.id });
     setDraft(value);
     setLayout(null);
@@ -90,6 +226,42 @@ export function TextEditingProvider({
   function place(index: number, x: number, y: number) {
     const page = edit.pages[index];
     if (!page || !enabled || draft) return;
+    if (tool !== 'text') {
+      if (graphicDraft) return;
+      const frame = {
+        id: crypto.randomUUID(),
+        matrix: textPlacement(controller.editor.geometry(page), x, y),
+        width: 160,
+        height: 100,
+      };
+      if (tool === 'image') {
+        if (!asset) return;
+        const swapped = asset.orientation >= 5;
+        const ratio = swapped
+          ? asset.height / asset.width
+          : asset.width / asset.height;
+        commitGraphic(page.id, {
+          ...frame,
+          kind: 'image',
+          asset,
+          height: 160 / ratio,
+          aspectLocked: true,
+          opacity: 1,
+        });
+      } else
+        commitGraphic(page.id, {
+          ...frame,
+          kind: 'shape',
+          shape: tool,
+          stroke: '#306ed8',
+          fill: null,
+          strokeWidth: 2,
+          opacity: 1,
+          start: [0, 0],
+          end: [160, 100],
+        });
+      return;
+    }
     const value: AddedText = {
       id: crypto.randomUUID(),
       text: '',
@@ -151,6 +323,16 @@ export function TextEditingProvider({
     }
   }
   function apply() {
+    if (graphicDraft && selection) {
+      try {
+        validateGraphic(graphicDraft);
+        if (commitGraphic(selection.pageId, graphicDraft))
+          setGraphicDraft(null);
+      } catch {
+        setError(text.invalid);
+      }
+      return;
+    }
     if (!draft || !layout || !selection || busy || !draft.text.trim()) return;
     const value = { ...draft, height: Math.max(draft.height, layout.height) };
     const page = edit.pages.find((p) => p.id === selection.pageId);
@@ -171,6 +353,13 @@ export function TextEditingProvider({
     }
   }
   function cancel() {
+    importJob.current?.abort();
+    importJob.current = null;
+    if (!asset && tool === 'image') {
+      setMode(false);
+      setPlacing(false);
+    }
+    setGraphicDraft(null);
     setBusy(false);
     setDraft(null);
     setLayout(null);
@@ -181,6 +370,14 @@ export function TextEditingProvider({
     if (!enabled || draft || !selection) return;
     const page = edit.pages.find((p) => p.id === selection.pageId);
     if (!page) return;
+    if (graphic) {
+      controller.editor.setGraphics(
+        page.id,
+        (page.graphics ?? []).filter((v) => v.id !== selection.objectId),
+      );
+      select(null);
+      return;
+    }
     controller.editor.setText(
       page.id,
       (page.addedText ?? []).filter((v) => v.id !== selection.objectId),
@@ -188,7 +385,24 @@ export function TextEditingProvider({
     select(null);
   }
   function duplicate() {
-    if (!enabled || draft || !selection || !object) return;
+    if (!enabled || draft || graphicDraft || !selection) return;
+    if (graphic) {
+      const m = graphic.matrix;
+      commitGraphic(selection.pageId, {
+        ...graphic,
+        id: crypto.randomUUID(),
+        matrix: [
+          m[0],
+          m[1],
+          m[2],
+          m[3],
+          m[4] + 10 * m[0] + 10 * m[2],
+          m[5] + 10 * m[1] + 10 * m[3],
+        ],
+      });
+      return;
+    }
+    if (!object) return;
     const page = edit.pages.find((p) => p.id === selection.pageId);
     if (!page) return;
     const inverse = invertMatrix(
@@ -217,13 +431,29 @@ export function TextEditingProvider({
     <EditingContext.Provider
       value={{
         controller,
+        tool,
+        placing,
+        chooseTool,
+        graphic,
+        graphicDraft,
+        changeGraphic: setGraphicDraft,
+        commitGraphic,
+        importImage,
+        rejectImageDrop: () => setError(text.singleImage),
+        ...(chooseImages ? { chooseImage: chooseNativeImage } : {}),
+        reorder,
         edit,
         text,
         enabled,
         mode,
         setMode,
+        showProperties,
+        setShowProperties,
         selection,
-        select,
+        select: (value) => {
+          if (value) setPlacing(false);
+          select(value);
+        },
         draft,
         layout,
         busy,

@@ -35,98 +35,102 @@ export function PageTools({
   const disabled = !ready || !selected;
   return (
     <div className="page-tools">
-      <div className="page-actions" role="group" aria-label={text.pages}>
-        <strong aria-live="polite">
-          {selected === 1
-            ? text.selectedOne
-            : text.selected.replace('{count}', String(selected))}
-        </strong>
-        <button
-          type="button"
-          onClick={() => editor.selectAll()}
-          disabled={!ready}
-        >
-          {text.selectAll}
-        </button>
-        <button
-          type="button"
-          onClick={() => editor.clearSelection()}
-          disabled={!selected}
-        >
-          {text.clear}
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => manager.apply({ kind: 'rotate', degrees: -90 })}
-        >
-          <span aria-hidden="true">↶ </span>
-          {text.rotateLeft}
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => manager.apply({ kind: 'rotate', degrees: 90 })}
-        >
-          <span aria-hidden="true">↷ </span>
-          {text.rotateRight}
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => setDeleting(true)}
-        >
-          <span aria-hidden="true">− </span>
-          {text.delete}
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => manager.apply({ kind: 'duplicate' })}
-        >
-          <span aria-hidden="true">＋ </span>
-          {text.duplicate}
-        </button>
-        <button
-          type="button"
-          disabled={disabled}
-          onClick={() => void manager.export(true, text.saveTitle)}
-        >
-          <span aria-hidden="true">⇥ </span>
-          {text.extract}
-        </button>
-        <GeometryTools
-          editor={editor}
-          manager={manager}
-          controller={controller}
-          text={viewerText}
-          ready={ready}
-        />
-        <button
-          type="button"
-          disabled={!ready || !edit.canUndo}
-          onClick={() => manager.undo()}
-        >
-          <span aria-hidden="true">↶ </span>
-          {text.undo}
-        </button>
-        <button
-          type="button"
-          disabled={!ready || !edit.canRedo}
-          onClick={() => manager.redo()}
-        >
-          <span aria-hidden="true">↷ </span>
-          {text.redo}
-        </button>
-        <button
-          className="primary-action"
-          type="button"
-          disabled={!ready}
-          onClick={() => void manager.export(false, text.saveTitle)}
-        >
-          <span aria-hidden="true">↓ </span>
-          {text.save}
-        </button>
+      <div className="page-toolbar">
+        <div className="page-actions" role="group" aria-label={text.pages}>
+          <strong aria-live="polite">
+            {selected === 1
+              ? text.selectedOne
+              : text.selected.replace('{count}', String(selected))}
+          </strong>
+          <button
+            type="button"
+            onClick={() => editor.selectAll()}
+            disabled={!ready}
+          >
+            {text.selectAll}
+          </button>
+          <button
+            type="button"
+            onClick={() => editor.clearSelection()}
+            disabled={!selected}
+          >
+            {text.clear}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => manager.apply({ kind: 'rotate', degrees: -90 })}
+          >
+            <span aria-hidden="true">↶ </span>
+            {text.rotateLeft}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => manager.apply({ kind: 'rotate', degrees: 90 })}
+          >
+            <span aria-hidden="true">↷ </span>
+            {text.rotateRight}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => setDeleting(true)}
+          >
+            <span aria-hidden="true">− </span>
+            {text.delete}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => manager.apply({ kind: 'duplicate' })}
+          >
+            <span aria-hidden="true">＋ </span>
+            {text.duplicate}
+          </button>
+          <button
+            type="button"
+            disabled={disabled}
+            onClick={() => void manager.export(true, text.saveTitle)}
+          >
+            <span aria-hidden="true">⇥ </span>
+            {text.extract}
+          </button>
+          <GeometryTools
+            editor={editor}
+            manager={manager}
+            controller={controller}
+            text={viewerText}
+            ready={ready}
+          />
+        </div>
+        <div className="document-actions">
+          <button
+            type="button"
+            disabled={!ready || !edit.canUndo}
+            onClick={() => manager.undo()}
+          >
+            <span aria-hidden="true">↶ </span>
+            {text.undo}
+          </button>
+          <button
+            type="button"
+            disabled={!ready || !edit.canRedo}
+            onClick={() => manager.redo()}
+          >
+            <span aria-hidden="true">↷ </span>
+            {text.redo}
+          </button>
+          <button
+            className="primary-action"
+            type="button"
+            disabled={!ready}
+            onClick={() => void manager.export(false, text.saveTitle)}
+          >
+            <span aria-hidden="true">↓ </span>
+            {text.save}
+          </button>
+        </div>
       </div>
       <details>
         <summary>{text.more}</summary>

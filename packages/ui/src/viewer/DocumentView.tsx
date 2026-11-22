@@ -47,20 +47,8 @@ export function DocumentView({
   const scrollPosition = useRef(0);
   useLayoutEffect(() => {
     const target = viewport.current!;
-    const layoutHost = target.parentElement!;
-    const resizeHeight = () => {
-      const documentTop =
-        layoutHost.getBoundingClientRect().top + window.scrollY;
-      layoutHost.style.height = `${Math.max(320, window.innerHeight - documentTop - 20)}px`;
-    };
-    const controls = new ResizeObserver(resizeHeight);
-    for (const element of document.querySelectorAll(
-      '.viewer-toolbar, .reading-tools, .page-tools, .document-name, .tool-navigation, .text-tools',
-    ))
-      controls.observe(element);
-    window.addEventListener('resize', resizeHeight);
-    resizeHeight();
     const observer = new ResizeObserver(() => {
+      scrollPosition.current = target.scrollTop;
       const measured = {
         width: target.clientWidth,
         height: target.clientHeight,
@@ -69,22 +57,20 @@ export function DocumentView({
       onSize(measured);
     });
     observer.observe(target);
-    return () => {
-      observer.disconnect();
-      controls.disconnect();
-      window.removeEventListener('resize', resizeHeight);
-    };
+    return () => observer.disconnect();
   }, [onSize]);
   useLayoutEffect(() => {
     const old = previous.current;
     const target = viewport.current!;
     if (old !== layout && old.pages.length) {
-      const index = indexAtOffset(old.pages, scrollPosition.current);
+      const offset = scrollPosition.current;
+      const index = indexAtOffset(old.pages, offset);
       const before = old.pages[index]!;
       const after = layout.pages[Math.min(index, layout.pages.length - 1)]!;
-      target.scrollTop =
-        after.top +
-        ((scrollPosition.current - before.top) / before.extent) * after.extent;
+      if (before.top !== after.top || before.extent !== after.extent) {
+        target.scrollTop =
+          after.top + ((offset - before.top) / before.extent) * after.extent;
+      }
       scrollPosition.current = target.scrollTop;
       setTop(target.scrollTop);
     }
@@ -281,7 +267,7 @@ export function DocumentView({
                     scale={scale}
                     width={metrics.width * scale}
                     height={metrics.height * scale}
-                    textRevision={edit.pages[index]?.addedText}
+                    textRevision={edit.pages[index]}
                     kind="thumbnail"
                     priority={2}
                     text={text}
@@ -299,7 +285,8 @@ export function DocumentView({
         tabIndex={0}
         role="region"
         aria-label={text.workspace}
-        onScroll={() => {
+        onScroll={(event) => {
+          scrollPosition.current = event.currentTarget.scrollTop;
           cancelAnimationFrame(frame.current);
           frame.current = requestAnimationFrame(() => {
             const target = viewport.current;

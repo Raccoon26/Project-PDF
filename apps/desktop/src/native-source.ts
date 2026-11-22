@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
   PdfError,
+  graphicPolicy,
   throwIfCancelled,
   type PdfDocumentSource,
 } from '@pdf/pdf-core';
@@ -116,14 +117,31 @@ export function listenNativeDrops(
 export async function imageFiles(
   sources: readonly PdfDocumentSource[],
   context: JobContext,
+  limits: {
+    readonly perFile: number;
+    readonly total: number;
+    readonly maxFiles?: number;
+  } = {
+    perFile: 64 * 1024 * 1024,
+    total: 128 * 1024 * 1024,
+  },
 ): Promise<File[]> {
   const result: File[] = [];
   try {
-    if (sources.reduce((n, s) => n + s.sizeBytes, 0) > 128 * 1024 * 1024)
+    throwIfCancelled(context.signal);
+    if (
+      (limits.maxFiles !== undefined && sources.length > limits.maxFiles) ||
+      sources.some(
+        (s) =>
+          !Number.isSafeInteger(s.sizeBytes) ||
+          s.sizeBytes < 0 ||
+          s.sizeBytes > limits.perFile,
+      ) ||
+      sources.reduce((n, s) => n + s.sizeBytes, 0) > limits.total
+    )
       throw new PdfError('resource-limit');
     for (const source of sources) {
-      if (source.sizeBytes > 64 * 1024 * 1024)
-        throw new PdfError('resource-limit');
+      throwIfCancelled(context.signal);
       const parts: BlobPart[] = [];
       for (let offset = 0; offset < source.sizeBytes; offset += 256 * 1024) {
         const bytes = await source.readRange(
@@ -143,13 +161,47 @@ export async function imageFiles(
 export async function chooseNativeImages(
   title: string,
   context: JobContext,
+  limits?: {
+    readonly perFile: number;
+    readonly total: number;
+    readonly maxFiles?: number;
+  },
 ): Promise<File[]> {
   const descriptors = await invoke<Descriptor[]>('choose_images', { title });
   return imageFiles(
     descriptors.map((d) => new NativeSource(d)),
     context,
+    limits,
   );
 }
+
+function objectImageLimits(context: JobContext) {
+  return {
+    perFile: graphicPolicy.maxAssetBytes,
+    total: Math.min(
+      graphicPolicy.maxDocumentBytes,
+      context.budget.maxMemoryBytes / 3,
+    ),
+    maxFiles: 1,
+  };
+}
+
+export function chooseNativeObjectImage(title: string, context: JobContext) {
+  return chooseNativeImages(title, context, objectImageLimits(context));
+}
+
+export async function readNativeObjectImage(
+  source: PdfDocumentSource,
+  context: JobContext,
+): Promise<File> {
+  const [file] = await imageFiles(
+    [source],
+    context,
+    objectImageLimits(context),
+  );
+  return file!;
+}
+
 export function listenImageDrops(
   receive: (files: readonly File[]) => void,
   fail: () => void,
