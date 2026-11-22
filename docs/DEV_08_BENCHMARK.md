@@ -63,17 +63,17 @@ and do not establish a long-soak or physical low-RAM WebView2 result.
 
 ### Workspace viewport evidence
 
-Captured the same 12-page fixture at each size. Height is the visible viewport in the first screen
-with the inspector closed. Both sets of screenshots and the metrics are under
-`E:\PDFNeko-Dev\artifacts\workspace\{before,after}`.
+Captured the same 12-page fixture at each size after the final toolbar correction. Height is the
+visible viewport in the first screen with the inspector closed. Both sets of screenshots and the
+metrics are under `E:\PDFNeko-Dev\artifacts\workspace\{toolbar-before,toolbar-after}`.
 
 | Window    | Visible document height before → after |
 | --------- | -------------------------------------: |
 | 1920×1080 |                           593 → 751 px |
 | 1366×768  |                           256 → 439 px |
 | 1280×720  |                           208 → 391 px |
-| 768×900   |                           293 → 571 px |
-| 390×844   |                             0 → 471 px |
+| 768×900   |                           293 → 531 px |
+| 390×844   |                             0 → 473 px |
 
 On 2026-10-28 UTC, Linux / Chromium 154, Intel Xeon Platinum 8573C (5 logical CPUs visible)
 used identical generated PDF bytes for the DEV-07 `70b25c7` baseline and current DEV-08 working

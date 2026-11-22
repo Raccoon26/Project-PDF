@@ -1355,6 +1355,9 @@ button {
   }
 }
 @media (max-width: 700px) {
+  .viewer[data-document='true'] .viewer-controls {
+    max-height: 30dvh;
+  }
   .viewer[data-document='true'] .page-toolbar {
     align-items: flex-start;
     flex-direction: column;

@@ -61,6 +61,10 @@ and 28 focused integration tests passed before the DEV branch backup at
   container. Restoring normal toolbar wrapping restores the button as the hit target. Foundation
   CI now checks the real pointer activation and GTK picker before verifying the saved PDF.
   [Hosted Linux diagnostic](https://github.com/Raccoon26/Project-PDF/actions/runs/45057342816/job/137315376081)
+- On narrow screens the wrapping toolbar can grow enough to cut the document viewport to 329 px
+  at 390×844. The existing scrollable controls area is capped at 30% of window height at narrow
+  widths so every tool remains reachable and the initial 390×844 document viewport is 473 px.
+  The five workspace sizes and the virtual-scroll image-drop regression passed locally.
 
 ## DEV-08 workspace recovery — 2026-10-28 JST
 
