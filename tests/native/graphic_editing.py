@@ -44,16 +44,32 @@ try:
         [v.XDOTOOL, 'search', '--onlyvisible', '--name', '^PDF Platform($| — )'], text=True
     )
     v.key('windowfocus', windows.strip().splitlines()[-1])
-    v.wait("""
+    image_button = """
         const button = [...document.querySelectorAll('.reading-tools button')]
             .find(item => item.textContent.trim() === 'Add image');
-        if (!button || button.disabled) return false;
-        button.scrollIntoView({block: 'nearest', inline: 'nearest'});
-        button.focus();
-        const {left, top, width, height} = button.getBoundingClientRect();
-        const hit = document.elementFromPoint(left + width / 2, top + height / 2);
-        return document.activeElement === button && hit?.closest('button') === button;
-    """)
+        if (!button) return {found: false};
+        if (!button.disabled) {
+            button.scrollIntoView({block: 'nearest', inline: 'nearest'});
+            button.focus();
+        }
+        const {x, y, width, height} = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
+        return {
+            found: true, disabled: button.disabled, focused: document.activeElement === button,
+            rendered: width > 0 && height > 0 && x < innerWidth && y < innerHeight
+                && x + width > 0 && y + height > 0,
+            rect: {x, y, width, height}, viewport: [innerWidth, innerHeight],
+            hit: hit?.closest('button')?.textContent.trim() ?? hit?.className ?? null
+        };
+    """
+    try:
+        state = v.wait(f"""
+            const state = (() => {{ {image_button} }})();
+            return state.found && !state.disabled && state.focused && state.rendered && state;
+        """)
+    except AssertionError as error:
+        raise AssertionError(f'Add image button state: {v.js(image_button)!r}') from error
+    print(f'Add image button state: {state}')
     v.key('key', 'Return')
     dialog_path('^Local image file$', v.ROOT / 'tests/fixtures/source/images/alpha.png')
     v.wait("return ![...document.querySelectorAll('button')].find(b=>b.textContent==='Add image').disabled")
