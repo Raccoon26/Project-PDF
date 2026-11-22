@@ -56,10 +56,11 @@ and 28 focused integration tests passed before the DEV branch backup at
   E2Es. The production Web and Desktop builds and the Windows Tauri no-installer build passed.
   The hosted Push, PR and post-merge Main gates are recorded by GitHub Actions.
 - The historical Linux Poppler assertion passed unchanged on the rebuilt desktop in the hosted
-  loopback-only WebKitGTK run. The following graphic test stopped before the picker because
-  WebKitWebDriver rejected its element-click command. The harness now checks visibility and focus
-  and sends native keyboard activation to open the same picker. Both suites are part of Foundation
-  CI. [Hosted Linux diagnostic](https://github.com/Raccoon26/Project-PDF/actions/runs/45055202897/job/137308867510)
+  loopback-only WebKitGTK run. The graphic suite exposed a separate hit-testing defect. WebKitGTK
+  returned the search toolbar at the center of the Add image button when the toolbar was a scroll
+  container. Restoring normal toolbar wrapping restores the button as the hit target. Foundation
+  CI now checks the real pointer activation and GTK picker before verifying the saved PDF.
+  [Hosted Linux diagnostic](https://github.com/Raccoon26/Project-PDF/actions/runs/45057342816/job/137315376081)
 
 ## DEV-08 workspace recovery — 2026-10-28 JST
 

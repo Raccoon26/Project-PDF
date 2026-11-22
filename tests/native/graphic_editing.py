@@ -40,63 +40,20 @@ try:
     assert v.js('return location.origin') == 'tauri://localhost'
     v.choose(v.ROOT / 'tests/fixtures/generated/pages-1.pdf'); ready()
     original = Path('/tmp/dev01-native.pdf').read_bytes()
-    windows = subprocess.check_output(
-        [v.XDOTOOL, 'search', '--onlyvisible', '--name', '^PDF Platform($| — )'], text=True
-    )
-    v.key('windowfocus', windows.strip().splitlines()[-1])
-    image_button = """
+    v.wait("""
         const button = [...document.querySelectorAll('.reading-tools button')]
             .find(item => item.textContent.trim() === 'Add image');
-        if (!button) return {found: false};
-        if (!button.disabled) {
-            button.scrollIntoView({block: 'nearest', inline: 'nearest'});
-            button.focus();
-        }
+        if (!button || button.disabled) return false;
+        button.scrollIntoView({block: 'nearest', inline: 'nearest'});
         const {x, y, width, height} = button.getBoundingClientRect();
-        const hit = document.elementFromPoint(x + width / 2, y + height / 2);
-        return {
-            found: true, disabled: button.disabled, focused: document.activeElement === button,
-            rendered: width > 0 && height > 0 && x < innerWidth && y < innerHeight
-                && x + width > 0 && y + height > 0,
-            rect: {x, y, width, height}, viewport: [innerWidth, innerHeight],
-            hit: hit?.closest('button')?.textContent.trim() ?? hit?.className ?? null
-        };
-    """
-    try:
-        state = v.wait(f"""
-            const state = (() => {{ {image_button} }})();
-            return state.found && !state.disabled && state.focused && state.rendered && state;
-        """)
-    except AssertionError as error:
-        raise AssertionError(f'Add image button state: {v.js(image_button)!r}') from error
-    print(f'Add image button state: {state}')
-    hit_probes = v.js("""
-        const toolbar = document.querySelector('.reading-tools .search-bar');
-        const controls = toolbar.closest('.viewer-controls');
-        const button = [...toolbar.querySelectorAll('button')]
-            .find(item => item.textContent.trim() === 'Add image');
-        const probes = [
-            ['normal', null, '', ''],
-            ['toolbar overflow visible', toolbar, 'overflow', 'visible'],
-            ['controls overflow visible', controls, 'overflow', 'visible'],
-            ['positioned button', button, 'position', 'relative'],
-            ['positioned toolbar', toolbar, 'position', 'relative'],
-            ['toolbar without forced layer', toolbar, 'transform', 'none'],
-            ['toolbar with its own layer', toolbar, 'transform', 'translateZ(0)'],
-        ];
-        const describe = element => element.textContent.trim() === 'Add image'
-            ? 'Add image' : element.className || element.tagName;
-        return probes.map(([name, target, property, value]) => {
-            if (target) target.style.setProperty(property, value);
-            const {x, y, width, height} = button.getBoundingClientRect();
-            const hits = document.elementsFromPoint(x + width / 2, y + height / 2)
-                .map(describe).slice(0, 5);
-            if (target) target.style.removeProperty(property);
-            return {name, hits, x, y};
-        });
+        return document.elementFromPoint(x + width / 2, y + height / 2)
+            ?.closest('button') === button;
     """)
-    print(f'Native toolbar pointer probes: {hit_probes}')
-    v.key('key', 'Return')
+    element = v.request('/session/' + v.session + '/element', {
+        'using': 'xpath', 'value': "//button[normalize-space()='Add image']"
+    })
+    identity = element['element-6066-11e4-a52e-4f735466cecf']
+    v.request('/session/' + v.session + '/element/' + identity + '/click', {})
     dialog_path('^Local image file$', v.ROOT / 'tests/fixtures/source/images/alpha.png')
     v.wait("return ![...document.querySelectorAll('button')].find(b=>b.textContent==='Add image').disabled")
     place(); v.wait("return document.querySelector('[data-kind=image] image')?.getAttribute('href')?.startsWith('blob:')")
