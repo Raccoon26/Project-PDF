@@ -70,6 +70,32 @@ try:
     except AssertionError as error:
         raise AssertionError(f'Add image button state: {v.js(image_button)!r}') from error
     print(f'Add image button state: {state}')
+    hit_probes = v.js("""
+        const toolbar = document.querySelector('.reading-tools .search-bar');
+        const controls = toolbar.closest('.viewer-controls');
+        const button = [...toolbar.querySelectorAll('button')]
+            .find(item => item.textContent.trim() === 'Add image');
+        const probes = [
+            ['normal', null, '', ''],
+            ['toolbar overflow visible', toolbar, 'overflow', 'visible'],
+            ['controls overflow visible', controls, 'overflow', 'visible'],
+            ['positioned button', button, 'position', 'relative'],
+            ['positioned toolbar', toolbar, 'position', 'relative'],
+            ['toolbar without forced layer', toolbar, 'transform', 'none'],
+            ['toolbar with its own layer', toolbar, 'transform', 'translateZ(0)'],
+        ];
+        const describe = element => element.textContent.trim() === 'Add image'
+            ? 'Add image' : element.className || element.tagName;
+        return probes.map(([name, target, property, value]) => {
+            if (target) target.style.setProperty(property, value);
+            const {x, y, width, height} = button.getBoundingClientRect();
+            const hits = document.elementsFromPoint(x + width / 2, y + height / 2)
+                .map(describe).slice(0, 5);
+            if (target) target.style.removeProperty(property);
+            return {name, hits, x, y};
+        });
+    """)
+    print(f'Native toolbar pointer probes: {hit_probes}')
     v.key('key', 'Return')
     dialog_path('^Local image file$', v.ROOT / 'tests/fixtures/source/images/alpha.png')
     v.wait("return ![...document.querySelectorAll('button')].find(b=>b.textContent==='Add image').disabled")
