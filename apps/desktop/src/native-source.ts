@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { listen } from '@tauri-apps/api/event';
 import {
   PdfError,
+  graphicPolicy,
   throwIfCancelled,
   type PdfDocumentSource,
 } from '@pdf/pdf-core';
@@ -173,6 +174,34 @@ export async function chooseNativeImages(
     limits,
   );
 }
+
+function objectImageLimits(context: JobContext) {
+  return {
+    perFile: graphicPolicy.maxAssetBytes,
+    total: Math.min(
+      graphicPolicy.maxDocumentBytes,
+      context.budget.maxMemoryBytes / 3,
+    ),
+    maxFiles: 1,
+  };
+}
+
+export function chooseNativeObjectImage(title: string, context: JobContext) {
+  return chooseNativeImages(title, context, objectImageLimits(context));
+}
+
+export async function readNativeObjectImage(
+  source: PdfDocumentSource,
+  context: JobContext,
+): Promise<File> {
+  const [file] = await imageFiles(
+    [source],
+    context,
+    objectImageLimits(context),
+  );
+  return file!;
+}
+
 export function listenImageDrops(
   receive: (files: readonly File[]) => void,
   fail: () => void,

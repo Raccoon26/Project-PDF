@@ -6,6 +6,8 @@ import { AppShell, type ViewerRuntime } from '@pdf/ui';
 import { isTauri } from '@tauri-apps/api/core';
 import {
   chooseNative,
+  chooseNativeObjectImage,
+  readNativeObjectImage,
   listenNativeDrops,
   chooseNativeMany,
   listenNativeManyDrops,
@@ -29,15 +31,8 @@ const runtime: ViewerRuntime = {
   saveTarget: nativeSaveTarget,
   ...(isTauri()
     ? {
-        chooseObjectImages: (title, context) =>
-          chooseNativeImages(title, context, {
-            perFile: 20 * 1024 * 1024,
-            total: Math.min(
-              64 * 1024 * 1024,
-              context.budget.maxMemoryBytes / 3,
-            ),
-            maxFiles: 1,
-          }),
+        chooseObjectImages: chooseNativeObjectImage,
+        readDroppedImage: readNativeObjectImage,
       }
     : {}),
   createTextEditor: async () =>

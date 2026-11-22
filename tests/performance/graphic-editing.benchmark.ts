@@ -57,6 +57,22 @@ test('DEV08 mixed objects, real PDF output and bounded cleanup', async ({
   const button = (name: string) =>
     page.getByRole('button', { name, exact: true });
   const rss = async () => {
+    if (process.platform === 'win32') {
+      const { processInfo } = await system.send('SystemInfo.getProcessInfo');
+      const ids = processInfo.map(({ id }) => id).join(',');
+      if (!ids) return null;
+      const workingSet = execFileSync(
+        'powershell.exe',
+        [
+          '-NoProfile',
+          '-NonInteractive',
+          '-Command',
+          `(Get-Process -Id ${ids} -ErrorAction SilentlyContinue | Measure-Object -Property WorkingSet64 -Sum).Sum`,
+        ],
+        { encoding: 'utf8', windowsHide: true },
+      ).trim();
+      return Number(workingSet) || null;
+    }
     if (process.platform !== 'linux') return null;
     const processes = await system.send('SystemInfo.getProcessInfo');
     const values = await Promise.all(
@@ -240,7 +256,7 @@ test('DEV08 mixed objects, real PDF output and bounded cleanup', async ({
           maxMs: gaps.at(-1),
         },
         limits:
-          'RSS sampled after save, not peak; main heap excludes Worker/GPU/native; synthetic short sessions cannot prove long-term leaks or actual Windows/WebView2.',
+          'RSS or Windows working set sampled after save, with shared pages potentially counted more than once. Main heap excludes Worker/GPU/native. Short Chromium sessions do not measure long-term leaks or WebView2.',
       },
       null,
       2,

@@ -47,19 +47,6 @@ export function DocumentView({
   const scrollPosition = useRef(0);
   useLayoutEffect(() => {
     const target = viewport.current!;
-    const layoutHost = target.parentElement!;
-    const resizeHeight = () => {
-      const documentTop =
-        layoutHost.getBoundingClientRect().top + window.scrollY;
-      layoutHost.style.height = `${Math.max(320, window.innerHeight - documentTop - 20)}px`;
-    };
-    const controls = new ResizeObserver(resizeHeight);
-    for (const element of document.querySelectorAll(
-      '.viewer-toolbar, .reading-tools, .page-tools, .document-name, .tool-navigation, .text-tools',
-    ))
-      controls.observe(element);
-    window.addEventListener('resize', resizeHeight);
-    resizeHeight();
     const observer = new ResizeObserver(() => {
       const measured = {
         width: target.clientWidth,
@@ -69,11 +56,7 @@ export function DocumentView({
       onSize(measured);
     });
     observer.observe(target);
-    return () => {
-      observer.disconnect();
-      controls.disconnect();
-      window.removeEventListener('resize', resizeHeight);
-    };
+    return () => observer.disconnect();
   }, [onSize]);
   useLayoutEffect(() => {
     const old = previous.current;

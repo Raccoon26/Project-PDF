@@ -25,7 +25,6 @@ export { TextObjects } from './TextObjects';
 export function TextEditingProvider({
   controller,
   edit,
-  currentPageId,
   chooseImages,
   enabled,
   text,
@@ -34,7 +33,6 @@ export function TextEditingProvider({
 }: {
   controller: ViewerController;
   edit: EditorState;
-  currentPageId: string | undefined;
   chooseImages?: (
     title: string,
     context: JobContext,
@@ -50,31 +48,24 @@ export function TextEditingProvider({
     [layout, setLayout] = useState<TextLayout | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
-  const activeSelection =
-    selection && (selection.pageId === currentPageId || draft)
-      ? selection
-      : null;
-  const object = activeSelection
-    ? edit.pages
-        .find((p) => p.id === activeSelection.pageId)
-        ?.addedText?.find((v) => v.id === activeSelection.objectId)
+  const selectedPage = selection
+    ? edit.pages.find((page) => page.id === selection.pageId)
     : undefined;
+  const object = selectedPage?.addedText?.find(
+    (value) => value.id === selection?.objectId,
+  );
   const [placing, setPlacing] = useState(false);
+  const [showProperties, setShowProperties] = useState(true);
   const [tool, setTool] = useState<'text' | 'image' | ShapeKind>('text');
   const [asset, setAsset] = useState<ImageAsset | null>(null);
   const [graphicDraft, setGraphicDraft] = useState<AddedGraphic | null>(null);
-  const currentSelection =
-    selection && (selection.pageId === currentPageId || draft || graphicDraft)
-      ? selection
-      : null;
-  const graphic = currentSelection
-    ? edit.pages
-        .find((p) => p.id === currentSelection.pageId)
-        ?.graphics?.find((v) => v.id === currentSelection.objectId)
-    : undefined;
+  const graphic = selectedPage?.graphics?.find(
+    (value) => value.id === selection?.objectId,
+  );
   const abort = useRef(new AbortController());
   function chooseTool(value: typeof tool) {
     if (draft || graphicDraft || !enabled) return;
+    if (value === 'image') setAsset(null);
     setTool(value);
     setPlacing(true);
     setMode(true);
@@ -111,8 +102,22 @@ export function TextEditingProvider({
       }
     }
   }
-  async function importImage(file: File) {
-    await imageOperation((job) => loadImage(file, job));
+  async function importImage(
+    input: File | ((context: JobContext) => Promise<File>),
+  ) {
+    await imageOperation(async (job) => {
+      const file =
+        typeof input === 'function'
+          ? (
+              await controller.chooseImages(
+                async (_title, context) => [await input(context)],
+                text.imageFile,
+                job.signal,
+              )
+            )[0]!
+          : input;
+      await loadImage(file, job);
+    });
   }
   async function chooseNativeImage() {
     if (!chooseImages) return;
@@ -166,13 +171,14 @@ export function TextEditingProvider({
       );
   }
 
-  useEffect(
-    () => () => {
-      abort.current.abort();
+  useEffect(() => {
+    const lifetime = new AbortController();
+    abort.current = lifetime;
+    return () => {
+      lifetime.abort();
       importJob.current?.abort();
-    },
-    [],
-  );
+    };
+  }, []);
   useEffect(() => {
     onDraft(draft !== null || graphicDraft !== null || busy);
     return () => onDraft(false);
@@ -433,6 +439,7 @@ export function TextEditingProvider({
         changeGraphic: setGraphicDraft,
         commitGraphic,
         importImage,
+        rejectImageDrop: () => setError(text.singleImage),
         ...(chooseImages ? { chooseImage: chooseNativeImage } : {}),
         reorder,
         edit,
@@ -440,7 +447,9 @@ export function TextEditingProvider({
         enabled,
         mode,
         setMode,
-        selection: currentSelection,
+        showProperties,
+        setShowProperties,
+        selection,
         select: (value) => {
           if (value) setPlacing(false);
           select(value);

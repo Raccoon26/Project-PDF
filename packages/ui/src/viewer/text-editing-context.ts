@@ -1,4 +1,5 @@
 import { createContext } from 'react';
+import type { JobContext } from '@pdf/core';
 import type {
   AddedText,
   TextLayout,
@@ -18,7 +19,10 @@ export interface Editing {
   graphicDraft: AddedGraphic | null;
   changeGraphic(value: AddedGraphic): void;
   commitGraphic(pageId: string, value: AddedGraphic): boolean;
-  importImage(file: File): Promise<void>;
+  importImage(
+    input: File | ((context: JobContext) => Promise<File>),
+  ): Promise<void>;
+  rejectImageDrop(): void;
   chooseImage?(): Promise<void>;
   reorder(move: 'forward' | 'backward' | 'front' | 'back'): void;
   edit: EditorState;
@@ -26,6 +30,8 @@ export interface Editing {
   enabled: boolean;
   mode: boolean;
   setMode(value: boolean): void;
+  showProperties: boolean;
+  setShowProperties(value: boolean): void;
   selection: Selection | null;
   select(value: Selection | null): void;
   draft: AddedText | null;
