@@ -1,5 +1,22 @@
 # Dependency decisions
 
+## DEV-08 Windows continuation
+
+RustSec identified an issue in `url` 2.5.8 and an advisory for Tokio 1.53.2. The targeted lockfile
+updates select `url` 2.5.9, its required `form_urlencoded` 1.2.3 and Tokio 1.53.3. The changes retain
+existing dependency families and licensing, and keep locked dependency verification enabled.
+[URL advisory](https://rustsec.org/advisories/RUSTSEC-2026-0592.html) ·
+[Tokio advisory](https://rustsec.org/advisories/RUSTSEC-2026-0386.html)
+
+The high-severity npm audit gate passes. Two Astro advisories concern dynamic tag attribute
+injection and an image endpoint in `@astrojs/node`. PDFNeko builds fixed local templates as a static
+site without that server adapter, and document contents do not supply Astro component names.
+The remaining minimatch advisory concerns pattern expansion in development lint dependencies.
+Lint patterns come from the repository. No audit suppression was added.
+[Astro tag advisory](https://github.com/advisories/GHSA-mh32-jxcr-mh9f) ·
+[Astro image endpoint advisory](https://github.com/advisories/GHSA-r3h5-4585-7x3w) ·
+[minimatch advisory](https://github.com/advisories/GHSA-g3hv-75wg-m249)
+
 ## DEV-07 CI recovery — 2026-10-23
 
 No project npm/Cargo dependency, lockfile or runtime font/license changed. Both pnpm/action-setup
