@@ -40,9 +40,21 @@ try:
     assert v.js('return location.origin') == 'tauri://localhost'
     v.choose(v.ROOT / 'tests/fixtures/generated/pages-1.pdf'); ready()
     original = Path('/tmp/dev01-native.pdf').read_bytes()
-    element = v.request('/session/' + v.session + '/element', {'using': 'xpath', 'value': "//button[normalize-space()='Add image']"})
-    identity = element['element-6066-11e4-a52e-4f735466cecf']
-    v.request('/session/' + v.session + '/element/' + identity + '/click', {})
+    windows = subprocess.check_output(
+        [v.XDOTOOL, 'search', '--onlyvisible', '--name', '^PDF Platform($| — )'], text=True
+    )
+    v.key('windowfocus', windows.strip().splitlines()[-1])
+    v.wait("""
+        const button = [...document.querySelectorAll('.reading-tools button')]
+            .find(item => item.textContent.trim() === 'Add image');
+        if (!button || button.disabled) return false;
+        button.scrollIntoView({block: 'nearest', inline: 'nearest'});
+        button.focus();
+        const {left, top, width, height} = button.getBoundingClientRect();
+        const hit = document.elementFromPoint(left + width / 2, top + height / 2);
+        return document.activeElement === button && hit?.closest('button') === button;
+    """)
+    v.key('key', 'Return')
     dialog_path('^Local image file$', v.ROOT / 'tests/fixtures/source/images/alpha.png')
     v.wait("return ![...document.querySelectorAll('button')].find(b=>b.textContent==='Add image').disabled")
     place(); v.wait("return document.querySelector('[data-kind=image] image')?.getAttribute('href')?.startsWith('blob:')")

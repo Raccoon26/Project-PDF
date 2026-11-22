@@ -55,6 +55,11 @@ and 28 focused integration tests passed before the DEV branch backup at
 - Final Windows source checks passed with 283 TypeScript tests, 16 Rust tests and 100 full browser
   E2Es. The production Web and Desktop builds and the Windows Tauri no-installer build passed.
   The hosted Push, PR and post-merge Main gates are recorded by GitHub Actions.
+- The historical Linux Poppler assertion passed unchanged on the rebuilt desktop in the hosted
+  loopback-only WebKitGTK run. The following graphic test stopped before the picker because
+  WebKitWebDriver rejected its element-click command. The harness now checks visibility and focus
+  and sends native keyboard activation to open the same picker. Both suites are part of Foundation
+  CI. [Hosted Linux diagnostic](https://github.com/Raccoon26/Project-PDF/actions/runs/45055202897/job/137308867510)
 
 ## DEV-08 workspace recovery — 2026-10-28 JST
 
