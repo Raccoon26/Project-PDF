@@ -1,5 +1,14 @@
 # Production release checklist
 
+## DEV-08 milestone verification — 2026-11-23 JST
+
+- [x] Full Windows workspace, TypeScript, Rust and browser gates.
+- [x] Bundled Windows Tauri build, WebView2 edit, Save As, reopen, close and restart.
+- [x] QPDF, Poppler and PDF.js output, original stream comparison and local-only audit.
+- [ ] Exact source Push and PR CI, merge commit and Main CI. Use the live DEV-08 PR and Actions runs.
+
+See [DEV-08 validation](docs/DEV_08_VALIDATION.md) for local evidence and its platform limits.
+
 ## Active DEV-07 CI correction — 2026-10-23 JST
 
 - [x] Corrected local263 TS,83 Browser twice, core12/post-edit10/readiness10, independent PDF/fonts and resource checks verified.

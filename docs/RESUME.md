@@ -1,5 +1,18 @@
 # Interruption / resume protocol
 
+## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
+
+Use the existing `dev/dev-08-image-shape-editor` checkout on E. The Windows workspace recovery
+was pushed as `dbb5c0d`. Check current Git status and the branch SHA before making further
+changes. The Windows environment script and exact tool paths are in
+[Windows development](WINDOWS_DEVELOPMENT.md).
+
+Consult [DEV-08 validation](DEV_08_VALIDATION.md) for the Windows test and independent PDF results,
+and [DEV-08 benchmark](DEV_08_BENCHMARK.md) for performance evidence. The saved synthetic artifacts
+and build logs live under `E:\PDFNeko-Dev`. Use `pnpm check:all` and the Windows no-installer
+Tauri build to verify the current code, then check exact-head Push and PR CI. Use only a merge commit
+after the required checks and reviews and verify CI on the merged Main SHA.
+
 ## DEV-08 workspace recovery — 2026-10-28 JST
 
 This execution workspace differs from the prior session: the prior uncommitted DEV-08 edits,

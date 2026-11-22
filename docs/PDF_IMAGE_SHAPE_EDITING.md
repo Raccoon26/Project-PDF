@@ -5,7 +5,8 @@ availability and platform behavior should be checked against the final validatio
 
 1. Open a supported PDF and wait until editing controls are available.
 2. Choose **Add image**, select a local PNG, JPEG or WebP file, and click the page to place it.
-   Selecting an image is intended to add an object to the open document, not replace the PDF.
+   You can also drop a supported local image into the open workspace and then click the page to
+   place it. The image is added to the open document.
 3. Choose **Add shape** and select a rectangle, ellipse, line, arrow or double arrow. Click the
    page to place it. Select an existing object to adjust its properties.
 4. Drag the selected object to move it; use its resize handle to change its size. Images have an
@@ -16,6 +17,8 @@ availability and platform behavior should be checked against the final validatio
    and shapes forward or backward. Undo and redo use the same document history as page edits.
    Arrow keys move a focused object; Shift uses a larger step. Delete/Backspace removes it and
    Escape clears selection or cancels an active edit. Return to reading mode to select PDF text.
+   Use **Object properties** to hide or show the inspector without clearing selection. The selected
+   object remains selected as you scroll through the document.
 6. Save a copy and reopen the resulting file to check it in your intended viewer. The saved image
    is an image object and shapes are vector paths; existing pages are not flattened for this tool.
    Existing document compatibility restrictions and unsaved-change protection still apply.

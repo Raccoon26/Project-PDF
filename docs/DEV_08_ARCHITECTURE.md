@@ -23,6 +23,22 @@ continues to expose the PDF text layer. Preview URLs, Workers and document-scope
 released on cancellation or document replacement; this remains a validation gate, not an assertion
 that every platform lifecycle has been exercised.
 
+An open document uses a window-height workspace with one vertical page viewport. The existing
+virtualizer measures that viewport with a ResizeObserver and keeps its page-relative scroll anchor
+when panels or zoom change. The thumbnail rail collapses independently. The contextual object
+inspector docks on the right in wider windows and below the document in narrow ones. Pane visibility
+does not change the selected page and object identities. A small placement status supplies the
+instruction until an object requires properties.
+
+During overlay rendering, each mounted page computes its geometry and the order of its committed
+objects once. Child objects reuse that geometry and look up their stacking levels by ID. This
+keeps preview ordering aligned with export and avoids repeating page and order scans for every object.
+
+Web image drops and Windows file grants go through the same editor import job and local codec
+admission. A supported local image stages a placement without reopening the document. Native
+picker and drop paths share pre-read resource limits and revoke the grant after import, cancellation,
+or refusal. PDF drops keep the viewer's existing open and dirty-document confirmation behavior.
+
 ## Local image admission
 
 The image Worker inspects the selected local file before decoding. Current admission limits cap one

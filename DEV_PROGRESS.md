@@ -1,5 +1,21 @@
 # Development progress
 
+## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
+
+- Recovered the Windows source changes and passed format plus 28 focused integration tests before
+  backing them up to the existing DEV branch at `dbb5c0d`. The first full run then exposed a
+  narrow JA/KO crop-dialog overflow from toolbar wrapping rules. The underlying CSS was corrected.
+- Native Save As and reopening passed with user-assisted Windows pickers. QPDF, Poppler and PDF.js
+  validated the second mixed output with three new vector rectangles, an existing transparent image
+  and Japanese, Korean and English text. All 100 original streams and page boxes survived.
+- Rust advisory fixes are scoped to `url`, its required `form_urlencoded` update and Tokio.
+  See [dependency decisions](docs/DEPENDENCIES.md) for the remaining informational findings and
+  npm reachability review. E-drive setup and evidence locations are documented.
+- Hosted failure 45035142128 and its retry matched the original local JA/KO dialog overflow.
+  A separate inspector-resize scroll race was corrected and passed 35 focused checks followed by
+  the full Windows gate. The final native run passed on the rebuilt WebView2 application.
+  Use the final-head Push, PR and Main runs for delivery status.
+
 ## DEV-08 workspace recovery — 2026-10-28 JST
 
 This execution workspace differs from the prior session: the prior uncommitted DEV-08 edits,

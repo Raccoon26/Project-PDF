@@ -1,5 +1,21 @@
 # Project status
 
+## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
+
+The existing DEV branch is recoverable at `dbb5c0d`. The workspace expands the virtualized page
+viewport, preserves object selection during scrolling, and supports local image drops. Windows
+WebView2 opened, edited, saved and reopened a 100-page synthetic document with user assistance
+at the native dialogs. Independent validators confirmed its image, vector and multilingual text
+output and the original page streams. See [validation](docs/DEV_08_VALIDATION.md) and
+[Windows development](docs/WINDOWS_DEVELOPMENT.md) for what was exercised. Delivery stays
+in progress until the final source, hosted checks and merge are confirmed.
+
+The final Windows candidate passed the full browser and Windows Tauri build gates. The
+independent WebView2 run used the actual Windows open and save dialogs, exercised mixed object
+editing, reopened the saved PDF and restarted the app. The scroll fix preserves page position
+when the contextual inspector resizes the workspace. Exact hosted acceptance and the merge SHA
+are tracked through the DEV-08 pull request and GitHub Actions.
+
 ## DEV-08 workspace recovery — 2026-10-28 JST
 
 This execution workspace differs from the prior session: the prior uncommitted DEV-08 edits,

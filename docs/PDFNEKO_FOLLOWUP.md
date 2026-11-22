@@ -1,5 +1,14 @@
 # PDFNeko UI/UX follow-up
 
+## DEV-08 document workspace
+
+The open workspace gives the central viewport the available window height. Thumbnail visibility
+and object property visibility are independent. Wide windows dock properties at the right and
+narrow windows dock them below the canvas. Scrollable command rows keep page and edit commands
+available by keyboard at narrow widths. Save, Undo and Redo remain grouped without requiring a
+horizontal scroll through page operations. Compare the five viewport sizes in
+[DEV-08 benchmark and workspace evidence](DEV_08_BENCHMARK.md).
+
 ## DEV-07 recovery and nonblocking maintenance
 
 Confirmed CI hydration/keyboard/stream defects, Node20/bootstrap url.parse and search publication

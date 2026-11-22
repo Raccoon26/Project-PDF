@@ -1,5 +1,26 @@
 # Historical requirements coverage
 
+## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
+
+| Requirement                                           | Windows continuation evidence                                                                                                                                                                                                          |
+| ----------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R01–R06 local processing and shared architecture      | Object image drops use existing browser files and native read grants. No document endpoint or runtime network capability was added. Page links and streams remain covered by the historical regression suite.                          |
+| R07–R08 and R13 future milestones                     | Existing advertising, signed updater, release and mobile obligations remain in the master specification. DEV-09 and installers remain outside this milestone.                                                                          |
+| R09–R12 and R20 testing, localized UI and environment | E-drive Windows setup, real Rust and WebView2 compilation, Chromium regressions and JA/EN/KO keyboard and modal checks. Delivery and exact-head CI are tracked in the validation record.                                               |
+| R14 processing budgets and UX                         | Existing bounded page rendering, image-worker admission, shared history and cleanup. The open document owns its viewport and object selection survives virtual scrolling and property panel changes. See the Windows paired benchmark. |
+| R15 security and preservation                         | Unchanged production CSP and Tauri permissions. Targeted audited Rust versions, no suppressed advisories, and QPDF, Poppler and PDF.js checked the assisted Windows output. Its original 100-page streams and boxes match.             |
+| R16–R27 delivery and original foundation scope        | Windows setup, requirements, validation and performance records are recoverable. The prior implementation and Git history were retained on the existing DEV branch.                                                                    |
+
+The user-assisted Windows workflow tested local PDF and image selection, mixed image, vector and
+multilingual text output, Save As, reopening and application restart. See
+[DEV-08 validation](DEV_08_VALIDATION.md) for the native and automated coverage split and any pending
+delivery gates.
+
+The final WebView2 automation additionally verified image transforms and undo/redo, shape
+property edits and ordering, and the inspector-resize scroll regression against the bundled
+Windows build. The unchanged full Chromium tests cover the distinct historical DEV-00–07
+privacy, locale, worker, page management, composition, conversion, reading and text workflows.
+
 ## DEV-07 final correction audit — 2026-10-23 JST
 
 Implementation inventory DEV00–07 below is preserved. Latest local gates PASS263 TS, both production

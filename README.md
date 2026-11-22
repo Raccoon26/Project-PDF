@@ -37,6 +37,7 @@ Final acceptance/CI/delivery is tracked in PROJECT_STATUS; this is not advanced 
   Debian/Ubuntu: `sudo apt-get install build-essential pkg-config libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev patchelf`.
 - Windows: MSVC C++ build tools and WebView2; macOS: Xcode command-line tools.
   See the [official Tauri prerequisites](https://v2.tauri.app/start/prerequisites/).
+- For E-drive development on Windows, see [the project environment and validation setup](docs/WINDOWS_DEVELOPMENT.md).
 
 ## Quick start
 

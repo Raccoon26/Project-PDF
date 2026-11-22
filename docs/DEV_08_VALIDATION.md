@@ -1,5 +1,61 @@
 # DEV-08 validation — IN PROGRESS
 
+## Windows continuation — 2026-11-22 and 2026-11-23 JST
+
+The resumed checkout retained 15 source, test and documentation changes. Format, staged-file review
+and 28 focused integration tests passed before the DEV branch backup at
+`dbb5c0db5363d35583d777cfefcb8ae06194d1bb`.
+
+- The first user-assisted Windows/Tauri session opened a local 100-page synthetic PDF and published
+  a copy through Save As. QPDF 12.4.2 accepts the output. Poppler 26.09.0 identifies a 120×80 RGB
+  image with an alpha mask and an embedded Unicode CJK font. All 100 original headings are present.
+  PDF.js reopens 100 pages and reads the Latin and Hangul entered during that session. All original
+  page boxes and compressed content streams match the source, in page order.
+- The first saved copy contains an image and Latin/Hangul text. The second user-assisted Windows
+  session reopened that saved copy and published `windows-native-mixed-edited.pdf` with three blue
+  vector rectangles and `Windows PDFNeko 日本語 한국어` on page 1. QPDF accepts it. Poppler independently
+  renders the image and rectangles and extracts the exact added text. PDF.js reopens 100 pages,
+  reports the image draw and extracts the exact text. The saved PDF still contains all 100 original
+  page content streams in order and retains their page boxes. Evidence files are under
+  `E:\PDFNeko-Dev\artifacts\native-validation`.
+- The debug application restarted into the Korean WebView2 UI. Windows automation can read its
+  accessibility tree. Automated clicks failed with `coordinate input geometry is unavailable`.
+  Keep assisted GUI observations separate from automated Chromium tests.
+- Windows logs, local synthetic inputs and saved test PDFs are under `E:\PDFNeko-Dev` and
+  the E-drive checkout. The new host setup is in [Windows development](WINDOWS_DEVELOPMENT.md).
+- Windows `cargo audit` reported an issue in the locked URL dependency and a Tokio advisory.
+  The scoped updates address both. Three informational notices remain for Chrono, the
+  proc-macro-error build dependency and an unused Linux GLib iterator. npm's existing high-severity
+  gate passes with one low and two moderate findings reviewed under [dependency decisions](DEPENDENCIES.md).
+- The first full Windows regression run exposed a Japanese crop dialog that inherited nowrap through
+  the toolbar. Restricting nowrap to toolbar items allows the modal copy to wrap while retaining
+  the horizontal toolbar. The original JA/KO dialog-width and focus-restoration assertions remain.
+- Hosted Push CI for `dbb5c0d` reported the same failure at `geometry.spec.ts:298` on the initial
+  run and its retry, with 99 other tests passing. No second hosted-only failure appeared in that run.
+  The workspace fix exempts the dialog from toolbar whitespace rules. [Hosted E2E log](https://github.com/Raccoon26/Project-PDF/actions/runs/45035142128/job/137247110367)
+- The corrective Windows `pnpm check:all` exited successfully, covering format, lint/boundaries,
+  typecheck, both production builds, 283 TypeScript tests, 16 Rust tests and 100 Chromium E2Es.
+  All four paired Windows benchmark cases and the conservative repeat passed resource checks.
+  See [performance validation](DEV_08_BENCHMARK.md) for timing, CPU and working-set differences.
+- The final continuation reproduced a 1920×1080 scroll jump when the object inspector resized the
+  viewport just before the scroll frame was processed. The resize and scroll handlers now capture
+  the current offset, and a horizontal-only layout change leaves the vertical offset alone.
+  Five retry-free repetitions of the seven workspace, image drop and JA/KO dialog checks passed.
+- Edge WebDriver 157.0.4341.60 on the bundled Windows application reported successful image choice
+  and insertion, nudge, resize, rotation, Undo/Redo, shape width and ordering, and mixed-script text.
+  The Windows PDF, image and Save As dialogs were operated through their accessibility fields and
+  access keys. The resulting PDF reopened and rendered in the same app before document close.
+  QPDF, Poppler and PDF.js independently confirmed the same image, vector paths and exact
+  added text with the 100 original page streams and boxes preserved.
+- The final scroll-corrected Windows build passed the complete native run again and preserved
+  the move to page 100 immediately after reopening object properties. The app exited and a fresh
+  WebView2 session started successfully. Its final test PDF includes Japanese, Korean, English and
+  a combining acute accent. Poppler extracted the full phrase, PDF.js reopened the file and QPDF
+  accepted its syntax and streams. Evidence is in `E:\PDFNeko-Dev\artifacts\native-validation`.
+- Final Windows source checks passed with 283 TypeScript tests, 16 Rust tests and 100 full browser
+  E2Es. The production Web and Desktop builds and the Windows Tauri no-installer build passed.
+  The hosted Push, PR and post-merge Main gates are recorded by GitHub Actions.
+
 ## DEV-08 workspace recovery — 2026-10-28 JST
 
 This execution workspace differs from the prior session: the prior uncommitted DEV-08 edits,
@@ -65,7 +121,7 @@ Mandatory acceptance remains open; implementation is not release validation.
   additional coverage/accessibility/memory/security and historical audit, documentation, final
   review, normal commit/push and exact-head Push+PR CI. No automatic merge until all pass.
 
-### Latest recovery verification
+### Historical Linux recovery verification
 
 Full Browser E2E 88/88 passed on system Chromium; six additional graphic-specific regressions
 passed separately after that run. Tauri debug native build passed. Linux offline native graphic
