@@ -7,6 +7,8 @@ import {
   textEditorPolicy,
   isGraphic,
   orderedPageObjects,
+  type LogicalPage,
+  type PageGeometryEdit,
   type PageObject,
   type TextLayout,
   type TextBox,
@@ -88,6 +90,10 @@ function PageTextObjects({
     if (i >= 0) objects[i] = ctx.draft;
     else objects.push(ctx.draft);
   }
+  const geometry = objects.length ? ctx.controller.editor.geometry(page) : null;
+  const orderById = new Map(
+    orderedPageObjects(page).map(({ id }, index) => [id, index]),
+  );
   return (
     <div className="text-objects" data-active={ctx.mode && ctx.enabled}>
       {ctx.mode && ctx.enabled && !ctx.draft && (
@@ -118,22 +124,24 @@ function PageTextObjects({
       {prepared.key === input && prepared.error && (
         <span role="alert">{ctx.text.invalid}</span>
       )}
-      {objects.map((object) => (
-        <TextObject
-          key={object.id}
-          ctx={ctx}
-          object={object}
-          layout={
-            !isGraphic(object) && prepared.key === input
-              ? (prepared.layouts.get(object.id) ?? null)
-              : null
-          }
-          pageId={page.id}
-          scale={scale}
-          order={orderedPageObjects(page).findIndex((v) => v.id === object.id)}
-          selected={selected === object.id}
-        />
-      ))}
+      {geometry &&
+        objects.map((object) => (
+          <TextObject
+            key={object.id}
+            ctx={ctx}
+            object={object}
+            layout={
+              !isGraphic(object) && prepared.key === input
+                ? (prepared.layouts.get(object.id) ?? null)
+                : null
+            }
+            page={page}
+            edit={geometry}
+            scale={scale}
+            order={orderById.get(object.id) ?? -1}
+            selected={selected === object.id}
+          />
+        ))}
     </div>
   );
 }
@@ -141,7 +149,8 @@ function TextObject({
   ctx,
   object,
   layout,
-  pageId,
+  page,
+  edit,
   scale,
   selected,
   order,
@@ -149,7 +158,8 @@ function TextObject({
   ctx: Editing;
   object: PageObject;
   layout: TextLayout | null;
-  pageId: string;
+  page: LogicalPage;
+  edit: PageGeometryEdit;
   scale: number;
   selected: boolean;
   order: number;
@@ -163,10 +173,9 @@ function TextObject({
     endpoint?: 'start' | 'end';
     pointerId: number;
   } | null>(null);
+  const pageId = page.id;
   const isDraft =
     ctx.draft?.id === object.id && ctx.selection?.pageId === pageId;
-  const page = ctx.edit.pages.find((p) => p.id === pageId)!;
-  const edit = ctx.controller.editor.geometry(page);
   const current = drag ?? object,
     matrix = textVisibleMatrix(current, edit),
     shape = isDraft

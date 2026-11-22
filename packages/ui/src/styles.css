@@ -1339,7 +1339,7 @@ button {
 }
 .app-shell:has(.viewer[data-document='true']) .tool-navigation > *,
 .viewer[data-document='true'] :is(.viewer-toolbar, .search-bar) > *,
-.viewer[data-document='true'] .page-toolbar > .page-actions > * {
+.viewer[data-document='true'] .page-toolbar > .page-actions > :not(dialog) {
   flex-shrink: 0;
   white-space: nowrap;
 }

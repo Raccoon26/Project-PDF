@@ -48,6 +48,7 @@ export function DocumentView({
   useLayoutEffect(() => {
     const target = viewport.current!;
     const observer = new ResizeObserver(() => {
+      scrollPosition.current = target.scrollTop;
       const measured = {
         width: target.clientWidth,
         height: target.clientHeight,
@@ -62,12 +63,14 @@ export function DocumentView({
     const old = previous.current;
     const target = viewport.current!;
     if (old !== layout && old.pages.length) {
-      const index = indexAtOffset(old.pages, scrollPosition.current);
+      const offset = scrollPosition.current;
+      const index = indexAtOffset(old.pages, offset);
       const before = old.pages[index]!;
       const after = layout.pages[Math.min(index, layout.pages.length - 1)]!;
-      target.scrollTop =
-        after.top +
-        ((scrollPosition.current - before.top) / before.extent) * after.extent;
+      if (before.top !== after.top || before.extent !== after.extent) {
+        target.scrollTop =
+          after.top + ((offset - before.top) / before.extent) * after.extent;
+      }
       scrollPosition.current = target.scrollTop;
       setTop(target.scrollTop);
     }
@@ -282,7 +285,8 @@ export function DocumentView({
         tabIndex={0}
         role="region"
         aria-label={text.workspace}
-        onScroll={() => {
+        onScroll={(event) => {
+          scrollPosition.current = event.currentTarget.scrollTop;
           cancelAnimationFrame(frame.current);
           frame.current = requestAnimationFrame(() => {
             const target = viewport.current;
