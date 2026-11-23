@@ -4,9 +4,11 @@
 
 - [x] Preserve the beta.1 package and measure its application, frontend, runtime and NSIS payload.
 - [x] Verify bounded binary Save As with the native picker and byte-identical paired output.
-- [ ] Verify the exact offline candidate, fresh runtime install, installed editing and low-memory behavior.
+- [x] Verify the exact offline candidate, Windows 10 install lifecycle and installed editing.
+- [ ] Verify the fresh runtime install and low-memory behavior.
 - [ ] Record online setup and Portable scope with their tested compatibility limits.
-- [ ] Pass the source, native PDF, dependency, localization, accessibility and paired performance gates.
+- [x] Pass the local source, native PDF, dependency, localization and accessibility checks.
+- [x] Record the paired browser and installed-app performance on the Windows 10 host.
 - [ ] Finish exact Push and PR CI, review conditions, Main verification and private prerelease delivery.
 
 [BETA-02 evidence and reproduction](docs/WINDOWS_BETA_HARDENING.md)

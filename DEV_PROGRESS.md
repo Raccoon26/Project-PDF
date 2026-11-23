@@ -2,6 +2,14 @@
 
 ## Windows Desktop BETA-02
 
+- Built the exact clean `41a6b24` installers. The offline installer retained the Microsoft
+  standalone runtime hash. The online trial passed lifecycle checks with Evergreen present.
+- Passed installed Windows 10 mixed PNG/JPEG/WebP, shape, CJK text and shared history
+  workflows with QPDF, Poppler and PDF.js output verification.
+- Passed `pnpm check:all` on repeat with 283 TypeScript, 17 Rust and 100 browser tests.
+  The first run saw a text-preview timeout and eight traced focused repeats passed.
+- Recorded the native 1/100/500/1000-page resource comparisons, a scoped 150% DPI layout
+  simulation and Defender checks on the exact installers. Clean LTSC testing is pending.
 - Confirmed the published beta.1 hash, extracted its solid NSIS stream and kept its resources
   and Windows delivery record intact.
 - Tested binary Save As and Tauri's bounded JSON fallback. The paired installed-app 100-page

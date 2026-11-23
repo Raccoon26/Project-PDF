@@ -41,8 +41,21 @@ different runtime delivery cost. Size-optimized release settings and the exact d
 candidate are measured separately.
 
 The size-focused profile (`opt-level = "s"`, Thin LTO and symbol stripping) reduced the
-application PE to 31,817,728 bytes and the offline trial to 325,011,765 bytes (309.96 MiB).
-The exact standalone Microsoft payload digest stayed the same.
+application PE to 31,817,728 bytes in the trial. Both candidates below come from the clean
+source checkpoint `41a6b24b6a9cf14692a637a6cb6752a35835e748` with the patched Rust dependency
+lockfile. The standalone Microsoft runtime digest matches beta.1.
+
+| Candidate         |       Bytes |    MiB | SHA-256                                                            |
+| ----------------- | ----------: | -----: | ------------------------------------------------------------------ |
+| Offline x64 setup | 325,015,791 | 309.96 | `72e28bb86fb0ed94e4bd672d3de545a89e56cc8e47c7781b23f1305e16960d22` |
+| Online x64 trial  |  28,763,227 |  27.43 | `e67756cb6c0e1201b2390ee23f93c65e12f55ad30c9a7859bf2ad7ab6060650a` |
+
+The offline installer is 355,763 bytes smaller than beta.1. The online trial is 91.2% smaller
+than the offline candidate. Its Microsoft-signed bootstrapper downloads the shared Evergreen
+runtime when needed. The setup files and application PE are unsigned. Windows SmartScreen
+can warn about an unsigned or unfamiliar executable. [Microsoft's Evergreen deployment
+guidance](https://learn.microsoft.com/microsoft-edge/webview2/concepts/distribution) ·
+[Tauri's Windows installer reference](https://v2.tauri.app/distribute/windows-installer/)
 
 ## Save transport and quality
 
@@ -53,13 +66,92 @@ Grant authorization, output format checks, size limits, cancellation and no-clob
 remain in the native output path.
 
 A 9.76 MB synthetic 100-page PDF exercised 38 real native output chunks with a local
-network-blocking proxy. The first paired trial saw the measured chunk requests drop
-from 2,294.8 ms to 760.2 ms in total. The picker-response-to-publication interval was
-4,908.1 ms for beta.1 and 1,065.5 ms for the trial. These are single observations, with
-background compilation and emulation varying between runs.
-Both outputs reopened and had the same SHA-256
+network-blocking proxy. The measured chunk requests dropped from 2,294.8 ms with beta.1
+to 737.3 ms with the exact offline candidate. The picker-response-to-publication interval
+was 4,908.1 ms and 1,000.7 ms respectively. These are single observations, with background
+compilation and emulation varying between runs. Both outputs reopened and had the same SHA-256
 `4730bd3f3321be3c4b518bbaaa871633c7d911535f295ec122ba27a073f607e6`.
-The full acceptance evidence uses the release candidate separately.
+
+## Installed Windows 10 acceptance
+
+The exact offline setup installed, uninstalled and reinstalled under a non-elevated Windows 10
+Pro 19045 token. The install used an E-drive directory and the smoke test disabled shortcut
+creation on the host. The test verified PE and registry identity, packaged notices and VC runtime,
+unchanged startup and PDF associations, and an unchanged test document outside the install path.
+The installed app launched in WebView2 157.0.4341.60 with a loopback-only test route and an
+unreachable external proxy.
+
+The native flow opened and scrolled 100 pages, used three zoom actions, placed PNG, JPEG and
+WebP, moved, resized and rotated an image, checked shared Undo and Redo, edited and reordered a
+rectangle, added a double arrow and inserted Japanese, Korean and English text. Save As used the
+Windows dialog. The installed app reopened the export, selected original text and found the
+added Korean text. It also scrolled 500 and 1,000 pages with three pages mounted at the end,
+closed both documents, and switched among the three UI locales.
+
+With WebView2 already installed, the online trial completed the same installer lifecycle and
+the installed application launched through the scoped offline proxy. In a WebView2 layout
+emulation at 390 × 620 CSS pixels and 150% device scale, the three locale controls remained
+reachable. Collapsing thumbnails increased the document pane width from 241 to 373 CSS pixels
+at a height of 288 pixels. Keyboard PageDown moved to page two, and the window had no
+document-level horizontal overflow. The native installation and editing checks were automated
+walkthroughs. Physical high-DPI hardware and first-use observation with a new participant
+remain untested.
+
+QPDF accepted the export. Poppler extracted original and added text and rendered the text,
+transparency, ICC JPEG and vector objects. The independent PDF.js check found three image
+draws and vector commands on page one, with the original 100 page streams preserved.
+Poppler reported missing display fonts for Symbol and ArialUnicode in the fixture environment.
+The text assertions and the rendered added glyphs passed.
+
+## Installed-app performance
+
+The host has a Ryzen 7 4800H and 39.87 GiB of visible RAM. Both runs used the same synthetic
+files and scoped offline proxy. Startup to the hydrated local UI was 981 ms for beta.1 and
+1,486 ms for the candidate. The detailed reports retain sampled CPU, private bytes and handles.
+
+| Pages | First paint after picker (ms), beta.1 → candidate | Active working set (MiB), beta.1 → candidate | Sampled CPU delta (s), beta.1 → candidate |
+| ----: | ------------------------------------------------: | -------------------------------------------: | ----------------------------------------: |
+|     1 |                                         820 → 658 |                                    447 → 441 |                              5.45 → 11.98 |
+|   100 |                                         929 → 292 |                                    456 → 459 |                              12.52 → 6.00 |
+|   500 |                                         636 → 483 |                                    478 → 468 |                              13.86 → 7.41 |
+| 1,000 |                                         638 → 596 |                                    495 → 485 |                               8.11 → 6.59 |
+
+The process-tree working-set sum can double-count shared allocations. CPU samples span the
+native selection and navigation workflow, including differing UI waits and startup background
+work. These observations establish tested bounds and do not quantify a general CPU speedup.
+At 1,000 pages the candidate had one active Worker, nine canvases, and four mounted page views.
+Each close released all document Workers, canvases and Blob URLs, and the closed document
+could be opened with an exclusive Windows handle. The post-close renderer heap at 1,000 pages
+was about 6 MiB for both versions. The separate browser benchmark completed 12 open/close cycles
+without retained Workers or canvases. Browser first-paint timings varied across file sizes.
+
+## Source and security gates
+
+Frozen install, formatting, lint, TypeScript typechecking, 283 TypeScript tests, both frontend
+builds, 17 Rust tests, and the locked Rust lint/check passed. The first full browser run had
+99 passes and one multilingual Apply Text timeout. Eight focused traced runs passed, followed
+by a full `pnpm check:all` pass with all 100 browser cases. The first timeout did not recur and
+its precise cause remains unidentified. Existing assertions and timeouts were preserved.
+
+The production CSP and Tauri permission set stayed unchanged. Native Save As still authorizes
+the selected path through its existing output grant. The npm high-severity gate and the updated
+RustSec vulnerability gate passed. Lower-severity npm advisories and three informational
+RustSec warnings remain in the audit reports. Microsoft Defender reported no threats on the
+exact candidate directory. The signature log, checksums and compiled package manifests
+identify both installers and their signed Microsoft payloads. See [dependency
+decisions](DEPENDENCIES.md).
+
+The unsigned app folder was explored on the Windows 10 host with an existing Evergreen
+runtime, bundled VC DLLs and a writable WebView2 profile. It launched without installer
+registration. Read-only and removable-media operation, missing-runtime behavior, and separate
+PC validation are open. The experiment is not a Portable download.
+
+Windows 11 and Windows Arm64 remain untested. The available Windows QEMU build lacks a
+virtual TPM backend, and the host has no configured hardware-virtualization runner available
+for Windows 11. No Windows setup requirement was bypassed. Arm64 packaging would require its
+separate MSVC cross-target tools and installation tests on a supported device.
+[Microsoft's Windows 11 VM requirements](https://learn.microsoft.com/windows/whats-new/windows-11-requirements)
+· [Tauri's Arm64 build instructions](https://v2.tauri.app/distribute/windows-installer/)
 
 ## Reproduction and evidence
 
@@ -69,5 +161,20 @@ Use the process-scoped [Windows setup](WINDOWS_DEVELOPMENT.md). The benchmark re
 Keep new package variants in distinct output directories. The default package includes the
 Microsoft-signed Evergreen standalone runtime. The optional online trial requires an Internet
 connection if the runtime is absent. PDF processing remains local with either delivery mode.
+
+```powershell
+. ./scripts/windows-dev-env.ps1
+./scripts/build-windows-beta.ps1 -OutputDirectory E:\PDFNeko-Dev\artifacts\beta02\new-offline -ExpectedTag v0.1.0-beta.2
+./scripts/build-windows-beta.ps1 -OutputDirectory E:\PDFNeko-Dev\artifacts\beta02\new-online -Mode online -ExpectedTag v0.1.0-beta.2
+```
+
+Run the package builds sequentially with other builds in this checkout. The Tauri bundler
+embeds the shared Desktop `dist` tree and writes to the shared Cargo bundle output. A trial that
+overlapped the Desktop frontend build lost files during Rust embedding. The sequential clean
+builds passed. The trial packages are staged locally in separate `candidate\offline` and
+`candidate\online` directories. See the [Windows environment table](WINDOWS_DEVELOPMENT.md)
+for cache and build redirection. The LTSC system disks and their QA data are stored as
+E-drive VM images. Windows-managed registry, native dialog history, Defender/installer
+activity and event records can be written by the OS on its system drive.
 
 The current release gates are in [the checklist](../RELEASE_CHECKLIST.md).

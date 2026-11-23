@@ -3,10 +3,11 @@
 ## Windows Desktop BETA-02
 
 `dev/windows-beta-hardening` starts at Main `754d6e6`. The published beta.1 remains the
-baseline. The Windows candidate has bounded binary Save As, an unchanged offline WebView2
-payload, a smaller-compiler-profile trial, and an independently named online setup for evaluation.
-The first paired 9.76 MB Save As run produced byte-identical PDFs. The fresh LTSC guest,
-exact Windows builds, full regression gate and delivery checks are still being verified.
+baseline. The clean `41a6b24` checkpoint produced a 309.96 MiB offline installer and a
+27.43 MiB online trial. Local Windows 10 installation, installed mixed editing, independent
+PDF checks and the repeated full source gate passed. The 9.76 MB paired exports were
+byte-identical. Fresh LTSC without an existing runtime, low-RAM measurement and GitHub
+delivery gates remain open.
 [BETA-02 evidence](docs/WINDOWS_BETA_HARDENING.md) · [Release gates](RELEASE_CHECKLIST.md)
 
 ## Windows Desktop Beta
