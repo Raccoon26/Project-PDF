@@ -7,7 +7,8 @@ baseline. The clean `41a6b24` checkpoint produced a 309.96 MiB offline installer
 27.43 MiB online trial. Local Windows 10 installation, installed mixed editing, independent
 PDF checks and the repeated full source gate passed. The 9.76 MB paired exports were
 byte-identical. Fresh LTSC without an existing runtime, low-RAM measurement and GitHub
-delivery gates remain open.
+delivery gates remain open. The first 4 and 8 GiB LTSC overlays stopped before recording
+installer execution. The offline guest showed an expired Windows evaluation.
 [BETA-02 evidence](docs/WINDOWS_BETA_HARDENING.md) · [Release gates](RELEASE_CHECKLIST.md)
 
 ## Windows Desktop Beta

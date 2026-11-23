@@ -81,12 +81,22 @@ unchanged startup and PDF associations, and an unchanged test document outside t
 The installed app launched in WebView2 157.0.4341.60 with a loopback-only test route and an
 unreachable external proxy.
 
+A separate same-directory upgrade from the published beta.1 passed with the original app
+registration, the expected beta.2 version and an unchanged saved PDF after uninstall.
+The deployed PE sizes were 34,194,432 and 31,817,728 bytes, respectively.
+
 The native flow opened and scrolled 100 pages, used three zoom actions, placed PNG, JPEG and
 WebP, moved, resized and rotated an image, checked shared Undo and Redo, edited and reordered a
 rectangle, added a double arrow and inserted Japanese, Korean and English text. Save As used the
 Windows dialog. The installed app reopened the export, selected original text and found the
 added Korean text. It also scrolled 500 and 1,000 pages with three pages mounted at the end,
 closed both documents, and switched among the three UI locales.
+
+The installed exact offline package also rotated, cropped, resized, reordered and deleted
+pages and saved the independently checked 99-page result. It merged two inputs into 13 pages,
+split 12 pages into two six-page PDFs with the native folder picker, saved PNG as PDF and
+exported that PDF as PNG. QPDF verified the PDF outputs and Poppler independently confirmed
+the geometry export's textual page order. The conversion checked PNG signature and dimensions.
 
 With WebView2 already installed, the online trial completed the same installer lifecycle and
 the installed application launched through the scoped offline proxy. In a WebView2 layout
@@ -148,10 +158,21 @@ PC validation are open. The experiment is not a Portable download.
 
 Windows 11 and Windows Arm64 remain untested. The available Windows QEMU build lacks a
 virtual TPM backend, and the host has no configured hardware-virtualization runner available
-for Windows 11. No Windows setup requirement was bypassed. Arm64 packaging would require its
-separate MSVC cross-target tools and installation tests on a supported device.
+for mainstream Windows 11. Microsoft documents a separate hardware profile for Windows 11
+IoT Enterprise LTSC 2024, including optional TPM and BIOS firmware. A dedicated evaluation
+test using that edition is in preparation. Arm64 packaging would require its separate
+MSVC cross-target tools and installation tests on a supported device.
 [Microsoft's Windows 11 VM requirements](https://learn.microsoft.com/windows/whats-new/windows-11-requirements)
+· [Windows IoT hardware requirements](https://learn.microsoft.com/windows/iot/iot-enterprise/hardware-guidance/hardware_requirements)
 · [Tauri's Arm64 build instructions](https://v2.tauri.app/distribute/windows-installer/)
+
+The fresh Windows 10 LTSC evaluation reached Audit Mode and shut down cleanly before
+the 4 and 8 GiB test overlays were created. Neither overlay recorded a candidate installer
+result. The 4 GiB desktop showed an expired Windows license and its archived Application
+log contains Windows License Monitoring Service event 100. The test machine and generated
+images are preserved. The installed Windows 10 Pro host findings still apply to the
+machine with a pre-existing Evergreen runtime. The clean standalone-runtime installation
+and the bootstrapper's fresh and blocked-network cases remain open release evidence.
 
 ## Reproduction and evidence
 

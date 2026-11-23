@@ -7,6 +7,10 @@ R08–R10 cover the measured offline and online packaging paths and Windows acce
 R11 covers the existing Japanese, Korean and English interface. R14 tracks the paired
 resident-memory, Worker, canvas, file-handle and binary save measurements. The historical
 DEV-00–08 feature inventory and test assertions remain in place.
+The exact local candidate passed the source and browser gates, and the installed app exercised
+viewer navigation, page geometry and management, composition, conversion and mixed editing.
+Independent PDF structure and text validators passed. The delivery checklist tracks the
+separate clean-machine, GitHub and published-artifact gates.
 [BETA-02 packaging and validation](WINDOWS_BETA_HARDENING.md)
 
 ## Windows Desktop Beta audit

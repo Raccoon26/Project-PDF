@@ -16,8 +16,13 @@
   trial completed 38 native chunk writes, reopened both outputs and produced the same digest.
 - Updated the locked cookie patch after RustSec reported RUSTSEC-2026-0594. The subsequent
   audit retains the existing informational advisories.
-- Discarded two guest runs that stopped inside Windows Setup before app execution. A fresh
-  Windows LTSC Audit Mode base is provisioning under E for the clean-runtime tests.
+- Preserved two guest runs that stopped inside Windows Setup before app execution. Created
+  a fresh Windows LTSC Audit Mode base under E for the clean-runtime tests.
+- Completed the new base's graceful shutdown. Its 4 and 8 GiB overlays reached the
+  Windows boot sequence but shut down before either produced an installer result. The
+  offline overlay displayed the expired Windows evaluation watermark. Preserved the
+  disks and started a separate standard Windows activation probe to establish whether
+  this evaluation can be used for a clean offline test.
 
 ## Windows Desktop Beta
 

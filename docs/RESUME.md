@@ -5,10 +5,15 @@
 Use the existing `dev/windows-beta-hardening` checkout from Main `754d6e6`. Inspect tracked
 changes, the E-drive test reports and current Windows build processes before restarting work.
 The clean candidate package manifests are in `E:\PDFNeko-Dev\artifacts\beta02\candidate`.
-Check `ltsc-base\guest-serial.log` for `PDFNEKO-BETA02-BASE-READY` and confirm its QEMU
-process shut down before using `launch-ltsc.ps1` to start the dedicated 4 and 8 GiB test
-overlays. Review `E:\PDFNeko-Dev\logs\beta02-check-all-repeat.log` and the saved PDF
-verification before repeating the Windows 10 checks.
+The completed `ltsc-base` and both attempted overlays are preserved under that artifact
+root. Inspect `ltsc-activation-probe\guest-serial.log`, its scoped QEMU process and the
+offline overlay's `qa-diagnostics` before creating another test overlay. A clean installer
+result requires a usable Windows guest with documented pre-install WebView2 state.
+Review `E:\PDFNeko-Dev\logs\beta02-check-all-repeat.log` and the saved PDF verification
+before repeating the Windows 10 checks.
+The separate Windows 11 IoT LTSC 2024 evaluation uses the official Microsoft x64 image.
+Check its ISO verification manifest in `E:\PDFNeko-Dev\downloads\beta02` and the later
+`win11-iot-offline-8192\guest-serial.log` before restarting the Windows 11 VM setup.
 Follow [BETA-02 evidence](WINDOWS_BETA_HARDENING.md) for the required Windows and delivery checks.
 
 ## Windows Desktop Beta
