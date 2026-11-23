@@ -26,7 +26,13 @@ if ((Test-Path -LiteralPath $install) -or (Test-Path -LiteralPath $registration)
 }
 
 $manifest = Get-Content -LiteralPath (Join-Path $package 'windows-beta.json') -Raw | ConvertFrom-Json
-if ($manifest.file -cnotmatch '^PDFNeko_\d+\.\d+\.\d+-beta\.\d+_x64-setup\.exe$') {
+$label = switch ($manifest.installMode) {
+    'online' { 'online-' }
+    { !$_ -or $_ -eq 'offline' } { '' }
+    default { throw 'Unexpected installer mode.' }
+}
+$pattern = '^PDFNeko_\d+\.\d+\.\d+-beta\.\d+_x64-' + $label + 'setup\.exe$'
+if ($manifest.file -cnotmatch $pattern) {
     throw 'Unexpected installer manifest filename.'
 }
 $installer = Get-Item -LiteralPath (Join-Path $package $manifest.file)

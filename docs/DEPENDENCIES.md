@@ -1,5 +1,13 @@
 # Dependency decisions
 
+## Windows Desktop BETA-02
+
+The refreshed workspace RustSec audit identified RUSTSEC-2026-0594 in `cookie` 0.18.2.
+The lockfile now uses the compatible 0.18.3 patch from crates.io. The advisory concerns
+private cookie state after a Unix fork, and the patched workspace keeps the native WebView
+dependency current across platforms. No vulnerability suppression was added.
+[RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0594.html)
+
 ## DEV-08 Windows continuation
 
 RustSec identified an issue in `url` 2.5.8 and an advisory for Tokio 1.53.2. The targeted lockfile

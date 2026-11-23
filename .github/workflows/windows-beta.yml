@@ -2,11 +2,12 @@ name: Windows Beta package
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/windows-desktop-beta]
+    branches: [main, dev/windows-desktop-beta, dev/windows-beta-hardening]
     paths:
       - '.github/workflows/windows-beta.yml'
       - 'apps/desktop/**'
       - 'packages/**'
+      - 'Cargo.toml'
       - 'Cargo.lock'
       - 'pnpm-lock.yaml'
       - 'scripts/pdf-assets.mjs'
@@ -19,6 +20,7 @@ on:
       - '.github/workflows/windows-beta.yml'
       - 'apps/desktop/**'
       - 'packages/**'
+      - 'Cargo.toml'
       - 'Cargo.lock'
       - 'pnpm-lock.yaml'
       - 'scripts/pdf-assets.mjs'

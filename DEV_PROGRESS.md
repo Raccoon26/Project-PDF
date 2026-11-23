@@ -1,5 +1,16 @@
 # Development progress
 
+## Windows Desktop BETA-02
+
+- Confirmed the published beta.1 hash, extracted its solid NSIS stream and kept its resources
+  and Windows delivery record intact.
+- Tested binary Save As and Tauri's bounded JSON fallback. The paired installed-app 100-page
+  trial completed 38 native chunk writes, reopened both outputs and produced the same digest.
+- Updated the locked cookie patch after RustSec reported RUSTSEC-2026-0594. The subsequent
+  audit retains the existing informational advisories.
+- Discarded two guest runs that stopped inside Windows Setup before app execution. A fresh
+  Windows LTSC Audit Mode base is provisioning under E for the clean-runtime tests.
+
 ## Windows Desktop Beta
 
 - Fast-forwarded local `main` to the DEV-08 merge before creating `dev/windows-desktop-beta`.

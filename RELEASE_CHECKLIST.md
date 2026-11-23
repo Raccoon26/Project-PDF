@@ -1,5 +1,16 @@
 # Production release checklist
 
+## Windows Desktop BETA-02
+
+- [x] Preserve the beta.1 package and measure its application, frontend, runtime and NSIS payload.
+- [x] Verify bounded binary Save As with the native picker and byte-identical paired output.
+- [ ] Verify the exact offline candidate, fresh runtime install, installed editing and low-memory behavior.
+- [ ] Record online setup and Portable scope with their tested compatibility limits.
+- [ ] Pass the source, native PDF, dependency, localization, accessibility and paired performance gates.
+- [ ] Finish exact Push and PR CI, review conditions, Main verification and private prerelease delivery.
+
+[BETA-02 evidence and reproduction](docs/WINDOWS_BETA_HARDENING.md)
+
 ## Windows Desktop Beta
 
 - [x] Windows x64 NSIS candidate, branded identity, signed Microsoft runtime payload and SHA-256 manifest.

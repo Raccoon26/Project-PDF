@@ -2,6 +2,7 @@ import { invoke } from '@tauri-apps/api/core';
 import { getCurrentWindow } from '@tauri-apps/api/window';
 import {
   MutationError,
+  mutationPolicy,
   type MutationErrorCode,
   type PdfSaveTarget,
 } from '@pdf/pdf-core';
@@ -23,12 +24,15 @@ export const nativeSaveTarget: PdfSaveTarget = {
         size: bytes.length,
       });
       if (!id) throw new MutationError('cancelled');
-      for (let offset = 0; offset < bytes.length; offset += 256 * 1024) {
+      const { chunkBytes } = mutationPolicy;
+      const options = { headers: { 'x-pdfneko-output': id } };
+      for (let offset = 0; offset < bytes.length; offset += chunkBytes) {
         if (context.signal.aborted) throw new MutationError('cancelled');
-        await invoke('write_output', {
-          id,
-          bytes: Array.from(bytes.subarray(offset, offset + 256 * 1024)),
-        });
+        await invoke(
+          'write_output',
+          bytes.subarray(offset, offset + chunkBytes),
+          options,
+        );
       }
       if (context.signal.aborted) throw new MutationError('cancelled');
       await invoke('finish_output', { id, commit: true });

@@ -18,3 +18,8 @@ debug = 0
 
 [profile.test]
 debug = 0
+
+[profile.release]
+opt-level = "s"
+lto = "thin"
+strip = "symbols"

@@ -1,5 +1,13 @@
 # Interruption / resume protocol
 
+## Windows Desktop BETA-02
+
+Use the existing `dev/windows-beta-hardening` checkout from Main `754d6e6`. Inspect tracked
+changes, the E-drive test reports and current Windows build processes before restarting work.
+The local package trials are in `E:\PDFNeko-Dev\artifacts\beta02`. Check the LTSC base
+`ltsc-base\guest-serial.log` for the provisioned clean guest before creating test overlays.
+Follow [BETA-02 evidence](WINDOWS_BETA_HARDENING.md) for the required Windows and delivery checks.
+
 ## Windows Desktop Beta
 
 Check out the existing `dev/windows-desktop-beta` branch in `E:\Project-PDF` after checking

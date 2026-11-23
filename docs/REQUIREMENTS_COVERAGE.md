@@ -1,5 +1,14 @@
 # Historical requirements coverage
 
+## Windows Desktop BETA-02 audit
+
+R05–R06 and R15 keep the existing local PDF engine, native access grants and CSP.
+R08–R10 cover the measured offline and online packaging paths and Windows acceptance gates.
+R11 covers the existing Japanese, Korean and English interface. R14 tracks the paired
+resident-memory, Worker, canvas, file-handle and binary save measurements. The historical
+DEV-00–08 feature inventory and test assertions remain in place.
+[BETA-02 packaging and validation](WINDOWS_BETA_HARDENING.md)
+
 ## Windows Desktop Beta audit
 
 R01–R06 and R14–R15 follow the existing DEV-00–08 local pipelines, resource limits and narrowly

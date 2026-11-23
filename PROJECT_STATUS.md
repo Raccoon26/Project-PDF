@@ -1,5 +1,14 @@
 # Project status
 
+## Windows Desktop BETA-02
+
+`dev/windows-beta-hardening` starts at Main `754d6e6`. The published beta.1 remains the
+baseline. The Windows candidate has bounded binary Save As, an unchanged offline WebView2
+payload, a smaller-compiler-profile trial, and an independently named online setup for evaluation.
+The first paired 9.76 MB Save As run produced byte-identical PDFs. The fresh LTSC guest,
+exact Windows builds, full regression gate and delivery checks are still being verified.
+[BETA-02 evidence](docs/WINDOWS_BETA_HARDENING.md) · [Release gates](RELEASE_CHECKLIST.md)
+
 ## Windows Desktop Beta
 
 Windows packaging is on `dev/windows-desktop-beta`, based on DEV-08 merge `8ce207b`.
