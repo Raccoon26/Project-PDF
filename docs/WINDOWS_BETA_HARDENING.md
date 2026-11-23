@@ -159,11 +159,18 @@ PC validation are open. The experiment is not a Portable download.
 Windows 11 and Windows Arm64 remain untested. The available Windows QEMU build lacks a
 virtual TPM backend, and the host has no configured hardware-virtualization runner available
 for mainstream Windows 11. Microsoft documents a separate hardware profile for Windows 11
-IoT Enterprise LTSC 2024, including optional TPM and BIOS firmware. A dedicated evaluation
-test using that edition is in preparation. Arm64 packaging would require its separate
-MSVC cross-target tools and installation tests on a supported device.
+IoT Enterprise LTSC 2024, including optional TPM and BIOS firmware. The official x64
+evaluation download produced the same 5,060,020,224 bytes over an independently completed
+direct transfer and a resumed transfer. Both produced SHA-256
+`2CEE70BD183DF42B92A2E0DA08CC2BB7A2A9CE3A3841955A012C0F77AEB3CB29`.
+Microsoft's verification document lists
+`8ABF91C9CD408368DC73AAB3425D5E3C02DAE74900742072EB5C750FC637C195` for that edition.
+Both copies are retained as partial-named files in E-drive test storage pending a matching
+official checksum. Arm64 packaging would require its separate MSVC cross-target tools and
+installation tests on a supported device.
 [Microsoft's Windows 11 VM requirements](https://learn.microsoft.com/windows/whats-new/windows-11-requirements)
 · [Windows IoT hardware requirements](https://learn.microsoft.com/windows/iot/iot-enterprise/hardware-guidance/hardware_requirements)
+· [Microsoft's x64/Arm64 evaluation checksums](https://cdn-dynmedia-1.microsoft.com/is/content/microsoftcorp/microsoft/final/en-us/microsoft-brand/documents/Windows11IoTEnterpriseLTSC2024EvalHashValues.pdf)
 · [Tauri's Arm64 build instructions](https://v2.tauri.app/distribute/windows-installer/)
 
 The fresh Windows 10 LTSC evaluation reached Audit Mode and shut down cleanly before
@@ -173,6 +180,10 @@ log contains Windows License Monitoring Service event 100. The test machine and 
 images are preserved. The installed Windows 10 Pro host findings still apply to the
 machine with a pre-existing Evergreen runtime. The clean standalone-runtime installation
 and the bootstrapper's fresh and blocked-network cases remain open release evidence.
+A subsequent guest inspection found the original evaluation license in notification
+state with zero grace minutes. Two 4 GiB retries became unresponsive at Windows boot,
+before the candidate installer was invoked. The last standard activation attempt uses
+a separate 6 GiB overlay and the original Microsoft evaluation license.
 
 ## Reproduction and evidence
 
