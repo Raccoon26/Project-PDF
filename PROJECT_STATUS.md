@@ -11,6 +11,9 @@ PDF editing, output validation and the Windows foundation gate passed. The remai
 evidence and delivery gates are tracked in [Windows Desktop Beta](docs/WINDOWS_BETA.md) and the
 [release checklist](RELEASE_CHECKLIST.md).
 
+The packaging source `9cf4bf4` also fixes the shared-history race found during text resize
+reflow. Its rebuilt installer and Windows source gate have been verified on the local host.
+
 ## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
 
 The existing DEV branch is recoverable at `dbb5c0d`. The workspace expands the virtualized page

@@ -6,6 +6,7 @@
 - [x] Windows source checks, dependency audit, install lifecycle and mixed-object output verification.
 - [x] Installed offline geometry, Merge, Split, conversion and release of Worker resources.
 - [x] Foundation Push CI and hosted Windows packaging, Start menu registration and install lifecycle.
+- [x] Verify Microsoft's manual offline recovery guidance for a missing WebView2 runtime.
 - [ ] Confirm the first-install path on Windows without an existing WebView2 runtime.
 - [ ] Exact final-head CI, review, merge commit and post-merge checks.
 - [ ] GitHub prerelease with the verified installer, checksums, notices and release notes.

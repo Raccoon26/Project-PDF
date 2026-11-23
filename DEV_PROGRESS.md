@@ -15,6 +15,10 @@
   Pending text edits now gate shared history and saves until the reflow commits. A
   deterministic E2E test holds and resumes the layout Worker to verify the transaction.
   The focused text and Merge tests passed five runs each after the fix.
+- The clean release candidate `9cf4bf4` passed the full Windows source gate and the installed
+  Windows lifecycle, mixed edit, Save As, independent reopen and large-document checks.
+  The exact candidate and verification reports are retained on E. Follow the Beta PR,
+  Actions and prerelease for delivery status.
 - See [Windows Desktop Beta](docs/WINDOWS_BETA.md) and the [release checklist](RELEASE_CHECKLIST.md)
   for the current evidence, release checks and remaining environment coverage.
 

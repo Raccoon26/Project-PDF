@@ -22,6 +22,11 @@ installer for systems without it. Windows can update Evergreen independently. PD
 the viewer, Workers, fonts and save processing local. [Tauri Windows installer](https://v2.tauri.app/distribute/windows-installer/) ·
 [Microsoft WebView2 distribution](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
 
+If Windows reports a missing runtime, get the **x64 Evergreen Standalone Installer** from
+Microsoft, verify its Microsoft Authenticode signature, and run it on the target PC before
+starting PDFNeko again. The standalone file can be transferred from another machine for
+installation without network access. [Microsoft runtime download](https://developer.microsoft.com/en-us/microsoft-edge/webview2/#download-section)
+
 Remove PDFNeko through Windows Installed apps. Keep the app-data deletion checkbox cleared to
 retain application preferences. Files explicitly saved outside the program directory remain
 where the user saved them. Windows 10 22H2 x64 is the local validation target. Support claims for
@@ -61,6 +66,15 @@ and the exact-head CI and Windows evidence are the acceptance record.
 
 ## Windows 10 22H2 x64 validation
 
+- The delivery package was built on the clean source commit
+  `9cf4bf4ea50a7db969c29ef29ecc4bd657aa9c27`. Its unsigned Setup.exe is 325,371,554 bytes
+  (310.30 MiB) and its SHA-256 is `ccb069c4c9ff3b5b407d55d7495ec09a2584b6724cb566428bfc561af6867616`.
+  The exact file passed installation, uninstall with the new edited PDF preserved,
+  reinstallation, repeated WebView2 launches and 22 installed-viewer checks.
+- The final Windows `pnpm check:all` passed with 283 TypeScript, 16 Rust and 100 browser
+  tests. The new installed-app save reopened in WebView2 and passed independent QPDF,
+  Poppler and PDF.js verification. All 100 original content streams and page boxes survived.
+  The edited text retained its original decomposed accent as well as Japanese and Korean.
 - The initial clean packaging commit `443732aa7416955e6d43b8a7d47a557a6f08dafd` produced an
   unsigned Setup.exe of 325,365,272 bytes (310.29 MiB). Its SHA-256 is
   `8b168b801a383f73b142a44531725fb5574fa7bbe1895c4d379a616b7b2ab534`.
@@ -91,13 +105,14 @@ and the exact-head CI and Windows evidence are the acceptance record.
   CDP recorded 0.844 seconds of main renderer thread time and an 8,481,040-byte main JS heap.
   Summed working set can count shared memory twice. Physical low-memory and long-duration
   tests remain outside this evidence.
-- The local host already had Evergreen WebView2. The installer embeds the verified
-  Microsoft-signed standalone payload. Execution of the first-install branch on a Windows
-  machine without an existing runtime remains open.
+- The local host used its existing Evergreen WebView2. The included standalone payload has
+  a valid Microsoft Authenticode signature. The manual offline recovery steps above match
+  Microsoft's supported x64 download and installation path. The automated first-install
+  exercise on Windows without an installed runtime is a separate evidence item.
 
 Local artifacts, including the installer, its checksum manifest, synthetic PDFs and reports,
-are under `E:\PDFNeko-Dev`. The clean installer, checksum and notices are in
-`artifacts\windows-beta-443732a` under that root. Installed app reports and the independent
+are under `E:\PDFNeko-Dev`. The delivery installer, checksum and notices are in
+`artifacts\windows-beta-9cf4bf4` under that root. Installed app reports and the independent
 PDF.js output are in `artifacts\native-validation`, with resource measurements in
 `benchmarks`. The npm high-severity audit and the Rust vulnerability audit passed. The
 remaining notices were reviewed in [dependencies](DEPENDENCIES.md).
