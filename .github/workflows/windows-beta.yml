@@ -1,0 +1,67 @@
+name: Windows Beta package
+on:
+  workflow_dispatch:
+  push:
+    branches: [main, dev/windows-desktop-beta]
+    paths:
+      - '.github/workflows/windows-beta.yml'
+      - 'apps/desktop/**'
+      - 'packages/**'
+      - 'Cargo.lock'
+      - 'pnpm-lock.yaml'
+      - 'scripts/pdf-assets.mjs'
+      - 'scripts/build-windows-beta.ps1'
+      - 'scripts/windows-beta-notices.mjs'
+      - 'tests/native/windows_beta_install.ps1'
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/windows-beta.yml'
+      - 'apps/desktop/**'
+      - 'packages/**'
+      - 'Cargo.lock'
+      - 'pnpm-lock.yaml'
+      - 'scripts/pdf-assets.mjs'
+      - 'scripts/build-windows-beta.ps1'
+      - 'scripts/windows-beta-notices.mjs'
+      - 'tests/native/windows_beta_install.ps1'
+
+permissions:
+  contents: read
+
+concurrency:
+  group: windows-beta-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  package-x64:
+    runs-on: windows-2025
+    timeout-minutes: 40
+    env:
+      ASTRO_TELEMETRY_DISABLED: '1'
+      TURBO_TELEMETRY_DISABLED: '1'
+      CARGO_TARGET_DIR: ${{ github.workspace }}\target
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - uses: pnpm/action-setup@0977fd99725f1db4007ccb2928dbb4e90d06cc86 # v6.0.10
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version-file: .node-version
+          cache: pnpm
+      - run: rustup toolchain install 1.94.0 --profile minimal
+      - run: pnpm install --frozen-lockfile
+      - name: Build the NSIS installer and record its checksum
+        run: |
+          $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { '' }
+          ./scripts/build-windows-beta.ps1 -OutputDirectory ./target/beta-delivery -ExpectedTag $tag
+      - name: Verify setup, Start menu registration, uninstall and reinstall
+        run: |
+          ./tests/native/windows_beta_install.ps1 -PackageDirectory ./target/beta-delivery -ScratchDirectory "$env:RUNNER_TEMP\PDFNeko-Beta" -CheckShortcuts
+      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: PDFNeko-Windows-x64-Beta
+          path: target/beta-delivery/
+          if-no-files-found: error
+          compression-level: 0

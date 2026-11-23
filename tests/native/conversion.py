@@ -40,7 +40,7 @@ def select(label, value):
 
 def request_window_close():
     # Send the standard window-manager close message; exercises Tauri's real close event.
-    windows=subprocess.check_output([v.XDOTOOL,'search','--onlyvisible','--name','^PDF Platform'],text=True)
+    windows=subprocess.check_output([v.XDOTOOL,'search','--onlyvisible','--name','^PDFNeko$'],text=True)
     window=int(windows.strip().splitlines()[-1])
     class Data(ctypes.Union):
         _fields_=[('l',ctypes.c_long*5),('b',ctypes.c_char*20)]

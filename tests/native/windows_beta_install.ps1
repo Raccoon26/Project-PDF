@@ -1,0 +1,121 @@
+param(
+    [Parameter(Mandatory)][string]$PackageDirectory,
+    [Parameter(Mandatory)][string]$ScratchDirectory,
+    [switch]$CheckShortcuts,
+    [switch]$KeepInstalled,
+    [string]$DocumentToPreserve
+)
+
+$ErrorActionPreference = 'Stop'
+$package = (Resolve-Path -LiteralPath $PackageDirectory).Path
+$scratch = [IO.Path]::GetFullPath($ScratchDirectory)
+if ($env:PDFNEKO_DEV_ROOT) {
+    foreach ($path in $package, $scratch) {
+        if ([IO.Path]::GetPathRoot($path) -ne 'E:\') { throw "Use E: storage for the install test: $path" }
+    }
+}
+$install = Join-Path $scratch 'installed'
+$binary = Join-Path $install 'PDFNeko.exe'
+$uninstaller = Join-Path $install 'uninstall.exe'
+$registration = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\PDFNeko'
+$shortcut = Join-Path ([Environment]::GetFolderPath('Programs')) 'PDFNeko\PDFNeko.lnk'
+$desktopShortcut = Join-Path ([Environment]::GetFolderPath('DesktopDirectory')) 'PDFNeko.lnk'
+if ((Test-Path -LiteralPath $install) -or (Test-Path -LiteralPath $registration) -or
+    (Test-Path -LiteralPath $shortcut) -or (Test-Path -LiteralPath $desktopShortcut)) {
+    throw 'Use an isolated test installation. An existing PDFNeko installation or shortcut was found.'
+}
+
+$manifest = Get-Content -LiteralPath (Join-Path $package 'windows-beta.json') -Raw | ConvertFrom-Json
+if ($manifest.file -cnotmatch '^PDFNeko_\d+\.\d+\.\d+-beta\.\d+_x64-setup\.exe$') {
+    throw 'Unexpected installer manifest filename.'
+}
+$installer = Get-Item -LiteralPath (Join-Path $package $manifest.file)
+if ((Get-FileHash -LiteralPath $installer.FullName).Hash -ne $manifest.sha256 -or $installer.Length -ne $manifest.bytes) {
+    throw 'The test installer does not match the package manifest.'
+}
+New-Item -ItemType Directory -Path $scratch -Force | Out-Null
+if (!$DocumentToPreserve) {
+    $DocumentToPreserve = Join-Path $scratch 'keep.pdf'
+    if (!(Test-Path -LiteralPath $DocumentToPreserve)) {
+        Copy-Item -LiteralPath (Join-Path $PSScriptRoot '..\fixtures\source\password.pdf') -Destination $DocumentToPreserve
+    }
+}
+$document = (Resolve-Path -LiteralPath $DocumentToPreserve).Path
+if ($document.StartsWith("$install\", [StringComparison]::OrdinalIgnoreCase)) {
+    throw 'The preservation check needs a document outside the installation directory.'
+}
+$originalHash = (Get-FileHash -LiteralPath $document).Hash
+
+function Get-UserIntegration {
+    foreach ($path in 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run',
+        'HKCU:\Software\Classes\.pdf', 'HKCU:\Software\Classes\.pdf\OpenWithProgids',
+        'HKCU:\Software\Microsoft\Windows\CurrentVersion\Explorer\FileExts\.pdf\UserChoice') {
+        if (Test-Path -LiteralPath $path) {
+            $key = Get-Item -LiteralPath $path
+            foreach ($name in ($key.GetValueNames() | Sort-Object)) {
+                "$path|${name}|$($key.GetValue($name))"
+            }
+        }
+    }
+}
+$integrationBefore = @(Get-UserIntegration) -join [Environment]::NewLine
+
+function Install-Beta {
+    $options = if ($CheckShortcuts) { '/S' } else { '/S /NS' }
+    $process = Start-Process -FilePath $installer.FullName -ArgumentList "$options /D=$install" -WindowStyle Hidden -Wait -PassThru
+    if ($process.ExitCode -ne 0) { throw "Setup failed ($($process.ExitCode))." }
+    $app = Get-Item -LiteralPath $binary
+    $entry = Get-ItemProperty -LiteralPath $registration
+    if ($app.VersionInfo.ProductName -cne 'PDFNeko' -or
+        $app.VersionInfo.ProductVersion -cne $manifest.version -or
+        $entry.DisplayVersion -cne $manifest.version -or $entry.InstallLocation.Trim('"') -ne $install) {
+        throw 'Installed program or uninstall registration has unexpected identity.'
+    }
+    if (!(Test-Path -LiteralPath (Join-Path $install 'THIRD-PARTY-NOTICES.txt')) -or
+        !(Test-Path -LiteralPath (Join-Path $install 'vcruntime140.dll'))) {
+        throw 'The installer failed to deploy its notices or bundled Visual C++ runtime.'
+    }
+    if (@(Get-Process -Name 'PDFNeko' -ErrorAction SilentlyContinue | Where-Object Path -eq $binary).Count) {
+        throw 'The silent installation started the app without a launch request.'
+    }
+    if ((@(Get-UserIntegration) -join [Environment]::NewLine) -cne $integrationBefore) {
+        throw 'Setup modified the user startup or PDF association registrations.'
+    }
+    if ($CheckShortcuts) {
+        if (!(Test-Path -LiteralPath $shortcut)) { throw 'The Start menu shortcut was not installed.' }
+        $shell = New-Object -ComObject WScript.Shell
+        if ($shell.CreateShortcut($shortcut).TargetPath -ne $binary) {
+            throw 'The Start menu shortcut has an unexpected target.'
+        }
+    }
+}
+
+function Uninstall-Beta {
+    $process = Start-Process -FilePath $uninstaller -ArgumentList '/S' -WindowStyle Hidden -Wait -PassThru
+    if ($process.ExitCode -ne 0) { throw "Uninstall failed ($($process.ExitCode))." }
+    if ((Test-Path -LiteralPath $binary) -or (Test-Path -LiteralPath $uninstaller) -or
+        (Test-Path -LiteralPath $registration) -or (Test-Path -LiteralPath $shortcut) -or
+        (Test-Path -LiteralPath $desktopShortcut)) {
+        throw 'Uninstall left program files or registration.'
+    }
+    if ((Get-FileHash -LiteralPath $document).Hash -ne $originalHash) {
+        throw 'Uninstall modified a document outside the installation directory.'
+    }
+}
+
+Install-Beta
+$installedBytes = (Get-ChildItem -LiteralPath $install -Recurse -File | Measure-Object -Property Length -Sum).Sum
+Uninstall-Beta
+Install-Beta
+if (!$KeepInstalled) { Uninstall-Beta }
+[ordered]@{
+    version = $manifest.version
+    installerSha256 = $manifest.sha256
+    windows = [Environment]::OSVersion.VersionString
+    installedBytes = $installedBytes
+    startMenuVerified = [bool]$CheckShortcuts
+    startupAndPdfAssociationsPreserved = $true
+    uninstallPreservedDocument = $true
+    reinstallVerified = $true
+    leftInstalled = [bool]$KeepInstalled
+} | ConvertTo-Json | Tee-Object -FilePath (Join-Path $scratch 'windows-beta-install.json')

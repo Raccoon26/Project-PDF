@@ -1,8 +1,8 @@
 {
   "$schema": "https://schema.tauri.app/config/2",
-  "productName": "PDF Platform",
-  "version": "0.0.0",
-  "identifier": "dev.projectpdf.desktop",
+  "productName": "PDFNeko",
+  "version": "0.1.0-beta.1",
+  "identifier": "io.github.raccoon26.pdfneko",
   "build": {
     "beforeDevCommand": "pnpm dev",
     "devUrl": "http://127.0.0.1:1420",
@@ -13,7 +13,7 @@
     "windows": [
       {
         "label": "main",
-        "title": "PDF Platform",
+        "title": "PDFNeko",
         "width": 1100,
         "height": 780,
         "minWidth": 360,
@@ -26,6 +26,8 @@
     }
   },
   "bundle": {
-    "active": false
+    "active": false,
+    "icon": ["icons/icon.ico", "icons/icon.png"],
+    "publisher": "PDFNeko"
   }
 }

@@ -1,5 +1,27 @@
 # Development progress
 
+## Windows Desktop Beta
+
+- Fast-forwarded local `main` to the DEV-08 merge before creating `dev/windows-desktop-beta`.
+- Built a per-user x64 installer with the existing brand mark, multilingual setup, Microsoft
+  WebView2 offline media, Visual C++ files and third-party notices.
+- Validated the Windows source suite and installation lifecycle on E. The installed viewer
+  exercised 100-page mixed editing and 500- and 1,000-page scrolling. Independent output checks
+  confirmed PNG/JPEG/WebP resources, vector paths, multilingual text and original page streams.
+- The clean candidate from `443732a` passed local install, removal with the edited PDF
+  preserved, reinstall and app relaunch. Hosted Windows Push CI verified Start menu
+  registration and cleanup. Foundation Push CI passed for the packaging commit.
+- A Windows run during VM setup exposed a race between text resize reflow and Undo.
+  Pending text edits now gate shared history and saves until the reflow commits. A
+  deterministic E2E test holds and resumes the layout Worker to verify the transaction.
+  The focused text and Merge tests passed five runs each after the fix.
+- The clean release candidate `9cf4bf4` passed the full Windows source gate and the installed
+  Windows lifecycle, mixed edit, Save As, independent reopen and large-document checks.
+  The exact candidate and verification reports are retained on E. Follow the Beta PR,
+  Actions and prerelease for delivery status.
+- See [Windows Desktop Beta](docs/WINDOWS_BETA.md) and the [release checklist](RELEASE_CHECKLIST.md)
+  for the current evidence, release checks and remaining environment coverage.
+
 ## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
 
 - Recovered the Windows source changes and passed format plus 28 focused integration tests before

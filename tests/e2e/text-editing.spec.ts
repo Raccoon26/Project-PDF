@@ -402,8 +402,31 @@ for (const locale of locales)
 test('pointer move and resize are single shared undo transactions with real reflow', async ({
   page,
 }) => {
+  const content = 'Move and resize this multiline box';
+  await page.addInitScript((text) => {
+    const postMessage = Worker.prototype.postMessage;
+    let holdResize = true;
+    Worker.prototype.postMessage = function (
+      this: Worker,
+      message: unknown,
+      ...args: unknown[]
+    ) {
+      const box = message as { text?: string; width?: number } | null;
+      if (holdResize && box?.text === text && Number(box.width) < 240) {
+        holdResize = false;
+        document.documentElement.dataset.heldTextLayout = 'true';
+        window.addEventListener(
+          'test-resume-text-layout',
+          () => Reflect.apply(postMessage, this, [message, ...args]),
+          { once: true },
+        );
+        return;
+      }
+      Reflect.apply(postMessage, this, [message, ...args]);
+    };
+  }, content);
   await open(page);
-  await add(page, 'Move and resize this multiline box');
+  await add(page, content);
   const object = page.locator('.pdf-page[data-page="1"] .text-object');
   await object.scrollIntoViewIfNeeded();
   const before = await object.getAttribute('style'),
@@ -433,6 +456,16 @@ test('pointer move and resize are single shared undo transactions with real refl
   await page.mouse.down();
   await page.mouse.move(h!.x - 60, h!.y + 20, { steps: 8 });
   await page.mouse.up();
+  await expect(page.locator('html')).toHaveAttribute(
+    'data-held-text-layout',
+    'true',
+  );
+  await expect(button(page, 'Undo')).toBeDisabled();
+  await expect(button(page, 'Save a copy')).toBeDisabled();
+  await page.keyboard.press('Control+z');
+  await page.evaluate(() =>
+    window.dispatchEvent(new Event('test-resume-text-layout')),
+  );
   await expect(object).not.toHaveAttribute('style', moved!);
   await expect(object.locator('path')).toHaveAttribute('d', /.+/);
   await button(page, 'Undo').click();

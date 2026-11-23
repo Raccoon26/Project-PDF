@@ -1,11 +1,26 @@
 # Production release checklist
 
+## Windows Desktop Beta
+
+- [x] Windows x64 NSIS candidate, branded identity, signed Microsoft runtime payload and SHA-256 manifest.
+- [x] Windows source checks, dependency audit, install lifecycle and mixed-object output verification.
+- [x] Installed offline geometry, Merge, Split, conversion and release of Worker resources.
+- [x] Foundation Push CI and hosted Windows packaging, Start menu registration and install lifecycle.
+- [x] Verify Microsoft's manual offline recovery guidance for a missing WebView2 runtime.
+- [ ] Confirm the first-install path on Windows without an existing WebView2 runtime.
+- [ ] Exact final-head CI, review, merge commit and post-merge checks.
+- [ ] GitHub prerelease with the verified installer, checksums, notices and release notes.
+
+Build and installation instructions are in [Windows Desktop Beta](docs/WINDOWS_BETA.md).
+
 ## DEV-08 milestone verification — 2026-11-23 JST
 
 - [x] Full Windows workspace, TypeScript, Rust and browser gates.
 - [x] Bundled Windows Tauri build, WebView2 edit, Save As, reopen, close and restart.
 - [x] QPDF, Poppler and PDF.js output, original stream comparison and local-only audit.
-- [ ] Exact source Push and PR CI, merge commit and Main CI. Use the live DEV-08 PR and Actions runs.
+- [x] Exact source [Push CI](https://github.com/Raccoon26/Project-PDF/actions/runs/45058476954)
+      and [PR CI](https://github.com/Raccoon26/Project-PDF/actions/runs/45059290612), merge commit
+      `8ce207b` and [Main CI](https://github.com/Raccoon26/Project-PDF/actions/runs/45059998654).
 
 See [DEV-08 validation](docs/DEV_08_VALIDATION.md) for local evidence and its platform limits.
 

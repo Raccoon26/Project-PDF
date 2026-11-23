@@ -1,5 +1,11 @@
 import type { JobContext } from '@pdf/core';
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from 'react';
 import {
   defaultTextStyle,
   invertMatrix,
@@ -26,7 +32,7 @@ export function TextEditingProvider({
   controller,
   edit,
   chooseImages,
-  enabled,
+  enabled: editable,
   text,
   onDraft,
   children,
@@ -48,6 +54,9 @@ export function TextEditingProvider({
     [layout, setLayout] = useState<TextLayout | null>(null),
     [busy, setBusy] = useState(false),
     [error, setError] = useState('');
+  const [committing, setCommitting] = useState(false);
+  const commitInProgress = useRef(false);
+  const enabled = editable && !committing;
   const selectedPage = selection
     ? edit.pages.find((page) => page.id === selection.pageId)
     : undefined;
@@ -179,10 +188,12 @@ export function TextEditingProvider({
       importJob.current?.abort();
     };
   }, []);
-  useEffect(() => {
-    onDraft(draft !== null || graphicDraft !== null || busy);
+  const draftActive =
+    draft !== null || graphicDraft !== null || busy || committing;
+  useLayoutEffect(() => {
+    onDraft(draftActive);
     return () => onDraft(false);
-  }, [draft, graphicDraft, busy, onDraft]);
+  }, [draftActive, onDraft]);
   useEffect(() => {
     if (!draft) return;
     const job = new AbortController();
@@ -280,23 +291,29 @@ export function TextEditingProvider({
     setError('');
   }
   async function commit(pageId: string, value: AddedText) {
-    if (!enabled) return;
+    const lifetime = abort.current;
+    if (!enabled || commitInProgress.current || lifetime.signal.aborted) return;
     const page = controller.editor
       .getSnapshot()
       .pages.find((p) => p.id === pageId);
     if (!page) return;
+    const existing = page.addedText?.find((v) => v.id === value.id);
+    const sameLayout =
+      existing &&
+      existing.text === value.text &&
+      existing.width === value.width &&
+      existing.height === value.height &&
+      JSON.stringify(existing.style) === JSON.stringify(value.style);
+    if (!sameLayout) {
+      // Keep history and export controls locked until text reflow is committed.
+      commitInProgress.current = true;
+      setCommitting(true);
+    }
     try {
-      const existing = page.addedText?.find((v) => v.id === value.id);
-      const sameLayout =
-        existing &&
-        existing.text === value.text &&
-        existing.width === value.width &&
-        existing.height === value.height &&
-        JSON.stringify(existing.style) === JSON.stringify(value.style);
       const result = sameLayout
         ? { height: value.height }
-        : await controller.layoutText(value, abort.current.signal);
-      if (abort.current.signal.aborted) return;
+        : await controller.layoutText(value, lifetime.signal);
+      if (lifetime.signal.aborted) return;
       // Reject a stale page/edit transaction rather than write into another logical instance.
       if (
         controller.editor.getSnapshot().pages.find((p) => p.id === pageId) !==
@@ -314,12 +331,17 @@ export function TextEditingProvider({
       select({ pageId, objectId: value.id });
       setError('');
     } catch (err) {
-      if (!abort.current.signal.aborted)
+      if (!lifetime.signal.aborted)
         setError(
           mutationErrorCode(err) === 'unsupported-feature'
             ? text.missingGlyph
             : text.invalid,
         );
+    } finally {
+      if (!sameLayout) {
+        commitInProgress.current = false;
+        if (!lifetime.signal.aborted) setCommitting(false);
+      }
     }
   }
   function apply() {
@@ -353,6 +375,7 @@ export function TextEditingProvider({
     }
   }
   function cancel() {
+    if (committing) return;
     importJob.current?.abort();
     importJob.current = null;
     if (!asset && tool === 'image') {
@@ -444,7 +467,7 @@ export function TextEditingProvider({
         reorder,
         edit,
         text,
-        enabled,
+        enabled: editable,
         mode,
         setMode,
         showProperties,
@@ -456,7 +479,7 @@ export function TextEditingProvider({
         },
         draft,
         layout,
-        busy,
+        busy: busy || committing,
         error,
         object,
         place,

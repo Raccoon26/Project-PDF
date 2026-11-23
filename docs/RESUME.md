@@ -1,5 +1,14 @@
 # Interruption / resume protocol
 
+## Windows Desktop Beta
+
+Check out the existing `dev/windows-desktop-beta` branch in `E:\Project-PDF` after checking
+the working tree and exact refs. Its base is DEV-08 merge `8ce207b`. Use the environment and
+reproducible packaging commands in [Windows Desktop Beta](WINDOWS_BETA.md). Inspect the Windows
+package manifest and `E:\PDFNeko-Dev\logs\windows-beta-*` before repeating installation or
+checks. Keep existing test output directories and use a new one for each installer candidate.
+Resume the unchecked delivery stages in the [release checklist](../RELEASE_CHECKLIST.md).
+
 ## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
 
 Use the existing `dev/dev-08-image-shape-editor` checkout on E. The Windows workspace recovery
