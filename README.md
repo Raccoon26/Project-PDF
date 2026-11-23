@@ -89,7 +89,8 @@ Before browser tests, run `pnpm build` and `pnpm exec playwright install chromiu
 Tests also require Python 3, qpdf and Poppler (`poppler-utils`) for independent ZIP/PDF validation (Debian/Ubuntu:
 `sudo apt-get install python3 qpdf`). Linux CI installs these and uses
 `pnpm exec playwright install --with-deps chromium`.
-For a native executable without a release installer:
+For the Windows x64 setup package and its validation procedure, see
+[Windows Desktop Beta](docs/WINDOWS_BETA.md). For a native executable without a release installer:
 
 ```sh
 pnpm --filter @pdf/desktop tauri build --debug --no-bundle --ci

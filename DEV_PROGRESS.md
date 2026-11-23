@@ -1,5 +1,16 @@
 # Development progress
 
+## Windows Desktop Beta
+
+- Fast-forwarded local `main` to the DEV-08 merge before creating `dev/windows-desktop-beta`.
+- Built a per-user x64 installer with the existing brand mark, multilingual setup, Microsoft
+  WebView2 offline media, Visual C++ files and third-party notices.
+- Validated the Windows source suite and installation lifecycle on E. The installed viewer
+  exercised 100-page mixed editing and 500- and 1,000-page scrolling. Independent output checks
+  confirmed PNG/JPEG/WebP resources, vector paths, multilingual text and original page streams.
+- See [Windows Desktop Beta](docs/WINDOWS_BETA.md) and the [release checklist](RELEASE_CHECKLIST.md)
+  for the current evidence, release checks and remaining environment coverage.
+
 ## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
 
 - Recovered the Windows source changes and passed format plus 28 focused integration tests before

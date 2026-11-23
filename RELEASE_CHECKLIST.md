@@ -1,5 +1,16 @@
 # Production release checklist
 
+## Windows Desktop Beta
+
+- [x] Windows x64 NSIS candidate, branded identity, signed Microsoft runtime payload and SHA-256 manifest.
+- [x] Windows source checks, dependency audit, install lifecycle and mixed-object output verification.
+- [x] Installed offline geometry, Merge, Split, conversion and release of Worker resources.
+- [ ] Confirm the first-install path on Windows without an existing WebView2 runtime.
+- [ ] Exact-head hosted Windows packaging, Foundation CI, review, merge and post-merge checks.
+- [ ] GitHub prerelease with the verified installer, checksums, notices and release notes.
+
+Build and installation instructions are in [Windows Desktop Beta](docs/WINDOWS_BETA.md).
+
 ## DEV-08 milestone verification — 2026-11-23 JST
 
 - [x] Full Windows workspace, TypeScript, Rust and browser gates.

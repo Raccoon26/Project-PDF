@@ -1,5 +1,14 @@
 # Project status
 
+## Windows Desktop Beta
+
+Windows packaging is on `dev/windows-desktop-beta`, based on DEV-08 merge `8ce207b`.
+The first `0.1.0-beta.1` x64 NSIS candidate uses the PDFNeko identity, local assets and the embedded
+Microsoft Evergreen offline installer. Windows installation, removal and reinstall, mixed native
+PDF editing, output validation and the Windows foundation gate passed. The remaining release
+evidence and delivery gates are tracked in [Windows Desktop Beta](docs/WINDOWS_BETA.md) and the
+[release checklist](RELEASE_CHECKLIST.md).
+
 ## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
 
 The existing DEV branch is recoverable at `dbb5c0d`. The workspace expands the virtualized page

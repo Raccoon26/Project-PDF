@@ -1,5 +1,14 @@
 # Historical requirements coverage
 
+## Windows Desktop Beta audit
+
+R01–R06 and R14–R15 follow the existing DEV-00–08 local pipelines, resource limits and narrowly
+scoped Tauri capabilities. The packaging delta changes desktop identity and bundled resources.
+R08–R11 delivery adds an x64 NSIS package, localized installer and an exact-version checksum
+manifest. The Windows foundation gate, native mixed output and install lifecycle passed locally.
+The remaining clean-runtime, hosted and publishing gates are tracked in the
+[Windows Beta checklist](../RELEASE_CHECKLIST.md).
+
 ## DEV-08 Windows continuation — 2026-11-22 and 2026-11-23 JST
 
 | Requirement                                           | Windows continuation evidence                                                                                                                                                                                                          |

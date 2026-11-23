@@ -45,8 +45,11 @@ export function AppShell({
   );
   useEffect(() => {
     document.documentElement.lang = locale;
-    document.title = messages[locale].seoTitle;
-  }, [locale]);
+    document.title =
+      platform === 'desktop'
+        ? messages[locale].brand
+        : messages[locale].seoTitle;
+  }, [locale, platform]);
   const interactive = useSyncExternalStore(
     subscribeHydration,
     clientReady,
