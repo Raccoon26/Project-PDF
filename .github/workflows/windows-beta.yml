@@ -6,6 +6,10 @@ on:
     paths:
       - '.github/workflows/windows-beta.yml'
       - 'apps/desktop/**'
+      - 'packages/**'
+      - 'Cargo.lock'
+      - 'pnpm-lock.yaml'
+      - 'scripts/pdf-assets.mjs'
       - 'scripts/build-windows-beta.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'
@@ -14,6 +18,10 @@ on:
     paths:
       - '.github/workflows/windows-beta.yml'
       - 'apps/desktop/**'
+      - 'packages/**'
+      - 'Cargo.lock'
+      - 'pnpm-lock.yaml'
+      - 'scripts/pdf-assets.mjs'
       - 'scripts/build-windows-beta.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'

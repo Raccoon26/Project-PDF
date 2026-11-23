@@ -3,6 +3,8 @@
 ## Windows Desktop Beta
 
 Windows packaging is on `dev/windows-desktop-beta`, based on DEV-08 merge `8ce207b`.
+DEV-08 merged through [PR #25](https://github.com/Raccoon26/Project-PDF/pull/25) and
+[Main CI](https://github.com/Raccoon26/Project-PDF/actions/runs/45059998654) passed.
 The first `0.1.0-beta.1` x64 NSIS candidate uses the PDFNeko identity, local assets and the embedded
 Microsoft Evergreen offline installer. Windows installation, removal and reinstall, mixed native
 PDF editing, output validation and the Windows foundation gate passed. The remaining release

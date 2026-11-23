@@ -8,6 +8,13 @@
 - Validated the Windows source suite and installation lifecycle on E. The installed viewer
   exercised 100-page mixed editing and 500- and 1,000-page scrolling. Independent output checks
   confirmed PNG/JPEG/WebP resources, vector paths, multilingual text and original page streams.
+- The clean candidate from `443732a` passed local install, removal with the edited PDF
+  preserved, reinstall and app relaunch. Hosted Windows Push CI verified Start menu
+  registration and cleanup. Foundation Push CI passed for the packaging commit.
+- A Windows run during VM setup exposed a race between text resize reflow and Undo.
+  Pending text edits now gate shared history and saves until the reflow commits. A
+  deterministic E2E test holds and resumes the layout Worker to verify the transaction.
+  The focused text and Merge tests passed five runs each after the fix.
 - See [Windows Desktop Beta](docs/WINDOWS_BETA.md) and the [release checklist](RELEASE_CHECKLIST.md)
   for the current evidence, release checks and remaining environment coverage.
 

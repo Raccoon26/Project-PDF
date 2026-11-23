@@ -185,7 +185,7 @@ function TextObject({
           : null))
       : layout;
   const interactive =
-    ctx.mode && ctx.enabled && !ctx.draft && !ctx.graphicDraft;
+    ctx.mode && ctx.enabled && !ctx.busy && !ctx.draft && !ctx.graphicDraft;
   const commit = (pageId: string, value: PageObject): Promise<void> =>
     isGraphic(value)
       ? Promise.resolve(ctx.commitGraphic(pageId, value)).then(() => {})

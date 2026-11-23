@@ -37,7 +37,7 @@ pnpm exec playwright install chromium
 pnpm check:all
 pnpm audit:deps
 pnpm --filter @pdf/desktop tauri build --debug --no-bundle --ci
-& "$env:CARGO_TARGET_DIR\debug\pdf-desktop.exe"
+& "$env:CARGO_TARGET_DIR\debug\PDFNeko.exe"
 ```
 
 If Rust 1.94.0 is missing, use the installed `rustup` executable from the configured shell to
@@ -54,7 +54,7 @@ existing custom compiler path and `-DevRoot` and `-PnpmStore` for alternate E-dr
 | npm and process temporary files   | `E:\PDFNeko-Dev\npm-cache` and `temp`                                         |
 | Node compile and Turbo caches     | `E:\PDFNeko-Dev\cache\node-compile-cache` and `cache\turbo`                   |
 | Cargo registry and toolchain home | `E:\PDFNeko-Dev\cargo-home` and `rustup-home`                                 |
-| Cargo and native executable       | `E:\PDFNeko-Dev\cargo-target`, including `debug\pdf-desktop.exe`              |
+| Cargo and native executable       | `E:\PDFNeko-Dev\cargo-target`, including `debug\PDFNeko.exe`                  |
 | Browser executables and profiles  | `E:\PDFNeko-Dev\playwright`, process `TEMP` and `browser-profiles\webview2`   |
 | Astro, Vite and PDF.js assets     | Application `.astro`, `dist`, generated `public/pdf-assets` and module caches |
 | Synthetic fixtures and test files | Repository `tests\fixtures\generated`, `test-results` and E-drive `temp`      |
