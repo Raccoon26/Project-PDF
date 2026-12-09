@@ -1,31 +1,26 @@
-# Dot-source this script from a Windows development shell. Settings are process-scoped.
+# Dot-source from a PowerShell 7 development shell. Settings affect this process and its children.
 param(
-    [string]$DevRoot = 'E:\PDFNeko-Dev',
-    [string]$PnpmStore = 'E:\.pnpm-store',
     [string]$RustBin,
     [string[]]$PdfToolsBin
 )
 
-$pdfNekoRepo = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '..'))
-if (-not (Test-Path -LiteralPath 'E:\' -PathType Container)) {
-    throw 'Connect the E drive before running PDFNeko development commands.'
+. (Join-Path $PSScriptRoot 'windows-dev-paths.ps1')
+$pdfNekoRoot = Get-PdfNekoWindowsRoot -StartPath $PSScriptRoot
+$pdfNekoDev = Assert-PdfNekoWindowsPath -Root $pdfNekoRoot -Path '.dev'
+$pdfNekoCache = Join-Path $pdfNekoDev 'cache'
+$pdfNekoRunId = "$PID-$([Guid]::NewGuid().ToString('N'))"
+if ($env:PDFNEKO_PROJECT_ROOT -eq $pdfNekoRoot -and $env:PDFNEKO_DEV_SESSION -match "^$PID-[a-f0-9]{32}$") {
+    $pdfNekoPrevious = Join-Path $pdfNekoDev "temp\runs\$($env:PDFNEKO_DEV_SESSION)\.complete"
+    if (!(Test-Path -LiteralPath $pdfNekoPrevious)) { $pdfNekoRunId = $env:PDFNEKO_DEV_SESSION }
 }
-foreach ($pdfNekoPath in $pdfNekoRepo, $DevRoot, $PnpmStore) {
-    if ([IO.Path]::GetPathRoot([IO.Path]::GetFullPath($pdfNekoPath)) -ne 'E:\') {
-        throw "PDFNeko development storage must be on E: $pdfNekoPath"
-    }
-}
-$DevRoot = [IO.Path]::GetFullPath($DevRoot)
-$PnpmStore = [IO.Path]::GetFullPath($PnpmStore)
-
-$pdfNekoRustVersion = '1.94.0-x86_64-pc-windows-msvc'
-if (-not $RustBin) {
-    $pdfNekoExistingRustup = if ($env:RUSTUP_HOME) { $env:RUSTUP_HOME } else {
-        Join-Path ([Environment]::GetFolderPath('UserProfile')) '.rustup'
-    }
-    foreach ($pdfNekoCandidate in (Join-Path $DevRoot 'rustup-home'), $pdfNekoExistingRustup,
-        (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.rustup')) {
-        $pdfNekoRustPath = Join-Path $pdfNekoCandidate "toolchains\$pdfNekoRustVersion\bin"
+$pdfNekoRun = Join-Path $pdfNekoDev "temp\runs\$pdfNekoRunId"
+$pdfNekoRustVersion = (Get-Content -LiteralPath (Join-Path $pdfNekoRoot 'rust-toolchain.toml') |
+    Select-String '^channel\s*=\s*"([^"]+)"$').Matches.Groups[1].Value
+if (!$RustBin) {
+    foreach ($pdfNekoHome in ((Join-Path $pdfNekoCache 'rustup'), $env:RUSTUP_HOME,
+        (Join-Path ([Environment]::GetFolderPath('UserProfile')) '.rustup'))) {
+        if (!$pdfNekoHome) { continue }
+        $pdfNekoRustPath = Join-Path $pdfNekoHome "toolchains\$pdfNekoRustVersion-x86_64-pc-windows-msvc\bin"
         if (Test-Path -LiteralPath (Join-Path $pdfNekoRustPath 'rustc.exe')) {
             $RustBin = $pdfNekoRustPath
             break
@@ -34,33 +29,37 @@ if (-not $RustBin) {
 }
 
 $pdfNekoWritableDirs = @{
-    TEMP = Join-Path $DevRoot 'temp'
-    TMP = Join-Path $DevRoot 'temp'
-    TMPDIR = Join-Path $DevRoot 'temp'
-    npm_config_cache = Join-Path $DevRoot 'npm-cache'
-    NODE_COMPILE_CACHE = Join-Path $DevRoot 'cache\node-compile-cache'
-    PNPM_HOME = Join-Path $DevRoot 'cache\pnpm-home'
-    PNPM_CONFIG_STORE_DIR = $PnpmStore
-    XDG_CONFIG_HOME = Join-Path $DevRoot 'cache\config'
-    XDG_CACHE_HOME = Join-Path $DevRoot 'cache'
-    XDG_DATA_HOME = Join-Path $DevRoot 'cache\data'
-    XDG_STATE_HOME = Join-Path $DevRoot 'cache\state'
-    CARGO_HOME = Join-Path $DevRoot 'cargo-home'
-    RUSTUP_HOME = Join-Path $DevRoot 'rustup-home'
-    CARGO_TARGET_DIR = Join-Path $DevRoot 'cargo-target'
-    PLAYWRIGHT_BROWSERS_PATH = Join-Path $DevRoot 'playwright'
-    WEBVIEW2_USER_DATA_FOLDER = Join-Path $DevRoot 'browser-profiles\webview2'
-    TURBO_CACHE_DIR = Join-Path $DevRoot 'cache\turbo'
+    TEMP = Join-Path $pdfNekoRun 'temp'
+    TMP = Join-Path $pdfNekoRun 'temp'
+    TMPDIR = Join-Path $pdfNekoRun 'temp'
+    npm_config_cache = Join-Path $pdfNekoCache 'npm'
+    NODE_COMPILE_CACHE = Join-Path $pdfNekoCache 'node-compile-cache'
+    PNPM_HOME = Join-Path $pdfNekoCache 'pnpm-home'
+    PNPM_CONFIG_STORE_DIR = Join-Path $pdfNekoCache 'pnpm-store'
+    XDG_CONFIG_HOME = Join-Path $pdfNekoCache 'config'
+    XDG_CACHE_HOME = $pdfNekoCache
+    XDG_DATA_HOME = Join-Path $pdfNekoCache 'data'
+    XDG_STATE_HOME = Join-Path $pdfNekoCache 'state'
+    CARGO_HOME = Join-Path $pdfNekoCache 'cargo'
+    RUSTUP_HOME = Join-Path $pdfNekoCache 'rustup'
+    CARGO_TARGET_DIR = Join-Path $pdfNekoDev 'build\cargo'
+    PLAYWRIGHT_BROWSERS_PATH = Join-Path $pdfNekoCache 'playwright'
+    WEBVIEW2_USER_DATA_FOLDER = Join-Path $pdfNekoRun 'webview2'
+    TURBO_CACHE_DIR = Join-Path $pdfNekoCache 'turbo'
+}
+$pdfNekoFolders = @('logs', 'benchmarks', 'test-output', 'artifacts', 'downloads', 'vm')
+$pdfNekoPaths = @($pdfNekoWritableDirs.Values) + @($pdfNekoFolders | ForEach-Object { Join-Path $pdfNekoDev $_ })
+foreach ($pdfNekoPath in $pdfNekoPaths) {
+    $null = Assert-PdfNekoWindowsPath -Root $pdfNekoRoot -Path $pdfNekoPath
+}
+foreach ($pdfNekoPath in $pdfNekoPaths | Sort-Object -Unique) {
+    New-Item -Path $pdfNekoPath -ItemType Directory -Force -ErrorAction Stop | Out-Null
 }
 foreach ($pdfNekoEntry in $pdfNekoWritableDirs.GetEnumerator()) {
-    New-Item -Path $pdfNekoEntry.Value -ItemType Directory -Force | Out-Null
     [Environment]::SetEnvironmentVariable($pdfNekoEntry.Key, $pdfNekoEntry.Value, 'Process')
 }
-foreach ($pdfNekoFolder in 'logs', 'benchmarks', 'test-output', 'artifacts', 'downloads') {
-    New-Item -Path (Join-Path $DevRoot $pdfNekoFolder) -ItemType Directory -Force | Out-Null
-}
 
-# Execute the pinned compiler directly so rustup does not modify a system installation.
+# Use an existing compiler and PDF validators in place.
 foreach ($pdfNekoBin in @($PdfToolsBin) + @($RustBin)) {
     if ($pdfNekoBin -and $pdfNekoBin -notin ($env:Path -split ';')) {
         $env:Path = "$pdfNekoBin;$env:Path"
@@ -69,4 +68,6 @@ foreach ($pdfNekoBin in @($PdfToolsBin) + @($RustBin)) {
 $env:ASTRO_TELEMETRY_DISABLED = '1'
 $env:TURBO_TELEMETRY_DISABLED = '1'
 $env:DO_NOT_TRACK = '1'
-$env:PDFNEKO_DEV_ROOT = $DevRoot
+$env:PDFNEKO_PROJECT_ROOT = $pdfNekoRoot
+$env:PDFNEKO_DEV_ROOT = $pdfNekoDev
+$env:PDFNEKO_DEV_SESSION = $pdfNekoRunId

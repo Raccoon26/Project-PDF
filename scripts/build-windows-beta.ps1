@@ -31,11 +31,10 @@ if ($config.productName -cne 'PDFNeko' -or $config.version -cnotmatch '^\d+\.\d+
 $output = [IO.Path]::GetFullPath($OutputDirectory)
 $target = [IO.Path]::GetFullPath($env:CARGO_TARGET_DIR)
 if ($env:PDFNEKO_DEV_ROOT) {
-    foreach ($path in $repo, $output, $target) {
-        if ([IO.Path]::GetPathRoot($path) -ne 'E:\') {
-            throw "Development storage must be on E: $path"
-        }
-    }
+    . (Join-Path $PSScriptRoot 'windows-dev-paths.ps1')
+    $root = Get-PdfNekoWindowsRoot -StartPath $repo
+    $output = Assert-PdfNekoWindowsPath -Root $root -Path $output
+    $target = Assert-PdfNekoWindowsPath -Root $root -Path $target
 }
 $env:CARGO_TARGET_DIR = $target
 $architecture = 'x86_64-pc-windows-msvc'
@@ -89,6 +88,9 @@ try {
 
 $release = Join-Path $target "$architecture\release"
 $built = Get-Item -LiteralPath (Join-Path $release "bundle\nsis\$builtName")
+if ($env:PDFNEKO_DEV_ROOT) {
+    $null = Assert-PdfNekoWindowsPath -Root $root -Path $built.FullName
+}
 $installerScript = Get-Content -LiteralPath (Join-Path $release 'nsis\x64\installer.nsi') -Raw
 $nsisMode = if ($online) { 'embedBootstrapper' } else { 'offlineInstaller' }
 $runtimeDefine = if ($online) { 'WEBVIEW2BOOTSTRAPPERPATH' } else { 'WEBVIEW2INSTALLERPATH' }
@@ -98,12 +100,16 @@ if ($installerScript -notmatch $expectedMode -or !$runtimePath) {
     throw "The NSIS script does not identify the expected WebView2 package for $modeName setup."
 }
 $runtime = Get-Item -LiteralPath $runtimePath
+if ($env:PDFNEKO_DEV_ROOT) {
+    $null = Assert-PdfNekoWindowsPath -Root $root -Path $runtime.FullName
+}
 $runtimeSignature = Get-AuthenticodeSignature -LiteralPath $runtime.FullName
 if ($runtimeSignature.Status -ne 'Valid' -or $runtimeSignature.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') {
     throw 'The packaged Microsoft WebView2 runtime installer lacks a valid Microsoft signature.'
 }
 New-Item -ItemType Directory -Path $output -Force | Out-Null
-Copy-Item -LiteralPath $built.FullName -Destination $destination
+Move-Item -LiteralPath $built.FullName -Destination $destination
+$installer = Get-Item -LiteralPath $destination
 Copy-Item -LiteralPath $notices -Destination $noticeDestination
 $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
 $signature = Get-AuthenticodeSignature -LiteralPath $destination
@@ -114,7 +120,7 @@ $signature = Get-AuthenticodeSignature -LiteralPath $destination
     target = $architecture
     installMode = $modeName
     file = $name
-    bytes = $built.Length
+    bytes = $installer.Length
     sha256 = $hash
     authenticode = [string]$signature.Status
     webview2InstallerSha256 = (Get-FileHash -LiteralPath $runtime.FullName -Algorithm SHA256).Hash.ToLowerInvariant()

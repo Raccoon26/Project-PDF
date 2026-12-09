@@ -12,6 +12,9 @@ on:
       - 'pnpm-lock.yaml'
       - 'scripts/pdf-assets.mjs'
       - 'scripts/build-windows-beta.ps1'
+      - 'scripts/windows-dev-env.ps1'
+      - 'scripts/windows-dev-paths.ps1'
+      - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'
   pull_request:
@@ -25,6 +28,9 @@ on:
       - 'pnpm-lock.yaml'
       - 'scripts/pdf-assets.mjs'
       - 'scripts/build-windows-beta.ps1'
+      - 'scripts/windows-dev-env.ps1'
+      - 'scripts/windows-dev-paths.ps1'
+      - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'
 

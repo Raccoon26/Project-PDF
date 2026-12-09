@@ -46,11 +46,11 @@ and writes a size and SHA-256 manifest. The Evergreen download and Visual C++ ru
 the available Microsoft toolchain and payload, so rebuilds can have different hashes.
 
 ```powershell
-Set-Location E:\Project-PDF
+Set-Location -LiteralPath (git rev-parse --show-toplevel)
 . ./scripts/windows-dev-env.ps1
 pnpm install --frozen-lockfile
-./scripts/build-windows-beta.ps1 -OutputDirectory E:\PDFNeko-Dev\artifacts\beta-candidate -ExpectedTag v0.1.0-beta.1
-./tests/native/windows_beta_install.ps1 -PackageDirectory E:\PDFNeko-Dev\artifacts\beta-candidate -ScratchDirectory E:\PDFNeko-Dev\test-output\beta-install -KeepInstalled
+./scripts/build-windows-beta.ps1 -OutputDirectory .dev/artifacts/beta-candidate
+./tests/native/windows_beta_install.ps1 -PackageDirectory .dev/artifacts/beta-candidate -ScratchDirectory .dev/test-output/beta-install
 ```
 
 The test installs to its E-drive scratch directory and uses `/NS` to avoid creating host

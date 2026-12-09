@@ -1,6 +1,7 @@
 pnpm-lock.yaml
 Cargo.lock
 node_modules/
+/.dev/
 dist/
 target/
 .astro/

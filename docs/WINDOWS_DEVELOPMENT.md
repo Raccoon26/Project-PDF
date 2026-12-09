@@ -1,69 +1,73 @@
 # PDFNeko development on Windows
 
-Place or clone the repository on the external E drive. The Windows setup script configures the
-current PowerShell process and its children. It checks the repository and storage drive before
-creating directories. An existing directory or tool installation can be reused.
+Clone the repository to a local drive outside C: and D:. In PowerShell 7, start in the
+checkout and use the Git root as `PROJECT_ROOT`. The setup script validates the root and all
+writable paths before it creates directories. It rejects reparse points in those paths and
+uses process-scoped settings.
 
-Use Node.js 24.19.0, pnpm 11.19.0, Rust 1.94.0 with rustfmt and Clippy, the MSVC C++ workload and
-Windows SDK, WebView2 Runtime, Git, and Python 3 for independent ZIP validation. Install any missing
-toolchain or validator needed for this project under E. Existing installed programs can be invoked
-from their installed drive. QPDF and the complete Poppler command-line distribution must be on
-the test process's PATH, including `pdftotext`, `pdffonts` and `pdftoppm`.
-
-On the validated host the two checksum-verified Windows distributions were unpacked under
-`E:\PDFNeko-Dev\artifacts`. [QPDF 12.4.2](https://github.com/qpdf/qpdf/releases/tag/v12.4.2)
-and [Poppler 26.09.0 for Windows](https://github.com/oschwartz10612/poppler-windows/releases/tag/v26.09.0-0)
-are development validators. Use the release asset SHA-256 digests to verify downloads before
-extracting them.
+Use the Node.js, pnpm and Rust versions pinned in the checkout. Reuse an existing MSVC
+workload, Windows SDK, WebView2 Runtime, Git, Python, browser and validators where available.
+Use `-RustBin` and `-PdfToolsBin` to select existing binaries. QPDF and the complete Poppler
+distribution, including `pdftotext`, `pdffonts` and `pdftoppm`, must be on the test process's PATH.
+Keep new tools and their writable data under `.dev`. If an installer requires a new component
+on C: or D:, stop that step and use a compliant environment.
 
 ```powershell
-Set-Location E:\Project-PDF
-$validationBins = @(
-  'E:\PDFNeko-Dev\artifacts\qpdf\qpdf-12.4.2-msvc64\bin',
-  'E:\PDFNeko-Dev\artifacts\poppler\poppler-26.09.0\Library\bin'
-)
-. ./scripts/windows-dev-env.ps1 -PdfToolsBin $validationBins
+$projectRoot = git rev-parse --show-toplevel
+Set-Location -LiteralPath $projectRoot
+. ./scripts/windows-dev-env.ps1
+./scripts/windows-dev-storage.ps1
 node --version
 pnpm --version
 pnpm store path
 cargo --version
 rustc --version
-rustfmt --version
-cargo clippy --version
 qpdf --version
 pdftotext -v
 pnpm install --frozen-lockfile
-pnpm exec playwright install chromium
 pnpm check:all
-pnpm audit:deps
-pnpm --filter @pdf/desktop tauri build --debug --no-bundle --ci
-& "$env:CARGO_TARGET_DIR\debug\PDFNeko.exe"
+./scripts/windows-dev-storage.ps1 -CompleteSession
 ```
 
-If Rust 1.94.0 is missing, use the installed `rustup` executable from the configured shell to
-install it under `RUSTUP_HOME`. Dot-source the script again after installation to select the
-compiler binaries. The validated host ran the existing pinned compiler directly and used the
-project-specific Cargo registry and target directories. The script accepts `-RustBin` for an
-existing custom compiler path and `-DevRoot` and `-PnpmStore` for alternate E-drive directories.
+If a verified Playwright Chromium is already installed elsewhere, set
+`PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH` in this shell to its existing executable. Download
+Chromium through the pinned Playwright CLI only when needed, after applying the setup script.
+Load verified portable QPDF and Poppler builds from their existing locations or unpack them
+inside `.dev`. [QPDF releases](https://github.com/qpdf/qpdf/releases) ·
+[Poppler Windows releases](https://github.com/oschwartz10612/poppler-windows/releases)
 
-| Project data                      | Location on the validated host                                                |
-| --------------------------------- | ----------------------------------------------------------------------------- |
-| Source, modules and virtual store | `E:\Project-PDF`, `node_modules` and `node_modules\.pnpm`                     |
-| pnpm content store                | `E:\.pnpm-store\v11`                                                          |
-| pnpm metadata, state and home     | `E:\PDFNeko-Dev\cache\pnpm`, `cache\state\pnpm` and `cache\pnpm-home`         |
-| npm and process temporary files   | `E:\PDFNeko-Dev\npm-cache` and `temp`                                         |
-| Node compile and Turbo caches     | `E:\PDFNeko-Dev\cache\node-compile-cache` and `cache\turbo`                   |
-| Cargo registry and toolchain home | `E:\PDFNeko-Dev\cargo-home` and `rustup-home`                                 |
-| Cargo and native executable       | `E:\PDFNeko-Dev\cargo-target`, including `debug\PDFNeko.exe`                  |
-| Browser executables and profiles  | `E:\PDFNeko-Dev\playwright`, process `TEMP` and `browser-profiles\webview2`   |
-| Astro, Vite and PDF.js assets     | Application `.astro`, `dist`, generated `public/pdf-assets` and module caches |
-| Synthetic fixtures and test files | Repository `tests\fixtures\generated`, `test-results` and E-drive `temp`      |
-| Archived validation output        | `E:\PDFNeko-Dev\{logs,benchmarks,test-output,artifacts,downloads}`            |
+| Data                                          | Path relative to the Git root                                                               |
+| --------------------------------------------- | ------------------------------------------------------------------------------------------- |
+| pnpm content and metadata                     | `.dev/cache/pnpm-store`, `.dev/cache/pnpm`, `.dev/cache/state`, `.dev/cache/pnpm-home`      |
+| npm and Node caches                           | `.dev/cache/npm`, `.dev/cache/node-compile-cache`                                           |
+| Cargo registry, Rustup and native build       | `.dev/cache/cargo`, `.dev/cache/rustup`, `.dev/build/cargo`                                 |
+| Playwright downloads and Turbo cache          | `.dev/cache/playwright`, `.dev/cache/turbo`                                                 |
+| Tool temp and WebView2 profiles               | `.dev/temp/runs/<session>/temp`, `.dev/temp/runs/<session>/webview2`                        |
+| Retained packages, evidence and test installs | `.dev/artifacts`, `.dev/logs`, `.dev/benchmarks`, `.dev/test-output`                        |
+| VM disks and installer media                  | `.dev/vm`, with downloaded media kept once under `.dev/downloads`                           |
+| Repository-managed build output               | Ignored `node_modules`, `dist`, `.astro`, generated fixtures and `test-results` in checkout |
 
-Keep the drive connected while a build or app owns files on it. If the drive disconnects, stop
-the affected commands and close the test app before reconnecting. Check free space, running
-processes, `git status` and the last logs before retrying. Store logs and only retained validation
-artifacts under the described directories. The script makes no permanent Windows PATH, profile
-or registry changes. OS-managed events, native dialog history and Windows internals remain
-under OS control. Running the debug build outside the configured shell may use the default
-WebView2 profile location.
+`windows-dev-storage.ps1` reports logical file bytes and separates VM totals. Hardlinks can
+count more than once. Run it at the start and end of a task and around large downloads or
+builds. Provide `-PlannedBytes` before a large operation. The ordinary data target is 30 GB.
+Review temporary files, duplicates and obsolete VM copies above 50 GB. An operation expected
+to exceed 100 GB needs a size review and explicit user approval.
+
+Archive useful logs and results before marking a session complete. Close the apps, Workers and
+builds that used it. Preview cleanup with `./scripts/windows-dev-storage.ps1 -Prune -WhatIf`.
+The explicit `-Prune` command removes only completed sessions older than the retention period
+with no active owner or process referencing the session path. Incomplete sessions, directories
+with reparse points, release artifacts and unique evidence stay in place. Review large VM images
+separately and preserve backing files and checkpoints needed for recovery.
+
+Use [Windows Beta packaging](WINDOWS_BETA.md) for Release builds and installer tests. Supply a
+package and scratch directory inside the checkout. On the local host the installer test checks
+for an existing compatible WebView2 Runtime before launching Setup. A clean-runtime acceptance
+test needs an approved guest or device where the complete installation respects the storage
+policy. Normal Windows events and installer registry records are OS-managed.
+[Microsoft WebView2 deployment guidance](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
+
+On a new computer, clone the checked-in sources, inspect the required tools, apply the setup
+script and use the lockfiles. Move a known project cache on the same volume only after the old
+tools stop using it and the destination is checked. Carry a verified release candidate by
+its checksum. Resume from [the project handoff](RESUME.md).

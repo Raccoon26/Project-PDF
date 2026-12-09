@@ -2,6 +2,12 @@
 
 ## Windows Desktop BETA-02 audit
 
+The final validation and Git-root storage update preserves the exact NSIS artifact and
+the application source used to produce it. The local installer helper checks its writable
+paths and existing WebView2 Runtime before it runs Setup. Workspace cleanup acts on completed
+temporary sessions and preserves release artifacts and recovery evidence. The remaining
+Windows 11, clean-runtime, low-memory and review gates stay open in the release checklist.
+
 The image-insertion regression also checks R01–R06 local image admission and R09–R11 error,
 locale and recovery behavior against a delayed Worker. Its logical page and graphic transaction
 preserve shared history and the existing file privileges. Exact installed acceptance and release

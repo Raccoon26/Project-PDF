@@ -1,5 +1,41 @@
 # Windows Desktop BETA-02
 
+## Final offline candidate and delivery status
+
+The verified Windows x64 offline candidate was built from
+`a1a5287a4d3dfdef3ebff231ee199e3c2b56931c`. The canonical local package is
+`.dev/artifacts/beta02/offline/PDFNeko_0.1.0-beta.2_x64-setup.exe`. The exact artifact
+was moved into the project without rebuilding. It is 325,624,450 bytes and the SHA-256 is
+`3de12fffc6220c4ccbc3ddaa9aedcc5451b92f4edf84c9dee15dfb2ce3015a42`.
+The application installer is unsigned. The embedded Microsoft Evergreen runtime has a
+valid signature. Defender found no threats in the outer installer.
+
+Windows 10 Pro 19045 installed, removed and reinstalled the candidate with the existing
+Evergreen runtime. Native JPEG, transparent PNG, WebP, Unicode filenames, continuous scrolling,
+OLE drop, edit/history and blocked-network Save As passed. QPDF, Poppler and PDF.js verified
+the saved PDFs. The extracted progressive JPEG was byte-identical. The source gate passed
+with 288 TypeScript, 17 Rust and 101 browser tests. Push and PR Foundation and Windows packaging
+passed for the artifact source. Workspace storage changes are documented and tested separately.
+[Push Foundation](https://github.com/Raccoon26/Project-PDF/actions/runs/48314260894) ·
+[Push Windows](https://github.com/Raccoon26/Project-PDF/actions/runs/48314260933) ·
+[PR Foundation](https://github.com/Raccoon26/Project-PDF/actions/runs/48314277464) ·
+[PR Windows](https://github.com/Raccoon26/Project-PDF/actions/runs/48314277835)
+
+The local follow-up used the same candidate after its move and repeated install, remove and
+reinstall with WebView2 158.0.4370.61 already present. The upgrade test used the published
+beta.1 asset whose GitHub digest is
+`ccb069c4c9ff3b5b407d55d7495ec09a2584b6724cb566428bfc561af6867616`.
+It installed beta.2 over beta.1, preserved the PDF fixture and removed the isolated test app.
+The 18 focused image and workspace browser regressions passed again.
+
+The repository is public and the owner approved publishing a public prerelease after acceptance.
+The draft [PR #27](https://github.com/Raccoon26/Project-PDF/pull/27) awaits approval and
+the remaining clean-environment results. Windows 11 x64, installed workloads on 4 and 8 GiB,
+and first offline setup without WebView2 are open. The previous LTSC activation returned
+`0x87E10BC6`. Two official-source Windows 11 IoT evaluation downloads returned the same
+digest, which differs from Microsoft's published SHA-256. Keep the rejected media quarantined.
+The online and Portable trials remain outside the release file list.
+
 ## Image insertion correction
 
 The published beta.1 NSIS installer reproduced the reported failure on Windows 10 Pro when
@@ -220,8 +256,8 @@ connection if the runtime is absent. PDF processing remains local with either de
 
 ```powershell
 . ./scripts/windows-dev-env.ps1
-./scripts/build-windows-beta.ps1 -OutputDirectory E:\PDFNeko-Dev\artifacts\beta02\new-offline -ExpectedTag v0.1.0-beta.2
-./scripts/build-windows-beta.ps1 -OutputDirectory E:\PDFNeko-Dev\artifacts\beta02\new-online -Mode online -ExpectedTag v0.1.0-beta.2
+./scripts/build-windows-beta.ps1 -OutputDirectory .dev/artifacts/beta02/new-offline -ExpectedTag v0.1.0-beta.2
+./scripts/build-windows-beta.ps1 -OutputDirectory .dev/artifacts/beta02/new-online -Mode online -ExpectedTag v0.1.0-beta.2
 ```
 
 Run the package builds sequentially with other builds in this checkout. The Tauri bundler

@@ -2,12 +2,12 @@
 
 ## Windows Desktop BETA-02
 
-For the beta.1 image placement correction, start with
-`E:\PDFNeko-Dev\artifacts\beta02-image-fix\beta1-reproduction.json` and the focused
-`beta02-image-fix-*` logs. The correction must be verified against the exact installed NSIS build
-by opening native image dialogs, placing JPEG, alpha PNG and WebP, dropping an image from Windows,
-editing and saving, then reopening and checking the saved PDFs independently. Reuse the original
-BETA-02 validation records for the separately tracked clean-machine and release gates.
+Resolve the checkout with `git rev-parse --show-toplevel` and apply the
+[Windows development setup](WINDOWS_DEVELOPMENT.md). Read the BETA-02 acceptance and
+storage reports under `.dev/logs` and the package manifest under
+`.dev/artifacts/beta02/offline`. The tested image correction comes from `a1a5287`.
+Reuse the good Windows 10 results for that exact installer and inspect any later product
+diff before treating its acceptance as current.
 
 Use the existing `dev/windows-beta-hardening` checkout from Main `754d6e6`. Inspect tracked
 changes, the E-drive test reports and current Windows build processes before restarting work.
@@ -20,8 +20,9 @@ Review `E:\PDFNeko-Dev\logs\beta02-check-all-repeat.log` and the saved PDF verif
 before repeating the Windows 10 checks.
 The Windows 11 IoT LTSC 2024 x64 evaluation download failed its published SHA-256 comparison
 twice. Check `E:\PDFNeko-Dev\downloads\beta02\win11-iot-independent-integrity.json` before
-starting a Windows 11 VM. Use an image with a matching official checksum or an already
-licensed test device.
+starting a Windows 11 VM. A single rejected copy is retained in `.dev/downloads/quarantine`.
+Use an image with a matching official checksum or an already licensed test device. The
+public prerelease approval applies after the outstanding Windows and review gates pass.
 Follow [BETA-02 evidence](WINDOWS_BETA_HARDENING.md) for the required Windows and delivery checks.
 
 ## Windows Desktop Beta

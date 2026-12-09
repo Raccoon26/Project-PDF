@@ -5,12 +5,14 @@
 - [x] Preserve the beta.1 package and measure its application, frontend, runtime and NSIS payload.
 - [x] Verify bounded binary Save As with the native picker and byte-identical paired output.
 - [x] Verify the exact offline candidate, Windows 10 install lifecycle and installed editing.
-- [ ] Verify the corrected image picker and Windows file drop with the final NSIS candidate.
-- [ ] Verify the fresh runtime install and low-memory behavior.
-- [ ] Record online setup and Portable scope with their tested compatibility limits.
+- [x] Verify the corrected image picker and Windows file drop with the exact NSIS candidate.
+- [ ] Verify Windows 11 x64, the first offline install without WebView2 and 4/8 GiB workloads.
+- [x] Record online setup and Portable limits and exclude both trials from the release files.
 - [x] Pass the local source, native PDF, dependency, localization and accessibility checks.
 - [x] Record the paired browser and installed-app performance on the Windows 10 host.
-- [ ] Finish exact Push and PR CI, review conditions, Main verification and private prerelease delivery.
+- [x] Record the owner's approval for a public prerelease after the remaining gates pass.
+- [ ] Finish final-head Push/PR CI, required approval, merge and post-merge Main CI.
+- [ ] Publish the verified offline NSIS, SHA-256, third-party notices and release notes.
 
 [BETA-02 evidence and reproduction](docs/WINDOWS_BETA_HARDENING.md)
 

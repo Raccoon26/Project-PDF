@@ -2,6 +2,20 @@
 
 ## Windows Desktop BETA-02
 
+### Release acceptance and Windows development storage
+
+- Rechecked the exact image-correction package and recorded Windows 10 native editing,
+  lifecycle, independent PDF and Defender results. The retained candidate and source SHA
+  are documented in [BETA-02 validation](docs/WINDOWS_BETA_HARDENING.md).
+- Reused workspace caches and the existing tool installations. Windows development now uses
+  the discovered Git root and manages session data and artifacts under ignored `.dev`.
+  The completed-session cleanup and measurement commands are documented in
+  [Windows development](docs/WINDOWS_DEVELOPMENT.md).
+- Approved public prerelease delivery remains conditional on PR review and clean-environment
+  results. The LTSC trial failed activation and the official-source Windows 11 IoT download
+  still differs from Microsoft's published SHA-256. Existing virtual disks and logs remain
+  recovery evidence.
+
 ### Image insertion correction — 2026-12-09 JST
 
 - Reproduced the early page-click no-op against the published beta.1 NSIS install. The native
