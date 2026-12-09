@@ -6,6 +6,8 @@
 
 - Reproduced the early page-click no-op against the published beta.1 NSIS install. The native
   chooser and read returned the expected PNG. A delayed Worker asset made the race deterministic.
+- Reproduced the independent native JPEG rejection before decode using a 1.62 MiB image and
+  separated the image job's device budget from the bounded per-request PDF read allowance.
 - Replaced staged image placement with one commit at the center of the captured logical page.
   Added three-locale preparation and error messages and preserved the existing image asset pipeline.
 - Passed 18 focused browser tests, including the delayed import, page navigation during decode,

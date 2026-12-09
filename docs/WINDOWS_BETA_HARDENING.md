@@ -9,6 +9,14 @@ surface was already clickable during preparation. Its image handler returned sil
 asset was unavailable, and decoding alone did not place the image. A second click after decoding
 created the object. The original user's image and device were unavailable for comparison.
 
+The installed beta.1 also rejected a 2400×1600, 1,696,002-byte synthetic JPEG before dispatching any
+image Worker message. The viewer incorrectly supplied its 512 KiB PDF range-read allowance as the
+entire image job budget. This capped the native intake at about 171 KiB and the codec at 128 KiB
+and 32,768 pixels. Image picker, drop and codec paths now receive the existing device-tier memory
+budget. Native image reads still use 256 KiB chunks and the existing codec retains its own byte,
+pixel and aggregate asset caps. A native adapter regression reads a multi-chunk image on the lowest
+device tier, and the delayed browser regression uses a JPEG larger than 512 KiB.
+
 The corrected flow captures the current logical page at import start. PNG, JPEG and WebP
 picker and drop inputs share the same bounded codec job. Successful decode adds one centered,
 aspect-locked object and selects it. Rotation, crop, page origin and UserUnit use the existing

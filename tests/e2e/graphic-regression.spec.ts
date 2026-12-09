@@ -32,10 +32,29 @@ async function addImage(page: Page) {
     page.locator('[data-kind=image][data-selected=true]'),
   ).toBeVisible();
 }
-test('a slow image import commits once to the page selected when the picker opened', async ({
+test('a slow multi-chunk JPEG commits once to the page selected when the picker opened', async ({
   page,
 }) => {
   await open(page, 'pages-12.pdf');
+  const jpeg = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1800;
+    canvas.height = 1200;
+    const drawing = canvas.getContext('2d')!;
+    const image = drawing.createImageData(canvas.width, canvas.height);
+    let seed = 7;
+    for (let n = 0; n < image.data.length; n += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      image.data[n] = seed >>> 24;
+      image.data[n + 1] = (seed >>> 16) & 255;
+      image.data[n + 2] = (seed >>> 8) & 255;
+      image.data[n + 3] = 255;
+    }
+    drawing.putImageData(image, 0, 0);
+    return canvas.toDataURL('image/jpeg', 0.9).split(',')[1]!;
+  });
+  const buffer = Buffer.from(jpeg, 'base64');
+  expect(buffer.byteLength).toBeGreaterThan(512 * 1024);
   await button(page, 'Next page').click();
   await expect(page.locator('.page-form input')).toHaveValue('2');
   let release!: () => void;
@@ -55,7 +74,11 @@ test('a slow image import commits once to the page selected when the picker open
     await button(page, 'Add image').click();
     await (
       await choosing
-    ).setFiles(resolve('tests/fixtures/source/images/alpha.png'));
+    ).setFiles({
+      name: '한글 日本語 photo.jpg',
+      mimeType: 'image/jpeg',
+      buffer,
+    });
     await expect(button(page, 'Cancel image import')).toBeEnabled();
     await expect(
       page

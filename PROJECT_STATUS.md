@@ -3,7 +3,9 @@
 ## Windows Desktop BETA-02
 
 The published beta.1 image-placement failure was reproduced in the Windows NSIS install with a
-delayed codec Worker. The corrected flow inserts one image on the page captured at import start
+delayed codec Worker. A second reproduction found that the native intake rejected ordinary JPEGs
+by using a PDF chunk-read allowance as the whole image budget. The corrected flow uses the device
+memory policy, inserts one image on the page captured at import start
 and selects it for editing. The focused browser regressions passed. The current package, full
 source checks and hosted acceptance are tracked in the BETA-02 evidence. The existing clean
 Windows and review gates continue to apply to release.
