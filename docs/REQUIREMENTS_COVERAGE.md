@@ -2,6 +2,11 @@
 
 ## Windows Desktop BETA-02 audit
 
+The image-insertion regression also checks R01–R06 local image admission and R09–R11 error,
+locale and recovery behavior against a delayed Worker. Its logical page and graphic transaction
+preserve shared history and the existing file privileges. Exact installed acceptance and release
+coverage are recorded in the BETA-02 evidence.
+
 R05–R06 and R15 keep the existing local PDF engine, native access grants and CSP.
 R08–R10 cover the measured offline and online packaging paths and Windows acceptance gates.
 R11 covers the existing Japanese, Korean and English interface. R14 tracks the paired

@@ -111,7 +111,7 @@ export function GraphicTools() {
     </label>
   );
   return (
-    <div className="text-tools">
+    <div className="text-tools" inert={ctx.imagePhase !== null}>
       <div className="text-tool-actions">
         <button
           type="button"

@@ -5,6 +5,7 @@
 - [x] Preserve the beta.1 package and measure its application, frontend, runtime and NSIS payload.
 - [x] Verify bounded binary Save As with the native picker and byte-identical paired output.
 - [x] Verify the exact offline candidate, Windows 10 install lifecycle and installed editing.
+- [ ] Verify the corrected image picker and Windows file drop with the final NSIS candidate.
 - [ ] Verify the fresh runtime install and low-memory behavior.
 - [ ] Record online setup and Portable scope with their tested compatibility limits.
 - [x] Pass the local source, native PDF, dependency, localization and accessibility checks.

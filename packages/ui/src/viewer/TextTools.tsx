@@ -100,7 +100,11 @@ export function TextTools() {
     if (value) change({ style: { ...value.style, ...patch } });
   };
   return (
-    <div className="text-tools" data-text-editing={mode}>
+    <div
+      className="text-tools"
+      data-text-editing={mode}
+      inert={ctx.imagePhase !== null}
+    >
       <div className="text-tool-actions" role="group" aria-label={text.tools}>
         {object && !draft && (
           <>
@@ -258,7 +262,7 @@ export function TextTools() {
         </form>
       )}
       <ObjectOrderTools />
-      {busy && <span role="status">{text.preparing}</span>}
+      {busy && !ctx.imagePhase && <span role="status">{text.preparing}</span>}
       {error && <p role="alert">{error}</p>}
     </div>
   );

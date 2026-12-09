@@ -2,6 +2,13 @@
 
 ## Windows Desktop BETA-02
 
+For the beta.1 image placement correction, start with
+`E:\PDFNeko-Dev\artifacts\beta02-image-fix\beta1-reproduction.json` and the focused
+`beta02-image-fix-*` logs. The correction must be verified against the exact installed NSIS build
+by opening native image dialogs, placing JPEG, alpha PNG and WebP, dropping an image from Windows,
+editing and saving, then reopening and checking the saved PDFs independently. Reuse the original
+BETA-02 validation records for the separately tracked clean-machine and release gates.
+
 Use the existing `dev/windows-beta-hardening` checkout from Main `754d6e6`. Inspect tracked
 changes, the E-drive test reports and current Windows build processes before restarting work.
 The clean candidate package manifests are in `E:\PDFNeko-Dev\artifacts\beta02\candidate`.

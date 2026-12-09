@@ -139,6 +139,7 @@ export function TextEditingProvider({
     importJob.current = job;
     setImagePhase(phase);
     setImageError('');
+    setError('');
     const active = () => !job.signal.aborted && !lifetime.signal.aborted;
     let failure = text.imageReadFailed;
     try {

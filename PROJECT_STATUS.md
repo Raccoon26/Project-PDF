@@ -2,6 +2,12 @@
 
 ## Windows Desktop BETA-02
 
+The published beta.1 image-placement failure was reproduced in the Windows NSIS install with a
+delayed codec Worker. The corrected flow inserts one image on the page captured at import start
+and selects it for editing. The focused browser regressions passed. The current package, full
+source checks and hosted acceptance are tracked in the BETA-02 evidence. The existing clean
+Windows and review gates continue to apply to release.
+
 `dev/windows-beta-hardening` starts at Main `754d6e6`. The published beta.1 remains the
 baseline. The clean `41a6b24` checkpoint produced a 309.96 MiB offline installer and a
 27.43 MiB online trial. Local Windows 10 installation, installed mixed editing, independent

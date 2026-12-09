@@ -2,6 +2,17 @@
 
 ## Windows Desktop BETA-02
 
+### Image insertion correction — 2026-12-09 JST
+
+- Reproduced the early page-click no-op against the published beta.1 NSIS install. The native
+  chooser and read returned the expected PNG. A delayed Worker asset made the race deterministic.
+- Replaced staged image placement with one commit at the center of the captured logical page.
+  Added three-locale preparation and error messages and preserved the existing image asset pipeline.
+- Passed 18 focused browser tests, including the delayed import, page navigation during decode,
+  cancellation, retry, virtual scroll, geometry, resize, Undo/Redo and output checks.
+- Updated the two audited dependency families and passed the existing npm and RustSec gates
+  with their remaining warnings reported. The full locked source and exact package gates follow.
+
 - Built the exact clean `41a6b24` installers. The offline installer retained the Microsoft
   standalone runtime hash. The online trial passed lifecycle checks with Evergreen present.
 - Passed installed Windows 10 mixed PNG/JPEG/WebP, shape, CJK text and shared history
