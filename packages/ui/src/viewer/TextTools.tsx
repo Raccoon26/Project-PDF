@@ -23,6 +23,18 @@ export function TextModeButton() {
 }
 export function TextPlacementStatus() {
   const ctx = useContext(EditingContext);
+  if (ctx?.imageError)
+    return (
+      <p className="placement-status" role="alert">
+        {ctx.imageError}
+      </p>
+    );
+  if (ctx?.imagePhase)
+    return (
+      <p className="placement-status" role="status">
+        {ctx.text.imagePreparing}
+      </p>
+    );
   if (
     !ctx?.enabled ||
     ctx.draft ||

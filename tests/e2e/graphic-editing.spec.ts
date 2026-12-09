@@ -28,6 +28,9 @@ async function addImage(page: Page, file: string) {
   await (await chosen).setFiles(resolve('tests/fixtures/source/images', file));
   await expect(page.locator('input[type=file]')).toHaveCount(1);
   await expect(button(page, 'Add image')).toBeEnabled();
+  await expect(
+    page.locator('[data-kind=image][data-selected=true]'),
+  ).toBeVisible();
 }
 async function save(page: Page) {
   const pending = page.waitForEvent('download');
@@ -44,10 +47,7 @@ test('real alpha image, vector shapes and text share ordering/history and save a
   page.on('pageerror', (e) => errors.push(e.message));
   await addImage(page, 'alpha.png');
   await expect(page.locator('.document-name')).toContainText('pages-1.pdf');
-  await expect(page.locator('.document-name')).not.toContainText(
-    'Unsaved changes',
-  );
-  await place(page);
+  await expect(page.locator('.document-name')).toContainText('Unsaved changes');
   await expect(page.locator('[data-kind=image] image')).toHaveAttribute(
     'href',
     /^blob:/,
@@ -146,7 +146,6 @@ for (const file of ['orientation-6.jpg', 'quadrants.webp'])
   }) => {
     await open(page);
     await addImage(page, file);
-    await place(page);
     await button(page, 'Rotate object 90°').click();
     await button(page, 'Apply changes').click();
     const out = await save(page);
@@ -164,7 +163,6 @@ test('invalid graphic drafts recover preview and aspect without console errors',
   });
   await open(page);
   await addImage(page, 'alpha.png');
-  await place(page);
   const width = page.getByLabel('Box width (pt)', { exact: true });
   await width.fill('');
   await expect(button(page, 'Apply changes')).toBeDisabled();

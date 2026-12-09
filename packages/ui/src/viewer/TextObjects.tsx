@@ -96,31 +96,35 @@ function PageTextObjects({
   );
   return (
     <div className="text-objects" data-active={ctx.mode && ctx.enabled}>
-      {ctx.mode && ctx.enabled && !ctx.draft && (
-        <div
-          className="text-placement"
-          style={{ zIndex: ctx.placing ? 300 : 0 }}
-          role="button"
-          tabIndex={0}
-          aria-label={ctx.text.place}
-          onClick={(event) => {
-            if (event.target !== event.currentTarget) return;
-            const rect = event.currentTarget.getBoundingClientRect();
-            ctx.place(
-              index,
-              (event.clientX - rect.left) / scale,
-              (event.clientY - rect.top) / scale,
-            );
-          }}
-          onKeyDown={(event) => {
-            if (event.key === 'Enter' || event.key === ' ') {
-              event.preventDefault();
-              event.stopPropagation();
-              ctx.place(index, 30, 30);
-            }
-          }}
-        />
-      )}
+      {ctx.mode &&
+        ctx.enabled &&
+        !ctx.busy &&
+        !ctx.draft &&
+        ctx.tool !== null && (
+          <div
+            className="text-placement"
+            style={{ zIndex: ctx.placing ? 300 : 0 }}
+            role="button"
+            tabIndex={0}
+            aria-label={ctx.text.place}
+            onClick={(event) => {
+              if (event.target !== event.currentTarget) return;
+              const rect = event.currentTarget.getBoundingClientRect();
+              ctx.place(
+                index,
+                (event.clientX - rect.left) / scale,
+                (event.clientY - rect.top) / scale,
+              );
+            }}
+            onKeyDown={(event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                event.stopPropagation();
+                ctx.place(index, 30, 30);
+              }
+            }}
+          />
+        )}
       {prepared.key === input && prepared.error && (
         <span role="alert">{ctx.text.invalid}</span>
       )}

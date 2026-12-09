@@ -12,9 +12,9 @@ export type Copy = Messages['viewer']['textEditor'];
 export type Selection = { pageId: string; objectId: string };
 export interface Editing {
   controller: ViewerController;
-  tool: 'text' | 'image' | ShapeKind;
+  tool: 'text' | ShapeKind | null;
   placing: boolean;
-  chooseTool(value: 'text' | 'image' | ShapeKind): void;
+  chooseTool(value: 'text' | ShapeKind): void;
   graphic: AddedGraphic | undefined;
   graphicDraft: AddedGraphic | null;
   changeGraphic(value: AddedGraphic): void;
@@ -23,7 +23,9 @@ export interface Editing {
     input: File | ((context: JobContext) => Promise<File>),
   ): Promise<void>;
   rejectImageDrop(): void;
-  chooseImage?(): Promise<void>;
+  chooseImage(): Promise<void>;
+  imagePhase: 'choosing' | 'preparing' | null;
+  imageError: string;
   reorder(move: 'forward' | 'backward' | 'front' | 'back'): void;
   edit: EditorState;
   text: Copy;

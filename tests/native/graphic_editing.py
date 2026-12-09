@@ -56,7 +56,7 @@ try:
     v.request('/session/' + v.session + '/element/' + identity + '/click', {})
     dialog_path('^Local image file$', v.ROOT / 'tests/fixtures/source/images/alpha.png')
     v.wait("return ![...document.querySelectorAll('button')].find(b=>b.textContent==='Add image').disabled")
-    place(); v.wait("return document.querySelector('[data-kind=image] image')?.getAttribute('href')?.startsWith('blob:')")
+    v.wait("return document.querySelector('[data-kind=image][data-selected=true] image')?.getAttribute('href')?.startsWith('blob:')")
     passed += ['native local image picker without document replacement', 'offline image Worker and alpha preview']
     v.js("const e=[...document.querySelectorAll('select')].find(e=>[...e.options].some(o=>o.value==='double-arrow'));Object.getOwnPropertyDescriptor(HTMLSelectElement.prototype,'value').set.call(e,'double-arrow');e.dispatchEvent(new Event('change',{bubbles:true}));return true")
     place(80, 120); v.wait("return document.querySelector('[data-kind=shape] path') !== null")

@@ -77,7 +77,7 @@ for (const [width, height] of [
   });
 }
 
-test('file drop stages a local image and selection survives virtual page scrolling', async ({
+test('file drop inserts a local image and selection survives virtual page scrolling', async ({
   page,
 }) => {
   await open(page, 'pages-100.pdf');
@@ -94,13 +94,7 @@ test('file drop stages a local image and selection survives virtual page scrolli
   }, bytes);
   await viewport.dispatchEvent('drop', { dataTransfer: drop });
   await drop.dispose();
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Click the page to place' }),
-  ).toBeVisible();
   await expect(page.locator('.document-name')).toContainText('pages-100.pdf');
-  await page.locator('.pdf-page[data-page="1"] .text-placement').click({
-    position: { x: 55, y: 70 },
-  });
   const image = page.locator('[data-kind=image]');
   await expect(image).toHaveAttribute('data-selected', 'true');
   await viewport.evaluate((target) => (target.scrollTop = target.scrollHeight));

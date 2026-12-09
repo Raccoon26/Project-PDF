@@ -1,5 +1,21 @@
 # Windows Desktop BETA-02
 
+## Image insertion correction
+
+The published beta.1 NSIS installer reproduced the reported failure on Windows 10 Pro when
+the image Worker was held for 2.2 seconds after the native read. The Windows picker returned the
+209-byte alpha PNG, and the Worker subsequently returned a usable asset. The page placement
+surface was already clickable during preparation. Its image handler returned silently while the
+asset was unavailable, and decoding alone did not place the image. A second click after decoding
+created the object. The original user's image and device were unavailable for comparison.
+
+The corrected flow captures the current logical page at import start. PNG, JPEG and WebP
+picker and drop inputs share the same bounded codec job. Successful decode adds one centered,
+aspect-locked object and selects it. Rotation, crop, page origin and UserUnit use the existing
+visible-to-PDF transform. The busy state blocks a second import, and localized outcomes distinguish
+reading, decoding, resource limits and placement errors. The original PDF, image codec,
+metadata filtering, permissions and export path use the existing implementations.
+
 This release hardening pass preserves DEV-00–08 and the `io.github.raccoon26.pdfneko`
 per-user application identity. The base is Main `754d6e67e562ce84a9f111213a480ca75af1482d`
 and the work branch is `dev/windows-beta-hardening`. The existing

@@ -1,5 +1,10 @@
 import type { AddedText } from './text-editor';
-import { validateObjectFrame, textEditorPolicy } from './text-editor';
+import {
+  validateObjectFrame,
+  textEditorPolicy,
+  textPlacement,
+} from './text-editor';
+import { visibleSize, type PageGeometryEdit } from './geometry';
 import { MutationError } from './mutation';
 export type ObjectFrame = Pick<
   AddedText,
@@ -33,6 +38,39 @@ export interface ShapeObject extends ObjectFrame {
   /** Endpoints in local physical points. Box dimensions do not determine line direction. */
   readonly start: readonly [number, number];
   readonly end: readonly [number, number];
+}
+/** Fit the oriented image into the center of the visible page in physical points. */
+export function centeredImage(
+  edit: PageGeometryEdit,
+  id: string,
+  asset: ImageAsset,
+): ImageObject {
+  const [pageWidth, pageHeight] = visibleSize(edit.geometry);
+  const [assetWidth, assetHeight] =
+    asset.orientation >= 5
+      ? [asset.height, asset.width]
+      : [asset.width, asset.height];
+  const ratio = assetWidth / assetHeight;
+  const width = Math.min(
+    pageWidth * 0.6,
+    pageHeight * 0.6 * ratio,
+    320 * Math.min(1, ratio),
+  );
+  const height = width / ratio;
+  return {
+    id,
+    kind: 'image',
+    asset,
+    width,
+    height,
+    matrix: textPlacement(
+      edit,
+      (pageWidth - width) / 2,
+      (pageHeight - height) / 2,
+    ),
+    aspectLocked: true,
+    opacity: 1,
+  };
 }
 export type AddedGraphic = ImageObject | ShapeObject;
 export type PageObject = AddedText | AddedGraphic;
