@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -14,6 +14,25 @@ async function open(page: Page, name: string) {
   await expect(
     page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
   ).toBeVisible();
+}
+
+async function waitForViewportLayout(viewport: Locator) {
+  await expect
+    .poll(() =>
+      viewport.evaluate(async (target) => {
+        const dimensions = () =>
+          `${target.clientWidth}:${target.clientHeight}:${target.scrollHeight}`;
+        const before = dimensions();
+        for (let frame = 0; frame < 3; frame++) {
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          );
+          if (dimensions() !== before) return false;
+        }
+        return true;
+      }),
+    )
+    .toBe(true);
 }
 
 for (const [width, height] of [
@@ -69,6 +88,8 @@ for (const [width, height] of [
     await expect(
       page.getByRole('form', { name: 'Object properties' }),
     ).toBeVisible();
+    // The inspector resizes the viewport. Let the virtual pages settle before scrolling it.
+    await waitForViewportLayout(viewport);
     await viewport.evaluate(
       (target) => (target.scrollTop = target.scrollHeight),
     );
@@ -97,6 +118,7 @@ test('file drop inserts a local image and selection survives virtual page scroll
   await expect(page.locator('.document-name')).toContainText('pages-100.pdf');
   const image = page.locator('[data-kind=image]');
   await expect(image).toHaveAttribute('data-selected', 'true');
+  await waitForViewportLayout(viewport);
   await viewport.evaluate((target) => (target.scrollTop = target.scrollHeight));
   await expect(page.locator('.page-form input')).toHaveValue('100');
   await expect(image).toHaveCount(0);

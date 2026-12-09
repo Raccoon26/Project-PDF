@@ -15,6 +15,10 @@
   results. The LTSC trial failed activation and the official-source Windows 11 IoT download
   still differs from Microsoft's published SHA-256. Existing virtual disks and logs remain
   recovery evidence.
+- A hosted 390 px workspace test reported a scroll timeout after reopening the inspector
+  and passed on retry. The browser test now waits for the resized viewport and virtual
+  scroll height to settle before the scroll action. Existing page number and visible
+  page assertions remain in the test.
 
 ### Image insertion correction — 2026-12-09 JST
 

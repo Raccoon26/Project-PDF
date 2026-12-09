@@ -17,6 +17,7 @@ on:
       - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'
+      - 'tests/e2e/document-workspace.spec.ts'
   pull_request:
     branches: [main]
     paths:
@@ -33,6 +34,7 @@ on:
       - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'
+      - 'tests/e2e/document-workspace.spec.ts'
 
 permissions:
   contents: read
