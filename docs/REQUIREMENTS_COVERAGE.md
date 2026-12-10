@@ -1,5 +1,30 @@
 # Historical requirements coverage
 
+## Windows Desktop BETA-02 audit
+
+The final validation and Git-root storage update preserves the exact NSIS artifact and
+the application source used to produce it. The local installer helper checks its writable
+paths and existing WebView2 Runtime before it runs Setup. Workspace cleanup acts on completed
+temporary sessions and preserves release artifacts and recovery evidence. The approved
+limited public release covers Windows 10 Pro x64 with WebView2 Evergreen already present.
+Windows 11, Arm64, clean-runtime and low-memory cases remain in the follow-up checklist.
+
+The image-insertion regression also checks R01–R06 local image admission and R09–R11 error,
+locale and recovery behavior against a delayed Worker. Its logical page and graphic transaction
+preserve shared history and the existing file privileges. Exact installed acceptance and release
+coverage are recorded in the BETA-02 evidence.
+
+R05–R06 and R15 keep the existing local PDF engine, native access grants and CSP.
+R08–R10 cover the measured offline and online packaging paths and Windows acceptance gates.
+R11 covers the existing Japanese, Korean and English interface. R14 tracks the paired
+resident-memory, Worker, canvas, file-handle and binary save measurements. The historical
+DEV-00–08 feature inventory and test assertions remain in place.
+The exact local candidate passed the source and browser gates, and the installed app exercised
+viewer navigation, page geometry and management, composition, conversion and mixed editing.
+Independent PDF structure and text validators passed. The delivery checklist tracks
+exact-head CI, applicable GitHub rules and verification of the public assets.
+[BETA-02 packaging and validation](WINDOWS_BETA_HARDENING.md)
+
 ## Windows Desktop Beta audit
 
 R01–R06 and R14–R15 follow the existing DEV-00–08 local pipelines, resource limits and narrowly

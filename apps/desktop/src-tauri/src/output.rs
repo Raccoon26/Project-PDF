@@ -1,5 +1,6 @@
 //! Save As grants: native-selected destination only; new file, atomic no-clobber publication.
 use std::{
+    borrow::Cow,
     collections::HashMap,
     fs::{File, OpenOptions},
     io::Write,
@@ -9,10 +10,36 @@ use std::{
         Mutex,
     },
 };
-use tauri::{State, WebviewWindow};
+use tauri::{
+    ipc::{InvokeBody, Request},
+    State, WebviewWindow,
+};
 use tauri_plugin_dialog::DialogExt;
 const MAX_OUTPUT: u64 = 128 * 1024 * 1024;
 const MAX_CHUNK: usize = 256 * 1024;
+
+fn chunk(body: &InvokeBody) -> Result<Cow<'_, [u8]>, &'static str> {
+    match body {
+        InvokeBody::Raw(bytes) => Ok(Cow::Borrowed(bytes)),
+        InvokeBody::Json(value) => {
+            // Tauri's postMessage fallback serializes a Uint8Array as a JSON array.
+            let bytes = value.as_array().ok_or("invalid-output")?;
+            if !(1..=MAX_CHUNK).contains(&bytes.len()) {
+                return Err("memory-pressure");
+            }
+            bytes
+                .iter()
+                .map(|value| {
+                    value
+                        .as_u64()
+                        .and_then(|byte| u8::try_from(byte).ok())
+                        .ok_or("invalid-output")
+                })
+                .collect::<Result<Vec<_>, _>>()
+                .map(Cow::Owned)
+        }
+    }
+}
 fn io_error(error: std::io::Error) -> &'static str {
     match error.kind() {
         std::io::ErrorKind::PermissionDenied => "permission-denied",
@@ -193,11 +220,15 @@ pub async fn choose_output(
 pub async fn write_output(
     window: WebviewWindow,
     state: State<'_, Outputs>,
-    id: String,
-    bytes: Vec<u8>,
+    request: Request<'_>,
 ) -> Result<(), &'static str> {
     authorize(&window)?;
-    state.write(&id, &bytes)
+    let id = request
+        .headers()
+        .get("x-pdfneko-output")
+        .and_then(|value| value.to_str().ok())
+        .ok_or("permission-denied")?;
+    state.write(id, &chunk(request.body())?)
 }
 #[tauri::command]
 pub async fn finish_output(
@@ -212,6 +243,27 @@ pub async fn finish_output(
 #[cfg(test)]
 mod tests {
     use super::*;
+    #[test]
+    fn chunk_accepts_raw_bytes_and_checks_the_post_message_fallback() {
+        let raw = InvokeBody::Raw(vec![0, 128, 255]);
+        assert!(matches!(chunk(&raw), Ok(Cow::Borrowed([0, 128, 255]))));
+        let json = |value: Vec<i32>| InvokeBody::Json(value.into());
+        assert_eq!(
+            chunk(&json(vec![0, 128, 255])).unwrap().as_ref(),
+            &[0, 128, 255]
+        );
+        assert_eq!(chunk(&json(vec![])), Err("memory-pressure"));
+        assert_eq!(chunk(&json(vec![256])), Err("invalid-output"));
+        assert_eq!(chunk(&json(vec![-1])), Err("invalid-output"));
+        assert_eq!(
+            chunk(&InvokeBody::Json(vec![1.25].into())),
+            Err("invalid-output")
+        );
+        assert_eq!(
+            chunk(&InvokeBody::Json("not an array".into())),
+            Err("invalid-output")
+        );
+    }
     fn directory(label: &str) -> PathBuf {
         let path =
             std::env::temp_dir().join(format!("pdfneko-output-{}-{label}", std::process::id()));

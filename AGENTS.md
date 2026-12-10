@@ -27,6 +27,25 @@
 - No mobile implementation until separately requested. Do not introduce a production domain default.
 - All user-visible copy belongs in ja/en/ko resources; avoid untranslated errors and new inline strings.
 
+## Windows development storage
+
+- Resolve `PROJECT_ROOT` with `git rev-parse --show-toplevel` before creating files. Stop local
+  Windows setup if the checkout is on C: or D:. Keep new controllable development data inside
+  that checkout and store generated Windows data under the ignored `.dev` directory.
+- Reuse installed tools in place. Use the process-scoped Windows setup script for build caches,
+  temporary files, browser profiles and test output. Review installer destinations and prerequisites
+  before launching them. A test that would newly install components on C: or D: needs a separate
+  compliant environment. Record OS-managed registration and logging separately.
+- Reuse verified installers, tool caches and VM media. Keep one verified setup per release,
+  architecture and variant. Preserve test evidence and record the reason for retaining large VM disks.
+- Measure project size at the start, around substantial downloads or builds, and at the end. Target
+  30 GB for ordinary development data, report VM storage separately, and review cleanup above
+  50 GB. Obtain user approval before an operation projected to exceed 100 GB.
+- Remove only verified disposable project output. Before recursive moves or cleanup, validate
+  the resolved path, reject reparse points and check that the data is idle. Preserve source,
+  user files, commits, recovery checkpoints and unique evidence. Use the documented session
+  cleanup and fresh-clone workflow in [Windows development](docs/WINDOWS_DEVELOPMENT.md).
+
 ## Implementation and tests
 
 - Keep strict TypeScript, explicit public APIs, minimal `any`, small modules and platform isolation.
@@ -47,6 +66,11 @@ Run the README commands relevant to the change; `pnpm check:all` is the full fou
 Distinguish passed, failed, skipped, unrun and environment-blocked checks. Never mark a DEV DONE
 while required tests fail. Update status/log/requirements coverage to match actual repository state.
 Inspect staged diffs for secrets, generated build outputs, large fixtures and unrelated changes.
+
+Document the owner-approved release scope and the evidence for each supported environment.
+Carry untested compatibility cases forward explicitly. Verify the source and checksum of any
+reused installer, and verify the actual GitHub rules and checks before merging. Publication
+authorization does not count as a GitHub review.
 
 Use conventional commits: feat/fix/perf/refactor/test/docs/build/ci/chore, with useful scopes.
 Run relevant tests before each logical checkpoint; avoid both one meaningless giant commit and

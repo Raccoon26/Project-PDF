@@ -23,6 +23,18 @@ export function TextModeButton() {
 }
 export function TextPlacementStatus() {
   const ctx = useContext(EditingContext);
+  if (ctx?.imageError)
+    return (
+      <p className="placement-status" role="alert">
+        {ctx.imageError}
+      </p>
+    );
+  if (ctx?.imagePhase)
+    return (
+      <p className="placement-status" role="status">
+        {ctx.text.imagePreparing}
+      </p>
+    );
   if (
     !ctx?.enabled ||
     ctx.draft ||
@@ -88,7 +100,11 @@ export function TextTools() {
     if (value) change({ style: { ...value.style, ...patch } });
   };
   return (
-    <div className="text-tools" data-text-editing={mode}>
+    <div
+      className="text-tools"
+      data-text-editing={mode}
+      inert={ctx.imagePhase !== null}
+    >
       <div className="text-tool-actions" role="group" aria-label={text.tools}>
         {object && !draft && (
           <>
@@ -246,7 +262,7 @@ export function TextTools() {
         </form>
       )}
       <ObjectOrderTools />
-      {busy && <span role="status">{text.preparing}</span>}
+      {busy && !ctx.imagePhase && <span role="status">{text.preparing}</span>}
       {error && <p role="alert">{error}</p>}
     </div>
   );

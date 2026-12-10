@@ -16,6 +16,8 @@ import {
   visibleSize,
   type PdfPageGeometry,
 } from './geometry';
+import { centeredImage, validateGraphic } from './graphic-editor';
+import { textVisibleMatrix } from './text-editor';
 const origin = (rotation = 0): PdfPageGeometry => ({
   ...blankGeometry(200, 100),
   mediaBox: [10, 20, 210, 120],
@@ -24,6 +26,35 @@ const origin = (rotation = 0): PdfPageGeometry => ({
   userUnit: 2,
 });
 describe('physical page geometry', () => {
+  it.each([0, 90, 180, 270])(
+    'centers an EXIF-rotated image on a cropped nonzero page at %i degrees',
+    (rotation) => {
+      const edit = cropMargins(
+        { geometry: origin(rotation), transform: identityMatrix },
+        { top: 6, bottom: 10, left: 9, right: 5 },
+      );
+      const image = centeredImage(edit, 'example', {
+        id: 'sample',
+        blob: new Blob(['sample'], { type: 'image/jpeg' }),
+        format: 'jpeg',
+        width: 1600,
+        height: 900,
+        orientation: 6,
+      });
+      const [width, height] = visibleSize(edit.geometry);
+      const visible = textVisibleMatrix(image, edit);
+      const [x, y] = transformPoint(visible, [
+        image.width / 2,
+        image.height / 2,
+      ]);
+      expect(x).toBeCloseTo(width / 2);
+      expect(y).toBeCloseTo(height / 2);
+      expect(image.width / image.height).toBeCloseTo(900 / 1600);
+      expect(image.width).toBeLessThanOrEqual(width * 0.6);
+      expect(image.height).toBeLessThanOrEqual(height * 0.6);
+      expect(() => validateGraphic(image)).not.toThrow();
+    },
+  );
   it('uses canonical physical points and exact ISO sizes without repeated label rounding', () => {
     expect(toPoints(25.4, 'mm')).toBe(72);
     expect(fromPoints(72, 'in')).toBe(1);

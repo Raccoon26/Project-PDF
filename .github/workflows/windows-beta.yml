@@ -2,29 +2,41 @@ name: Windows Beta package
 on:
   workflow_dispatch:
   push:
-    branches: [main, dev/windows-desktop-beta]
+    branches: [main, dev/windows-desktop-beta, dev/windows-beta-hardening]
     paths:
       - '.github/workflows/windows-beta.yml'
+      - 'RELEASE_CHECKLIST.md'
       - 'apps/desktop/**'
       - 'packages/**'
+      - 'Cargo.toml'
       - 'Cargo.lock'
       - 'pnpm-lock.yaml'
       - 'scripts/pdf-assets.mjs'
       - 'scripts/build-windows-beta.ps1'
+      - 'scripts/windows-dev-env.ps1'
+      - 'scripts/windows-dev-paths.ps1'
+      - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'
+      - 'tests/e2e/document-workspace.spec.ts'
   pull_request:
     branches: [main]
     paths:
       - '.github/workflows/windows-beta.yml'
+      - 'RELEASE_CHECKLIST.md'
       - 'apps/desktop/**'
       - 'packages/**'
+      - 'Cargo.toml'
       - 'Cargo.lock'
       - 'pnpm-lock.yaml'
       - 'scripts/pdf-assets.mjs'
       - 'scripts/build-windows-beta.ps1'
+      - 'scripts/windows-dev-env.ps1'
+      - 'scripts/windows-dev-paths.ps1'
+      - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
       - 'tests/native/windows_beta_install.ps1'
+      - 'tests/e2e/document-workspace.spec.ts'
 
 permissions:
   contents: read

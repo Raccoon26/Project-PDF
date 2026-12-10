@@ -1,11 +1,24 @@
 # PDFNeko Windows Desktop Beta
 
-Version `0.1.0-beta.1` packages the existing DEV-00–08 editor. The Git tag for this candidate is
-`v0.1.0-beta.1`. Tauri's base configuration is the source of the version and
+Version `0.1.0-beta.2` packages the existing DEV-00–08 editor and fixes Windows image insertion
+and native Save As. Its release tag is `v0.1.0-beta.2`. Tauri's base configuration is the source of the version and
 `io.github.raccoon26.pdfneko` application identifier. Keep the identifier, Windows product name,
 and per-user install scope stable across Beta updates and the first stable installer. The earlier
 development profile remains separate. The icon uses the cat mark and palette of the existing
 PDFNeko interface.
+
+## Beta 2 compatibility
+
+The limited public prerelease was verified on Windows 10 Pro x64 22H2 (build 19045)
+with Microsoft Edge WebView2 Evergreen Runtime already installed. The installed app
+opened, edited, saved and reopened PDFs offline. The bundled runtime is Microsoft-signed.
+First offline installation without WebView2, Windows 11 x64, Windows Arm64 and 4/8 GiB
+or extended low-end workloads still require validation. Portable and online setup are
+outside the release.
+
+PDFNeko application compatibility and Microsoft's Windows security servicing are separate.
+Microsoft's standard support for Windows 10 Home and Pro 22H2 ended on October 14, 2025.
+[Microsoft Windows 10 lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro)
 
 ## Install and remove
 
@@ -14,6 +27,9 @@ installer digest with `Get-FileHash -Algorithm SHA256` before running it. Choose
 or Korean in the installer. Setup installs for the current Windows account and registers PDFNeko
 in Start. It offers app launch and a desktop shortcut as explicit choices. PDF file associations
 and login startup entries are absent.
+
+To upgrade from beta.1, close PDFNeko and run the beta.2 setup under the same Windows
+account. Follow the installer to update the existing per-user installation.
 
 The Beta setup and app are unsigned. Windows can show an unknown-publisher or SmartScreen
 warning. The bundled Evergreen WebView2 installer carries Microsoft's Authenticode signature.
@@ -38,7 +54,7 @@ profile placement, clean-machine lifecycle and cleanup tests. MSI is a separate 
 
 ## Build and verify
 
-Use the pinned tools and E-drive environment in [Windows development](WINDOWS_DEVELOPMENT.md).
+Use the pinned tools and checkout-local environment in [Windows development](WINDOWS_DEVELOPMENT.md).
 The Windows configuration enables only NSIS. Tauri caches NSIS and its WebView2 download in
 `CARGO_TARGET_DIR\.tauri`. The release script uses locked Cargo dependencies, collects third-party
 notices from the installed package sources, verifies the WebView2 payload's Authenticode signature,
@@ -46,14 +62,14 @@ and writes a size and SHA-256 manifest. The Evergreen download and Visual C++ ru
 the available Microsoft toolchain and payload, so rebuilds can have different hashes.
 
 ```powershell
-Set-Location E:\Project-PDF
+Set-Location -LiteralPath (git rev-parse --show-toplevel)
 . ./scripts/windows-dev-env.ps1
 pnpm install --frozen-lockfile
-./scripts/build-windows-beta.ps1 -OutputDirectory E:\PDFNeko-Dev\artifacts\beta-candidate -ExpectedTag v0.1.0-beta.1
-./tests/native/windows_beta_install.ps1 -PackageDirectory E:\PDFNeko-Dev\artifacts\beta-candidate -ScratchDirectory E:\PDFNeko-Dev\test-output\beta-install -KeepInstalled
+./scripts/build-windows-beta.ps1 -OutputDirectory .dev/artifacts/beta-candidate
+./tests/native/windows_beta_install.ps1 -PackageDirectory .dev/artifacts/beta-candidate -ScratchDirectory .dev/test-output/beta-install
 ```
 
-The test installs to its E-drive scratch directory and uses `/NS` to avoid creating host
+The test installs to its checkout-local scratch directory and uses `/NS` to avoid creating host
 shortcuts. The hosted Windows job performs the Start menu registration and removal check in
 its disposable runner. It publishes CI artifacts for inspection. The Windows Beta package
 workflow also accepts a manual run at a release tag and checks that the tag matches the app
@@ -64,7 +80,7 @@ The installer does not provide an in-app updater. The [release design](UPDATES_A
 retains the signed updater requirement from v1.0. The [release checklist](../RELEASE_CHECKLIST.md)
 and the exact-head CI and Windows evidence are the acceptance record.
 
-## Windows 10 22H2 x64 validation
+## Beta 1 Windows 10 22H2 x64 validation
 
 - The delivery package was built on the clean source commit
   `9cf4bf4ea50a7db969c29ef29ecc4bd657aa9c27`. Its unsigned Setup.exe is 325,371,554 bytes

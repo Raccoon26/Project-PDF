@@ -10,8 +10,23 @@ $ErrorActionPreference = 'Stop'
 $package = (Resolve-Path -LiteralPath $PackageDirectory).Path
 $scratch = [IO.Path]::GetFullPath($ScratchDirectory)
 if ($env:PDFNEKO_DEV_ROOT) {
-    foreach ($path in $package, $scratch) {
-        if ([IO.Path]::GetPathRoot($path) -ne 'E:\') { throw "Use E: storage for the install test: $path" }
+    $repoScripts = Join-Path $PSScriptRoot '..\..\scripts'
+    . (Join-Path $repoScripts 'windows-dev-paths.ps1')
+    $root = Get-PdfNekoWindowsRoot -StartPath $PSScriptRoot
+    $package = Assert-PdfNekoWindowsPath -Root $root -Path $package
+    $scratch = Assert-PdfNekoWindowsPath -Root $root -Path $scratch
+    $runtimeId = '{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}'
+    $minimum = [version]'0.0.0.0'
+    $windowsConfig = Get-Content -LiteralPath (Join-Path $root 'apps\desktop\src-tauri\tauri.windows.conf.json') -Raw | ConvertFrom-Json
+    if ($windowsConfig.bundle.windows.minimumWebview2Version) {
+        $minimum = [version]$windowsConfig.bundle.windows.minimumWebview2Version
+    }
+    $present = @(
+        Get-ItemProperty -LiteralPath "HKLM:\SOFTWARE\WOW6432Node\Microsoft\EdgeUpdate\Clients\$runtimeId" -Name pv -ErrorAction SilentlyContinue
+        Get-ItemProperty -LiteralPath "HKCU:\SOFTWARE\Microsoft\EdgeUpdate\Clients\$runtimeId" -Name pv -ErrorAction SilentlyContinue
+    ) | Where-Object { $_.pv -and [version]$_.pv -gt [version]'0.0.0.0' -and [version]$_.pv -ge $minimum }
+    if (!$present) {
+        throw 'The host needs WebView2 installed or updated. Use a separate approved QA guest for the clean-runtime scenario.'
     }
 }
 $install = Join-Path $scratch 'installed'
@@ -26,7 +41,13 @@ if ((Test-Path -LiteralPath $install) -or (Test-Path -LiteralPath $registration)
 }
 
 $manifest = Get-Content -LiteralPath (Join-Path $package 'windows-beta.json') -Raw | ConvertFrom-Json
-if ($manifest.file -cnotmatch '^PDFNeko_\d+\.\d+\.\d+-beta\.\d+_x64-setup\.exe$') {
+$label = switch ($manifest.installMode) {
+    'online' { 'online-' }
+    { !$_ -or $_ -eq 'offline' } { '' }
+    default { throw 'Unexpected installer mode.' }
+}
+$pattern = '^PDFNeko_\d+\.\d+\.\d+-beta\.\d+_x64-' + $label + 'setup\.exe$'
+if ($manifest.file -cnotmatch $pattern) {
     throw 'Unexpected installer manifest filename.'
 }
 $installer = Get-Item -LiteralPath (Join-Path $package $manifest.file)

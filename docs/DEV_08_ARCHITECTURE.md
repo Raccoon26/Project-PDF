@@ -35,9 +35,12 @@ objects once. Child objects reuse that geometry and look up their stacking level
 keeps preview ordering aligned with export and avoids repeating page and order scans for every object.
 
 Web image drops and Windows file grants go through the same editor import job and local codec
-admission. A supported local image stages a placement without reopening the document. Native
-picker and drop paths share pre-read resource limits and revoke the grant after import, cancellation,
-or refusal. PDF drops keep the viewer's existing open and dirty-document confirmation behavior.
+admission. The job captures the current logical page ID when it starts. On success it fits the
+oriented image to that page and commits one centered graphic to the shared history. The new image
+is selected for immediate resizing. Page clicks do not participate in the import transaction.
+The toolbar reports preparation, read, decode and placement failures. Native picker and drop paths
+share pre-read resource limits and revoke the grant after import, cancellation, or refusal. PDF
+drops keep the viewer's existing open and dirty-document confirmation behavior.
 
 ## Local image admission
 

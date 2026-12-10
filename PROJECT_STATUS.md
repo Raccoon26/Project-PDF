@@ -1,5 +1,33 @@
 # Project status
 
+## Windows Desktop BETA-02
+
+The published beta.1 image-placement failure was reproduced in the Windows NSIS install with a
+delayed codec Worker. A second reproduction found that the native intake rejected ordinary JPEGs
+by using a PDF chunk-read allowance as the whole image budget. The corrected flow uses the device
+memory policy, inserts one image on the page captured at import start
+and selects it for editing. The exact `a1a5287` candidate passed the Windows 10 installed-app
+test, independent PDF validators and the source and hosted workflow gates. It is retained under
+`.dev/artifacts/beta02/offline`. Workspace setup and cleanup now follow the Git root.
+
+On 2026-12-10 JST the owner approved a limited public prerelease for Windows 10 Pro x64
+(22H2, build 19045) with WebView2 Evergreen already installed. Reuse the verified offline
+installer. Windows 11 x64, Windows Arm64, first offline installation without WebView2,
+4/8 GiB and extended low-end use remain follow-up compatibility items. The online and
+Portable trials stay outside this release.
+
+Delivery uses [PR #27](https://github.com/Raccoon26/Project-PDF/pull/27). Check exact-head
+Push and PR CI, applicable GitHub merge requirements, and the merged Main workflows before
+publishing. The installer manifest records its original source commit.
+
+`dev/windows-beta-hardening` starts at Main `754d6e6`. The published beta.1 remains the
+baseline. The clean `41a6b24` checkpoint produced a 309.96 MiB offline installer and a
+27.43 MiB online trial. Local Windows 10 installation, installed mixed editing, independent
+PDF checks and the repeated full source gate passed. The 9.76 MB paired exports were
+byte-identical. The first 4 and 8 GiB LTSC overlays stopped before recording
+installer execution. The offline guest showed an expired Windows evaluation.
+[BETA-02 evidence](docs/WINDOWS_BETA_HARDENING.md) · [Release gates](RELEASE_CHECKLIST.md)
+
 ## Windows Desktop Beta
 
 Windows packaging is on `dev/windows-desktop-beta`, based on DEV-08 merge `8ce207b`.

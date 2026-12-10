@@ -1,4 +1,4 @@
-import { useContext, useRef, useEffect } from 'react';
+import { useContext } from 'react';
 import {
   validateGraphic,
   multiplyMatrices,
@@ -7,9 +7,7 @@ import {
 } from '@pdf/pdf-core';
 import { EditingContext } from './text-editing-context';
 export function GraphicModeButtons() {
-  const ctx = useContext(EditingContext),
-    input = useRef<HTMLInputElement>(null);
-  useEffect(() => () => input.current?.remove(), []);
+  const ctx = useContext(EditingContext);
   if (!ctx) return null;
   const disabled =
     !ctx.enabled || !!ctx.draft || !!ctx.graphicDraft || ctx.busy;
@@ -18,49 +16,11 @@ export function GraphicModeButtons() {
       <button
         type="button"
         disabled={disabled}
-        aria-pressed={ctx.mode && ctx.tool === 'image'}
-        onClick={() => {
-          ctx.chooseTool('image');
-          if (ctx.chooseImage) {
-            void ctx.chooseImage();
-            return;
-          }
-          input.current?.remove();
-          const chooser = document.createElement('input');
-          chooser.type = 'file';
-          chooser.accept =
-            'image/png,image/jpeg,image/webp,.png,.jpg,.jpeg,.webp';
-          chooser.hidden = true;
-          chooser.setAttribute('aria-label', ctx.text.imageFile);
-          input.current = chooser;
-          const finish = () => {
-            chooser.remove();
-            if (input.current === chooser) input.current = null;
-          };
-          chooser.addEventListener(
-            'cancel',
-            () => {
-              finish();
-              ctx.cancel();
-            },
-            { once: true },
-          );
-          chooser.addEventListener(
-            'change',
-            () => {
-              const file = chooser.files?.[0];
-              finish();
-              if (file) void ctx.importImage(file);
-            },
-            { once: true },
-          );
-          document.body.append(chooser);
-          chooser.click();
-        }}
+        onClick={() => void ctx.chooseImage()}
       >
         {ctx.text.image}
       </button>
-      {ctx.busy && !ctx.draft && (
+      {ctx.imagePhase === 'preparing' && (
         <button type="button" onClick={ctx.cancel}>
           {ctx.text.cancelImport}
         </button>
@@ -68,11 +28,7 @@ export function GraphicModeButtons() {
       <label>
         {ctx.text.shape}
         <select
-          value={
-            ctx.mode && ctx.tool !== 'text' && ctx.tool !== 'image'
-              ? ctx.tool
-              : ''
-          }
+          value={ctx.mode && ctx.tool !== 'text' ? (ctx.tool ?? '') : ''}
           disabled={disabled}
           onChange={(event) => ctx.chooseTool(event.target.value as ShapeKind)}
         >
@@ -155,7 +111,7 @@ export function GraphicTools() {
     </label>
   );
   return (
-    <div className="text-tools">
+    <div className="text-tools" inert={ctx.imagePhase !== null}>
       <div className="text-tool-actions">
         <button
           type="button"

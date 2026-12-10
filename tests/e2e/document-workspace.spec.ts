@@ -1,4 +1,4 @@
-import { expect, test, type Page } from '@playwright/test';
+import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 
@@ -14,6 +14,25 @@ async function open(page: Page, name: string) {
   await expect(
     page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
   ).toBeVisible();
+}
+
+async function waitForViewportLayout(viewport: Locator) {
+  await expect
+    .poll(() =>
+      viewport.evaluate(async (target) => {
+        const dimensions = () =>
+          `${target.clientWidth}:${target.clientHeight}:${target.scrollHeight}`;
+        const before = dimensions();
+        for (let frame = 0; frame < 3; frame++) {
+          await new Promise<void>((resolve) =>
+            requestAnimationFrame(() => resolve()),
+          );
+          if (dimensions() !== before) return false;
+        }
+        return true;
+      }),
+    )
+    .toBe(true);
 }
 
 for (const [width, height] of [
@@ -69,6 +88,8 @@ for (const [width, height] of [
     await expect(
       page.getByRole('form', { name: 'Object properties' }),
     ).toBeVisible();
+    // The inspector resizes the viewport. Let the virtual pages settle before scrolling it.
+    await waitForViewportLayout(viewport);
     await viewport.evaluate(
       (target) => (target.scrollTop = target.scrollHeight),
     );
@@ -77,7 +98,7 @@ for (const [width, height] of [
   });
 }
 
-test('file drop stages a local image and selection survives virtual page scrolling', async ({
+test('file drop inserts a local image and selection survives virtual page scrolling', async ({
   page,
 }) => {
   await open(page, 'pages-100.pdf');
@@ -94,15 +115,10 @@ test('file drop stages a local image and selection survives virtual page scrolli
   }, bytes);
   await viewport.dispatchEvent('drop', { dataTransfer: drop });
   await drop.dispose();
-  await expect(
-    page.getByRole('status').filter({ hasText: 'Click the page to place' }),
-  ).toBeVisible();
   await expect(page.locator('.document-name')).toContainText('pages-100.pdf');
-  await page.locator('.pdf-page[data-page="1"] .text-placement').click({
-    position: { x: 55, y: 70 },
-  });
   const image = page.locator('[data-kind=image]');
   await expect(image).toHaveAttribute('data-selected', 'true');
+  await waitForViewportLayout(viewport);
   await viewport.evaluate((target) => (target.scrollTop = target.scrollHeight));
   await expect(page.locator('.page-form input')).toHaveValue('100');
   await expect(image).toHaveCount(0);

@@ -126,7 +126,10 @@ export class ViewerController {
     signal: AbortSignal,
   ): Promise<readonly File[]> {
     throwIfCancelled(signal);
-    const files = await picker(title, this.context(signal));
+    const files = await picker(
+      title,
+      this.context(signal, this.resources.maxMemoryBytes),
+    );
     throwIfCancelled(signal);
     return files;
   }
@@ -135,7 +138,10 @@ export class ViewerController {
     throwIfCancelled(signal);
     if (!engine.importImage) throw new PdfError('unsupported-feature');
     engine.retainImageAssets?.(this.editor.imageAssets());
-    return engine.importImage(file, this.context(signal));
+    return engine.importImage(
+      file,
+      this.context(signal, this.resources.maxMemoryBytes),
+    );
   }
   async layoutText(box: TextBox, signal: AbortSignal): Promise<TextLayout> {
     const engine = await this.textTools();
@@ -347,11 +353,15 @@ export class ViewerController {
     this.state = { ...this.state, ...update };
     for (const listener of this.listeners) listener();
   }
-  private context(signal: AbortSignal): JobContext {
+  // Document reads use the per-request ceiling. Image jobs also budget their full codec inputs.
+  private context(
+    signal: AbortSignal,
+    maxMemoryBytes = viewerPolicy.maxReadBytes,
+  ): JobContext {
     return {
       signal,
       budget: {
-        maxMemoryBytes: viewerPolicy.maxReadBytes,
+        maxMemoryBytes,
         maxConcurrency: this.resources.maxConcurrency,
         maxQueuedJobs: this.resources.maxQueuedJobs,
       },

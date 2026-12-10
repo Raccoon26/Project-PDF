@@ -1,5 +1,28 @@
 # Interruption / resume protocol
 
+## Windows Desktop BETA-02
+
+Resolve the checkout with `git rev-parse --show-toplevel` and apply the
+[Windows development setup](WINDOWS_DEVELOPMENT.md). Read the BETA-02 acceptance and
+storage reports under `.dev/logs` and the package manifest under
+`.dev/artifacts/beta02/offline`. The tested image correction comes from `a1a5287`.
+Reuse the good Windows 10 results for that exact installer and inspect any later product
+diff before treating its acceptance as current.
+
+Use the existing `dev/windows-beta-hardening` checkout from Main `754d6e6` and
+[PR #27](https://github.com/Raccoon26/Project-PDF/pull/27). Inspect local and remote Git,
+the `beta02-release-handoff.json` report under `.dev/logs`, and the package manifest.
+The owner approved a limited public prerelease for Windows 10 Pro x64 with existing
+WebView2 Evergreen. Verify exact-head Push and PR checks and applicable GitHub rules.
+After the normal merge, verify both Main workflows and publish the exact accepted package.
+If the release already exists, verify its tag and hosted asset digests before proceeding.
+
+Windows 11, Arm64, low-memory testing and clean offline setup without WebView2 remain
+follow-up compatibility work. The failed LTSC trials and their guest logs are retained.
+Keep the Windows 11 IoT download in `.dev/downloads/quarantine` after its official
+checksum comparison failed. Use verified media or a licensed device for future QA.
+See the [BETA-02 evidence](WINDOWS_BETA_HARDENING.md) for release and follow-up details.
+
 ## Windows Desktop Beta
 
 Check out the existing `dev/windows-desktop-beta` branch in `E:\Project-PDF` after checking

@@ -28,14 +28,114 @@ async function addImage(page: Page) {
     await chooser
   ).setFiles(resolve('tests/fixtures/source/images/alpha.png'));
   await expect(button(page, 'Add image')).toBeEnabled();
+  await expect(
+    page.locator('[data-kind=image][data-selected=true]'),
+  ).toBeVisible();
 }
+test('a slow multi-chunk JPEG commits once to the page selected when the picker opened', async ({
+  page,
+}) => {
+  await open(page, 'pages-12.pdf');
+  const jpeg = await page.evaluate(() => {
+    const canvas = document.createElement('canvas');
+    canvas.width = 1800;
+    canvas.height = 1200;
+    const drawing = canvas.getContext('2d')!;
+    const image = drawing.createImageData(canvas.width, canvas.height);
+    let seed = 7;
+    for (let n = 0; n < image.data.length; n += 4) {
+      seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
+      image.data[n] = seed >>> 24;
+      image.data[n + 1] = (seed >>> 16) & 255;
+      image.data[n + 2] = (seed >>> 8) & 255;
+      image.data[n + 3] = 255;
+    }
+    drawing.putImageData(image, 0, 0);
+    return canvas.toDataURL('image/jpeg', 0.9).split(',')[1]!;
+  });
+  const buffer = Buffer.from(jpeg, 'base64');
+  expect(buffer.byteLength).toBeGreaterThan(512 * 1024);
+  await button(page, 'Next page').click();
+  await expect(page.locator('.page-form input')).toHaveValue('2');
+  let release!: () => void;
+  const gate = new Promise<void>((resolve) => {
+    release = resolve;
+  });
+  await page.route(
+    '**/image-worker-*.js',
+    async (route) => {
+      await gate;
+      await route.continue();
+    },
+    { times: 1 },
+  );
+  try {
+    const choosing = page.waitForEvent('filechooser');
+    await button(page, 'Add image').click();
+    await (
+      await choosing
+    ).setFiles({
+      name: '한글 日本語 photo.jpg',
+      mimeType: 'image/jpeg',
+      buffer,
+    });
+    await expect(button(page, 'Cancel image import')).toBeEnabled();
+    await expect(
+      page
+        .getByRole('status')
+        .filter({ hasText: 'Opening and preparing the image' }),
+    ).toBeVisible();
+    await expect(button(page, 'Add image')).toBeDisabled();
+    await expect(page.locator('.text-placement')).toHaveCount(0);
+    await page
+      .locator('.pdf-page[data-page="2"]')
+      .click({ position: { x: 30, y: 30 } });
+    await button(page, 'Next page').click();
+    await expect(page.locator('.page-form input')).toHaveValue('3');
+  } finally {
+    release();
+  }
+  await expect(
+    page.locator(
+      '.pdf-page[data-page="2"] [data-kind=image][data-selected=true]',
+    ),
+  ).toHaveCount(1);
+  await expect(
+    page.locator('.pdf-page[data-page="3"] [data-kind=image]'),
+  ).toHaveCount(0);
+  await button(page, 'Previous page').click();
+  await expect(page.locator('.page-form input')).toHaveValue('2');
+  const image = page.locator('.pdf-page[data-page="2"] [data-kind=image]');
+  await expect(image.locator('[data-resize=true]')).toBeVisible();
+  expect(
+    await image.evaluate((item) => {
+      const frame = item.getBoundingClientRect();
+      const pageRect = item.closest('.pdf-page')!.getBoundingClientRect();
+      return Math.hypot(
+        frame.x + frame.width / 2 - pageRect.x - pageRect.width / 2,
+        frame.y + frame.height / 2 - pageRect.y - pageRect.height / 2,
+      );
+    }),
+  ).toBeLessThan(2);
+  await page
+    .locator('.pdf-page[data-page="2"]')
+    .click({ position: { x: 30, y: 30 } });
+  await expect(image).toHaveCount(1);
+  await button(page, 'Undo').click();
+  await expect(image).toHaveCount(0);
+  await button(page, 'Redo').click();
+  await expect(image).toHaveCount(1);
+});
 test('pointer movement, aspect resize and arrow endpoint changes use unified undo', async ({
   page,
 }) => {
   await open(page);
   await addImage(page);
-  await place(page);
   const image = page.locator('[data-kind=image]');
+  const width = page.getByLabel(messages.en.viewer.textEditor.width, {
+    exact: true,
+  });
+  const initialWidth = await width.inputValue();
   await image.scrollIntoViewIfNeeded();
   const initial = await image.getAttribute('style'),
     rect = (await image.boundingBox())!;
@@ -60,9 +160,6 @@ test('pointer movement, aspect resize and arrow endpoint changes use unified und
     { steps: 6 },
   );
   await page.mouse.up();
-  const width = page.getByLabel(messages.en.viewer.textEditor.width, {
-    exact: true,
-  });
   const height = page.getByLabel(messages.en.viewer.textEditor.height, {
     exact: true,
   });
@@ -70,7 +167,7 @@ test('pointer movement, aspect resize and arrow endpoint changes use unified und
     Number(await width.inputValue()) / Number(await height.inputValue()),
   ).toBeCloseTo(1.5, 3);
   await button(page, 'Undo').click();
-  await expect(width).toHaveValue('160');
+  await expect(width).toHaveValue(initialWidth);
   await page
     .getByRole('combobox', { name: 'Add shape', exact: true })
     .selectOption('arrow');
@@ -110,7 +207,9 @@ test('invalid input and cancelled decoder can be retried; document replacement r
     mimeType: 'image/png',
     buffer: Buffer.from('not a PNG'),
   });
-  await expect(page.getByRole('alert')).toContainText('image or shape');
+  await expect(page.getByRole('alert')).toContainText(
+    'Could not decode this image',
+  );
   await expect(page.locator('.document-name')).toContainText('pages-1.pdf');
   let release!: () => void;
   const gate = new Promise<void>((resolve) => {
@@ -135,7 +234,6 @@ test('invalid input and cancelled decoder can be retried; document replacement r
   await expect(button(page, 'Add image')).toBeEnabled();
   await expect(page.locator('[data-kind=image]')).toHaveCount(0);
   await addImage(page);
-  await place(page);
   await page
     .locator('input[type=file]')
     .setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
@@ -187,7 +285,6 @@ test('duplicate, rotate, crop, resize and extract retain independent image objec
 }) => {
   await open(page, 'pages-12.pdf');
   await addImage(page);
-  await place(page);
   await button(page, 'Select PDF text').click();
   await button(page, 'Page 1').click();
   await button(page, 'Duplicate').click();

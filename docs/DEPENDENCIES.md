@@ -1,5 +1,21 @@
 # Dependency decisions
 
+## Windows Desktop BETA-02
+
+The refreshed workspace RustSec audit identified RUSTSEC-2026-0594 in `cookie` 0.18.2.
+The lockfile now uses the compatible 0.18.3 patch from crates.io. The advisory concerns
+private cookie state after a Unix fork, and the patched workspace keeps the native WebView
+dependency current across platforms. No vulnerability suppression was added.
+[RustSec advisory](https://rustsec.org/advisories/RUSTSEC-2026-0594.html)
+
+The image insertion checkpoint also refreshed the dependency audit. The existing development-only
+ESLint dependency now resolves `cross-spawn` 7.1.1 instead of 7.0.6. The existing Rust JSON
+dependency now resolves `serde_json` 1.0.157 instead of 1.0.151. Both are compatible updates within
+their existing dependency families. The MIT JavaScript and MIT/Apache-2.0 Rust licensing remains
+compatible. The audits retain their existing thresholds and report remaining warnings.
+[cross-spawn advisory](https://github.com/advisories/GHSA-w3gc-668g-rf8f) ·
+[RustSec advisory database](https://github.com/RustSec/advisory-db/tree/main/crates/serde_json)
+
 ## DEV-08 Windows continuation
 
 RustSec identified an issue in `url` 2.5.8 and an advisory for Tokio 1.53.2. The targeted lockfile

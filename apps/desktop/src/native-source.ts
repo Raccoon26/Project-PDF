@@ -167,7 +167,14 @@ export async function chooseNativeImages(
     readonly maxFiles?: number;
   },
 ): Promise<File[]> {
-  const descriptors = await invoke<Descriptor[]>('choose_images', { title });
+  let descriptors: Descriptor[];
+  try {
+    descriptors = await invoke<Descriptor[]>('choose_images', { title });
+  } catch (error) {
+    throw new PdfError(
+      error === 'resource-limit' ? 'resource-limit' : 'file-read',
+    );
+  }
   return imageFiles(
     descriptors.map((d) => new NativeSource(d)),
     context,

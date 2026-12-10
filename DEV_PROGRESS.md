@@ -1,5 +1,65 @@
 # Development progress
 
+## Windows Desktop BETA-02
+
+### Release acceptance and Windows development storage
+
+- Rechecked the exact image-correction package and recorded Windows 10 native editing,
+  lifecycle, independent PDF and Defender results. The retained candidate and source SHA
+  are documented in [BETA-02 validation](docs/WINDOWS_BETA_HARDENING.md).
+- Reused workspace caches and the existing tool installations. Windows development now uses
+  the discovered Git root and manages session data and artifacts under ignored `.dev`.
+  The completed-session cleanup and measurement commands are documented in
+  [Windows development](docs/WINDOWS_DEVELOPMENT.md).
+- On 2026-12-10 JST the owner approved public distribution limited to the verified
+  Windows 10 Pro x64 host with existing WebView2 Evergreen. Windows 11 x64, Arm64,
+  4/8 GiB, extended low-end use and clean offline setup without WebView2 move to
+  compatibility follow-up. The LTSC trial failed activation and the Windows 11 IoT
+  download failed Microsoft's published SHA-256 comparison. Preserve that evidence.
+- Rechecked the 325,624,450-byte installer from `a1a5287` and its SHA-256. Subsequent
+  storage, CI, browser test and documentation changes preserve the packaged inputs.
+  The build helper validates checkout-relative paths and moves the completed installer.
+  Publish after exact-head Push and PR checks, applicable GitHub rules, merge and Main checks.
+- A hosted 390 px workspace test reported a scroll timeout after reopening the inspector
+  and passed on retry. The browser test now waits for the resized viewport and virtual
+  scroll height to settle before the scroll action. Existing page number and visible
+  page assertions remain in the test.
+
+### Image insertion correction — 2026-12-09 JST
+
+- Reproduced the early page-click no-op against the published beta.1 NSIS install. The native
+  chooser and read returned the expected PNG. A delayed Worker asset made the race deterministic.
+- Reproduced the independent native JPEG rejection before decode using a 1.62 MiB image and
+  separated the image job's device budget from the bounded per-request PDF read allowance.
+- Replaced staged image placement with one commit at the center of the captured logical page.
+  Added three-locale preparation and error messages and preserved the existing image asset pipeline.
+- Passed 18 focused browser tests, including the delayed import, page navigation during decode,
+  cancellation, retry, virtual scroll, geometry, resize, Undo/Redo and output checks.
+- Updated the two audited dependency families and passed the existing npm and RustSec gates
+  with their remaining warnings reported. The full locked source and exact package gates follow.
+
+- Built the exact clean `41a6b24` installers. The offline installer retained the Microsoft
+  standalone runtime hash. The online trial passed lifecycle checks with Evergreen present.
+- Passed installed Windows 10 mixed PNG/JPEG/WebP, shape, CJK text and shared history
+  workflows with QPDF, Poppler and PDF.js output verification.
+- Passed `pnpm check:all` on repeat with 283 TypeScript, 17 Rust and 100 browser tests.
+  The first run saw a text-preview timeout and eight traced focused repeats passed.
+- Recorded the native 1/100/500/1000-page resource comparisons, a scoped 150% DPI layout
+  simulation and Defender checks on the exact installers. Clean LTSC testing is pending.
+- Confirmed the published beta.1 hash, extracted its solid NSIS stream and kept its resources
+  and Windows delivery record intact.
+- Tested binary Save As and Tauri's bounded JSON fallback. The paired installed-app 100-page
+  trial completed 38 native chunk writes, reopened both outputs and produced the same digest.
+- Updated the locked cookie patch after RustSec reported RUSTSEC-2026-0594. The subsequent
+  audit retains the existing informational advisories.
+- Preserved two guest runs that stopped inside Windows Setup before app execution. Created
+  a fresh Windows LTSC Audit Mode base under E for the clean-runtime tests.
+- Completed the new base's graceful shutdown. Its 4 and 8 GiB overlays reached the
+  Windows boot sequence but shut down before either produced an installer result. The
+  offline overlay displayed the expired Windows evaluation watermark. Preserved the
+  disks and started a separate standard Windows activation probe to establish whether
+  this evaluation can be used for a clean offline test.
+
 ## Windows Desktop Beta
 
 - Fast-forwarded local `main` to the DEV-08 merge before creating `dev/windows-desktop-beta`.

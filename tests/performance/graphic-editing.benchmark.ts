@@ -125,10 +125,6 @@ test('DEV08 mixed objects, real PDF output and bounded cleanup', async ({
       await chooser
     ).setFiles(resolve('tests/fixtures/source/images/alpha.png'));
     await expect(button('Add image')).toBeEnabled();
-    await page
-      .locator('.text-placement')
-      .first()
-      .click({ position: { x: 60, y: 100 } });
     await expect(page.locator('[data-kind=image] image')).toHaveAttribute(
       'href',
       /^blob:/,
