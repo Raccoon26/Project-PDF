@@ -28,10 +28,22 @@ beta.1 asset whose GitHub digest is
 It installed beta.2 over beta.1, preserved the PDF fixture and removed the isolated test app.
 The 18 focused image and workspace browser regressions passed again.
 
-The repository is public and the owner approved publishing a public prerelease after acceptance.
-The draft [PR #27](https://github.com/Raccoon26/Project-PDF/pull/27) awaits approval and
-the remaining clean-environment results. Windows 11 x64, installed workloads on 4 and 8 GiB,
-and first offline setup without WebView2 are open. The previous LTSC activation returned
+On 2026-12-10 JST the owner approved a public prerelease limited to Windows 10 Pro x64
+22H2 with WebView2 Evergreen already present. Delivery uses
+[PR #27](https://github.com/Raccoon26/Project-PDF/pull/27), exact-head Push and PR CI,
+applicable GitHub merge rules, and the Main Foundation and Windows packaging checks.
+Windows 10 application compatibility and Microsoft's security servicing follow separate
+policies. [Microsoft Windows 10 lifecycle](https://learn.microsoft.com/en-us/lifecycle/products/windows-10-home-and-pro)
+
+The candidate source remains `a1a5287`. Later changes to storage, CI, tests and documentation
+do not change application or bundle inputs. The build script changes only validate output paths
+and move the completed NSIS package into its destination. Reuse the exact verified installer
+and retain its original source commit in the public manifest.
+
+### Follow-up compatibility
+
+Windows 11 x64, Windows Arm64, 4/8 GiB and extended low-end sessions, and first offline setup
+without WebView2 still require validation. The previous LTSC activation returned
 `0x87E10BC6`. Two official-source Windows 11 IoT evaluation downloads returned the same
 digest, which differs from Microsoft's published SHA-256. Keep the rejected media quarantined.
 The online and Portable trials remain outside the release file list.
@@ -225,8 +237,8 @@ direct transfer and a resumed transfer. Both produced SHA-256
 `2CEE70BD183DF42B92A2E0DA08CC2BB7A2A9CE3A3841955A012C0F77AEB3CB29`.
 Microsoft's verification document lists
 `8ABF91C9CD408368DC73AAB3425D5E3C02DAE74900742072EB5C750FC637C195` for that edition.
-Both copies are retained as partial-named files in E-drive test storage pending a matching
-official checksum. Arm64 packaging would require its separate MSVC cross-target tools and
+A single rejected copy is retained in `.dev/downloads/quarantine`. Arm64 packaging would
+require its separate MSVC cross-target tools and
 installation tests on a supported device.
 [Microsoft's Windows 11 VM requirements](https://learn.microsoft.com/windows/whats-new/windows-11-requirements)
 · [Windows IoT hardware requirements](https://learn.microsoft.com/windows/iot/iot-enterprise/hardware-guidance/hardware_requirements)
@@ -239,7 +251,7 @@ result. The 4 GiB desktop showed an expired Windows license and its archived App
 log contains Windows License Monitoring Service event 100. The test machine and generated
 images are preserved. The installed Windows 10 Pro host findings still apply to the
 machine with a pre-existing Evergreen runtime. The clean standalone-runtime installation
-and the bootstrapper's fresh and blocked-network cases remain open release evidence.
+and the bootstrapper's fresh and blocked-network cases remain follow-up tests.
 A subsequent guest inspection found the original evaluation license in notification
 state with zero grace minutes. Two 4 GiB retries became unresponsive at Windows boot,
 before the candidate installer was invoked. The last standard activation attempt uses
@@ -247,9 +259,10 @@ a separate 6 GiB overlay and the original Microsoft evaluation license.
 
 ## Reproduction and evidence
 
-Use the process-scoped [Windows setup](WINDOWS_DEVELOPMENT.md). The benchmark reports live in
-`E:\PDFNeko-Dev\benchmarks`, integration fixtures and local tools live in
-`E:\PDFNeko-Dev\artifacts\beta02`, and native output lives in `E:\PDFNeko-Dev\test-output`.
+Use the process-scoped [Windows setup](WINDOWS_DEVELOPMENT.md). Current reports, native output
+and the verified setup are under `.dev/logs`, `.dev/test-output` and
+`.dev/artifacts/beta02/offline`. Historical trial data lives in the earlier Windows
+development storage. Reuse the verified installer for delivery.
 Keep new package variants in distinct output directories. The default package includes the
 Microsoft-signed Evergreen standalone runtime. The optional online trial requires an Internet
 connection if the runtime is absent. PDF processing remains local with either delivery mode.
@@ -263,10 +276,9 @@ connection if the runtime is absent. PDF processing remains local with either de
 Run the package builds sequentially with other builds in this checkout. The Tauri bundler
 embeds the shared Desktop `dist` tree and writes to the shared Cargo bundle output. A trial that
 overlapped the Desktop frontend build lost files during Rust embedding. The sequential clean
-builds passed. The trial packages are staged locally in separate `candidate\offline` and
-`candidate\online` directories. See the [Windows environment table](WINDOWS_DEVELOPMENT.md)
-for cache and build redirection. The LTSC system disks and their QA data are stored as
-E-drive VM images. Windows-managed registry, native dialog history, Defender/installer
+builds passed. See the [Windows environment table](WINDOWS_DEVELOPMENT.md)
+for cache and build redirection. The LTSC system disks and their QA data remain historical
+VM evidence. Windows-managed registry, native dialog history, Defender/installer
 activity and event records can be written by the OS on its system drive.
 
 The current release gates are in [the checklist](../RELEASE_CHECKLIST.md).

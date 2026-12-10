@@ -5,6 +5,7 @@ on:
     branches: [main, dev/windows-desktop-beta, dev/windows-beta-hardening]
     paths:
       - '.github/workflows/windows-beta.yml'
+      - 'RELEASE_CHECKLIST.md'
       - 'apps/desktop/**'
       - 'packages/**'
       - 'Cargo.toml'
@@ -22,6 +23,7 @@ on:
     branches: [main]
     paths:
       - '.github/workflows/windows-beta.yml'
+      - 'RELEASE_CHECKLIST.md'
       - 'apps/desktop/**'
       - 'packages/**'
       - 'Cargo.toml'

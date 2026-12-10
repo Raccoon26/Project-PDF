@@ -67,6 +67,11 @@ Distinguish passed, failed, skipped, unrun and environment-blocked checks. Never
 while required tests fail. Update status/log/requirements coverage to match actual repository state.
 Inspect staged diffs for secrets, generated build outputs, large fixtures and unrelated changes.
 
+Document the owner-approved release scope and the evidence for each supported environment.
+Carry untested compatibility cases forward explicitly. Verify the source and checksum of any
+reused installer, and verify the actual GitHub rules and checks before merging. Publication
+authorization does not count as a GitHub review.
+
 Use conventional commits: feat/fix/perf/refactor/test/docs/build/ci/chore, with useful scopes.
 Run relevant tests before each logical checkpoint; avoid both one meaningless giant commit and
 unnecessary micro commits. Keep main stable; never force push main. Normal DEV branch pushes

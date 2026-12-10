@@ -11,10 +11,15 @@
   the discovered Git root and manages session data and artifacts under ignored `.dev`.
   The completed-session cleanup and measurement commands are documented in
   [Windows development](docs/WINDOWS_DEVELOPMENT.md).
-- Approved public prerelease delivery remains conditional on PR review and clean-environment
-  results. The LTSC trial failed activation and the official-source Windows 11 IoT download
-  still differs from Microsoft's published SHA-256. Existing virtual disks and logs remain
-  recovery evidence.
+- On 2026-12-10 JST the owner approved public distribution limited to the verified
+  Windows 10 Pro x64 host with existing WebView2 Evergreen. Windows 11 x64, Arm64,
+  4/8 GiB, extended low-end use and clean offline setup without WebView2 move to
+  compatibility follow-up. The LTSC trial failed activation and the Windows 11 IoT
+  download failed Microsoft's published SHA-256 comparison. Preserve that evidence.
+- Rechecked the 325,624,450-byte installer from `a1a5287` and its SHA-256. Subsequent
+  storage, CI, browser test and documentation changes preserve the packaged inputs.
+  The build helper validates checkout-relative paths and moves the completed installer.
+  Publish after exact-head Push and PR checks, applicable GitHub rules, merge and Main checks.
 - A hosted 390 px workspace test reported a scroll timeout after reopening the inspector
   and passed on retry. The browser test now waits for the resized viewport and virtual
   scroll height to settle before the scroll action. Existing page number and visible

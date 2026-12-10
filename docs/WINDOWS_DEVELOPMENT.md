@@ -67,6 +67,11 @@ test needs an approved guest or device where the complete installation respects 
 policy. Normal Windows events and installer registry records are OS-managed.
 [Microsoft WebView2 deployment guidance](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)
 
+For the limited Beta 2 release, reuse the verified Setup.exe and its manifest under
+`.dev/artifacts/beta02/offline` when the packaged inputs are unchanged. Compare source,
+size and SHA-256 before publishing. Retain one verified setup per variant and the acceptance
+evidence. Clean-runtime and additional Windows environments remain compatibility follow-up.
+
 On a new computer, clone the checked-in sources, inspect the required tools, apply the setup
 script and use the lockfiles. Move a known project cache on the same volume only after the old
 tools stop using it and the destination is checked. Carry a verified release candidate by

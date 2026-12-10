@@ -6,13 +6,22 @@
 - [x] Verify bounded binary Save As with the native picker and byte-identical paired output.
 - [x] Verify the exact offline candidate, Windows 10 install lifecycle and installed editing.
 - [x] Verify the corrected image picker and Windows file drop with the exact NSIS candidate.
-- [ ] Verify Windows 11 x64, the first offline install without WebView2 and 4/8 GiB workloads.
 - [x] Record online setup and Portable limits and exclude both trials from the release files.
 - [x] Pass the local source, native PDF, dependency, localization and accessibility checks.
 - [x] Record the paired browser and installed-app performance on the Windows 10 host.
-- [x] Record the owner's approval for a public prerelease after the remaining gates pass.
-- [ ] Finish final-head Push/PR CI, required approval, merge and post-merge Main CI.
-- [ ] Publish the verified offline NSIS, SHA-256, third-party notices and release notes.
+- [x] Record the owner's limited public scope for Windows 10 Pro x64 with existing WebView2 Evergreen.
+- [x] Match the NSIS size, SHA-256 and packaged inputs to the installed acceptance record.
+- [ ] Verify exact-head Push and PR CI, applicable GitHub review and branch rules, then merge.
+- [ ] Verify Main Foundation and Windows packaging on the merge commit.
+- [ ] Publish the verified NSIS, SHA-256, third-party notices, manifest and limited release notes.
+- [ ] Verify the published installer size and SHA-256.
+
+### Follow-up compatibility validation
+
+- [ ] Test Windows 11 x64 and Windows Arm64 in their own environments.
+- [ ] Test first offline installation on a clean system without WebView2.
+- [ ] Measure 4/8 GiB and extended editing sessions on low-end hardware.
+- [ ] Qualify the online installer and Portable separately before offering either.
 
 [BETA-02 evidence and reproduction](docs/WINDOWS_BETA_HARDENING.md)
 

@@ -10,17 +10,21 @@ and selects it for editing. The exact `a1a5287` candidate passed the Windows 10 
 test, independent PDF validators and the source and hosted workflow gates. It is retained under
 `.dev/artifacts/beta02/offline`. Workspace setup and cleanup now follow the Git root.
 
-The owner approved a public prerelease after acceptance. PR #27 remains in draft pending
-Windows 11 x64, first offline installation without WebView2, 4/8 GiB workloads and approval.
-The current compatible Windows 10 test host already has WebView2. Keep the tested offline
-installer as the release candidate. The online and Portable trials remain outside the release.
+On 2026-12-10 JST the owner approved a limited public prerelease for Windows 10 Pro x64
+(22H2, build 19045) with WebView2 Evergreen already installed. Reuse the verified offline
+installer. Windows 11 x64, Windows Arm64, first offline installation without WebView2,
+4/8 GiB and extended low-end use remain follow-up compatibility items. The online and
+Portable trials stay outside this release.
+
+Delivery uses [PR #27](https://github.com/Raccoon26/Project-PDF/pull/27). Check exact-head
+Push and PR CI, applicable GitHub merge requirements, and the merged Main workflows before
+publishing. The installer manifest records its original source commit.
 
 `dev/windows-beta-hardening` starts at Main `754d6e6`. The published beta.1 remains the
 baseline. The clean `41a6b24` checkpoint produced a 309.96 MiB offline installer and a
 27.43 MiB online trial. Local Windows 10 installation, installed mixed editing, independent
 PDF checks and the repeated full source gate passed. The 9.76 MB paired exports were
-byte-identical. Fresh LTSC without an existing runtime, low-RAM measurement and GitHub
-delivery gates remain open. The first 4 and 8 GiB LTSC overlays stopped before recording
+byte-identical. The first 4 and 8 GiB LTSC overlays stopped before recording
 installer execution. The offline guest showed an expired Windows evaluation.
 [BETA-02 evidence](docs/WINDOWS_BETA_HARDENING.md) · [Release gates](RELEASE_CHECKLIST.md)
 

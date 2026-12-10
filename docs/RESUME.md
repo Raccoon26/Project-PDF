@@ -9,21 +9,19 @@ storage reports under `.dev/logs` and the package manifest under
 Reuse the good Windows 10 results for that exact installer and inspect any later product
 diff before treating its acceptance as current.
 
-Use the existing `dev/windows-beta-hardening` checkout from Main `754d6e6`. Inspect tracked
-changes, the E-drive test reports and current Windows build processes before restarting work.
-The clean candidate package manifests are in `E:\PDFNeko-Dev\artifacts\beta02\candidate`.
-The completed `ltsc-base` and both attempted overlays are preserved under that artifact
-root. Inspect `ltsc-license-only-6144\guest-serial.log`, its scoped QEMU process and the
-offline overlay's `qa-diagnostics` before creating another test overlay. A clean installer
-result requires a usable Windows guest with documented pre-install WebView2 state.
-Review `E:\PDFNeko-Dev\logs\beta02-check-all-repeat.log` and the saved PDF verification
-before repeating the Windows 10 checks.
-The Windows 11 IoT LTSC 2024 x64 evaluation download failed its published SHA-256 comparison
-twice. Check `E:\PDFNeko-Dev\downloads\beta02\win11-iot-independent-integrity.json` before
-starting a Windows 11 VM. A single rejected copy is retained in `.dev/downloads/quarantine`.
-Use an image with a matching official checksum or an already licensed test device. The
-public prerelease approval applies after the outstanding Windows and review gates pass.
-Follow [BETA-02 evidence](WINDOWS_BETA_HARDENING.md) for the required Windows and delivery checks.
+Use the existing `dev/windows-beta-hardening` checkout from Main `754d6e6` and
+[PR #27](https://github.com/Raccoon26/Project-PDF/pull/27). Inspect local and remote Git,
+the `beta02-release-handoff.json` report under `.dev/logs`, and the package manifest.
+The owner approved a limited public prerelease for Windows 10 Pro x64 with existing
+WebView2 Evergreen. Verify exact-head Push and PR checks and applicable GitHub rules.
+After the normal merge, verify both Main workflows and publish the exact accepted package.
+If the release already exists, verify its tag and hosted asset digests before proceeding.
+
+Windows 11, Arm64, low-memory testing and clean offline setup without WebView2 remain
+follow-up compatibility work. The failed LTSC trials and their guest logs are retained.
+Keep the Windows 11 IoT download in `.dev/downloads/quarantine` after its official
+checksum comparison failed. Use verified media or a licensed device for future QA.
+See the [BETA-02 evidence](WINDOWS_BETA_HARDENING.md) for release and follow-up details.
 
 ## Windows Desktop Beta
 

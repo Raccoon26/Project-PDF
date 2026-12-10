@@ -5,8 +5,9 @@
 The final validation and Git-root storage update preserves the exact NSIS artifact and
 the application source used to produce it. The local installer helper checks its writable
 paths and existing WebView2 Runtime before it runs Setup. Workspace cleanup acts on completed
-temporary sessions and preserves release artifacts and recovery evidence. The remaining
-Windows 11, clean-runtime, low-memory and review gates stay open in the release checklist.
+temporary sessions and preserves release artifacts and recovery evidence. The approved
+limited public release covers Windows 10 Pro x64 with WebView2 Evergreen already present.
+Windows 11, Arm64, clean-runtime and low-memory cases remain in the follow-up checklist.
 
 The image-insertion regression also checks R01–R06 local image admission and R09–R11 error,
 locale and recovery behavior against a delayed Worker. Its logical page and graphic transaction
@@ -20,8 +21,8 @@ resident-memory, Worker, canvas, file-handle and binary save measurements. The h
 DEV-00–08 feature inventory and test assertions remain in place.
 The exact local candidate passed the source and browser gates, and the installed app exercised
 viewer navigation, page geometry and management, composition, conversion and mixed editing.
-Independent PDF structure and text validators passed. The delivery checklist tracks the
-separate clean-machine, GitHub and published-artifact gates.
+Independent PDF structure and text validators passed. The delivery checklist tracks
+exact-head CI, applicable GitHub rules and verification of the public assets.
 [BETA-02 packaging and validation](WINDOWS_BETA_HARDENING.md)
 
 ## Windows Desktop Beta audit
