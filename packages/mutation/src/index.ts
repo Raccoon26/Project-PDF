@@ -10,6 +10,7 @@ import {
   type PdfMutationEngine,
   type NavigationEdits,
   type DecorationPlan,
+  type FormPlan,
 } from '@pdf/pdf-core';
 import type { WorkerInput, WorkerOutput } from './protocol';
 /** One short-lived local Worker per inspection/export. Abort/timeout forcibly releases parser memory. */
@@ -27,6 +28,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
       else this.fingerprints.set(source, result.fingerprint);
       return {
         pageCount: result.pageCount,
+        ...(result.forms ? { forms: result.forms } : {}),
         ...(result.signatures ? { signatures: result.signatures } : {}),
         ...(result.editRestriction
           ? { editRestriction: result.editRestriction }
@@ -54,6 +56,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     progress: (value: number) => void,
     navigation?: NavigationEdits,
     decorations?: DecorationPlan,
+    forms?: FormPlan,
   ): Promise<Uint8Array<ArrayBuffer>> {
     this.warnings = [];
     if (!this.fingerprints.has(source))
@@ -65,6 +68,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
       progress,
       navigation,
       decorations,
+      forms,
     ).then((result) => {
       if (result.kind !== 'result') throw new MutationError('invalid-output');
       this.warnings = result.warnings ?? [];
@@ -78,6 +82,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     progress: (value: number) => void,
     navigation?: NavigationEdits,
     decorations?: DecorationPlan,
+    forms?: FormPlan,
   ): Promise<WorkerOutput> {
     if (context.signal.aborted)
       return Promise.reject(new MutationError('cancelled'));
@@ -158,6 +163,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
           : {}),
         ...(navigation ? { navigation } : {}),
         ...(decorations ? { decorations } : {}),
+        ...(forms?.length ? { forms } : {}),
       });
     });
   }

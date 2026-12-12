@@ -1,5 +1,15 @@
 # Interruption / resume protocol
 
+## DEV-13 AcroForms
+
+Use `dev/dev-13-acroforms` from merged DEV-12B `a974f84` (PR #36). Review
+the index, working diff and [validation record](DEV_13_VALIDATION.md).
+Follow the scoped Windows setup. Run `pnpm exec vitest run tests/integration/forms.test.ts`
+for a narrow check, or build and run `pnpm exec playwright test forms.spec.ts`.
+Use `pnpm check:all` for the complete local gate. Native evidence belongs
+in `.dev/test-output/dev13-native`. The form compatibility matrix tracks
+product gates separately from external reader and device coverage.
+
 ## DEV-12B interface polish
 
 Use `dev/dev-12b-ui-completion` from merged DEV-12A `5e84523`. Review Git and

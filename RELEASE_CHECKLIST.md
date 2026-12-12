@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-13 forms
+
+- [ ] Verify all required field modes, widget operations and structure preservation.
+- [x] Pass the local Foundation gate, scoped native build and native form workflow.
+- [ ] Complete cross-reader, native Windows, accessibility and control execution coverage.
+- [ ] Confirm hosted gates and the repository's required review after local acceptance closes.
+- [ ] Record performance and storage evidence without changing the public Beta release.
+
+See [DEV-13 validation](docs/DEV_13_VALIDATION.md).
+
 ## DEV-12 visual and digital signatures
 
 - [x] Verify the focused visual workflows and real detached CMS fixtures.

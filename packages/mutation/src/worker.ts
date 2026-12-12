@@ -19,6 +19,7 @@ import {
 import { readNavigation } from './navigation-pdf';
 import { countForeignWatermarks, readDecorationGraph } from './decoration-pdf';
 import { inspectDigitalSignatures } from './signature-inspection';
+import { inspectForms } from './form-read';
 import type { WorkerInput, WorkerOutput } from './protocol';
 let source: Uint8Array<ArrayBuffer> | undefined;
 let start: Extract<WorkerInput, { kind: 'start' }> | undefined;
@@ -55,17 +56,20 @@ async function next(): Promise<void> {
         start.navigation,
         true,
         start.decorations,
+        start.forms,
       );
       send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {
       const pdf = await loadLocalPdf(source);
       const signatures = await inspectDigitalSignatures(pdf, source);
+      const forms = inspectForms(pdf, signatures.status !== 'none');
       if (signatures.status !== 'none') {
         send({
           kind: 'inspection',
           pageCount: pdf.getPageCount(),
           fingerprint,
           signatures,
+          forms,
           editRestriction:
             signatures.status === 'certified'
               ? 'signature-certified'
@@ -83,7 +87,15 @@ async function next(): Promise<void> {
           navigation: readNavigation(pdf, compatibility),
         };
       } catch (error) {
-        const annotationOnly = annotationOnlyReason(pdf, error);
+        const preservesForms =
+          error instanceof CompatibilityError &&
+          (error.reason === 'forms-simple' ||
+            error.reason === 'forms-complex') &&
+          forms.status === 'ready' &&
+          forms.fields.some((field) => field.editable || field.configurable);
+        const annotationOnly = preservesForms
+          ? error.reason
+          : annotationOnlyReason(pdf, error);
         let navigation;
         try {
           navigation = readNavigation(
@@ -104,6 +116,7 @@ async function next(): Promise<void> {
         geometries: pdf.getPages().map(readPageGeometry),
         fingerprint,
         signatures,
+        forms,
         ...capabilities,
         annotations: readAnnotations(pdf),
         decorations: readDecorationGraph(pdf).groups,

@@ -38,9 +38,13 @@
   compliant environment. Record OS-managed registration and logging separately.
 - Reuse verified installers, tool caches and VM media. Keep one verified setup per release,
   architecture and variant. Preserve test evidence and record the reason for retaining large VM disks.
-- Measure project size at the start, around substantial downloads or builds, and at the end. Target
-  30 GB for ordinary development data, report VM storage separately, and review cleanup above
-  50 GB. Obtain user approval before an operation projected to exceed 100 GB.
+- Measure project size at the start, around substantial downloads or builds, and at the end. Aim
+  for 10–15 GB of ordinary development data and report VM storage separately. Investigate growth
+  above 20 GB, make a detailed inventory above 25 GB, and prioritize safe cleanup above 30 GB.
+  Review cleanup above 50 GB and obtain user approval for operations projected to exceed 100 GB.
+- At each DEV close, inventory costly and duplicate outputs, preview cleanup, remove verified
+  disposable data where permitted, measure again, record retained evidence and rerun relevant builds
+  and checks. Retain caches that the next development task can reuse.
 - Remove only verified disposable project output. Before recursive moves or cleanup, validate
   the resolved path, reject reparse points and check that the data is idle. Preserve source,
   user files, commits, recovery checkpoints and unique evidence. Use the documented session

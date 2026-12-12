@@ -1,5 +1,12 @@
 # Dependency decisions
 
+## DEV-13 AcroForms
+
+Form editing reuses the locked pdf-lib, fontkit and PDF.js dependencies
+and the existing Noto font asset. The parsing and JSON exchange paths add
+no packages. The latest npm high-severity gate reported six moderate and one
+low advisory. Track the existing RustSec warnings in the validation record.
+
 ## DEV-12 offline CMS verification
 
 `pkijs` 4.0.1 and its matching `asn1js` 4.1.0 parser are pinned BSD-3-Clause

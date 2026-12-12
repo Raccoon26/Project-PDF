@@ -9,6 +9,7 @@ import type { PdfDocumentSource } from './viewer';
 import type { NavigationEdits, PdfNavigation } from './navigation';
 import type { Decoration, DecorationPlan } from './decoration';
 import type { DigitalSignatureReport } from './digital-signature';
+import type { FormPlan, PdfForms } from './forms';
 
 /** Stable logical instance, separate from the original zero-based source page. */
 export interface SourceLogicalPage {
@@ -67,6 +68,7 @@ export interface MutationInspection {
   readonly foreignWatermarks?: number;
   readonly signatures?: DigitalSignatureReport;
   readonly editRestriction?: CapabilityReason;
+  readonly forms?: PdfForms;
 }
 /** Adapter may reject unsupported structures before any editing; no password API. */
 export interface PdfMutationEngine {
@@ -82,6 +84,7 @@ export interface PdfMutationEngine {
     progress: (fraction: number) => void,
     navigation?: NavigationEdits,
     decorations?: DecorationPlan,
+    forms?: FormPlan,
   ): Promise<Uint8Array<ArrayBuffer>>;
 }
 /** Platform owns destination choice, write/commit, cancellation and output release. */

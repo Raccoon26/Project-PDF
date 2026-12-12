@@ -1,5 +1,9 @@
 # Architecture
 
+The [AcroForm architecture](docs/DEV_13_ARCHITECTURE.md) documents the
+worker's bounded field index, virtual-page controls, shared history and
+the preserving writer that serializes standard widget appearances.
+
 The [shared interactive components](docs/design/DEV_12A_COMPONENT_SYSTEM.md)
 live in `packages/ui`. Viewer anchoring and drag previews remain local to
 the rendered viewport. Document mutations, export, Worker limits and file

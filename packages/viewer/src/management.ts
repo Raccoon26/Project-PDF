@@ -120,6 +120,7 @@ export class PageManagementController {
       if (abort.signal.aborted || this.generation !== generation) return;
       if (inspected.pageCount !== this.viewer.editor.getSnapshot().pages.length)
         throw new MutationError('invalid-pdf');
+      if (inspected.forms) this.viewer.editor.setFormSource(inspected.forms);
       if (inspected.editRestriction) {
         this.set({
           phase: 'unavailable',
@@ -153,8 +154,31 @@ export class PageManagementController {
         });
     }
   }
+  canRotateFormPages(): boolean {
+    const editor = this.viewer.editor;
+    return (
+      this.state.phase === 'ready' &&
+      editor.canEditForms() &&
+      (!!editor.getSnapshot().forms.length ||
+        editor.formInspection()?.fields.some((field) => field.configurable) ===
+          true)
+    );
+  }
+  hasSaveableFormChanges(): boolean {
+    const { forms, pages } = this.viewer.editor.getSnapshot();
+    return (
+      !!forms.length ||
+      (this.canRotateFormPages() && pages.some((page) => !!page.rotation))
+    );
+  }
   apply(command: PageCommand): void {
-    if (this.state.phase !== 'ready' || this.state.annotationOnly) return;
+    if (
+      this.state.phase !== 'ready' ||
+      ((this.state.annotationOnly ||
+        this.viewer.editor.getSnapshot().forms.length) &&
+        !(command.kind === 'rotate' && this.canRotateFormPages()))
+    )
+      return;
     try {
       if (this.viewer.editor.apply(command))
         this.set({ feedback: command.kind, error: null, reason: null });
@@ -183,12 +207,14 @@ export class PageManagementController {
     if (this.state.phase !== 'ready' || !this.engine) return false;
     const snapshot = this.viewer.editor.getSnapshot();
     if (
-      this.state.annotationOnly &&
-      (extract ||
-        (!snapshot.navigation &&
-          !snapshot.decorations.length &&
-          !this.viewer.editor.originalDecorations().length &&
-          !snapshot.pages.some((p) => p.annotations?.length)))
+      (extract && snapshot.forms.length) ||
+      (this.state.annotationOnly &&
+        (extract ||
+          (!this.hasSaveableFormChanges() &&
+            !snapshot.navigation &&
+            !snapshot.decorations.length &&
+            !this.viewer.editor.originalDecorations().length &&
+            !snapshot.pages.some((p) => p.annotations?.length))))
     )
       return false;
     const pages = extract ? this.viewer.editor.selectedPages() : snapshot.pages;
@@ -248,6 +274,7 @@ export class PageManagementController {
                 })),
               }
             : undefined,
+          snapshot.forms,
         );
         if (context.signal.aborted) throw new MutationError('cancelled');
         await this.target.save(bytes, name, title, context);
@@ -258,6 +285,7 @@ export class PageManagementController {
           pages,
           snapshot.navigation,
           snapshot.decorations,
+          snapshot.forms,
         );
       this.set({
         phase: 'ready',

@@ -124,7 +124,7 @@ impl Outputs {
             return Err("invalid-output");
         }
         if grant.written == 0
-            && !crate::formats::signature(
+            && !crate::formats::single_signature(
                 grant
                     .destination
                     .file_name()
@@ -177,7 +177,7 @@ pub async fn choose_output(
     authorize(&window)?;
     if name.len() > 256
         || name.contains(['/', '\\', '\0'])
-        || crate::formats::extension(&name.to_lowercase()).is_none()
+        || crate::formats::single_extension(&name.to_lowercase()).is_none()
     {
         return Err("permission-denied");
     }
@@ -185,9 +185,12 @@ pub async fn choose_output(
         return Err("memory-pressure");
     }
     let folded = name.to_lowercase();
-    let extension = crate::formats::extension(&folded)
+    let extension = crate::formats::single_extension(&folded)
         .ok_or("invalid-output")?
         .to_owned();
+    if extension == "json" && size > 1024 * 1024 {
+        return Err("memory-pressure");
+    }
     let dialog = window
         .dialog()
         .file()

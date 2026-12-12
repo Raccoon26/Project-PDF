@@ -1,5 +1,17 @@
 # Project status
 
+## DEV-13 — AcroForms
+
+**BLOCKED for delivery** on `dev/dev-13-acroforms`, based on merged DEV-12B
+`a974f8437beb3a4a50f5d73408d4b1d6dae0b47d` (PR #36). Standard form
+filling, creation, local data exchange, and selective flattening use the
+shared viewer and the preserving mutation path. The [validation record](docs/DEV_13_VALIDATION.md)
+tracks delivery gates. The latest local Foundation gate passed 474 tests.
+Beta 2 remains the public distribution baseline. Remaining gates include
+safe form remapping across structural page edits, compatibility and device
+evidence, and normal-rate disclosure responsiveness. The DEV branch remains
+local.
+
 ## DEV-12B — Interface polish and control verification
 
 **Local acceptance passed** on `dev/dev-12b-ui-completion`, based on Main `5e84523`

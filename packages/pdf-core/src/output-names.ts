@@ -3,7 +3,7 @@ import { compositionPolicy } from './composition';
 /** Defense at platform boundaries: only portable leaf filenames, no directory traversal or collisions. */
 export function validateOutputNames(
   names: readonly string[],
-  extension: 'pdf' | 'zip' | 'png' | 'jpg' | 'webp' = 'pdf',
+  extension: 'pdf' | 'zip' | 'png' | 'jpg' | 'webp' | 'json' = 'pdf',
 ): void {
   const seen = new Set<string>();
   if (!names.length || names.length > compositionPolicy.maxOutputs)
@@ -44,6 +44,10 @@ export function outputExtension(
   return extension;
 }
 export function outputMime(name: string): string {
+  if (name.toLowerCase().endsWith('.json')) {
+    validateOutputNames([name], 'json');
+    return 'application/json';
+  }
   const ext = outputExtension([name]);
   return ext === 'pdf'
     ? 'application/pdf'
