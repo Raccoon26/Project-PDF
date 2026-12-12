@@ -26,7 +26,8 @@ action traces record successful locators from asserted workflow tests.
 
 The final audit captured 27 scenes per build and observed 182 localized
 control variants after the change. Across the 120 passing browser workflows,
-271 distinct selectors had completed actions. The rendered sample matched
+271 distinct selectors had completed actions. The final 121-case gate also
+rechecks those workflows and adds the pending-dock scroll regression. The rendered sample matched
 64 controls to activation by exact accessible name. The other 118 have no
 direct name match. Shared, indexed and same-document controls can also be
 exercised through structural selectors or another locale.

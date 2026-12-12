@@ -129,3 +129,31 @@ test('file drop inserts a local image and selection survives virtual page scroll
   await viewport.evaluate((target) => (target.scrollTop = 0));
   await expect(image).toHaveAttribute('data-selected', 'true');
 });
+
+test('a scroll to the end during a pending dock resize stays at the last page', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await open(page, 'pages-12.pdf');
+  await button(page, 'Fit page').click();
+  const viewport = page.locator('.pdf-viewport');
+  const oldWidth = (await viewport.boundingBox())!.width;
+  await page.evaluate(() => {
+    document
+      .querySelector<HTMLButtonElement>('button[aria-label="Thumbnails"]')!
+      .click();
+    const element = document.querySelector('.pdf-viewport')!;
+    element.scrollTop = element.scrollHeight;
+  });
+  await expect
+    .poll(async () => (await viewport.boundingBox())!.width)
+    .toBeGreaterThan(oldWidth);
+  await expect(page.locator('.page-form input')).toHaveValue('12');
+  await expect(page.locator('.pdf-page[data-page="12"]')).toBeInViewport();
+  expect(
+    await viewport.evaluate(
+      (element) =>
+        element.scrollHeight - element.clientHeight - element.scrollTop,
+    ),
+  ).toBeLessThanOrEqual(2);
+});

@@ -14,10 +14,10 @@ into the header, placing advanced view controls in a disclosure and limiting
 compact chrome recovered space. The existing viewport assertions remain.
 
 The exact `pnpm check:all` passed Format, Lint and Typecheck, Web and Desktop
-production builds, and 451 tests (313 TypeScript, 18 Rust and 120 Browser)
+production builds, and 452 tests (313 TypeScript, 18 Rust and 121 Browser)
 with zero failures. The two performance suites passed separately.
-See `.dev/logs/dev12a-delivery-exact.log` and
-`.dev/logs/dev12a-final-pdf-benchmarks.log`.
+See `.dev/logs/dev12a-rail-check-all.log` and
+`.dev/logs/dev12a-anchor-pdf-benchmarks.log`.
 
 ## Windows and independent PDF checks
 
@@ -36,8 +36,9 @@ qpdf, Poppler and PDF.js independently checked the applicable outputs. The
 certified fixture stayed readable and protected. EN/JA/KO and canvas release
 were verified. Native WebView2 traces recorded zero external requests.
 The native reopen probe waits for the chosen filename and available signature
-controls before opening the panel. See `.dev/logs/dev12a-exact-native.log` and
-`.dev/logs/dev12a-exact-native-edit.log`.
+controls before opening the panel. The final native build also passed the
+zoom anchor and localized Undo-label checks. See
+`.dev/logs/dev12a-rail-native.log` and `.dev/logs/dev12a-exact-native-edit.log`.
 
 Physical touch or stylus hardware, a manual screen reader, changing OS scale
 by hand, the hardware GPU pipeline, and physical 4 GB or 8 GB machines remain
@@ -54,10 +55,16 @@ synthetic workflow captures.
 
 Controlled data stays under the E-drive checkout. The startup measurement was
 27,442,502,354 logical bytes. The highest sampled pre-delivery measurement was
-28,337,671,351 bytes and VM usage was zero. The cached baseline was restored
+28,466,583,040 bytes and VM usage was zero. The cached baseline was restored
 only for comparison. Its 55,645,184-byte decompressed temporary tar was removed
 after extraction and verification. The compressed cache and original captures
 remain. No new project tool or controllable project output was placed on C or D.
 
 The delivery PR records the exact-head Push and PR checks, GitHub rules and
 both Main workflows. No public release accompanies this milestone.
+
+The first hosted checks surfaced two layout-related races and a native UI
+selection mismatch. The scroll anchor now retains the document end through
+pending viewport changes. The text-selection test waits for the measured
+Fit Width geometry and the ready text layer before its precise pointer drag.
+Icon-only commands retain their localized text in the DOM for native tooling.

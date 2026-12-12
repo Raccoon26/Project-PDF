@@ -7,10 +7,13 @@
   disclosures and resizable docks.
 - Preserved zoom anchors, retained the active raster during repaint and
   coalesced on-page drag previews.
-- Passed the full local gate with 313 TypeScript, 18 Rust and 120 browser tests
+- Passed the full local gate with 313 TypeScript, 18 Rust and 121 browser tests
   and two benchmark suites. Ran actual Windows native editing, composition,
   conversion and file save checks. See the [validation](docs/DEV_12A_VALIDATION.md)
   and [performance record](docs/DEV_12A_BENCHMARK.md).
+- Addressed the first hosted run's viewport races and native Undo label
+  matching. Added a regression for reaching the document end during a dock
+  resize. The final local gate and native smoke passed again.
 
 ## DEV-12 — 2026-12-12 JST
 

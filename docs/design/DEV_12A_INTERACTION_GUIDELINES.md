@@ -18,8 +18,9 @@
 - Promote an existing queued raster when it becomes visible. Layout
   measurements run below direct control feedback in React's update priority.
   Height changes only recompute page geometry in Fit Page mode.
-- Coalesce successive viewport measurements over 40 ms. Use the last stable
-  width to recompute document layout after resize or a series of dock changes.
+- Coalesce rapid thumbnail-rail changes over 40 ms. Publish new layout
+  promptly when an inspector changes the viewport width. Preserve the last
+  page when the user scrolls to the end during a pending resize.
 - Coalesce drag previews by animation frame. Commit final coordinates once
   per gesture. Pointer cancellation and lost capture clear preview visuals.
 - A dock divider commits the viewport width on release. Narrow inspectors

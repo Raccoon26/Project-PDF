@@ -47,7 +47,7 @@ export function ToolButton({
       >
         <path d={paths[icon]} />
       </svg>
-      {!iconOnly && <span className="tool-label">{label}</span>}
+      <span className={iconOnly ? 'sr-only' : 'tool-label'}>{label}</span>
     </button>
   );
 }

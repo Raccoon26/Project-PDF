@@ -41,6 +41,8 @@ const inspectorMin = 260;
 const inspectorMax = 370;
 const pageLeft = (spread: number, width: number) =>
   Math.max(viewerPolicy.viewportPadding, (spread - width) / 2);
+const isAtBottom = (top: number, maximum: number) =>
+  top > 0 && Math.abs(top - maximum) <= 2;
 
 export function DocumentView({
   controller,
@@ -78,38 +80,54 @@ export function DocumentView({
   const previous = useRef(layout);
   const measuredSize = useRef(size);
   const previousSize = useRef(size);
+  const previousZoom = useRef(state.zoom);
+  const previousNavigation = useRef(state.navigation);
   const scrollPosition = useRef(0);
   const horizontalPosition = useRef(0);
   const zoomAt = useRef<{ x: number; y: number } | null>(null);
+  const previousRail = useRef(thumbnails);
+  const railChange = useRef(0);
+  useLayoutEffect(() => {
+    if (previousRail.current !== thumbnails) {
+      previousRail.current = thumbnails;
+      railChange.current++;
+    }
+  }, [thumbnails]);
   useLayoutEffect(() => {
     const target = viewport.current!;
     let settled = 0;
-    let initial = true;
+    let measuredRail = railChange.current;
     const observer = new ResizeObserver(() => {
       const measured = {
         width: target.clientWidth,
         height: target.clientHeight,
       };
       window.clearTimeout(settled);
+      const version = railChange.current;
       if (
         measured.width === measuredSize.current.width &&
         measured.height === measuredSize.current.height
       ) {
-        initial = false;
+        measuredRail = version;
         return;
       }
+      const deferred = measuredRail !== version;
       const apply = () => {
+        measuredRail = version;
         measuredSize.current = measured;
-        startTransition(() => {
+        scrollPosition.current = target.scrollTop;
+        horizontalPosition.current = target.scrollLeft;
+        const update = () => {
           setSize(measured);
           onSize(measured);
-        });
+        };
+        if (deferred) startTransition(update);
+        else update();
       };
-      // A visible dock updates immediately. Fit rerenders wait for a short
-      // resize burst to settle so superseded sizes do not allocate canvases.
-      if (initial) apply();
-      else settled = window.setTimeout(apply, 40);
-      initial = false;
+      // Only rapid rail toggles defer fit. Inspector changes publish new
+      // geometry promptly before the user selects text or edits the page.
+      if (deferred) settled = window.setTimeout(apply, 40);
+      else apply();
     });
     observer.observe(target);
     return () => {
@@ -123,6 +141,18 @@ export function DocumentView({
     if (old !== layout && old.pages.length && layout.pages.length) {
       const center = previousSize.current;
       const pointer = zoomAt.current;
+      const resized =
+        previousZoom.current === state.zoom &&
+        (center.width !== size.width || center.height !== size.height);
+      const keepEnd =
+        resized &&
+        previousNavigation.current === state.navigation &&
+        (isAtBottom(scrollPosition.current, old.height - center.height) ||
+          (target.scrollTop > scrollPosition.current &&
+            isAtBottom(
+              target.scrollTop,
+              target.scrollHeight - target.clientHeight,
+            )));
       const fromY =
         pointer?.y ?? (scrollPosition.current > 0 ? center.height / 2 : 0);
       const fromX = pointer?.x ?? center.width / 2;
@@ -138,10 +168,11 @@ export function DocumentView({
       ) {
         const towardY = pointer?.y ?? Math.min(fromY, size.height / 2);
         const towardX = pointer?.x ?? size.width / 2;
-        target.scrollTop =
-          after.top +
-          ((offset - before.top) / before.scale) * after.scale -
-          towardY;
+        target.scrollTop = keepEnd
+          ? target.scrollHeight - target.clientHeight
+          : after.top +
+            ((offset - before.top) / before.scale) * after.scale -
+            towardY;
         const x =
           (horizontalPosition.current +
             fromX -
@@ -154,10 +185,22 @@ export function DocumentView({
       scrollPosition.current = target.scrollTop;
       horizontalPosition.current = target.scrollLeft;
       setTop(target.scrollTop);
+      if (keepEnd) {
+        controller.observePage(
+          currentVisiblePage(
+            layout,
+            target.scrollTop,
+            target.clientHeight,
+            controller.getSnapshot().currentPage,
+          ),
+        );
+      }
     }
     previous.current = layout;
     previousSize.current = size;
-  }, [layout, size]);
+    previousZoom.current = state.zoom;
+    previousNavigation.current = state.navigation;
+  }, [controller, layout, size, state.navigation, state.zoom]);
   useEffect(() => {
     const target = viewport.current!;
     let frame = 0;

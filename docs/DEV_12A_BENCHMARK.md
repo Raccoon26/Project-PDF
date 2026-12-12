@@ -15,8 +15,8 @@ remain unmeasured. The existing viewer benchmark covers 1, 100, 500 and
 
 | Renderer        | Rail toggle, two-frame p95 | Scroll interval p95 | Scroll interval median |
 | --------------- | -------------------------: | ------------------: | ---------------------: |
-| Normal          |             34.8 → 34.8 ms |      18.1 → 17.8 ms |         16.7 → 16.7 ms |
-| 4× CPU throttle |            119.9 → 84.3 ms |      35.2 → 29.7 ms |         16.6 → 16.6 ms |
+| Normal          |             34.8 → 34.5 ms |      18.1 → 17.1 ms |         16.7 → 16.7 ms |
+| 4× CPU throttle |            119.9 → 92.6 ms |      35.2 → 31.8 ms |         16.6 → 16.7 ms |
 
 The normal two-frame estimate was under 50 ms. The constrained renderer
 improved but remained above that target. The sample is a repeated rail toggle
@@ -33,24 +33,24 @@ from `#2F6FCC` to `#245AB0` and `#1E4B94`. Keyboard focus used a 2 px outline.
 
 | Pages | First painted page, DEV-12 → DEV-12A | Navigation, DEV-12 → DEV-12A | Zoom, DEV-12 → DEV-12A | Active canvases |
 | ----: | -----------------------------------: | ---------------------------: | ---------------------: | --------------: |
-|     1 |                         250 → 269 ms |                   24 → 33 ms |             91 → 76 ms |           3 → 3 |
-|   100 |                         176 → 251 ms |                  96 → 145 ms |            106 → 63 ms |           9 → 8 |
-|   500 |                         224 → 254 ms |                  83 → 111 ms |            79 → 122 ms |           9 → 8 |
-| 1,000 |                         236 → 335 ms |                  68 → 104 ms |            77 → 121 ms |           9 → 8 |
+|     1 |                         250 → 248 ms |                   24 → 27 ms |             91 → 86 ms |           3 → 3 |
+|   100 |                         176 → 164 ms |                  96 → 100 ms |            106 → 80 ms |           9 → 8 |
+|   500 |                         224 → 322 ms |                   83 → 75 ms |             79 → 69 ms |           9 → 8 |
+| 1,000 |                         236 → 245 ms |                   68 → 95 ms |             77 → 78 ms |           9 → 8 |
 
 Both existing benchmark suites passed. The larger visible viewport showed
 more content in the same window. Several scripted readiness and navigation
 timings increased. The 1,000-page signature save took 3.04 → 2.63 s and
-its output was about 1.01 MB. Active Chromium workset was 690 → 674 MiB.
-Cumulative browser CPU between opening and closing that case was 5.42 → 6.43 s.
+its output was about 1.01 MB. Active Chromium workset was 690 → 683 MiB.
+Cumulative browser CPU between opening and closing that case was 5.42 → 6.79 s.
 Both runs used a peak of two page Workers. The final document close released
 its canvases, Workers and tracked Blob URLs. Measurements include process
 and host variation and do not establish a universal throughput claim.
 
 The UI captures use the restored DEV-12 Web production cache and the final
-layout build. A subsequent hidden-input accessibility fix leaves the measured
-layout, canvas and mutation code unchanged. The full gate exercised that fix
-in addition to the measured code. Raw data stays under
-`.dev/test-output/dev12a/{before-delivery,after-final}` and
-`.dev/test-output/playwright`. See `.dev/logs/dev12a-final-benchmark-session.txt`
-for the corresponding PDF benchmark folder.
+layout build. The PDF rendering and saving benchmark was rerun after the
+anchor recovery. The final rail-settle change applies to repeated thumbnail
+visibility changes. Its measurement reran the rail workload.
+Raw data stays under `.dev/test-output/dev12a/{before-delivery,after-rail-settle}`
+and `.dev/test-output/playwright`. The corresponding PDF benchmark folder is
+identified by `.dev/logs/dev12a-anchor-bench-session.txt`.
