@@ -41,6 +41,7 @@ export interface PdfCanvasRequest {
   readonly transparent?: boolean;
   /** Source appearances replaced by this logical page's live annotation edits. */
   readonly suppressedAnnotationIds?: readonly string[];
+  readonly suppressedDecorationIds?: readonly string[];
   readonly canvas: HTMLCanvasElement;
   readonly scale: number;
   readonly pixelRatio: number;

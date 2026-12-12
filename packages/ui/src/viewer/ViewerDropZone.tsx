@@ -7,6 +7,7 @@ import {
 import type { JobContext } from '@pdf/core';
 import type { PdfDocumentSource } from '@pdf/pdf-core';
 import { EditingContext } from './text-editing-context';
+import { useDecorations } from './decoration-context';
 
 function isImage(name: string, mime = '') {
   return (
@@ -37,12 +38,18 @@ export function ViewerDropZone({
   fail(): void;
 }) {
   const editing = useContext(EditingContext);
+  const decorations = useDecorations();
   const receive = useEffectEvent((source: PdfDocumentSource) => {
     if (!isImage(source.name)) {
       openSource(source);
       return;
     }
-    if (editing?.enabled && readDroppedImage)
+    if (decorations?.draft?.kind === 'image' && readDroppedImage)
+      void decorations
+        .importImage((context) => readDroppedImage(source, context))
+        .finally(() => source.close())
+        .catch(fail);
+    else if (editing?.enabled && readDroppedImage)
       void editing
         .importImage((context) => readDroppedImage(source, context))
         .finally(() => source.close())
@@ -91,7 +98,10 @@ export function ViewerDropZone({
         const files = Array.from(event.dataTransfer.files);
         const image = files.find((file) => isImage(file.name, file.type));
         if (!image) openFile(files[0]!);
-        else if (!editing?.enabled) fail();
+        else if (decorations?.draft?.kind === 'image') {
+          if (files.length === 1) void decorations.importImage(image);
+          else decorations.rejectImage();
+        } else if (!editing?.enabled) fail();
         else if (files.length !== 1) editing.rejectImageDrop();
         else void editing.importImage(image);
       }}

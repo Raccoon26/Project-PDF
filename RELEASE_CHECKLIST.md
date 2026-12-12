@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-11 page decorations
+
+- [x] Verify managed groups, independent content rendering, original bytes and references.
+- [x] Exercise native pickers, offline Save As, reopen and JA/EN/KO on Windows.
+- [x] Measure the mixed 1/100/1,000-page workload and cleanup.
+- [x] Pass the full local gate with 307 TypeScript, 18 Rust and 111 browser tests.
+
+The delivery PR tracks exact-head Push and PR CI, applicable branch rules and
+the two Main workflows. See [DEV-11 validation](docs/DEV_11_VALIDATION.md).
+
 ## DEV-10 PDF navigation
 
 - [x] Standard links, nested outlines, named destinations and page label structures in PDF.js.

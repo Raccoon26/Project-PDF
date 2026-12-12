@@ -19,15 +19,20 @@ export async function downloadBlob(
   if (context.signal.aborted) throw new MutationError('cancelled');
   let url: string | undefined;
   try {
-    url = URL.createObjectURL(blob);
+    const href = URL.createObjectURL(blob);
+    url = href;
     const anchor = document.createElement('a');
-    anchor.href = url;
+    anchor.href = href;
     anchor.download = name;
     document.body.append(anchor);
-    anchor.click();
-    anchor.remove();
-    // Keep the Blob alive until the browser has consumed the queued download navigation.
-    await new Promise<void>((resolve) => setTimeout(resolve, 1000));
+    try {
+      anchor.click();
+    } finally {
+      anchor.remove();
+    }
+    // Keep the URL alive for the queued navigation after acknowledging initiation.
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
+    url = undefined;
   } catch {
     throw new MutationError('write-failed');
   } finally {

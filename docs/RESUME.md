@@ -1,5 +1,14 @@
 # Interruption / resume protocol
 
+## DEV-11 page decorations
+
+Use `dev/dev-11-watermarks-page-numbers` from Main `f4995fa`. Inspect staged
+and unstaged changes first. Read `.dev/logs/dev11-*.log`, the
+[validation record](DEV_11_VALIDATION.md) and [measurements](DEV_11_BENCHMARK.md)
+before rerunning checks. Reuse the scoped Windows setup and existing PDF tools.
+Verify the exact branch and PR checks, real branch rules and Main checks before
+changing delivery status. Preserve the existing Beta releases.
+
 ## DEV-10 navigation
 
 Use `dev/dev-10-links-outlines-labels` from Main `d3c2f48`. Inspect the local

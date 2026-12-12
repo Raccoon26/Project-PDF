@@ -94,9 +94,9 @@ test('password retry, cancellation and successful unlock do not persist password
   page,
 }) => {
   await page.goto('/en/');
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/source/password.pdf'));
+  const input = page.locator('input[type=file]');
+  await expect(input).toBeEnabled();
+  await input.setInputFiles(resolve('tests/fixtures/source/password.pdf'));
   await expect(page.getByRole('dialog')).toBeVisible();
   for (let i = 0; i < 3; i++) {
     await page.getByLabel('Password', { exact: true }).fill('wrong');

@@ -21,6 +21,7 @@ import {
   MutationError,
   type AddedGraphic,
   type ImageAsset,
+  type ImageObject,
   type PageMatrix,
   type PathSegment,
 } from '@pdf/pdf-core';
@@ -39,6 +40,32 @@ export class GraphicOutput {
   private images = new Map<Blob, Promise<PDFImage>>();
   private imageRefs = new Set<PDFRef>();
   constructor(private readonly pdf: PDFDocument) {}
+  async decorationForm(object: ImageObject): Promise<PDFRef> {
+    validateGraphic(object);
+    const context = this.pdf.context;
+    const image = await this.image(object.asset);
+    const matrix = imageMatrix(object);
+    return context.register(
+      context.flateStream(
+        `q\n/Fade gs\n${numbers(matrix)} cm\n/Image Do\nQ\n`,
+        {
+          Type: 'XObject',
+          Subtype: 'Form',
+          BBox: [0, 0, object.width, object.height],
+          Resources: {
+            XObject: { Image: image.ref },
+            ExtGState: {
+              Fade: {
+                Type: 'ExtGState',
+                ca: object.opacity,
+                CA: object.opacity,
+              },
+            },
+          },
+        },
+      ),
+    );
+  }
   private image(asset: ImageAsset): Promise<PDFImage> {
     let result = this.images.get(asset.blob);
     if (!result) {
@@ -133,13 +160,7 @@ export class GraphicOutput {
       const id = `PDFNekoImage${n}`;
       xobjects.set(name(id), image.ref);
       resources.set(name('XObject'), xobjects);
-      const matrix = multiplyMatrices(
-        [object.width, 0, 0, object.height, 0, 0],
-        multiplyMatrices(
-          [1, 0, 0, -1, 0, 1],
-          orientationMatrices[object.asset.orientation - 1]!,
-        ),
-      );
+      const matrix = imageMatrix(object);
       commands += `${numbers(matrix)} cm\n/${id} Do\n`;
     }
     commands += 'Q\n';
@@ -172,4 +193,13 @@ export class GraphicOutput {
         throw new MutationError('invalid-output');
     }
   }
+}
+function imageMatrix(object: ImageObject): PageMatrix {
+  return multiplyMatrices(
+    [object.width, 0, 0, object.height, 0, 0],
+    multiplyMatrices(
+      [1, 0, 0, -1, 0, 1],
+      orientationMatrices[object.asset.orientation - 1]!,
+    ),
+  );
 }

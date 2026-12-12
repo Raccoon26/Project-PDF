@@ -4,10 +4,13 @@ import {
   type CompatibilityWarning,
   type LogicalPage,
   type NavigationEdits,
+  type DecorationPlan,
 } from '@pdf/pdf-core';
 import { inspectCompatibility } from './compatibility';
 import { composePdf } from './composition-backend';
 import { loadLocalPdf } from './load-pdf';
+import { DecorationOutput } from './decoration-output';
+import { readDecorationGraph } from './decoration-pdf';
 import {
   annotationOnlyReason,
   samePageOrder,
@@ -27,20 +30,28 @@ export async function exportPages(
   provideFont?: FontProvider,
   navigation?: NavigationEdits,
   keepLogicalTargets = false,
+  decorations?: DecorationPlan,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const pdf = await loadLocalPdf(bytes);
+  const prepare = decorations
+    ? () => {
+        readDecorationGraph(pdf).strip();
+        return new DecorationOutput(pdf, decorations, provideFont);
+      }
+    : undefined;
   let compatibility;
   try {
     compatibility = inspectCompatibility(pdf);
   } catch (error) {
     annotationOnlyReason(pdf, error);
-    return saveAnnotations(pdf, pages, progress, true, navigation);
+    return saveAnnotations(pdf, pages, progress, true, navigation, prepare);
   }
   if (
     samePageOrder(pdf, pages) &&
-    (navigation || pages.some((p) => p.annotations?.length))
+    (navigation || decorations || pages.some((p) => p.annotations?.length))
   )
-    return saveAnnotations(pdf, pages, progress, false, navigation);
+    return saveAnnotations(pdf, pages, progress, false, navigation, prepare);
+  if (decorations) readDecorationGraph(pdf).strip();
   const result = await composePdf(
     [{ id: 'document', name: '', pdf, compatibility }],
     pages.map((page) =>
@@ -51,6 +62,7 @@ export async function exportPages(
     provideFont,
     navigation,
     keepLogicalTargets,
+    decorations,
   );
   warnings(result.warnings);
   return result.bytes;

@@ -17,6 +17,7 @@ import {
   inspectNavigationCompatibility,
 } from './compatibility';
 import { readNavigation } from './navigation-pdf';
+import { countForeignWatermarks, readDecorationGraph } from './decoration-pdf';
 import type { WorkerInput, WorkerOutput } from './protocol';
 let source: Uint8Array<ArrayBuffer> | undefined;
 let start: Extract<WorkerInput, { kind: 'start' }> | undefined;
@@ -52,6 +53,7 @@ async function next(): Promise<void> {
         localFont,
         start.navigation,
         true,
+        start.decorations,
       );
       send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {
@@ -86,6 +88,8 @@ async function next(): Promise<void> {
         fingerprint,
         ...capabilities,
         annotations: readAnnotations(pdf),
+        decorations: readDecorationGraph(pdf).groups,
+        foreignWatermarks: countForeignWatermarks(pdf),
       });
     }
   } catch (error) {

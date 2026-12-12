@@ -5,6 +5,8 @@ import {
   validateGraphicPlan,
   validateAnnotationPlan,
   validateNavigation,
+  validateDecorations,
+  type Decoration,
   type PdfNavigation,
   type NavigationEdits,
   type PdfLink,
@@ -83,13 +85,16 @@ export interface EditorState {
   readonly canUndo: boolean;
   readonly canRedo: boolean;
   readonly navigation: NavigationEdits | undefined;
+  readonly decorations: readonly Decoration[];
 }
 interface Checkpoint {
   pages: readonly LogicalPage[];
   selected: ReadonlySet<string>;
   navigation: NavigationEdits | undefined;
+  decorations: readonly Decoration[];
 }
 const noAnnotations: readonly PdfAnnotation[] = [];
+const noDecorations: readonly Decoration[] = [];
 /** Only small immutable page references enter history. No bytes, renderer or UI lifecycle. */
 export class PageEditor {
   private state: EditorState = {
@@ -99,11 +104,14 @@ export class PageEditor {
     canUndo: false,
     canRedo: false,
     navigation: undefined,
+    decorations: noDecorations,
   };
   private past: Checkpoint[] = [];
   private future: Checkpoint[] = [];
   private saved: readonly LogicalPage[] = [];
   private savedNavigation: NavigationEdits | undefined;
+  private savedDecorations: readonly Decoration[] = noDecorations;
+  private sourceDecorations: readonly Decoration[] = noDecorations;
   private navigationSource: PdfNavigation | undefined;
   private anchor: string | undefined;
   private serial = 0;
@@ -125,6 +133,16 @@ export class PageEditor {
         for (const graphic of page.graphics ?? [])
           if (graphic.kind === 'image')
             assets.set(graphic.asset.id, graphic.asset);
+    for (const groups of [
+      this.state.decorations,
+      this.savedDecorations,
+      this.sourceDecorations,
+      ...[...this.past, ...this.future].map(
+        (checkpoint) => checkpoint.decorations,
+      ),
+    ])
+      for (const group of groups)
+        if (group.kind === 'image') assets.set(group.asset.id, group.asset);
     return [...assets.values()];
   }
   subscribe = (listener: () => void): (() => void) => {
@@ -139,6 +157,8 @@ export class PageEditor {
     this.annotationSources = [];
     this.navigationSource = undefined;
     this.savedNavigation = undefined;
+    this.savedDecorations = noDecorations;
+    this.sourceDecorations = noDecorations;
     this.past = [];
     this.future = [];
     this.anchor = undefined;
@@ -148,7 +168,7 @@ export class PageEditor {
       sourceIndex,
       rotation: 0,
     }));
-    this.publish(this.saved, new Set(), undefined);
+    this.publish(this.saved, new Set(), undefined, noDecorations);
   }
   setGeometries(geometries: readonly PdfPageGeometry[]): void {
     if (geometries.length !== this.state.pages.length || this.state.dirty)
@@ -164,6 +184,40 @@ export class PageEditor {
     if (value.links.length !== this.state.pages.length || this.state.dirty)
       throw new MutationError('invalid-operation');
     this.navigationSource = value;
+  }
+  setDecorationSource(value: readonly Decoration[]): void {
+    if (this.state.dirty) throw new MutationError('invalid-operation');
+    if (!value.length) return;
+    validateDecorations(value);
+    this.sourceDecorations = value;
+    this.savedDecorations = value;
+    this.publish(
+      this.state.pages,
+      this.state.selected,
+      this.state.navigation,
+      value,
+    );
+  }
+  originalDecorations(): readonly Decoration[] {
+    return this.sourceDecorations;
+  }
+  changeDecorations(groups: readonly Decoration[]): void {
+    validateDecorations(groups);
+    const allowed = new Set(this.state.pages.map((page) => page.id));
+    if (
+      groups.some((group) => group.pageIds.some((page) => !allowed.has(page)))
+    )
+      throw new MutationError('invalid-operation');
+    const next = groups.map((group) =>
+      group.kind === 'image'
+        ? { ...group, asset: ownAsset(group.asset) }
+        : group,
+    );
+    const { pages, selected, navigation, decorations } = this.state;
+    this.past.push({ pages, selected, navigation, decorations });
+    this.future = [];
+    this.trimHistory();
+    this.publish(pages, selected, navigation, next);
   }
   hasNavigation(): boolean {
     return !!this.navigationSource;
@@ -292,7 +346,12 @@ export class PageEditor {
     const { pages, selected, navigation } = this.state;
     const next = { ...navigation, ...change };
     validateNavigation(next);
-    this.past.push({ pages, selected, navigation });
+    this.past.push({
+      pages,
+      selected,
+      navigation,
+      decorations: this.state.decorations,
+    });
     this.future = [];
     this.trimHistory();
     this.publish(pages, selected, next);
@@ -334,11 +393,13 @@ export class PageEditor {
   private publish(
     pages: readonly LogicalPage[],
     selected: ReadonlySet<string>,
-    ...change: [NavigationEdits | undefined] | []
+    ...change: [NavigationEdits | undefined, (readonly Decoration[])?] | []
   ): void {
     const navigation = change.length ? change[0] : this.state.navigation;
+    const decorations = change[1] ?? this.state.decorations;
     const dirty =
       navigation !== this.savedNavigation ||
+      decorations !== this.savedDecorations ||
       pages.length !== this.saved.length ||
       pages.some((page, index) => {
         const other = this.saved[index];
@@ -368,6 +429,7 @@ export class PageEditor {
       canUndo: this.past.length > 0,
       canRedo: this.future.length > 0,
       navigation,
+      decorations,
     };
     for (const listener of this.listeners) listener();
   }
@@ -418,6 +480,7 @@ export class PageEditor {
     let next: readonly LogicalPage[];
     let selection = selected;
     let nextNavigation = navigation;
+    let nextDecorations = this.state.decorations;
     switch (command.kind) {
       case 'crop':
       case 'resize':
@@ -532,6 +595,14 @@ export class PageEditor {
       case 'delete':
         if (selected.size >= pages.length) throw new MutationError('last-page');
         next = pages.filter((page) => !selected.has(page.id));
+        nextDecorations = nextDecorations.flatMap((group) => {
+          const pageIds = group.pageIds.filter((id) => !selected.has(id));
+          return pageIds.length === group.pageIds.length
+            ? [group]
+            : pageIds.length
+              ? [{ ...group, pageIds }]
+              : [];
+        });
         if (navigation?.links)
           nextNavigation = {
             ...navigation,
@@ -559,15 +630,26 @@ export class PageEditor {
         // Each copy immediately follows its original, in document order. Copies become selected.
         const copies = new Set<string>();
         const copiedLinks = { ...navigation?.links };
+        const copiedPages = new Map<string, string>();
         next = pages.flatMap((page) => {
           if (!selected.has(page.id)) return [page];
           const copy = { ...page, id: String(++this.serial) };
           copies.add(copy.id);
+          copiedPages.set(page.id, copy.id);
           const links = navigation?.links?.[page.id];
           if (links) copiedLinks[copy.id] = links;
           return [page, copy];
         });
         selection = copies;
+        nextDecorations = nextDecorations.map((group) => {
+          const duplicates = group.pageIds.flatMap((id) => {
+            const copy = copiedPages.get(id);
+            return copy ? [copy] : [];
+          });
+          return duplicates.length
+            ? { ...group, pageIds: [...group.pageIds, ...duplicates] }
+            : group;
+        });
         if (navigation?.links)
           nextNavigation = { ...navigation, links: copiedLinks };
         break;
@@ -601,10 +683,16 @@ export class PageEditor {
     validateGraphicPlan(next);
     validateAnnotationPlan(next);
     if (nextNavigation) validateNavigation(nextNavigation);
-    this.past.push({ pages, selected, navigation });
+    validateDecorations(nextDecorations);
+    this.past.push({
+      pages,
+      selected,
+      navigation,
+      decorations: this.state.decorations,
+    });
     this.future = [];
     this.trimHistory();
-    this.publish(next, selection, nextNavigation);
+    this.publish(next, selection, nextNavigation, nextDecorations);
     return true;
   }
   /** One committed object transaction shares page Undo/Redo; drafts never enter history. */
@@ -656,7 +744,12 @@ export class PageEditor {
       i === index ? { ...page, annotations: Object.freeze(changes) } : p,
     );
     validateAnnotationPlan(next);
-    this.past.push({ pages, selected, navigation: this.state.navigation });
+    this.past.push({
+      pages,
+      selected,
+      navigation: this.state.navigation,
+      decorations: this.state.decorations,
+    });
     this.future = [];
     this.trimHistory();
     this.publish(next, selected);
@@ -747,7 +840,12 @@ export class PageEditor {
     validateTextPlan(next);
     validateGraphicPlan(next);
     if (JSON.stringify(old) === JSON.stringify(next[index])) return false;
-    this.past.push({ pages, selected, navigation: this.state.navigation });
+    this.past.push({
+      pages,
+      selected,
+      navigation: this.state.navigation,
+      decorations: this.state.decorations,
+    });
     this.future = [];
     this.trimHistory();
     this.publish(next, selected);
@@ -763,7 +861,17 @@ export class PageEditor {
       const annotations = new Set<PdfAnnotation>();
       const navigationArrays = new Set<readonly object[]>();
       const navigationValues = new Set<object>();
+      const decorationValues = new Set<Decoration>();
       for (const entry of [...this.past, ...this.future]) {
+        for (const group of entry.decorations) {
+          if (decorationValues.has(group)) continue;
+          decorationValues.add(group);
+          bytes += 64 + JSON.stringify(group).length * 2;
+          if (group.kind === 'image' && !assets.has(group.asset.blob)) {
+            assets.add(group.asset.blob);
+            assetBytes += group.asset.blob.size;
+          }
+        }
         const navigation = entry.navigation;
         if (navigation) {
           for (const collection of [
@@ -842,17 +950,25 @@ export class PageEditor {
       pages: this.state.pages,
       selected: this.state.selected,
       navigation: this.state.navigation,
+      decorations: this.state.decorations,
     });
     this.trimHistory();
-    this.publish(checkpoint.pages, checkpoint.selected, checkpoint.navigation);
+    this.publish(
+      checkpoint.pages,
+      checkpoint.selected,
+      checkpoint.navigation,
+      checkpoint.decorations,
+    );
     return true;
   }
   markSaved(
     pages: readonly LogicalPage[],
     navigation = this.state.navigation,
+    decorations = this.state.decorations,
   ): void {
     this.saved = pages;
     this.savedNavigation = navigation;
+    this.savedDecorations = decorations;
     this.publish(this.state.pages, this.state.selected);
   }
 }

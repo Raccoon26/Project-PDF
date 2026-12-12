@@ -1,5 +1,14 @@
 # Project status
 
+## DEV-11 — Page decorations
+
+**Local acceptance passed** on `dev/dev-11-watermarks-page-numbers` from DEV-10
+merge `f4995fa`. Watermarks, printed page numbers and running fields support
+local save, reopen and shared Undo/Redo. The local gate passed 307 TypeScript,
+18 Rust and 111 browser tests. The [validation record](docs/DEV_11_VALIDATION.md)
+covers Windows, independent readers and resource measurements. The delivery PR
+records the exact-head hosted checks and merge status.
+
 ## DEV-10 — PDF navigation
 
 **Local acceptance passed** on `dev/dev-10-links-outlines-labels`, based on

@@ -172,9 +172,7 @@ export function PageTools({
       {management.phase === 'unavailable' && <p>{text.readOnly}</p>}
       {management.annotationOnly && (
         <p role="status">
-          {editor.hasNavigation()
-            ? viewerText.navigation.limited
-            : viewerText.annotation.annotationOnly}{' '}
+          {viewerText.decorations.restricted}{' '}
           {text.capabilities[management.annotationOnly]}
         </p>
       )}
