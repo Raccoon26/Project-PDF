@@ -1,5 +1,10 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-10 adds navigation editing and extends the order-preserving save route. It can retain
+eligible passive forms, tag/layer graphs and unrelated name trees while changing supported
+navigation objects. Structural edits still use the composition policy below. See
+[the DEV-10 per-structure coverage](PDF_NAVIGATION.md) and [validation](DEV_10_VALIDATION.md).
+
 The shared inspector/serializer is connected to existing single-document page management.
 Browser regression verifies supported annotations/links export and password editing refusal.
 Merge/Split uses the same adapter. Current workflow acceptance and release limits are recorded in

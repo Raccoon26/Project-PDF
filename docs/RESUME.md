@@ -1,5 +1,14 @@
 # Interruption / resume protocol
 
+## DEV-10 navigation
+
+Use `dev/dev-10-links-outlines-labels` from Main `d3c2f48`. Inspect the local
+staged and unstaged diff before changing code. Use the scoped Windows environment
+and inspect `.dev/logs/dev10-*.log` and the focused Playwright results before
+rerunning the full gate. Local acceptance passed. Start with the exact-head
+GitHub checks before merging. The [DEV-10 record](DEV_10_VALIDATION.md)
+captures the executed checks and compatibility limits.
+
 ## DEV-09 annotations
 
 Use `dev/dev-09-annotations-ink`, based on Main `a2df020`. Inspect the staged and

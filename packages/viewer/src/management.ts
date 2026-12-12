@@ -1,5 +1,6 @@
 import {
   MutationError,
+  effectiveLabelRules,
   GeometryError,
   CompatibilityError,
   type CapabilityReason,
@@ -117,6 +118,8 @@ export class PageManagementController {
         this.viewer.editor.setGeometries(inspected.geometries);
       if (inspected.annotations)
         this.viewer.editor.setAnnotationSources(inspected.annotations);
+      if (inspected.navigation)
+        this.viewer.editor.setNavigationSource(inspected.navigation);
       this.set({
         phase: 'ready',
         annotationOnly: inspected.annotationOnly ?? null,
@@ -162,7 +165,9 @@ export class PageManagementController {
     const snapshot = this.viewer.editor.getSnapshot();
     if (
       this.state.annotationOnly &&
-      (extract || !snapshot.pages.some((p) => p.annotations?.length))
+      (extract ||
+        (!snapshot.navigation &&
+          !snapshot.pages.some((p) => p.annotations?.length)))
     )
       return false;
     const pages = extract ? this.viewer.editor.selectedPages() : snapshot.pages;
@@ -172,6 +177,7 @@ export class PageManagementController {
           snapshot.selected.has(page.id) ? [index] : [],
         )
       : undefined;
+    const labelRules = extract ? this.viewer.editor.labelRules() : [];
     const name = exportFilename(this.viewer.getSnapshot().name, indices);
     const abort = new AbortController();
     this.abort = abort;
@@ -187,6 +193,14 @@ export class PageManagementController {
     });
     try {
       await this.viewer.runLocal(async (source, context) => {
+        const labels = effectiveLabelRules(snapshot.pages, labelRules);
+        const navigation =
+          labels.length && indices
+            ? {
+                ...snapshot.navigation,
+                labels: indices.map((index) => labels[index]!),
+              }
+            : snapshot.navigation;
         const bytes = await engine.export(
           source,
           pages,
@@ -195,12 +209,13 @@ export class PageManagementController {
             if (!abort.signal.aborted && this.generation === generation)
               this.set({ progress: progress * 0.9 });
           },
+          navigation,
         );
         if (context.signal.aborted) throw new MutationError('cancelled');
         await this.target.save(bytes, name, title, context);
       }, abort.signal);
       if (abort.signal.aborted || this.generation !== generation) return false;
-      if (!extract) this.viewer.editor.markSaved(pages);
+      if (!extract) this.viewer.editor.markSaved(pages, snapshot.navigation);
       this.set({
         phase: 'ready',
         progress: 1,

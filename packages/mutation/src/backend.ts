@@ -1,6 +1,10 @@
 import type { FontProvider } from './text-layout';
 import type { PDFDocument } from 'pdf-lib';
-import type { CompatibilityWarning, LogicalPage } from '@pdf/pdf-core';
+import {
+  type CompatibilityWarning,
+  type LogicalPage,
+  type NavigationEdits,
+} from '@pdf/pdf-core';
 import { inspectCompatibility } from './compatibility';
 import { composePdf } from './composition-backend';
 import { loadLocalPdf } from './load-pdf';
@@ -21,6 +25,8 @@ export async function exportPages(
   progress: (value: number) => void,
   warnings: (value: readonly CompatibilityWarning[]) => void = () => {},
   provideFont?: FontProvider,
+  navigation?: NavigationEdits,
+  keepLogicalTargets = false,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const pdf = await loadLocalPdf(bytes);
   let compatibility;
@@ -28,10 +34,13 @@ export async function exportPages(
     compatibility = inspectCompatibility(pdf);
   } catch (error) {
     annotationOnlyReason(pdf, error);
-    return saveAnnotations(pdf, pages, progress, true);
+    return saveAnnotations(pdf, pages, progress, true, navigation);
   }
-  if (samePageOrder(pdf, pages) && pages.some((p) => p.annotations?.length))
-    return saveAnnotations(pdf, pages, progress, false);
+  if (
+    samePageOrder(pdf, pages) &&
+    (navigation || pages.some((p) => p.annotations?.length))
+  )
+    return saveAnnotations(pdf, pages, progress, false, navigation);
   const result = await composePdf(
     [{ id: 'document', name: '', pdf, compatibility }],
     pages.map((page) =>
@@ -40,6 +49,8 @@ export async function exportPages(
     '',
     progress,
     provideFont,
+    navigation,
+    keepLogicalTargets,
   );
   warnings(result.warnings);
   return result.bytes;

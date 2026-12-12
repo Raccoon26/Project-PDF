@@ -4,6 +4,13 @@ import {
   annotationBounds,
   validateGraphicPlan,
   validateAnnotationPlan,
+  validateNavigation,
+  type PdfNavigation,
+  type NavigationEdits,
+  type PdfLink,
+  type PdfBookmark,
+  type NamedDestination,
+  type PageLabelRule,
   mergeAnnotations,
   annotationWeight,
   type AnnotationChange,
@@ -75,10 +82,12 @@ export interface EditorState {
   readonly dirty: boolean;
   readonly canUndo: boolean;
   readonly canRedo: boolean;
+  readonly navigation: NavigationEdits | undefined;
 }
 interface Checkpoint {
   pages: readonly LogicalPage[];
   selected: ReadonlySet<string>;
+  navigation: NavigationEdits | undefined;
 }
 const noAnnotations: readonly PdfAnnotation[] = [];
 /** Only small immutable page references enter history. No bytes, renderer or UI lifecycle. */
@@ -89,10 +98,13 @@ export class PageEditor {
     dirty: false,
     canUndo: false,
     canRedo: false,
+    navigation: undefined,
   };
   private past: Checkpoint[] = [];
   private future: Checkpoint[] = [];
   private saved: readonly LogicalPage[] = [];
+  private savedNavigation: NavigationEdits | undefined;
+  private navigationSource: PdfNavigation | undefined;
   private anchor: string | undefined;
   private serial = 0;
   private textSizes = new WeakMap<readonly AddedText[], number>();
@@ -125,6 +137,8 @@ export class PageEditor {
     this.serial = 0;
     this.geometries = [];
     this.annotationSources = [];
+    this.navigationSource = undefined;
+    this.savedNavigation = undefined;
     this.past = [];
     this.future = [];
     this.anchor = undefined;
@@ -134,7 +148,7 @@ export class PageEditor {
       sourceIndex,
       rotation: 0,
     }));
-    this.publish(this.saved, new Set());
+    this.publish(this.saved, new Set(), undefined);
   }
   setGeometries(geometries: readonly PdfPageGeometry[]): void {
     if (geometries.length !== this.state.pages.length || this.state.dirty)
@@ -145,6 +159,143 @@ export class PageEditor {
     if (value.length !== this.state.pages.length || this.state.dirty)
       throw new MutationError('invalid-operation');
     this.annotationSources = value;
+  }
+  setNavigationSource(value: PdfNavigation): void {
+    if (value.links.length !== this.state.pages.length || this.state.dirty)
+      throw new MutationError('invalid-operation');
+    this.navigationSource = value;
+  }
+  hasNavigation(): boolean {
+    return !!this.navigationSource;
+  }
+  links(page: LogicalPage): readonly PdfLink[] {
+    return (
+      this.state.navigation?.links?.[page.id] ??
+      (page.kind === 'source'
+        ? this.navigationSource?.links[page.sourceIndex]
+        : undefined) ??
+      []
+    );
+  }
+  bookmarks(): readonly PdfBookmark[] {
+    return (
+      this.state.navigation?.bookmarks ?? this.navigationSource?.bookmarks ?? []
+    );
+  }
+  destinations(): readonly NamedDestination[] {
+    return this.state.navigation?.names ?? this.navigationSource?.names ?? [];
+  }
+  labelRules(): readonly PageLabelRule[] {
+    return this.state.navigation?.labels ?? this.navigationSource?.labels ?? [];
+  }
+  originalName(name: string): string {
+    const names = this.state.navigation?.originalNames;
+    return names && Object.hasOwn(names, name) ? names[name]! : name;
+  }
+  changeLink(
+    pageId: string,
+    id: string,
+    value: Omit<PdfLink, 'id' | 'slot' | 'modified'> | null,
+  ): void {
+    const page = this.state.pages.find((item) => item.id === pageId);
+    if (!page) throw new MutationError('invalid-operation');
+    const links = this.links(page);
+    const old = links.find((link) => link.id === id);
+    if (!old && !value) return;
+    const next = value
+      ? {
+          ...value,
+          id,
+          modified: true,
+          ...(old?.slot === undefined ? {} : { slot: old.slot }),
+        }
+      : null;
+    const changed = old
+      ? links.flatMap((link) => (link === old ? (next ? [next] : []) : [link]))
+      : [...links, next!];
+    this.changeNavigation({
+      links: { ...this.state.navigation?.links, [pageId]: changed },
+    });
+  }
+  changeBookmarks(bookmarks: readonly PdfBookmark[]): void {
+    this.changeNavigation({ bookmarks });
+  }
+  changeLabelRules(labels: readonly PageLabelRule[]): void {
+    this.changeNavigation({ labels });
+  }
+  changeDestination(
+    name: string | null,
+    value: NamedDestination | null,
+  ): boolean {
+    const names = this.destinations();
+    if (
+      value &&
+      names.some((item) => item.name === value.name && item.name !== name)
+    )
+      throw new MutationError('invalid-operation');
+    const pointsTo = (
+      item: { readonly target?: PdfLink['target'] },
+      original = false,
+    ) =>
+      item.target?.kind === 'named' &&
+      (original ? this.originalName(item.target.name) : item.target.name) ===
+        name;
+    const oldOpen = this.navigationSource?.openName;
+    if (
+      !value &&
+      (this.bookmarks().some((item) => pointsTo(item)) ||
+        (oldOpen !== undefined && this.originalName(oldOpen) === name) ||
+        this.state.pages.some((page) =>
+          this.links(page).some((link) => pointsTo(link, !link.modified)),
+        ))
+    )
+      return false;
+    const next =
+      name === null
+        ? [...names, value!]
+        : names.flatMap((item) =>
+            item.name === name ? (value ? [value] : []) : [item],
+          );
+    if (value && name !== null && name !== value.name) {
+      const originalNames = Object.fromEntries(
+        (this.navigationSource?.names ?? []).map((item) => {
+          const current = this.originalName(item.name);
+          return [item.name, current === name ? value.name : current];
+        }),
+      );
+      const links = Object.fromEntries(
+        Object.entries(this.state.navigation?.links ?? {}).map(
+          ([page, entries]) => [
+            page,
+            entries.map((item) =>
+              item.modified && pointsTo(item)
+                ? {
+                    ...item,
+                    target: { kind: 'named' as const, name: value.name },
+                  }
+                : item,
+            ),
+          ],
+        ),
+      );
+      const bookmarks = this.bookmarks().map((item) =>
+        pointsTo(item)
+          ? { ...item, target: { kind: 'named' as const, name: value.name } }
+          : item,
+      );
+      this.changeNavigation({ names: next, originalNames, links, bookmarks });
+    } else this.changeNavigation({ names: next });
+    return true;
+  }
+  private changeNavigation(change: NavigationEdits): void {
+    if (!this.navigationSource) throw new MutationError('unsupported-feature');
+    const { pages, selected, navigation } = this.state;
+    const next = { ...navigation, ...change };
+    validateNavigation(next);
+    this.past.push({ pages, selected, navigation });
+    this.future = [];
+    this.trimHistory();
+    this.publish(pages, selected, next);
   }
   annotations(page: LogicalPage): readonly PdfAnnotation[] {
     return mergeAnnotations(
@@ -183,13 +334,17 @@ export class PageEditor {
   private publish(
     pages: readonly LogicalPage[],
     selected: ReadonlySet<string>,
+    ...change: [NavigationEdits | undefined] | []
   ): void {
+    const navigation = change.length ? change[0] : this.state.navigation;
     const dirty =
+      navigation !== this.savedNavigation ||
       pages.length !== this.saved.length ||
       pages.some((page, index) => {
         const other = this.saved[index];
         return (
           !other ||
+          page.id !== other.id ||
           JSON.stringify(page.graphics) !== JSON.stringify(other.graphics) ||
           JSON.stringify(page.objectOrder) !==
             JSON.stringify(other.objectOrder) ||
@@ -212,6 +367,7 @@ export class PageEditor {
       dirty,
       canUndo: this.past.length > 0,
       canRedo: this.future.length > 0,
+      navigation,
     };
     for (const listener of this.listeners) listener();
   }
@@ -253,7 +409,7 @@ export class PageEditor {
     return this.state.pages.filter((page) => this.state.selected.has(page.id));
   }
   apply(command: PageCommand): boolean {
-    const { pages } = this.state;
+    const { pages, navigation } = this.state;
     const selected =
       (command.kind === 'crop' || command.kind === 'resize') && command.all
         ? new Set(pages.map((p) => p.id))
@@ -261,6 +417,7 @@ export class PageEditor {
     if (!selected.size && command.kind !== 'insertBlank') return false;
     let next: readonly LogicalPage[];
     let selection = selected;
+    let nextNavigation = navigation;
     switch (command.kind) {
       case 'crop':
       case 'resize':
@@ -375,6 +532,15 @@ export class PageEditor {
       case 'delete':
         if (selected.size >= pages.length) throw new MutationError('last-page');
         next = pages.filter((page) => !selected.has(page.id));
+        if (navigation?.links)
+          nextNavigation = {
+            ...navigation,
+            links: Object.fromEntries(
+              Object.entries(navigation.links).filter(
+                ([id]) => !selected.has(id),
+              ),
+            ),
+          };
         selection = new Set();
         break;
       case 'rotate':
@@ -392,13 +558,18 @@ export class PageEditor {
           throw new MutationError('memory-pressure');
         // Each copy immediately follows its original, in document order. Copies become selected.
         const copies = new Set<string>();
+        const copiedLinks = { ...navigation?.links };
         next = pages.flatMap((page) => {
           if (!selected.has(page.id)) return [page];
           const copy = { ...page, id: String(++this.serial) };
           copies.add(copy.id);
+          const links = navigation?.links?.[page.id];
+          if (links) copiedLinks[copy.id] = links;
           return [page, copy];
         });
         selection = copies;
+        if (navigation?.links)
+          nextNavigation = { ...navigation, links: copiedLinks };
         break;
       }
       case 'reorder': {
@@ -429,10 +600,11 @@ export class PageEditor {
     validateTextPlan(next);
     validateGraphicPlan(next);
     validateAnnotationPlan(next);
-    this.past.push({ pages, selected });
+    if (nextNavigation) validateNavigation(nextNavigation);
+    this.past.push({ pages, selected, navigation });
     this.future = [];
     this.trimHistory();
-    this.publish(next, selection);
+    this.publish(next, selection, nextNavigation);
     return true;
   }
   /** One committed object transaction shares page Undo/Redo; drafts never enter history. */
@@ -484,7 +656,7 @@ export class PageEditor {
       i === index ? { ...page, annotations: Object.freeze(changes) } : p,
     );
     validateAnnotationPlan(next);
-    this.past.push({ pages, selected });
+    this.past.push({ pages, selected, navigation: this.state.navigation });
     this.future = [];
     this.trimHistory();
     this.publish(next, selected);
@@ -575,7 +747,7 @@ export class PageEditor {
     validateTextPlan(next);
     validateGraphicPlan(next);
     if (JSON.stringify(old) === JSON.stringify(next[index])) return false;
-    this.past.push({ pages, selected });
+    this.past.push({ pages, selected, navigation: this.state.navigation });
     this.future = [];
     this.trimHistory();
     this.publish(next, selected);
@@ -589,7 +761,27 @@ export class PageEditor {
       const assets = new Set<Blob>();
       const graphics = new Set<readonly AddedGraphic[]>();
       const annotations = new Set<PdfAnnotation>();
-      for (const entry of [...this.past, ...this.future])
+      const navigationArrays = new Set<readonly object[]>();
+      const navigationValues = new Set<object>();
+      for (const entry of [...this.past, ...this.future]) {
+        const navigation = entry.navigation;
+        if (navigation) {
+          for (const collection of [
+            ...Object.values(navigation.links ?? {}),
+            navigation.bookmarks,
+            navigation.names,
+            navigation.labels,
+          ]) {
+            if (!collection || navigationArrays.has(collection)) continue;
+            navigationArrays.add(collection);
+            bytes += collection.length * 8;
+            for (const item of collection) {
+              if (navigationValues.has(item)) continue;
+              navigationValues.add(item);
+              bytes += 64 + JSON.stringify(item).length * 2;
+            }
+          }
+        }
         for (const page of entry.pages) {
           for (const change of page.annotations ?? []) {
             bytes += 48;
@@ -620,6 +812,7 @@ export class PageEditor {
             bytes += size;
           }
         }
+      }
       return { metadata: bytes, assets: assetBytes };
     };
     while (
@@ -645,13 +838,21 @@ export class PageEditor {
   private travel(from: Checkpoint[], to: Checkpoint[]): boolean {
     const checkpoint = from.pop();
     if (!checkpoint) return false;
-    to.push({ pages: this.state.pages, selected: this.state.selected });
+    to.push({
+      pages: this.state.pages,
+      selected: this.state.selected,
+      navigation: this.state.navigation,
+    });
     this.trimHistory();
-    this.publish(checkpoint.pages, checkpoint.selected);
+    this.publish(checkpoint.pages, checkpoint.selected, checkpoint.navigation);
     return true;
   }
-  markSaved(pages: readonly LogicalPage[]): void {
+  markSaved(
+    pages: readonly LogicalPage[],
+    navigation = this.state.navigation,
+  ): void {
     this.saved = pages;
+    this.savedNavigation = navigation;
     this.publish(this.state.pages, this.state.selected);
   }
 }

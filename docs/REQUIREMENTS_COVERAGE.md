@@ -1,5 +1,17 @@
 # Historical requirements coverage
 
+## DEV-10 navigation audit
+
+| Requirement  | Current path                                                                                         |
+| ------------ | ---------------------------------------------------------------------------------------------------- |
+| R01–R06, R15 | Local navigation inspection and Save As. Explicit, scheme-checked external browser activation.       |
+| R03–R04      | Standard Link, outline, destination and label objects with shared logical page identity and history. |
+| R09–R11      | Focused byte-level and browser regression tests and JA/EN/KO controls.                               |
+| R14          | Virtual page overlays, bounded list windows and document history budget.                             |
+
+See [DEV-10 validation](DEV_10_VALIDATION.md) for the executed evidence and
+[PDF navigation](PDF_NAVIGATION.md) for the support matrix.
+
 ## DEV-09 annotation audit
 
 | Requirement     | Implemented path and verification                                                                                                                         |

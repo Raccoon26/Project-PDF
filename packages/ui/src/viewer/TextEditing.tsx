@@ -24,6 +24,7 @@ import {
 } from '@pdf/pdf-core';
 import type { ViewerController, EditorState } from '@pdf/viewer';
 import { AnnotationProvider } from './Annotations';
+import { NavigationProvider } from './NavigationTools';
 import {
   EditingContext,
   type Selection,
@@ -70,6 +71,7 @@ export function TextEditingProvider({
   text,
   onDraft,
   annotation,
+  navigation,
   children,
 }: {
   controller: ViewerController;
@@ -84,6 +86,10 @@ export function TextEditingProvider({
   annotation?: Pick<
     ComponentProps<typeof AnnotationProvider>,
     'enabled' | 'text' | 'onDraft'
+  >;
+  navigation?: Omit<
+    ComponentProps<typeof NavigationProvider>,
+    'controller' | 'edit' | 'children'
   >;
   children: ReactNode;
 }) {
@@ -521,6 +527,13 @@ export function TextEditingProvider({
       ],
     });
   }
+  const contents = navigation ? (
+    <NavigationProvider controller={controller} edit={edit} {...navigation}>
+      {children}
+    </NavigationProvider>
+  ) : (
+    children
+  );
   return (
     <EditingContext.Provider
       value={{
@@ -567,10 +580,10 @@ export function TextEditingProvider({
     >
       {annotation ? (
         <AnnotationProvider controller={controller} edit={edit} {...annotation}>
-          {children}
+          {contents}
         </AnnotationProvider>
       ) : (
-        children
+        contents
       )}
     </EditingContext.Provider>
   );

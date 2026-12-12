@@ -1,5 +1,10 @@
 import { GraphicModeButtons } from './GraphicTools';
 import { AnnotationToggle } from './annotation-context';
+import {
+  NavigationPageLabel,
+  NavigationStatus,
+  NavigationToggle,
+} from './NavigationTools';
 import { TextEditingProvider, TextModeButton } from './TextEditing';
 import { ObjectPropertiesButton, TextPlacementStatus } from './TextTools';
 import { ViewerDropZone } from './ViewerDropZone';
@@ -49,6 +54,7 @@ export interface ViewerRuntime {
   createEngine(): Promise<PdfViewerEngine>;
   createTextEditor?(): Promise<TextLayoutEngine>;
   createMutationEngine(): Promise<PdfMutationEngine>;
+  openExternalLink?(url: string): Promise<void>;
   saveTarget: PdfSaveTarget;
   listenClose?(guard: (close: () => void) => void): Promise<() => void>;
   fromFile?(file: File): PdfDocumentSource;
@@ -143,7 +149,11 @@ export function Viewer({
     number | null
   >(null);
   const annotationDraft = annotationDraftGeneration === state.generation;
-  const draftActive = objectDraft || annotationDraft;
+  const [navigationDraftGeneration, setNavigationDraftGeneration] = useState<
+    number | null
+  >(null);
+  const navigationDraft = navigationDraftGeneration === state.generation;
+  const draftActive = objectDraft || annotationDraft || navigationDraft;
   const pendingRef = useRef<Pending | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const request = useCallback(
@@ -166,7 +176,9 @@ export function Viewer({
           ?.querySelector<HTMLElement>(
             annotationDraft
               ? '.annotation-panel textarea, .annotation-panel button[type="submit"]'
-              : '.text-inspector textarea',
+              : navigationDraft
+                ? '.navigation-form input, .navigation-tools button'
+                : '.text-inspector textarea',
           )
           ?.focus();
         return;
@@ -180,7 +192,14 @@ export function Viewer({
         setPending(next);
       } else action();
     },
-    [controller, manager, rasterBusy, draftActive, annotationDraft],
+    [
+      controller,
+      manager,
+      rasterBusy,
+      draftActive,
+      annotationDraft,
+      navigationDraft,
+    ],
   );
   function resolvePending(proceed: boolean) {
     const current = pendingRef.current;
@@ -349,6 +368,7 @@ export function Viewer({
         !rasterBusy &&
         !rasterMode &&
         !annotationDraft &&
+        !navigationDraft &&
         !!runtime.createTextEditor
       }
       text={text.textEditor}
@@ -359,9 +379,31 @@ export function Viewer({
           management.phase === 'ready' &&
           !rasterBusy &&
           !rasterMode &&
-          !objectDraft,
+          !objectDraft &&
+          !navigationDraft,
         onDraft: (value) =>
           setAnnotationDraftGeneration(value ? state.generation : null),
+      }}
+      navigation={{
+        text: text.navigation,
+        currentPage: state.currentPage,
+        usable:
+          state.phase === 'ready' &&
+          !rasterMode &&
+          controller.editor.hasNavigation() &&
+          (management.phase === 'ready' || management.phase === 'exporting'),
+        enabled:
+          management.phase === 'ready' &&
+          !rasterBusy &&
+          !annotationDraft &&
+          !objectDraft,
+        openUrl:
+          runtime.openExternalLink ??
+          ((url) => {
+            window.open(url, '_blank', 'noopener,noreferrer');
+          }),
+        onDraft: (value) =>
+          setNavigationDraftGeneration(value ? state.generation : null),
       }}
     >
       <ViewerDropZone
@@ -572,6 +614,7 @@ export function Viewer({
                   <span>
                     {text.of} {state.pages.length}
                   </span>
+                  <NavigationPageLabel page={state.currentPage} />
                 </form>
                 <button
                   type="button"
@@ -626,6 +669,7 @@ export function Viewer({
                 >
                   {text.fitPage}
                 </button>
+                {!rasterMode && <NavigationToggle />}
               </>
             )}
           </div>
@@ -686,6 +730,7 @@ export function Viewer({
             </p>
           )}
           <TextPlacementStatus />
+          <NavigationStatus />
         </div>
         {state.phase === 'idle' && (
           <div className="file-welcome">

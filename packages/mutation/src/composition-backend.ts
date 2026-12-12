@@ -20,7 +20,6 @@ import {
   PDFDict,
   PDFDocument,
   PDFHexString,
-  PDFName,
   PDFNumber,
   PDFObjectCopier,
   PDFPage,
@@ -35,6 +34,7 @@ import {
   validateTextPlan,
   validateGraphicPlan,
   validateAnnotationPlan,
+  validateNavigation,
   orderedPageObjects,
   isGraphic,
   type CompatibilityWarning,
@@ -42,15 +42,30 @@ import {
   type GeneratedBlankPage,
   type PdfPageGeometry,
   type PageGeometryEdit,
+  type NavigationEdits,
+  type NavigationTarget,
+  type PageDestination,
 } from '@pdf/pdf-core';
 import {
   actionDestination,
+  destinationName,
   inspectCompatibility,
   key,
+  nameOf,
+  textOf,
   type Compatibility,
   type Destination,
   type Outline,
 } from './compatibility';
+import {
+  authorOutlines,
+  destinationTail,
+  writeLabelRules,
+  writeLink,
+  writeNames,
+  writeOutlines,
+  type OutputOutline,
+} from './navigation-pdf';
 
 export interface ParsedSource {
   readonly id: string;
@@ -96,6 +111,8 @@ export async function composePdf(
   outputName: string,
   progress: (fraction: number) => void,
   provideFont?: FontProvider,
+  navigation?: NavigationEdits,
+  keepLogicalTargets = false,
 ): Promise<{
   bytes: Uint8Array<ArrayBuffer>;
   warnings: readonly CompatibilityWarning[];
@@ -105,6 +122,7 @@ export async function composePdf(
   validateTextPlan(pages);
   validateGraphicPlan(pages);
   validateAnnotationPlan(pages);
+  if (navigation) validateNavigation(navigation);
   const byId = new Map(sources.map((s) => [s.id, s]));
   if (
     byId.size !== sources.length ||
@@ -151,6 +169,10 @@ export async function composePdf(
   );
   const warnings = new Set<CompatibilityWarning>();
   const instances = new Map<string, PDFRef>();
+  const logicalInstances = new Map<
+    string,
+    { page: PDFPage; edit?: PageGeometryEdit; original: PdfPageGeometry }
+  >();
   const templates = new Map<string, PDFPage['node']>();
   const originalDigests = new Map<string, string>();
   const expectedDigests: string[] = [];
@@ -171,6 +193,11 @@ export async function composePdf(
         rotation: rotation(logical.edit.geometry.rotation, logical.rotation),
       };
       writeGeometry(page, geometry);
+      logicalInstances.set(logical.id, {
+        page,
+        original: geometry,
+        edit: logical.edit,
+      });
       await appendObjects(page, logical);
       expectedGeometry.push(geometry);
       expectedDigests.push(await contentDigest(output, page));
@@ -214,6 +241,11 @@ export async function composePdf(
         original: originalGeometry,
       });
     output.addPage(page);
+    logicalInstances.set(logical.id, {
+      page,
+      original: originalGeometry,
+      ...(logical.edit ? { edit: logical.edit } : {}),
+    });
     if (!instances.has(identity)) instances.set(identity, ref);
     if (i % 32 === 0) {
       progress(0.15 + (i / pages.length) * 0.45);
@@ -224,13 +256,20 @@ export async function composePdf(
     source: ParsedSource,
     destination: Destination,
   ): PDFArray | undefined {
-    const ref = instances.get(pageKey(source.id, destination.index));
+    const logical = keepLogicalTargets
+      ? logicalInstances.get(String(destination.index + 1))
+      : undefined;
+    const ref = keepLogicalTargets
+      ? logical?.page.ref
+      : instances.get(pageKey(source.id, destination.index));
     if (!ref) {
       warnings.add('removed-destination');
       return undefined;
     }
-    const change = instanceEdits.get(pageKey(source.id, destination.index));
-    const tail = change
+    const change = keepLogicalTargets
+      ? logical
+      : instanceEdits.get(pageKey(source.id, destination.index));
+    const tail = change?.edit
       ? transformDestination(
           destination.tail,
           change.edit.transform,
@@ -244,9 +283,98 @@ export async function composePdf(
       ...tail.map((v) => copiers.get(source.id)!.copy(v)),
     ]);
   }
+  const explicit = (target: PageDestination): PDFArray | undefined => {
+    const instance = logicalInstances.get(target.pageId);
+    if (!instance) {
+      warnings.add('removed-destination');
+      return undefined;
+    }
+    const { page, edit, original } = instance;
+    const tail = destinationTail(target);
+    const transformed = edit
+      ? transformDestination(
+          tail,
+          edit.transform,
+          (Math.hypot(edit.transform[0], edit.transform[1]) *
+            edit.geometry.userUnit) /
+            original.userUnit,
+        )
+      : tail;
+    return output.context.obj([page.ref, ...transformed]);
+  };
+  const names: [string, PDFObject][] = [];
+  const exportedNames = new Map<string, Set<string>>();
+  const outputNameFor = (source: ParsedSource, name: string) =>
+    used.length === 1 ? name : `${source.id}:${name}`;
+  if (navigation?.names) {
+    for (const named of navigation.names) {
+      const value = explicit(named.target);
+      if (value) names.push([named.name, value]);
+    }
+    exportedNames.set(used[0]!.id, new Set(names.map(([name]) => name)));
+  } else {
+    for (const source of used) {
+      const exported = new Set<string>();
+      for (const [name, value] of source.compatibility.named) {
+        const dest = mapped(source, source.compatibility.destination(value));
+        if (!dest) continue;
+        names.push([outputNameFor(source, name), dest]);
+        exported.add(name);
+      }
+      exportedNames.set(source.id, exported);
+    }
+  }
+  writeNames(output, names);
+  const symbolic = (
+    source: ParsedSource,
+    name: string,
+    original = false,
+  ): PDFHexString | undefined => {
+    if (
+      original &&
+      navigation?.originalNames &&
+      Object.hasOwn(navigation.originalNames, name)
+    )
+      name = navigation.originalNames[name]!;
+    if (exportedNames.get(source.id)?.has(name))
+      return PDFHexString.fromText(outputNameFor(source, name));
+    warnings.add('removed-destination');
+    return undefined;
+  };
+  const linkTarget = (
+    target: NavigationTarget | undefined,
+  ): PDFObject | undefined =>
+    target?.kind === 'page'
+      ? explicit(target)
+      : target?.kind === 'named'
+        ? symbolic(used[0]!, target.name)
+        : undefined;
   for (let i = 0; i < pages.length; i++) {
     const logical = pages[i]!;
     const page = output.getPage(i);
+    const links = navigation?.links?.[logical.id];
+    const replacements = new Map(
+      links?.flatMap((link) =>
+        link.slot === undefined ? [] : [[link.slot, link] as const],
+      ),
+    );
+    if (
+      links &&
+      replacements.size !==
+        links.filter((link) => link.slot !== undefined).length
+    )
+      throw new MutationError('invalid-operation');
+    const newLinks = () =>
+      (links ?? []).flatMap((link) => {
+        if (link.slot !== undefined) return [];
+        if (!link.modified) throw new MutationError('invalid-operation');
+        const target = linkTarget(link.target);
+        if (!target && link.target?.kind !== 'url') return [];
+        const dict = writeLink(output, page, link, target);
+        if (logical.edit)
+          transformAnnotation(output, dict, logical.edit.transform);
+        return [output.context.register(dict)];
+      });
     const newAnnotations = () =>
       (logical.annotations ?? []).flatMap((change) => {
         if (change.slot !== undefined || !change.value) return [];
@@ -263,7 +391,8 @@ export async function composePdf(
     if (logical.kind === 'generatedBlank') {
       if (logical.annotations?.some((change) => change.slot !== undefined))
         throw new MutationError('invalid-operation');
-      const refs = newAnnotations();
+      if (replacements.size) throw new MutationError('invalid-operation');
+      const refs = [...newAnnotations(), ...newLinks()];
       if (refs.length) page.node.set(key('Annots'), output.context.obj(refs));
       continue;
     }
@@ -276,9 +405,23 @@ export async function composePdf(
         change.slot === undefined ? [] : [[change.slot, change] as const],
       ),
     );
-    if ([...changes.keys()].some((slot) => slot >= originals.length))
+    if (
+      [...changes.keys()].some((slot) => slot >= originals.length) ||
+      [...replacements.keys()].some(
+        (slot) =>
+          !Number.isInteger(slot) ||
+          slot < 0 ||
+          !(source.pdf.context.lookup(originals[slot]) instanceof PDFDict) ||
+          nameOf(
+            (source.pdf.context.lookup(originals[slot]) as PDFDict).get(
+              key('Subtype'),
+            ),
+          ) !== 'Link',
+      )
+    )
       throw new MutationError('invalid-operation');
-    if (!originals.length && !logical.annotations?.length) continue;
+    if (!originals.length && !logical.annotations?.length && !links?.length)
+      continue;
     const related = changes.size
       ? relatedAnnotations(source.pdf, originals)
       : new Set<PDFObject>();
@@ -286,6 +429,9 @@ export async function composePdf(
     for (const [slot, value] of originals.entries()) {
       const original = source.pdf.context.lookup(value) as PDFDict;
       const change = changes.get(slot);
+      const isLink = nameOf(original.get(key('Subtype'))) === 'Link';
+      const replacement = replacements.get(slot);
+      if (isLink && links && !replacement) continue;
       if (change) {
         checkedAnnotationChange(
           source.pdf,
@@ -297,21 +443,37 @@ export async function composePdf(
         );
         if (!change.value) continue;
       }
-      const dest = actionDestination(
-        source.pdf,
-        original,
-        source.compatibility.destination,
-      );
-      const target = dest ? mapped(source, dest) : undefined;
+      const dest = replacement?.modified
+        ? undefined
+        : actionDestination(
+            source.pdf,
+            original,
+            source.compatibility.destination,
+          );
+      const named =
+        navigation && dest ? destinationName(source.pdf, original) : undefined;
+      const target = replacement?.modified
+        ? linkTarget(replacement.target)
+        : named !== undefined
+          ? symbolic(source, named, true)
+          : dest
+            ? mapped(source, dest)
+            : undefined;
       // Missing target: remove this link, never point at an unrelated page or retain stale references.
-      if (dest && !target) continue;
+      if (
+        (!target && dest) ||
+        (replacement?.modified && !target && replacement.target?.kind !== 'url')
+      )
+        continue;
       const detached = original.clone();
       for (const field of ['P', 'Dest', 'Parent', 'Popup'])
         detached.delete(key(field));
-      if (dest) detached.delete(key('A'));
+      if (dest || replacement?.modified) detached.delete(key('A'));
       const dict = copiers.get(source.id)!.copy(detached);
       if (change?.value)
         writeAnnotation(output, page, change.value, change.id, dict);
+      else if (replacement?.modified)
+        writeLink(output, page, replacement, target, dict);
       if (logical.edit)
         transformAnnotation(
           output,
@@ -336,6 +498,7 @@ export async function composePdf(
     const refs = [
       ...Array.from(copied.values(), (v) => v.ref),
       ...newAnnotations(),
+      ...newLinks(),
     ];
     if (refs.length) page.node.set(key('Annots'), output.context.obj(refs));
   }
@@ -374,42 +537,44 @@ export async function composePdf(
     const dest = first.compatibility.destination(
       value instanceof PDFDict ? value.get(key('D')) : value,
     );
-    const result = mapped(first, dest);
+    const name = navigation
+      ? textOf(
+          first.pdf.context.lookup(
+            value instanceof PDFDict ? value.get(key('D')) : open,
+          ),
+        )
+      : undefined;
+    const symbol = name === undefined ? undefined : symbolic(first, name, true);
+    const result =
+      name === undefined
+        ? mapped(first, dest)
+        : symbol && output.context.obj({ S: 'GoTo', D: symbol });
     if (result) output.catalog.set(key('OpenAction'), result);
   }
 
-  // Named destinations are namespaced for merges; annotation/outline references become explicit.
-  const names: PDFObject[] = [];
-  for (const source of used)
-    for (const [name, value] of source.compatibility.named) {
-      const dest = mapped(source, source.compatibility.destination(value));
-      if (dest)
-        names.push(
-          PDFHexString.fromText(
-            used.length === 1 ? name : `${source.id}:${name}`,
-          ),
-          dest,
-        );
-    }
-  if (names.length) {
-    const pairs = Array.from(
-      { length: names.length / 2 },
-      (_, i) => [names[i * 2]!, names[i * 2 + 1]!] as const,
-    );
-    // Hex strings serialize UTF-16BE; byte order is the PDF name-tree ordering rule.
-    pairs.sort((a, b) =>
-      a[0].toString() < b[0].toString()
-        ? -1
-        : a[0].toString() > b[0].toString()
-          ? 1
-          : 0,
-    );
-    output.catalog.set(
-      key('Names'),
-      output.context.obj({ Dests: { Names: pairs.flat() } }),
-    );
-  }
-  if (used.some((s) => s.compatibility.labels)) {
+  const unchangedLabelOrder =
+    used.length === 1 &&
+    pages.length === first.pdf.getPageCount() &&
+    pages.every((page, i) => page.kind === 'source' && page.sourceIndex === i);
+  if (
+    navigation?.labels ||
+    (keepLogicalTargets && first.compatibility.labelRules.length) ||
+    (unchangedLabelOrder && first.compatibility.labelRules.length)
+  ) {
+    const indices = new Map(pages.map((page, i) => [page.id, i]));
+    const rulePlan =
+      navigation?.labels ??
+      (keepLogicalTargets ? first.compatibility.labelRules : undefined);
+    const rules = rulePlan
+      ? rulePlan
+          .flatMap((rule) => {
+            const index = indices.get(rule.pageId);
+            return index === undefined ? [] : [{ ...rule, index }];
+          })
+          .sort((a, b) => a.index - b.index)
+      : first.compatibility.labelRules;
+    writeLabelRules(output, rules);
+  } else if (used.some((s) => s.compatibility.labels)) {
     const nums: PDFObject[] = [];
     pages.forEach((p, i) =>
       nums.push(
@@ -427,21 +592,17 @@ export async function composePdf(
     output.catalog.set(key('PageLabels'), output.context.obj({ Nums: nums }));
   }
 
-  interface OutputOutline {
-    title: PDFObject;
-    destination?: PDFArray;
-    children: OutputOutline[];
-    color?: PDFArray;
-    flags?: PDFNumber;
-  }
   function remapOutline(
     source: ParsedSource,
     items: readonly Outline[],
   ): OutputOutline[] {
     return items.flatMap((item) => {
-      const dest = item.destination
-        ? mapped(source, item.destination)
-        : undefined;
+      const dest =
+        navigation && item.named !== undefined
+          ? symbolic(source, item.named, true)
+          : item.destination
+            ? mapped(source, item.destination)
+            : undefined;
       const children = remapOutline(source, item.children);
       if (!dest && !children.length) return [];
       const copier = copiers.get(source.id)!;
@@ -449,6 +610,7 @@ export async function composePdf(
         {
           title: copier.copy(item.title),
           children,
+          expanded: item.expanded,
           ...(dest ? { destination: dest } : {}),
           ...(item.color ? { color: copier.copy(item.color) } : {}),
           ...(item.flags ? { flags: copier.copy(item.flags) } : {}),
@@ -456,47 +618,15 @@ export async function composePdf(
       ];
     });
   }
-  const outlineItems = used.flatMap((source) => {
-    const children = remapOutline(source, source.compatibility.outlines);
-    return used.length > 1 && children.length
-      ? [{ title: PDFHexString.fromText(source.name), children }]
-      : children;
-  });
-  if (outlineItems.length) {
-    const root = output.context.obj({ Type: 'Outlines' }),
-      rootRef = output.context.register(root);
-    function writeSiblings(
-      items: readonly OutputOutline[],
-      parent: PDFDict,
-      parentRef: PDFRef,
-    ): number {
-      const nodes = items.map((item) => ({
-        item,
-        dict: output.context.obj({ Title: item.title, Parent: parentRef }),
-        ref: output.context.nextRef(),
-      }));
-      let count = 0;
-      nodes.forEach((node, i) => {
-        output.context.assign(node.ref, node.dict);
-        if (nodes[i - 1]) node.dict.set(key('Prev'), nodes[i - 1]!.ref);
-        if (nodes[i + 1]) node.dict.set(key('Next'), nodes[i + 1]!.ref);
-        if (node.item.destination)
-          node.dict.set(key('Dest'), node.item.destination);
-        if (node.item.color) node.dict.set(key('C'), node.item.color);
-        if (node.item.flags) node.dict.set(key('F'), node.item.flags);
-        count += 1 + writeSiblings(node.item.children, node.dict, node.ref);
+  const outlineItems = navigation?.bookmarks
+    ? authorOutlines(output, navigation.bookmarks, linkTarget)
+    : used.flatMap((source) => {
+        const children = remapOutline(source, source.compatibility.outlines);
+        return used.length > 1 && children.length
+          ? [{ title: PDFHexString.fromText(source.name), children }]
+          : children;
       });
-      if (nodes.length) {
-        parent.set(key('First'), nodes[0]!.ref);
-        parent.set(key('Last'), nodes.at(-1)!.ref);
-        parent.set(key('Count'), PDFNumber.of(count));
-      }
-      return count;
-    }
-    writeSiblings(outlineItems, root, rootRef);
-    output.catalog.set(key('Outlines'), rootRef);
-  } else if (output.catalog.get(key('PageMode')) === PDFName.of('UseOutlines'))
-    output.catalog.set(key('PageMode'), PDFName.of('UseNone'));
+  writeOutlines(output, outlineItems);
 
   const annotationSignatures = output
     .getPages()

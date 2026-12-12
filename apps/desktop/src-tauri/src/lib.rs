@@ -2,6 +2,7 @@ mod batch;
 mod files;
 mod formats;
 mod output;
+mod web_link;
 use tauri::Manager;
 pub fn run() {
     tauri::Builder::default()
@@ -20,6 +21,7 @@ pub fn run() {
         })
         .invoke_handler(tauri::generate_handler![
             files::choose_pdf,
+            web_link::open_web_link,
             files::choose_pdfs,
             files::choose_images,
             files::read_pdf_range,

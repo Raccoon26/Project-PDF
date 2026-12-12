@@ -11,7 +11,14 @@ import {
   type PDFDocument,
   type PDFObject,
 } from 'pdf-lib';
-import { CompatibilityError, type CompatibilitySummary } from '@pdf/pdf-core';
+import {
+  CompatibilityError,
+  labelStyles,
+  pageLabel,
+  type CompatibilitySummary,
+  type LabelStyle,
+  type PageLabelRule,
+} from '@pdf/pdf-core';
 
 export const key = PDFName.of;
 export const nameOf = (object: PDFObject | undefined): string | undefined =>
@@ -31,12 +38,15 @@ export interface Outline {
   readonly children: readonly Outline[];
   readonly color?: PDFArray;
   readonly flags?: PDFNumber;
+  readonly expanded: boolean;
+  readonly named?: string;
 }
 export interface Compatibility {
   readonly summary: CompatibilitySummary;
   readonly named: ReadonlyMap<string, PDFObject>;
   readonly outlines: readonly Outline[];
   readonly labels: readonly string[] | undefined;
+  readonly labelRules: readonly (PageLabelRule & { index: number })[];
   destination(object: PDFObject | undefined): Destination;
 }
 const unsafeActions = new Set([
@@ -138,7 +148,10 @@ export function treeEntries(
   return entries;
 }
 
-function readNamed(pdf: PDFDocument): Map<string, PDFObject> {
+function readNamed(
+  pdf: PDFDocument,
+  preserveForeign: boolean,
+): Map<string, PDFObject> {
   const result = new Map<string, PDFObject>();
   function add(name: string | undefined, value: PDFObject): void {
     if (name === undefined || result.has(name))
@@ -151,7 +164,7 @@ function readNamed(pdf: PDFDocument): Map<string, PDFObject> {
   const names = pdf.catalog.lookupMaybe(key('Names'), PDFDict);
   if (names) {
     for (const item of names.keys())
-      if (item.decodeText() !== 'Dests')
+      if (!preserveForeign && item.decodeText() !== 'Dests')
         throw new CompatibilityError(
           item.decodeText() === 'EmbeddedFiles'
             ? 'attachment'
@@ -247,6 +260,21 @@ export function actionDestination(
   throw new CompatibilityError('action-unsafe', kind ?? 'unknown');
 }
 
+export function destinationName(
+  pdf: PDFDocument,
+  dict: PDFDict,
+): string | undefined {
+  const action = dict.lookupMaybe(key('A'), PDFDict);
+  return textOf(
+    pdf.context.lookup(
+      dict.get(key('Dest')) ??
+        (nameOf(action?.get(key('S'))) === 'GoTo'
+          ? action?.get(key('D'))
+          : undefined),
+    ),
+  );
+}
+
 function outlines(
   pdf: PDFDocument,
   destination: Compatibility['destination'],
@@ -274,12 +302,16 @@ function outlines(
       const children = siblings(node.get(key('First')), depth + 1);
       const color = node.lookupMaybe(key('C'), PDFArray),
         flags = node.lookupMaybe(key('F'), PDFNumber);
+      const named = destinationName(pdf, node);
       if (!dest && !children.length)
         throw new CompatibilityError('outline-invalid');
       values.push({
         title,
         ...(dest ? { destination: dest } : {}),
         children,
+        expanded:
+          (node.lookupMaybe(key('Count'), PDFNumber)?.asNumber() ?? 0) >= 0,
+        ...(named === undefined ? {} : { named }),
         ...(color ? { color } : {}),
         ...(flags ? { flags } : {}),
       });
@@ -290,8 +322,8 @@ function outlines(
   return siblings(root.get(key('First')), 0);
 }
 
-function readLabels(pdf: PDFDocument): string[] | undefined {
-  if (!pdf.catalog.has(key('PageLabels'))) return undefined;
+function readLabelRules(pdf: PDFDocument): Compatibility['labelRules'] {
+  if (!pdf.catalog.has(key('PageLabels'))) return [];
   const entries = treeEntries(pdf, pdf.catalog.get(key('PageLabels')), 'Nums')
     .map(([index, value]) => {
       const i = pdf.context.lookup(index),
@@ -313,57 +345,26 @@ function readLabels(pdf: PDFDocument): string[] | undefined {
     new Set(entries.map((e) => e.index)).size !== entries.length
   )
     throw new CompatibilityError('page-label-invalid');
-  const roman = (number: number): string => {
-    let value = '';
-    for (const [size, digit] of [
-      [1000, 'M'],
-      [900, 'CM'],
-      [500, 'D'],
-      [400, 'CD'],
-      [100, 'C'],
-      [90, 'XC'],
-      [50, 'L'],
-      [40, 'XL'],
-      [10, 'X'],
-      [9, 'IX'],
-      [5, 'V'],
-      [4, 'IV'],
-      [1, 'I'],
-    ] as const)
-      while (number >= size) {
-        value += digit;
-        number -= size;
-      }
-    return value;
-  };
-  let section = 0;
-  return pdf.getPages().map((_, index) => {
-    if (entries[section + 1] && entries[section + 1]!.index <= index) section++;
-    const entry = entries[section]!;
+  return entries.map((entry, i) => {
     const prefix = textOf(entry.dict.lookup(key('P'))) ?? '';
-    const style = nameOf(entry.dict.get(key('S'))),
+    const style = nameOf(entry.dict.get(key('S'))) ?? '',
       start = entry.dict.lookupMaybe(key('St'), PDFNumber)?.asNumber() ?? 1;
-    const n = start + index - entry.index;
+    const end = entries[i + 1]?.index ?? pdf.getPageCount();
     if (
       !Number.isSafeInteger(start) ||
       start < 1 ||
-      n > 20_000 ||
+      start + end - entry.index - 1 > 20_000 ||
       prefix.length > 512 ||
-      (style && !['D', 'R', 'r', 'A', 'a'].includes(style))
+      !labelStyles.includes(style as LabelStyle)
     )
       throw new CompatibilityError('page-label-invalid');
-    const suffix = !style
-      ? ''
-      : style === 'D'
-        ? String(n)
-        : style === 'R' || style === 'r'
-          ? roman(n)
-          : String.fromCharCode(65 + ((n - 1) % 26)).repeat(
-              Math.floor((n - 1) / 26) + 1,
-            );
-    return (
-      prefix + (style === 'r' || style === 'a' ? suffix.toLowerCase() : suffix)
-    );
+    return {
+      index: entry.index,
+      pageId: String(entry.index + 1),
+      prefix,
+      style: style as LabelStyle,
+      start,
+    };
   });
 }
 
@@ -510,9 +511,8 @@ export function inspectCompatibility(pdf: PDFDocument): Compatibility {
       )
   )
     throw new CompatibilityError('catalog-unknown', 'ViewerPreferences');
-  const named = readNamed(pdf),
-    destination = reader(pdf, named);
-  for (const value of named.values()) destination(value);
+  const navigation = inspectNavigationCompatibility(pdf, false);
+  const { destination } = navigation;
   const open = pdf.catalog.get(key('OpenAction'));
   if (open) {
     const action = pdf.context.lookup(open);
@@ -596,20 +596,41 @@ export function inspectCompatibility(pdf: PDFDocument): Compatibility {
       if (actionDestination(pdf, annotation, destination)) internalLinks++;
     }
   }
-  const outline = outlines(pdf, destination),
-    labels = readLabels(pdf);
   const count = (items: readonly Outline[]): number =>
     items.reduce((n, item) => n + 1 + count(item.children), 0);
   return {
+    ...navigation,
     summary: {
       annotations,
       internalLinks,
-      outlines: count(outline),
-      pageLabels: !!labels,
+      outlines: count(navigation.outlines),
+      pageLabels: !!navigation.labels,
     },
+  };
+}
+
+export function inspectNavigationCompatibility(
+  pdf: PDFDocument,
+  preserveForeign: boolean,
+): Omit<Compatibility, 'summary'> {
+  const named = readNamed(pdf, preserveForeign);
+  const destination = reader(pdf, named);
+  for (const value of named.values()) destination(value);
+  const outline = outlines(pdf, destination);
+  const labelRules = readLabelRules(pdf);
+  let section = 0;
+  const labels = labelRules.length
+    ? pdf.getPages().map((_, index) => {
+        if (labelRules[section + 1]?.index === index) section++;
+        const rule = labelRules[section]!;
+        return pageLabel(rule, index - rule.index);
+      })
+    : undefined;
+  return {
     named,
     outlines: outline,
     labels,
+    labelRules,
     destination,
   };
 }

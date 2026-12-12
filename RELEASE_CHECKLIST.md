@@ -1,5 +1,14 @@
 # Production release checklist
 
+## DEV-10 PDF navigation
+
+- [x] Standard links, nested outlines, named destinations and page label structures in PDF.js.
+- [x] Windows Tauri debug build, native Save As and reopen, and qpdf/Poppler/PDF.js checks.
+- [x] Local foundation gate, keyboard and touch regressions, resource measurements and independent reader acceptance.
+- [ ] Exact-head Push and PR CI, required review, and merged Main checks.
+
+[DEV-10 validation](docs/DEV_10_VALIDATION.md)
+
 ## DEV-09 annotations
 
 - [x] Standard markup, ink and note dictionaries, appearances and Unicode round trip.

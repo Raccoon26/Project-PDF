@@ -1,5 +1,11 @@
 # Architecture
 
+DEV-10 projects bounded navigation trees to stable logical page IDs. Its link, bookmark,
+named destination and page label edits use the shared page history. Order-preserving saves
+can keep the original page graph and streams, while structural edits use the existing
+composition Worker and geometry transforms. The desktop adapter allows explicit HTTP(S)
+browser navigation through a dedicated command. See [DEV-10](docs/DEV_10_VALIDATION.md).
+
 DEV-07 renderer lifecycle correction: adapter-owned pending operations drain after cancellation and
 before Worker teardown, retaining the hard deadline and domain generation checks. Text stream cancel
 must carry an Error to keep native and PDF.js stream states consistent. See

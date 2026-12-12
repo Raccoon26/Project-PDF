@@ -1,5 +1,14 @@
 # Dependency decisions
 
+## DEV-10 native browser activation
+
+The desktop adapter uses MIT-licensed `open` 5.4.5 with
+`shellexecute-on-windows` to hand an explicitly selected HTTP(S) address to
+the OS. The app validates the scheme, host and lack of credentials before
+delegating. This avoids a general Tauri shell plugin or remote WebView window.
+The lockfile also records the crate's platform detection dependencies.
+[Crate manifest and license](https://docs.rs/crate/open/5.4.5/source/Cargo.toml.orig)
+
 ## Windows Desktop BETA-02
 
 The refreshed workspace RustSec audit identified RUSTSEC-2026-0594 in `cookie` 0.18.2.

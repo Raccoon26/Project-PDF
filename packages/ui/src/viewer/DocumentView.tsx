@@ -2,6 +2,7 @@ import { TextObjects, TextTools } from './TextEditing';
 import { TextPage } from './TextPage';
 import { AnnotationPage } from './AnnotationPage';
 import { AnnotationInspector } from './annotation-context';
+import { NavigationPanel, LinkPage, usePageLabels } from './NavigationTools';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   currentVisiblePage,
@@ -37,6 +38,7 @@ export function DocumentView({
   onSize: (size: { width: number; height: number }) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
+  const pageLabels = usePageLabels();
   const sidebar = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
   const [top, setTop] = useState(0);
@@ -83,11 +85,28 @@ export function DocumentView({
     const page =
       previous.current.pages[controller.getSnapshot().currentPage - 1];
     if (page) {
-      target.scrollTop = Math.max(0, page.top - viewerPolicy.viewportPadding);
+      target.scrollTop = Math.max(
+        0,
+        page.top -
+          viewerPolicy.viewportPadding +
+          (state.navigationPoint?.[1] ?? 0) * page.scale,
+      );
+      if (state.navigationPoint) {
+        const left = Math.max(
+          viewerPolicy.viewportPadding,
+          (previous.current.width - page.width) / 2,
+        );
+        target.scrollLeft = Math.max(
+          0,
+          left +
+            state.navigationPoint[0] * page.scale -
+            viewerPolicy.viewportPadding,
+        );
+      }
       scrollPosition.current = target.scrollTop;
       setTop(target.scrollTop);
     }
-  }, [state.navigation, controller]);
+  }, [state.navigation, state.navigationPoint, controller]);
   useEffect(() => {
     const target = sidebar.current;
     if (!target) return;
@@ -275,6 +294,12 @@ export function DocumentView({
                     text={text}
                   />
                   <span>{index + 1}</span>
+                  {pageLabels[index] !== undefined &&
+                    pageLabels[index] !== String(index + 1) && (
+                      <span aria-label={text.navigation.label}>
+                        <bdi>{pageLabels[index]}</bdi>
+                      </span>
+                    )}
                 </button>
               );
             })}
@@ -366,12 +391,16 @@ export function DocumentView({
                   scale={page.scale}
                 />
               )}
+              {edit.pages[page.index] && (
+                <LinkPage page={edit.pages[page.index]!} scale={page.scale} />
+              )}
             </div>
           ))}
         </div>
       </div>
       <TextTools />
       <AnnotationInspector />
+      <NavigationPanel />
     </div>
   );
 }

@@ -15,6 +15,7 @@ import {
   throwIfCancelled,
   type PdfDocumentSource,
   type PageGeometryEdit,
+  type PagePoint,
   type PdfErrorCode,
   type PdfLoadTask,
   type PdfPageMetrics,
@@ -41,6 +42,7 @@ export interface ViewerState {
   readonly currentPage: number;
   readonly zoom: ZoomMode;
   readonly navigation: number;
+  readonly navigationPoint: PagePoint | null;
   readonly error: PdfErrorCode | null;
   readonly passwordReason: 'password-required' | 'incorrect-password';
   readonly progress: number;
@@ -71,6 +73,7 @@ const emptyState = (generation: number): ViewerState => ({
   currentPage: 1,
   zoom: { kind: 'width' },
   navigation: 0,
+  navigationPoint: null,
   error: null,
   passwordReason: 'password-required',
   progress: 0,
@@ -494,10 +497,14 @@ export class ViewerController {
     this.deadline(session);
     session.task!.submitPassword(password); // Never stored in state, logs or storage.
   }
-  navigate(page: number): void {
+  navigate(page: number, point: PagePoint | null = null): void {
     if (this.state.phase !== 'ready' || !Number.isInteger(page)) return;
     const currentPage = Math.max(1, Math.min(this.state.pages.length, page));
-    this.set({ currentPage, navigation: this.state.navigation + 1 });
+    this.set({
+      currentPage,
+      navigation: this.state.navigation + 1,
+      navigationPoint: point,
+    });
   }
   observePage(page: number): void {
     if (
