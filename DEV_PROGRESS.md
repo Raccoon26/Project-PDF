@@ -14,6 +14,8 @@
 - Addressed the first hosted run's viewport races and native Undo label
   matching. Added a regression for reaching the document end during a dock
   resize. The final local gate and native smoke passed again.
+- Stabilized the hosted narrow-layout screenshots by waiting for hydration
+  and a paint opportunity before capturing the fixed viewport.
 
 ## DEV-12 — 2026-12-12 JST
 

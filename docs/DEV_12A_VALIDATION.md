@@ -16,7 +16,7 @@ compact chrome recovered space. The existing viewport assertions remain.
 The exact `pnpm check:all` passed Format, Lint and Typecheck, Web and Desktop
 production builds, and 452 tests (313 TypeScript, 18 Rust and 121 Browser)
 with zero failures. The two performance suites passed separately.
-See `.dev/logs/dev12a-rail-check-all.log` and
+See `.dev/logs/dev12a-capture-check-all.log` and
 `.dev/logs/dev12a-anchor-pdf-benchmarks.log`.
 
 ## Windows and independent PDF checks
@@ -68,3 +68,9 @@ selection mismatch. The scroll anchor now retains the document end through
 pending viewport changes. The text-selection test waits for the measured
 Fit Width geometry and the ready text layer before its precise pointer drag.
 Icon-only commands retain their localized text in the DOM for native tooling.
+The hosted narrow-layout capture also failed once on the Japanese home
+screen. The test waits for hydration and font loading, then captures
+the fixed viewport after a paint opportunity. The page overflow, keyboard,
+preview and local-only assertions remain in place. The narrow-layout and
+forced-colors cases passed 20 runs in five repetitions, followed by the full
+local gate.

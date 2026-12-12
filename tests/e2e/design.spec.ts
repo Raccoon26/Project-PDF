@@ -23,6 +23,12 @@ for (const locale of locales) {
         .getByRole('button', { name, exact: true })
         .and(page.locator('button'));
     async function layout(name: string) {
+      await page.evaluate(async () => {
+        await document.fonts.ready;
+        await new Promise<void>((painted) =>
+          requestAnimationFrame(() => requestAnimationFrame(() => painted())),
+        );
+      });
       expect(
         await page.evaluate(
           () => document.documentElement.scrollWidth <= window.innerWidth + 1,
@@ -30,12 +36,13 @@ for (const locale of locales) {
       ).toBe(true);
       await page.screenshot({
         path: testInfo.outputPath(`${locale}-${name}.png`),
-        fullPage: true,
+        animations: 'disabled',
+        scale: 'css',
       });
     }
     await expect(button(text.viewer.choose)).toBeVisible();
-    await layout('home');
     await expect(button(text.conversion.imagesToPdf)).toBeEnabled();
+    await layout('home');
     await button(text.conversion.imagesToPdf).focus();
     await expect(button(text.conversion.imagesToPdf)).toBeFocused();
     await page.keyboard.press('Enter');

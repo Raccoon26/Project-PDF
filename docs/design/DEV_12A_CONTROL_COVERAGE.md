@@ -25,15 +25,14 @@ action traces record successful locators from asserted workflow tests.
 | Decorations, signatures and protection      | Scope/ranges, presets, text/image fields, date, drag/resize, library rename/delete, certificate details and guarded Save                        | Decoration, signatures, native WebView2, PDF structure and CMS tests   |
 
 The final audit captured 27 scenes per build and observed 182 localized
-control variants after the change. Across the 120 passing browser workflows,
-271 distinct selectors had completed actions. The final 121-case gate also
-rechecks those workflows and adds the pending-dock scroll regression. The rendered sample matched
+control variants after the change. Across the 121 passing browser workflows,
+271 distinct selectors had completed actions. The rendered sample matched
 64 controls to activation by exact accessible name. The other 118 have no
 direct name match. Shared, indexed and same-document controls can also be
 exercised through structural selectors or another locale.
 
-Raw results are in `.dev/test-output/dev12a/control-matrix.json` and
-`action-coverage-final.json` alongside the source manifest. Browser keyboard,
+Raw results are in `.dev/test-output/dev12a/control-matrix-capture.json` and
+`action-coverage-capture.json` alongside the source manifest. Browser keyboard,
 pointer and generated touch evidence apply to the tested scenarios. Physical
 touch and stylus hardware, a manual screen reader and OS scale changes are
 tracked separately.
