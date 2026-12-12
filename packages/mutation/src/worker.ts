@@ -12,13 +12,12 @@ import { exportPages } from './backend';
 import { loadLocalPdf } from './load-pdf';
 import { readAnnotations } from './annotation-pdf';
 import { annotationOnlyReason } from './annotation-save';
-import {
-  inspectCompatibility,
-  inspectNavigationCompatibility,
-} from './compatibility';
+import { inspectNavigationCompatibility } from './compatibility';
+import { inspectStructuralCompatibility } from './form-structure';
 import { readNavigation } from './navigation-pdf';
 import { countForeignWatermarks, readDecorationGraph } from './decoration-pdf';
 import { inspectDigitalSignatures } from './signature-inspection';
+import { inspectForms } from './form-read';
 import type { WorkerInput, WorkerOutput } from './protocol';
 let source: Uint8Array<ArrayBuffer> | undefined;
 let start: Extract<WorkerInput, { kind: 'start' }> | undefined;
@@ -55,6 +54,7 @@ async function next(): Promise<void> {
         start.navigation,
         true,
         start.decorations,
+        start.forms,
       );
       send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {
@@ -66,6 +66,7 @@ async function next(): Promise<void> {
           pageCount: pdf.getPageCount(),
           fingerprint,
           signatures,
+          forms: inspectForms(pdf, true),
           editRestriction:
             signatures.status === 'certified'
               ? 'signature-certified'
@@ -75,15 +76,28 @@ async function next(): Promise<void> {
         });
         return;
       }
-      let capabilities;
+      let capabilities, forms: ReturnType<typeof inspectForms>;
       try {
-        const compatibility = inspectCompatibility(pdf);
+        const compatibility = inspectStructuralCompatibility(pdf);
+        forms = {
+          status: 'ready',
+          fields: compatibility.form?.fields.map(({ field }) => field) ?? [],
+        };
         capabilities = {
           compatibility: compatibility.summary,
           navigation: readNavigation(pdf, compatibility),
         };
       } catch (error) {
-        const annotationOnly = annotationOnlyReason(pdf, error);
+        forms = inspectForms(pdf);
+        const preservesForms =
+          error instanceof CompatibilityError &&
+          (error.reason === 'forms-simple' ||
+            error.reason === 'forms-complex') &&
+          forms.status === 'ready' &&
+          forms.fields.some((field) => field.editable || field.configurable);
+        const annotationOnly = preservesForms
+          ? error.reason
+          : annotationOnlyReason(pdf, error);
         let navigation;
         try {
           navigation = readNavigation(
@@ -104,6 +118,7 @@ async function next(): Promise<void> {
         geometries: pdf.getPages().map(readPageGeometry),
         fingerprint,
         signatures,
+        forms,
         ...capabilities,
         annotations: readAnnotations(pdf),
         decorations: readDecorationGraph(pdf).groups,

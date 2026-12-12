@@ -52,7 +52,12 @@ export function PageCommands({
         label={text.save}
         className="primary-action"
         aria-busy={management.phase === 'exporting'}
-        disabled={unavailable || (!!management.annotationOnly && !edit.dirty)}
+        disabled={
+          unavailable ||
+          (!!management.annotationOnly &&
+            !edit.dirty &&
+            !manager.hasSaveableFormChanges())
+        }
         onClick={() => void manager.export(false, text.saveTitle)}
       />
     </div>
@@ -82,6 +87,8 @@ export function PageTools({
   const pagesEditable = ready && !management.annotationOnly;
   const selected = edit.selected.size;
   const disabled = !pagesEditable || !selected;
+  const rotationDisabled =
+    !(pagesEditable || manager.canRotateFormPages()) || !selected;
   return (
     <div className="page-tools">
       <div className="page-toolbar">
@@ -95,7 +102,7 @@ export function PageTools({
             type="button"
             data-control="pages.select-all"
             onClick={() => editor.selectAll()}
-            disabled={!pagesEditable}
+            disabled={!pagesEditable && !manager.canRotateFormPages()}
           >
             {text.selectAll}
           </button>
@@ -109,7 +116,7 @@ export function PageTools({
           </button>
           <button
             type="button"
-            disabled={disabled}
+            disabled={rotationDisabled}
             onClick={() => manager.apply({ kind: 'rotate', degrees: -90 })}
           >
             <span aria-hidden="true">↶ </span>
@@ -117,7 +124,7 @@ export function PageTools({
           </button>
           <button
             type="button"
-            disabled={disabled}
+            disabled={rotationDisabled}
             onClick={() => manager.apply({ kind: 'rotate', degrees: 90 })}
           >
             <span aria-hidden="true">↷ </span>
@@ -202,8 +209,9 @@ export function PageTools({
       {management.phase === 'unavailable' && <p>{text.readOnly}</p>}
       {management.annotationOnly && (
         <p role="status">
-          {viewerText.decorations.restricted}{' '}
-          {text.capabilities[management.annotationOnly]}
+          {manager.canRotateFormPages()
+            ? viewerText.forms.protectedPages
+            : `${viewerText.decorations.restricted} ${text.capabilities[management.annotationOnly]}`}
         </p>
       )}
       {management.error && (

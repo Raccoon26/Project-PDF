@@ -24,8 +24,8 @@ import {
   PDFNumber,
   PDFObjectCopier,
   PDFPage,
-  PDFRawStream,
-  type PDFRef,
+  PDFStream,
+  PDFRef,
   type PDFObject,
 } from 'pdf-lib';
 import {
@@ -51,14 +51,17 @@ import {
 import {
   actionDestination,
   destinationName,
-  inspectCompatibility,
   key,
   nameOf,
   textOf,
-  type Compatibility,
   type Destination,
   type Outline,
 } from './compatibility';
+import { FormRemapper } from './form-remap';
+import {
+  inspectStructuralCompatibility,
+  type StructuralCompatibility,
+} from './form-structure';
 import {
   authorOutlines,
   destinationTail,
@@ -73,7 +76,8 @@ export interface ParsedSource {
   readonly id: string;
   readonly name: string;
   readonly pdf: PDFDocument;
-  readonly compatibility: Compatibility;
+  readonly compatibility: StructuralCompatibility;
+  readonly annotationSlots?: readonly ReadonlyMap<PDFObject, number>[];
 }
 const rotation = (base: number, added: number) =>
   (((base + added) % 360) + 360) % 360;
@@ -89,9 +93,8 @@ async function contentDigest(pdf: PDFDocument, page: PDFPage): Promise<string> {
         : [];
   const hashes: string[] = [];
   for (const stream of streams) {
-    if (!(stream instanceof PDFRawStream))
-      throw new MutationError('invalid-pdf');
-    const content = stream.contents;
+    if (!(stream instanceof PDFStream)) throw new MutationError('invalid-pdf');
+    const content = stream.getContents();
     const view =
       content.buffer instanceof ArrayBuffer
         ? new Uint8Array(content.buffer, content.byteOffset, content.byteLength)
@@ -181,6 +184,11 @@ export async function composePdf(
     used.map((s) => [s.id, PDFObjectCopier.for(s.pdf.context, output.context)]),
   );
   const warnings = new Set<CompatibilityWarning>();
+  const forms = new FormRemapper(output);
+  used.forEach(({ id, compatibility }, index) => {
+    if (compatibility.form)
+      forms.addSource(id, compatibility.form, copiers.get(id)!, index);
+  });
   const instances = new Map<string, PDFRef>();
   const logicalInstances = new Map<
     string,
@@ -254,6 +262,7 @@ export async function composePdf(
         original: originalGeometry,
       });
     output.addPage(page);
+    forms.addPage(logical, page);
     logicalInstances.set(logical.id, {
       page,
       original: originalGeometry,
@@ -265,6 +274,7 @@ export async function composePdf(
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
   }
+  forms.build(warnings);
   function mapped(
     source: ParsedSource,
     destination: Destination,
@@ -413,20 +423,29 @@ export async function composePdf(
     const originalPage = source.pdf.getPage(logical.sourceIndex);
     const originals =
       originalPage.node.lookupMaybe(key('Annots'), PDFArray)?.asArray() ?? [];
+    const priorSlots = source.annotationSlots?.[logical.sourceIndex];
+    const annotated = new Map(
+      originals.flatMap((value, index) => {
+        const slot = priorSlots ? priorSlots.get(value) : index;
+        return slot === undefined ? [] : [[slot, value] as const];
+      }),
+    );
     const changes = new Map(
       (logical.annotations ?? []).flatMap((change) =>
         change.slot === undefined ? [] : [[change.slot, change] as const],
       ),
     );
     if (
-      [...changes.keys()].some((slot) => slot >= originals.length) ||
+      [...changes.keys()].some((slot) => !annotated.has(slot)) ||
       [...replacements.keys()].some(
         (slot) =>
           !Number.isInteger(slot) ||
           slot < 0 ||
-          !(source.pdf.context.lookup(originals[slot]) instanceof PDFDict) ||
+          !(
+            source.pdf.context.lookup(annotated.get(slot)) instanceof PDFDict
+          ) ||
           nameOf(
-            (source.pdf.context.lookup(originals[slot]) as PDFDict).get(
+            (source.pdf.context.lookup(annotated.get(slot)) as PDFDict).get(
               key('Subtype'),
             ),
           ) !== 'Link',
@@ -439,18 +458,27 @@ export async function composePdf(
       ? relatedAnnotations(source.pdf, originals)
       : new Set<PDFObject>();
     const copied = new Map<PDFDict, { dict: PDFDict; ref: PDFRef }>();
-    for (const [slot, value] of originals.entries()) {
+    const refs: PDFRef[] = [];
+    for (const [index, value] of originals.entries()) {
+      const slot = priorSlots ? priorSlots.get(value) : index;
       const original = source.pdf.context.lookup(value) as PDFDict;
-      const change = changes.get(slot);
+      const change = slot === undefined ? undefined : changes.get(slot);
       const isLink = nameOf(original.get(key('Subtype'))) === 'Link';
-      const replacement = replacements.get(slot);
+      const replacement =
+        slot === undefined ? undefined : replacements.get(slot);
+      if (nameOf(original.get(key('Subtype'))) === 'Widget') {
+        if (!(value instanceof PDFRef) || change || replacement)
+          throw new MutationError('invalid-operation');
+        refs.push(forms.widget(page.ref, value));
+        continue;
+      }
       if (isLink && links && !replacement) continue;
       if (change) {
         checkedAnnotationChange(
           source.pdf,
           originalPage,
           value,
-          slot,
+          slot!,
           change,
           related,
         );
@@ -496,7 +524,9 @@ export async function composePdf(
         );
       dict.set(key('P'), page.ref);
       if (target) dict.set(key('Dest'), target);
-      copied.set(original, { dict, ref: output.context.register(dict) });
+      const ref = output.context.register(dict);
+      copied.set(original, { dict, ref });
+      refs.push(ref);
     }
     for (const [original, copy] of copied)
       for (const field of ['Parent', 'Popup']) {
@@ -508,11 +538,7 @@ export async function composePdf(
           throw new CompatibilityError('annotation-relationship', field);
         copy.dict.set(key(field), related.ref);
       }
-    const refs = [
-      ...Array.from(copied.values(), (v) => v.ref),
-      ...newAnnotations(),
-      ...newLinks(),
-    ];
+    refs.push(...newAnnotations(), ...newLinks());
     if (refs.length) page.node.set(key('Annots'), output.context.obj(refs));
   }
 
@@ -645,7 +671,10 @@ export async function composePdf(
     .getPages()
     .map((page) => annotationSignature(output, page));
   progress(0.75);
-  const bytes = await output.save({ objectsPerTick: 32 });
+  const bytes = await output.save({
+    objectsPerTick: 32,
+    updateFieldAppearances: false,
+  });
   if (bytes.length > mutationPolicy.maxOutputBytes)
     throw new MutationError('memory-pressure');
   try {
@@ -657,7 +686,8 @@ export async function composePdf(
     await textOutput?.verify(reopened);
     graphicsOutput?.verify(reopened);
     await decorationOutput?.verify(reopened);
-    inspectCompatibility(reopened); // catches stale annotation ownership, destinations and outline references
+    const { form } = inspectStructuralCompatibility(reopened);
+    forms.verify(reopened, form);
     for (let i = 0; i < pages.length; i++) {
       const actual = reopened.getPage(i);
       if (

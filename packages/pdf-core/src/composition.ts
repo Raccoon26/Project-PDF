@@ -20,7 +20,11 @@ export interface CompositionProgress {
   readonly completedOutputs: number;
   readonly totalOutputs: number;
 }
-export type CompatibilityWarning = 'removed-destination' | 'merge-metadata';
+export type CompatibilityWarning =
+  | 'removed-destination'
+  | 'merge-metadata'
+  | 'form-field-renamed'
+  | 'form-selection-omitted';
 /** Sink acknowledges one output before the engine produces the next (bounded backpressure). */
 export interface PdfOutputBatch {
   write(

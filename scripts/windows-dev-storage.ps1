@@ -2,6 +2,7 @@
 param(
     [switch]$CompleteSession,
     [switch]$Prune,
+    [string]$InventoryPath,
     [ValidateRange(1, 365)][int]$RetentionDays = 7,
     [ValidateRange(0, [long]::MaxValue)][long]$PlannedBytes = 0
 )
@@ -45,6 +46,7 @@ function Measure-PdfNekoTree {
 }
 
 $removedBytes = 0L
+$candidates = [Collections.Generic.List[object]]::new()
 if ($Prune -and (Test-Path -LiteralPath $runs)) {
     $before = [DateTime]::UtcNow.AddDays(-$RetentionDays)
     foreach ($run in Get-ChildItem -LiteralPath $runs -Directory -Force) {
@@ -63,6 +65,7 @@ if ($Prune -and (Test-Path -LiteralPath $runs)) {
         if ($active) { continue }
         $measurement = Measure-PdfNekoTree -Item $run
         if ($measurement.ReparsePoints) { continue }
+        $candidates.Add([pscustomobject]@{ Path = $path; Bytes = $measurement.Bytes })
         if ($PSCmdlet.ShouldProcess($path, 'Remove completed temporary test session')) {
             Remove-Item -LiteralPath $path -Recurse -Force -ErrorAction Stop
             $removedBytes += $measurement.Bytes
@@ -88,14 +91,33 @@ $projectBytes = $devBytes + $checkoutBytes
     projectBytes = $projectBytes
     projectedBytes = $projectBytes + $PlannedBytes
     removedBytes = $removedBytes
+    pruneCandidates = $candidates.ToArray()
     devDirectories = @($entries)
 }
-if ($projectBytes - $vmBytes -gt 30000000000) {
-    Write-Warning 'Ordinary project data exceeds the 30 GB target. Review the directory totals.'
+$ordinaryBytes = $projectBytes - $vmBytes
+if ($ordinaryBytes -gt 30000000000) {
+    Write-Warning 'Ordinary data exceeds 30 GB. Prioritize safe removal of reproducible data.'
+} elseif ($ordinaryBytes -gt 25000000000) {
+    Write-Warning 'Ordinary data exceeds 25 GB. Record a detailed storage inventory and review large files.'
+} elseif ($ordinaryBytes -gt 20000000000) {
+    Write-Warning 'Ordinary data exceeds 20 GB. Investigate growth and preview cleanup.'
+} elseif ($ordinaryBytes -gt 15000000000) {
+    Write-Warning 'Ordinary data is above the 15 GB maintenance target.'
 }
 if ($projectBytes -gt 50000000000) {
     Write-Warning 'Project data exceeds 50 GB. Review completed sessions, duplicate packages and obsolete VM copies.'
 }
 if ($PlannedBytes -gt 0 -and $projectBytes + $PlannedBytes -gt 100000000000) {
     throw 'This operation is projected to exceed 100 GB. Analyze the growth and obtain user approval first.'
+}
+if ($InventoryPath) {
+    $report = Assert-PdfNekoWindowsPath -Root $dev -Path (Join-Path $root $InventoryPath)
+    if ($PSCmdlet.ShouldProcess($report, 'Write detailed read-only inventory to JSON')) {
+        $python = Get-Command python -CommandType Application -All |
+            Where-Object { $_.Source -notlike '*\Microsoft\WindowsApps\*' } |
+            Select-Object -First 1
+        if (!$python) { throw 'An installed Python interpreter is required for the detailed inventory.' }
+        & $python.Source -B (Join-Path $PSScriptRoot 'windows-storage-inventory.py') --output $report
+        if ($LASTEXITCODE -ne 0) { throw 'The detailed storage inventory failed.' }
+    }
 }

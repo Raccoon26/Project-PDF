@@ -49,6 +49,21 @@ import { DocumentView } from './DocumentView';
 import { Modal, PageCommands, PageTools } from './PageTools';
 import { ToolButton } from './ToolButton';
 
+function useDisclosureFeedback(
+  initialVisible: boolean,
+  update: (value: boolean) => void,
+) {
+  const [visible, setVisible] = useState(initialVisible);
+  const requested = useRef(initialVisible);
+  function toggle() {
+    const next = !requested.current;
+    requested.current = next;
+    setVisible(next);
+    startTransition(() => update(next));
+  }
+  return { visible, toggle };
+}
+
 function ThumbnailToggle({
   label,
   initialVisible,
@@ -58,8 +73,10 @@ function ThumbnailToggle({
   initialVisible: boolean;
   onVisibilityChange: (visible: boolean) => void;
 }) {
-  const [visible, setVisible] = useState(initialVisible);
-  const requested = useRef(initialVisible);
+  const { visible, toggle } = useDisclosureFeedback(
+    initialVisible,
+    onVisibilityChange,
+  );
   return (
     <ToolButton
       icon="sidebar"
@@ -67,13 +84,31 @@ function ThumbnailToggle({
       label={label}
       iconOnly
       aria-pressed={visible}
-      onClick={() => {
-        const next = !requested.current;
-        requested.current = next;
-        setVisible(next);
-        startTransition(() => onVisibilityChange(next));
-      }}
+      onClick={toggle}
     />
+  );
+}
+
+function FormsToggle({
+  label,
+  disabled,
+  onVisibilityChange,
+}: {
+  label: string;
+  disabled: boolean;
+  onVisibilityChange: (value: boolean) => void;
+}) {
+  const { visible, toggle } = useDisclosureFeedback(false, onVisibilityChange);
+  return (
+    <button
+      type="button"
+      data-control="forms.open"
+      aria-expanded={visible}
+      disabled={disabled}
+      onClick={toggle}
+    >
+      {label}
+    </button>
   );
 }
 
@@ -182,6 +217,8 @@ export function Viewer({
     manager.getSnapshot,
   );
   const [rasterBusy, setRasterBusy] = useState(false);
+  const [formGeneration, setFormGeneration] = useState<number | null>(null);
+  const formsOpen = formGeneration === state.generation && !rasterMode;
   type Pending = { action: () => void; cancel: () => void };
   const [objectDraft, setObjectDraft] = useState(false);
   const [annotationDraftGeneration, setAnnotationDraftGeneration] = useState<
@@ -434,6 +471,7 @@ export function Viewer({
       enabled={
         management.phase === 'ready' &&
         !management.annotationOnly &&
+        !formsOpen &&
         !rasterBusy &&
         !rasterMode &&
         !annotationDraft &&
@@ -447,6 +485,7 @@ export function Viewer({
         text: text.annotation,
         enabled:
           management.phase === 'ready' &&
+          !formsOpen &&
           !rasterBusy &&
           !rasterMode &&
           !objectDraft &&
@@ -460,6 +499,7 @@ export function Viewer({
         currentPage: state.currentPage,
         usable:
           state.phase === 'ready' &&
+          !formsOpen &&
           !rasterMode &&
           controller.editor.hasNavigation() &&
           (management.phase === 'ready' || management.phase === 'exporting'),
@@ -487,6 +527,7 @@ export function Viewer({
         foreign: management.foreignWatermarks ?? 0,
         ready:
           management.phase === 'ready' &&
+          !formsOpen &&
           !rasterMode &&
           !rasterBusy &&
           !objectDraft &&
@@ -494,6 +535,14 @@ export function Viewer({
           !navigationDraft,
         onDraft: (value) =>
           setDecorationDraftGeneration(value ? state.generation : null),
+      }}
+      forms={{
+        open: formsOpen,
+        currentPage: state.currentPage,
+        generation: state.generation,
+        ready: management.phase === 'ready' && !rasterBusy && !rasterMode,
+        text: text.forms,
+        saveTarget: runtime.saveTarget,
       }}
     >
       <ViewerDropZone
@@ -532,6 +581,15 @@ export function Viewer({
               closeSearch.click();
               return;
             }
+            if (formsOpen && !target.closest('input, select, textarea')) {
+              event.preventDefault();
+              const opener = view.current?.querySelector<HTMLButtonElement>(
+                '[data-control="forms.open"]',
+              );
+              opener?.click();
+              opener?.focus();
+              return;
+            }
           }
           if (
             target.closest('input, select, textarea, [contenteditable="true"]')
@@ -552,7 +610,9 @@ export function Viewer({
                 !draftActive &&
                 !rasterBusy &&
                 management.phase === 'ready' &&
-                (!management.annotationOnly || edit.dirty)
+                (!management.annotationOnly ||
+                  edit.dirty ||
+                  manager.hasSaveableFormChanges())
               ) {
                 void manager.export(false, text.management.saveTitle);
               }
@@ -837,7 +897,7 @@ export function Viewer({
               text={text}
               scale={scale}
             >
-              {!rasterMode && (
+              {!rasterMode && !formsOpen && (
                 <>
                   <TextModeButton />
                   <GraphicModeButtons />
@@ -847,6 +907,20 @@ export function Viewer({
                   <DecorationToggle />
                   <DecorationToggle signature />
                 </>
+              )}
+              {!rasterMode && (
+                <FormsToggle
+                  label={text.forms.title}
+                  disabled={
+                    draftActive ||
+                    rasterBusy ||
+                    management.phase === 'checking' ||
+                    management.phase === 'exporting'
+                  }
+                  onVisibilityChange={(visible) =>
+                    setFormGeneration(visible ? state.generation : null)
+                  }
+                />
               )}
             </ReadingTools>
           )}
@@ -930,6 +1004,12 @@ export function Viewer({
             editable={
               management.phase === 'ready' &&
               !management.annotationOnly &&
+              !rasterBusy &&
+              !draftActive
+            }
+            selectable={
+              management.phase === 'ready' &&
+              (!management.annotationOnly || manager.canRotateFormPages()) &&
               !rasterBusy &&
               !draftActive
             }

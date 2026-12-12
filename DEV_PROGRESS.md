@@ -1,5 +1,40 @@
 # Development progress
 
+## DEV-13 recovery — 2026-12-13 JST
+
+- Preserved the 52 original changes in `df501f8`. Confirmed the remote
+  Main remains at the merged DEV-12B baseline at the start of recovery.
+- Added a shared structural form projection. Output pages refer to their
+  own widgets, copies have independent field identities, and linked
+  fields keep surviving widgets. Read the [architecture](docs/DEV_13_ARCHITECTURE.md)
+  and [compatibility policy](docs/PDF_FORM_COMPATIBILITY.md).
+- Fixed a regression from the first recovery gate. Existing page export
+  clients can repeat a logical page identifier; the widget map now uses
+  the newly allocated output page reference. The rerun passed all 481
+  tests. The 474 earlier tests remain represented in the gate.
+- Confirmed real native page duplication, offline PDF/JSON Save As and
+  QPDF, Poppler and PDF.js validation. Chrome PDFium edits persisted and
+  were re-edited in PDFNeko. Follow the
+  [validation record](docs/DEV_13_VALIDATION.md) for remaining acceptance.
+
+## DEV-13 — 2026-12-13 JST
+
+- Verified the DEV-12B Main checkpoint, created `dev/dev-13-acroforms` and
+  removed 4.56 GB of two reproducible Cargo Release profiles.
+- Added bounded AcroForm discovery, form editing through shared history,
+  standard appearances, local JSON exchange, and selective flattening.
+  Browser and PDF round-trip evidence is in [DEV-13 validation](docs/DEV_13_VALIDATION.md).
+- Consult the [storage audit and benchmarks](docs/DEV_13_BENCHMARK.md) and
+  [compatibility matrix](docs/PDF_FORM_COMPATIBILITY.md) before delivery.
+- Passed the final `pnpm check:all` with 319 TypeScript, 18 Rust and 137
+  Browser E2E tests, and ran the latest bundled-assets Windows WebView2
+  workflow. All 64 new control identities have combined direct execution
+  evidence. The delivery gate stays open for structural form remapping,
+  external-reader editing and normal-rate UI performance.
+- Completed two scoped Cargo cleanups and rebuilt the active application.
+  See `.dev/logs/dev13-latest-check-all.log` and the final storage inventory.
+  No DEV-13 push or PR was made.
+
 ## DEV-12B — 2026-12-13 JST
 
 - Confirmed clean local and remote Main at `5e84523` and measured

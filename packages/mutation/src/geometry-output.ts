@@ -3,7 +3,7 @@ import {
   PDFDict,
   PDFName,
   PDFNumber,
-  PDFRawStream,
+  PDFStream,
   PDFNull,
   type PDFPage,
   type PDFObject,
@@ -133,7 +133,7 @@ function appearance(
   matrix: PageMatrix,
 ): PDFObject {
   const stream = pdf.context.lookup(value);
-  if (!(stream instanceof PDFRawStream))
+  if (!(stream instanceof PDFStream))
     throw new CompatibilityError('annotation-geometry');
   const box = asBox(arrayNumbers(pdf, stream.dict.get(key('BBox')), 4));
   const rawMatrix = stream.dict.has(key('Matrix'))
@@ -168,6 +168,51 @@ function appearance(
       Resources: { XObject: { Original: value } },
     }),
   );
+}
+
+/** Widget appearances may be maps keyed by the button state. */
+export function transformWidget(
+  pdf: PDFDocument,
+  dict: PDFDict,
+  matrix: PageMatrix,
+  clip?: PageBox,
+): void {
+  if (isIdentity(matrix)) return;
+  const flags = dict.lookupMaybe(key('F'), PDFNumber)?.asNumber() ?? 0;
+  if (flags & (8 | 16))
+    throw new CompatibilityError('annotation-geometry', 'fixed-widget');
+  const rect = asBox(arrayNumbers(pdf, dict.get(key('Rect')), 4));
+  if (
+    clip &&
+    (rect[0] < clip[0] - 1e-7 ||
+      rect[1] < clip[1] - 1e-7 ||
+      rect[2] > clip[2] + 1e-7 ||
+      rect[3] > clip[3] + 1e-7)
+  )
+    throw new CompatibilityError('annotation-geometry', 'clipped-widget');
+  const ap = dict.lookupMaybe(key('AP'), PDFDict);
+  if (ap) {
+    const resized = ap.clone();
+    for (const [mode, value] of ap.entries()) {
+      const resolved = pdf.context.lookup(value);
+      if (resolved instanceof PDFDict) {
+        const states = resolved.clone();
+        for (const [state, stream] of resolved.entries())
+          states.set(state, appearance(pdf, stream, rect, matrix));
+        resized.set(mode, states);
+      } else resized.set(mode, appearance(pdf, value, rect, matrix));
+    }
+    dict.set(key('AP'), resized);
+  }
+  const angle = Math.round((Math.atan2(matrix[1], matrix[0]) * 180) / Math.PI);
+  if (angle) {
+    const mk =
+      dict.lookupMaybe(key('MK'), PDFDict)?.clone() ?? pdf.context.obj({});
+    const prior = mk.lookupMaybe(key('R'), PDFNumber)?.asNumber() ?? 0;
+    mk.set(key('R'), PDFNumber.of((((prior + angle) % 360) + 360) % 360));
+    dict.set(key('MK'), mk);
+  }
+  dict.set(key('Rect'), pdf.context.obj([...transformBox(matrix, rect)]));
 }
 /** Called only for affine Resize. Crop keeps every annotation byte/position untouched. */
 export function transformAnnotation(

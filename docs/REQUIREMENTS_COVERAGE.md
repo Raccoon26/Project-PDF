@@ -1,5 +1,15 @@
 # Historical requirements coverage
 
+## DEV-13 forms
+
+See the [form capability matrix](PDF_FORM_COMPATIBILITY.md) and
+[validation record](DEV_13_VALIDATION.md) for read, write, configure and
+preservation evidence. [DEV-13 architecture](DEV_13_ARCHITECTURE.md)
+documents the shared page and widget remapping and its pre-export
+ownership checks. Signed or certified PDF protection, local-only
+processing, existing form-free page management and unaffected DEV-00–12B
+workflows remain requirements.
+
 ## DEV-12B interface polish
 
 See the [control inventory](design/DEV_12B_CONTROL_COVERAGE.md) for source

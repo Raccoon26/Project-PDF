@@ -11,6 +11,8 @@ import type {
   Decoration,
   DecorationPlan,
   DigitalSignatureReport,
+  FormPlan,
+  PdfForms,
 } from '@pdf/pdf-core';
 export type WorkerInput =
   | {
@@ -20,6 +22,7 @@ export type WorkerInput =
       pages?: readonly LogicalPage[];
       navigation?: NavigationEdits;
       decorations?: DecorationPlan;
+      forms?: FormPlan;
     }
   | { kind: 'chunk'; offset: number; bytes: Uint8Array<ArrayBuffer> };
 export type WorkerOutput =
@@ -38,6 +41,7 @@ export type WorkerOutput =
       foreignWatermarks?: number;
       signatures?: DigitalSignatureReport;
       editRestriction?: CapabilityReason;
+      forms?: PdfForms;
     }
   | {
       kind: 'result';

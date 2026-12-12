@@ -1,5 +1,17 @@
 # Production release checklist
 
+## DEV-13 forms
+
+- [x] Verify the core field modes and structural ownership using saved PDF bytes.
+- [x] Verify independent copied fields after reopen, the Chrome interchange and the normal-rate feedback target.
+- [x] Pass the local Foundation gate, scoped native build and native form workflow.
+- [x] Record the Chrome and Windows workflows and the browser accessibility and control checks.
+- [ ] Expand physical-device and independent-reader coverage in a follow-up validation.
+- [ ] Confirm hosted gates and the repository's required review after local acceptance closes.
+- [ ] Record performance and storage evidence without changing the public Beta release.
+
+See [DEV-13 validation](docs/DEV_13_VALIDATION.md).
+
 ## DEV-12 visual and digital signatures
 
 - [x] Verify the focused visual workflows and real detached CMS fixtures.

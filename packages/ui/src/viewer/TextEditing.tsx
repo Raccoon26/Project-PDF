@@ -26,6 +26,7 @@ import type { ViewerController, EditorState } from '@pdf/viewer';
 import { AnnotationProvider } from './Annotations';
 import { NavigationProvider } from './NavigationTools';
 import { DecorationProvider } from './decoration-context';
+import { FormsProvider } from './forms-context';
 import {
   EditingContext,
   type Selection,
@@ -74,6 +75,7 @@ export function TextEditingProvider({
   annotation,
   navigation,
   decorations,
+  forms,
   children,
 }: {
   controller: ViewerController;
@@ -96,6 +98,10 @@ export function TextEditingProvider({
   decorations?: Omit<
     ComponentProps<typeof DecorationProvider>,
     'controller' | 'edit' | 'children' | 'chooseImages'
+  >;
+  forms?: Omit<
+    ComponentProps<typeof FormsProvider>,
+    'controller' | 'edit' | 'children'
   >;
   children: ReactNode;
 }) {
@@ -533,6 +539,13 @@ export function TextEditingProvider({
       ],
     });
   }
+  const surfaces = forms ? (
+    <FormsProvider controller={controller} edit={edit} {...forms}>
+      {children}
+    </FormsProvider>
+  ) : (
+    children
+  );
   const child = decorations ? (
     <DecorationProvider
       controller={controller}
@@ -540,10 +553,10 @@ export function TextEditingProvider({
       {...decorations}
       {...(chooseImages ? { chooseImages } : {})}
     >
-      {children}
+      {surfaces}
     </DecorationProvider>
   ) : (
-    children
+    surfaces
   );
   const contents = navigation ? (
     <NavigationProvider controller={controller} edit={edit} {...navigation}>

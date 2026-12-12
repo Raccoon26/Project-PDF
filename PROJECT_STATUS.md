@@ -1,5 +1,19 @@
 # Project status
 
+## DEV-13 — AcroForms
+
+**READY_WITH_LIMITATIONS for local acceptance** on `dev/dev-13-acroforms`, based on merged DEV-12B
+`a974f8437beb3a4a50f5d73408d4b1d6dae0b47d` (PR #36). Standard form
+filling, creation, local data exchange, and selective flattening use the
+shared viewer and the preserving mutation path. The recovery adds field
+and widget remapping for ordinary AcroForm page edits and composition.
+The earlier BLOCKED status recorded absent structural remapping and
+incomplete interoperability and performance evidence. The local
+Foundation gate now passes 481 tests. The
+[validation record](docs/DEV_13_VALIDATION.md) tracks cross-reader,
+Windows and performance acceptance and the remaining device limits.
+The delivery PR records the required hosted CI and merge results.
+
 ## DEV-12B — Interface polish and control verification
 
 **Local acceptance passed** on `dev/dev-12b-ui-completion`, based on Main `5e84523`

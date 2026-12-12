@@ -110,3 +110,4 @@ export * from './text';
 export * from './text-editor';
 
 export * from './graphic-editor';
+export * from './forms';

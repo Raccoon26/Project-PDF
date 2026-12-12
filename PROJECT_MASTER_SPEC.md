@@ -13,6 +13,15 @@ the existing privacy and PDF preservation policies.
 DEV-12B adds a narrow-window workspace selector and records control outcomes by
 stable identity, including localized display, input, feedback and cancellation.
 
+DEV-13 requires standard AcroForm authoring and filling, shared edit history,
+local form data exchange and optional flattening. Supported fields must
+retain standard values and visible appearances in the saved PDF. Page
+reorder, duplication, deletion, extraction, merging, splitting and page
+geometry must remap supported field and widget references. Copies and
+merged sources must keep independent values. Signature and XFA
+protections continue to apply. Use the
+[form compatibility matrix](docs/PDF_FORM_COMPATIBILITY.md) for evidence.
+
 ## R01 — Product promise
 
 One brand, two products: Web App and Desktop App. All core PDF features are free, without

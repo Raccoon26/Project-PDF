@@ -1,4 +1,12 @@
 import {
+  applyFormPlan,
+  validateFormPlan,
+  formPolicy,
+  noFormChanges,
+  type FormChange,
+  type FormPlan,
+  type PdfForms,
+  type PdfFormField,
   MutationError,
   CompatibilityError,
   annotationBounds,
@@ -86,12 +94,14 @@ export interface EditorState {
   readonly canRedo: boolean;
   readonly navigation: NavigationEdits | undefined;
   readonly decorations: readonly Decoration[];
+  readonly forms: FormPlan;
 }
 interface Checkpoint {
   pages: readonly LogicalPage[];
   selected: ReadonlySet<string>;
   navigation: NavigationEdits | undefined;
   decorations: readonly Decoration[];
+  forms: FormPlan;
 }
 const noAnnotations: readonly PdfAnnotation[] = [];
 const noDecorations: readonly Decoration[] = [];
@@ -105,6 +115,7 @@ export class PageEditor {
     canRedo: false,
     navigation: undefined,
     decorations: noDecorations,
+    forms: noFormChanges,
   };
   private past: Checkpoint[] = [];
   private future: Checkpoint[] = [];
@@ -112,6 +123,18 @@ export class PageEditor {
   private savedNavigation: NavigationEdits | undefined;
   private savedDecorations: readonly Decoration[] = noDecorations;
   private sourceDecorations: readonly Decoration[] = noDecorations;
+  private formSource: PdfForms | undefined;
+  private sourceWidgets = new Map<string, PdfFormField['widgets']>();
+  private readonly formEditablePages = new WeakMap<
+    EditorState['pages'],
+    boolean
+  >();
+  private suppressedFormPages = new WeakMap<
+    FormPlan,
+    ReadonlyMap<number, readonly string[]>
+  >();
+  private savedForms: FormPlan = noFormChanges;
+  private readonly formSizes = new WeakMap<FormPlan, number>();
   private navigationSource: PdfNavigation | undefined;
   private anchor: string | undefined;
   private serial = 0;
@@ -159,6 +182,9 @@ export class PageEditor {
     this.savedNavigation = undefined;
     this.savedDecorations = noDecorations;
     this.sourceDecorations = noDecorations;
+    this.formSource = undefined;
+    this.sourceWidgets.clear();
+    this.savedForms = noFormChanges;
     this.past = [];
     this.future = [];
     this.anchor = undefined;
@@ -168,7 +194,61 @@ export class PageEditor {
       sourceIndex,
       rotation: 0,
     }));
-    this.publish(this.saved, new Set(), undefined, noDecorations);
+    this.publish(
+      this.saved,
+      new Set(),
+      undefined,
+      noDecorations,
+      noFormChanges,
+    );
+  }
+  setFormSource(forms: PdfForms): void {
+    if (this.state.dirty) throw new MutationError('invalid-operation');
+    this.formSource = forms;
+    this.sourceWidgets = new Map(
+      forms.fields.map((field) => [field.id, field.widgets]),
+    );
+  }
+  formInspection(): PdfForms | undefined {
+    return this.formSource;
+  }
+  formFields(): readonly PdfFormField[] {
+    return applyFormPlan(this.formSource?.fields ?? [], this.state.forms);
+  }
+  canEditForms(): boolean {
+    const { pages } = this.state;
+    if (this.formSource?.status !== 'ready') return false;
+    const cached = this.formEditablePages.get(pages);
+    if (cached !== undefined) return cached;
+    const valid = pages.some(
+      (page) => page.kind === 'source' && page.formReplica === undefined,
+    );
+    this.formEditablePages.set(pages, valid);
+    return valid;
+  }
+  changeForms(changes: readonly FormChange[]): boolean {
+    if (!this.canEditForms()) throw new MutationError('unsupported-feature');
+    const merged = new Map(
+      this.state.forms.map((change) => [change.id, change]),
+    );
+    for (const change of changes) {
+      if (!change.field && !this.sourceWidgets.has(change.id))
+        merged.delete(change.id);
+      else merged.set(change.id, change);
+    }
+    const next = [...merged.values()];
+    validateFormPlan(
+      this.formSource?.fields ?? [],
+      next,
+      this.geometries.length,
+    );
+    if (JSON.stringify(next) === JSON.stringify(this.state.forms)) return false;
+    const { pages, selected, navigation, decorations, forms } = this.state;
+    this.past.push({ pages, selected, navigation, decorations, forms });
+    this.future = [];
+    this.trimHistory();
+    this.publish(pages, selected, navigation, decorations, next);
+    return true;
   }
   setGeometries(geometries: readonly PdfPageGeometry[]): void {
     if (geometries.length !== this.state.pages.length || this.state.dirty)
@@ -213,8 +293,8 @@ export class PageEditor {
         ? { ...group, asset: ownAsset(group.asset) }
         : group,
     );
-    const { pages, selected, navigation, decorations } = this.state;
-    this.past.push({ pages, selected, navigation, decorations });
+    const { pages, selected, navigation, decorations, forms } = this.state;
+    this.past.push({ pages, selected, navigation, decorations, forms });
     this.future = [];
     this.trimHistory();
     this.publish(pages, selected, navigation, next);
@@ -351,6 +431,7 @@ export class PageEditor {
       selected,
       navigation,
       decorations: this.state.decorations,
+      forms: this.state.forms,
     });
     this.future = [];
     this.trimHistory();
@@ -365,13 +446,30 @@ export class PageEditor {
     );
   }
   suppressedAnnotationIds(page: LogicalPage): readonly string[] {
-    if (page.kind !== 'source' || !page.annotations?.length) return [];
-    const changed = new Set(page.annotations.map((a) => a.slot));
-    return (this.annotationSources[page.sourceIndex] ?? []).flatMap((a) =>
-      a.source?.renderId && changed.has(a.source.slot)
-        ? [a.source.renderId]
-        : [],
-    );
+    if (page.kind !== 'source') return [];
+    if (!this.state.forms.length && !page.annotations?.length) return [];
+    let forms = this.suppressedFormPages.get(this.state.forms);
+    if (!forms) {
+      const byPage = new Map<number, string[]>();
+      for (const change of this.state.forms) {
+        for (const widget of this.sourceWidgets.get(change.id) ?? []) {
+          const ids = byPage.get(widget.pageIndex);
+          if (ids) ids.push(widget.id);
+          else byPage.set(widget.pageIndex, [widget.id]);
+        }
+      }
+      forms = byPage;
+      this.suppressedFormPages.set(this.state.forms, forms);
+    }
+    const changed = new Set(page.annotations?.map((a) => a.slot));
+    return [
+      ...(this.annotationSources[page.sourceIndex] ?? []).flatMap((a) =>
+        a.source?.renderId && changed.has(a.source.slot)
+          ? [a.source.renderId]
+          : [],
+      ),
+      ...(forms.get(page.sourceIndex) ?? []),
+    ];
   }
   geometry(page: LogicalPage): PageGeometryEdit {
     const original =
@@ -393,13 +491,16 @@ export class PageEditor {
   private publish(
     pages: readonly LogicalPage[],
     selected: ReadonlySet<string>,
-    ...change: [NavigationEdits | undefined, (readonly Decoration[])?] | []
+    ...change:
+      [NavigationEdits | undefined, (readonly Decoration[])?, FormPlan?] | []
   ): void {
     const navigation = change.length ? change[0] : this.state.navigation;
     const decorations = change[1] ?? this.state.decorations;
+    const forms = change[2] ?? this.state.forms;
     const dirty =
       navigation !== this.savedNavigation ||
       decorations !== this.savedDecorations ||
+      forms !== this.savedForms ||
       pages.length !== this.saved.length ||
       pages.some((page, index) => {
         const other = this.saved[index];
@@ -430,6 +531,7 @@ export class PageEditor {
       canRedo: this.future.length > 0,
       navigation,
       decorations,
+      forms,
     };
     for (const listener of this.listeners) listener();
   }
@@ -631,9 +733,14 @@ export class PageEditor {
         const copies = new Set<string>();
         const copiedLinks = { ...navigation?.links };
         const copiedPages = new Map<string, string>();
+        const formReplica = this.serial + 1;
         next = pages.flatMap((page) => {
           if (!selected.has(page.id)) return [page];
-          const copy = { ...page, id: String(++this.serial) };
+          const copy = {
+            ...page,
+            id: String(++this.serial),
+            ...(page.kind === 'source' ? { formReplica } : {}),
+          };
           copies.add(copy.id);
           copiedPages.set(page.id, copy.id);
           const links = navigation?.links?.[page.id];
@@ -689,6 +796,7 @@ export class PageEditor {
       selected,
       navigation,
       decorations: this.state.decorations,
+      forms: this.state.forms,
     });
     this.future = [];
     this.trimHistory();
@@ -749,6 +857,7 @@ export class PageEditor {
       selected,
       navigation: this.state.navigation,
       decorations: this.state.decorations,
+      forms: this.state.forms,
     });
     this.future = [];
     this.trimHistory();
@@ -845,6 +954,7 @@ export class PageEditor {
       selected,
       navigation: this.state.navigation,
       decorations: this.state.decorations,
+      forms: this.state.forms,
     });
     this.future = [];
     this.trimHistory();
@@ -852,6 +962,20 @@ export class PageEditor {
     return true;
   }
   private trimHistory(): void {
+    const formHistoryBytes = () => {
+      let bytes = 0;
+      for (const forms of new Set(
+        [...this.past, ...this.future].map((entry) => entry.forms),
+      )) {
+        let size = this.formSizes.get(forms);
+        if (size === undefined) {
+          size = JSON.stringify(forms).length * 2;
+          this.formSizes.set(forms, size);
+        }
+        bytes += size;
+      }
+      return bytes;
+    };
     const historyBytes = () => {
       const seen = new Set<readonly AddedText[]>();
       let bytes = 0,
@@ -925,6 +1049,7 @@ export class PageEditor {
     };
     while (
       historyBytes().metadata > textEditorPolicy.maxHistoryBytes ||
+      formHistoryBytes() > formPolicy.historyBytes ||
       historyBytes().assets > graphicPolicy.maxDocumentBytes ||
       this.past.length + this.future.length > mutationPolicy.maxHistory ||
       [...this.past, ...this.future].reduce(
@@ -951,6 +1076,7 @@ export class PageEditor {
       selected: this.state.selected,
       navigation: this.state.navigation,
       decorations: this.state.decorations,
+      forms: this.state.forms,
     });
     this.trimHistory();
     this.publish(
@@ -958,6 +1084,7 @@ export class PageEditor {
       checkpoint.selected,
       checkpoint.navigation,
       checkpoint.decorations,
+      checkpoint.forms,
     );
     return true;
   }
@@ -965,10 +1092,12 @@ export class PageEditor {
     pages: readonly LogicalPage[],
     navigation = this.state.navigation,
     decorations = this.state.decorations,
+    forms = this.state.forms,
   ): void {
     this.saved = pages;
     this.savedNavigation = navigation;
     this.savedDecorations = decorations;
+    this.savedForms = forms;
     this.publish(this.state.pages, this.state.selected);
   }
 }

@@ -12,11 +12,18 @@ distribution, including `pdftotext`, `pdffonts` and `pdftoppm`, must be on the t
 Keep new tools and their writable data under `.dev`. If an installer requires a new component
 on C: or D:, stop that step and use a compliant environment.
 
+For form recovery evidence, keep native runs, PDF interchange samples and
+benchmark reports under `.dev/test-output`. A comparison Web bundle can
+be restored from the matching local Turbo build archive into a scoped
+temporary directory. Check the historical build log and archive contents
+and use the existing browser and toolchain for the comparison.
+
 ```powershell
 $projectRoot = git rev-parse --show-toplevel
 Set-Location -LiteralPath $projectRoot
 . ./scripts/windows-dev-env.ps1
 ./scripts/windows-dev-storage.ps1
+./scripts/windows-dev-storage.ps1 -InventoryPath .dev/logs/storage-before.json
 node --version
 pnpm --version
 pnpm store path
@@ -47,11 +54,18 @@ inside `.dev`. [QPDF releases](https://github.com/qpdf/qpdf/releases) ·
 | VM disks and installer media                  | `.dev/vm`, with downloaded media kept once under `.dev/downloads`                           |
 | Repository-managed build output               | Ignored `node_modules`, `dist`, `.astro`, generated fixtures and `test-results` in checkout |
 
-`windows-dev-storage.ps1` reports logical file bytes and separates VM totals. Hardlinks can
-count more than once. Run it at the start and end of a task and around large downloads or
-builds. Provide `-PlannedBytes` before a large operation. The ordinary data target is 30 GB.
-Review temporary files, duplicates and obsolete VM copies above 50 GB. An operation expected
-to exceed 100 GB needs a size review and explicit user approval.
+`windows-dev-storage.ps1` reports logical file bytes and separates VM totals. Run it at the
+start and end of a task and around large downloads or builds. Provide `-PlannedBytes` before
+a large operation. With an existing Python installation, `-InventoryPath` records 50 top
+files and folders, per-category totals, NTFS file ID deduplication, filesystem-reported
+storage excluding cluster slack, and SHA-256 duplicate groups for generated files of at
+least 16 MiB. Duplicate groups are review candidates. Compare free bytes on the same volume
+to measure reclaimed capacity.
+
+Aim for 10–15 GB of ordinary development data. Investigate above 20 GB, make a detailed
+inventory above 25 GB, and prioritize safe cleanup above 30 GB. Review disposable data and
+obsolete VM copies above 50 GB. An operation expected to exceed 100 GB needs a size review
+and explicit user approval.
 
 Archive useful logs and results before marking a session complete. Close the apps, Workers and
 builds that used it. Preview cleanup with `./scripts/windows-dev-storage.ps1 -Prune -WhatIf`.
@@ -59,6 +73,13 @@ The explicit `-Prune` command removes only completed sessions older than the ret
 with no active owner or process referencing the session path. Incomplete sessions, directories
 with reparse points, release artifacts and unique evidence stay in place. Review large VM images
 separately and preserve backing files and checkpoints needed for recovery.
+
+At each DEV close, inventory and preview cleanup, record each retained or deleted candidate,
+measure the checkout again, and verify the relevant builds and checks. A project-specific
+obsolete Cargo profile can be reviewed with `cargo clean --release --dry-run -v --target-dir
+$env:CARGO_TARGET_DIR --locked --offline`. Verify the printed directory and active processes
+before using an otherwise identical command for actual cleanup. Preserve separately stored
+verified installers, and check current permissions when a prior session cleanup was blocked.
 
 Use [Windows Beta packaging](WINDOWS_BETA.md) for Release builds and installer tests. Supply a
 package and scratch directory inside the checkout. On the local host the installer test checks

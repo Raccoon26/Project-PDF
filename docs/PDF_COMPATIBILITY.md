@@ -1,5 +1,12 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-13 adds an in-place AcroForm field and appearance writer for safe,
+supported widgets. Its structural composer remaps ordinary field trees
+through page selection, geometry and multi-source composition. Special
+graphs still use the page-order-preserving path when eligible. See the
+[form compatibility matrix](PDF_FORM_COMPATIBILITY.md)
+for format, signature, viewing, editing and remapping coverage.
+
 DEV-12 keeps approval signatures, declared certification and unfilled signature
 fields available for viewing. Supported detached CMS signatures are verified
 against the original byte ranges. The current full rewrite is blocked for

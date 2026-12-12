@@ -31,6 +31,8 @@ import type { Messages } from '@pdf/i18n';
 import { CanvasPage } from './CanvasPage';
 import { DockDivider } from './DockDivider';
 import { DecorationPanel } from './DecorationPanel';
+import { FormInspector } from './FormInspector';
+import { FormLayer } from './FormLayer';
 import {
   DecorationPreview,
   SignaturePlacement,
@@ -56,11 +58,13 @@ export const DocumentView = memo(function DocumentView({
   edit,
   manager,
   editable,
+  selectable,
 }: {
   controller: ViewerController;
   edit: EditorState;
   manager: PageManagementController;
   editable: boolean;
+  selectable: boolean;
   state: ViewerState;
   text: Messages['viewer'];
   thumbnails: boolean;
@@ -437,7 +441,7 @@ export const DocumentView = memo(function DocumentView({
                   }
                   style={{ top: index * viewerPolicy.thumbnailHeight }}
                   onClick={(event) => {
-                    if (editable)
+                    if (selectable)
                       controller.editor.select(index, {
                         range: event.shiftKey,
                         toggle: event.ctrlKey || event.metaKey,
@@ -454,7 +458,7 @@ export const DocumentView = memo(function DocumentView({
                           index + (event.key === 'ArrowDown' ? 1 : -1),
                         ),
                       );
-                      if (editable)
+                      if (selectable)
                         controller.editor.select(next, {
                           range: event.shiftKey,
                         });
@@ -560,6 +564,13 @@ export const DocumentView = memo(function DocumentView({
                 current={page.index + 1 === state.currentPage}
                 zoom={state.zoom}
                 decorationCanvas={decorationCanvas}
+                formRevision={
+                  logical
+                    ? controller.editor
+                        .suppressedAnnotationIds(logical)
+                        .join(',')
+                    : ''
+                }
                 visible={
                   page.top + page.height >= top && page.top < top + size.height
                 }
@@ -573,6 +584,7 @@ export const DocumentView = memo(function DocumentView({
       <AnnotationInspector />
       <NavigationPanel />
       <DecorationPanel />
+      <FormInspector />
     </div>
   );
 });
@@ -585,6 +597,7 @@ const PageSurface = memo(function PageSurface({
   current,
   zoom,
   decorationCanvas,
+  formRevision,
   visible,
   text,
 }: {
@@ -595,6 +608,7 @@ const PageSurface = memo(function PageSurface({
   current: boolean;
   zoom: ViewerState['zoom'];
   decorationCanvas: boolean;
+  formRevision: string;
   visible: boolean;
   text: Messages['viewer'];
 }) {
@@ -622,10 +636,7 @@ const PageSurface = memo(function PageSurface({
         retainOnZoom={current}
         zoomRevision={zoom}
         decorationPreview={decorationCanvas}
-        textRevision={
-          logical &&
-          controller.editor.suppressedAnnotationIds(logical).join(',')
-        }
+        textRevision={formRevision}
         priority={visible ? 0 : 1}
         text={text}
       />
@@ -655,6 +666,12 @@ const PageSurface = memo(function PageSurface({
             scale={page.scale}
           />
           <LinkPage page={logical} scale={page.scale} />
+          <FormLayer
+            page={logical}
+            controller={controller}
+            index={page.index}
+            scale={page.scale}
+          />
         </>
       )}
     </div>

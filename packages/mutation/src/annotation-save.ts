@@ -146,6 +146,7 @@ export function annotationOnlyReason(
 export function samePageOrder(
   pdf: PDFDocument,
   pages: readonly LogicalPage[],
+  allowPageObjects = false,
 ): boolean {
   return (
     pages.length === pdf.getPageCount() &&
@@ -153,21 +154,26 @@ export function samePageOrder(
       (p, i) =>
         p.kind === 'source' &&
         p.sourceIndex === i &&
-        !p.rotation &&
+        p.formReplica === undefined &&
+        (!p.rotation ||
+          (allowPageObjects && [90, 180, 270].includes(p.rotation))) &&
         !p.edit &&
-        !p.addedText?.length &&
-        !p.graphics?.length,
+        (allowPageObjects || (!p.addedText?.length && !p.graphics?.length)),
     )
   );
 }
 
-function countIndirectReferences(
+export function countIndirectReferences(
   pdf: PDFDocument,
   targets: ReadonlySet<PDFRef>,
+  ignore: ReadonlySet<PDFRef> = new Set(),
 ) {
   const counts = new Map<PDFRef, number>();
   const seen = new Set<PDFObject>();
-  const stack = pdf.context.enumerateIndirectObjects().map(([, o]) => o);
+  const stack = pdf.context
+    .enumerateIndirectObjects()
+    .filter(([ref]) => !ignore.has(ref))
+    .map(([, object]) => object);
   while (stack.length) {
     const item = stack.pop()!;
     if (item instanceof PDFRef) {
@@ -191,11 +197,16 @@ export async function saveAnnotations(
   restricted: boolean,
   navigation?: NavigationEdits,
   prepareDecorations?: () => DecorationOutput,
+  formEdit?: {
+    apply(): Promise<void>;
+    verify(reloaded: PDFDocument): Promise<void>;
+  },
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (
-    !samePageOrder(pdf, pages) ||
+    !samePageOrder(pdf, pages, !!formEdit) ||
     (!navigation &&
       !prepareDecorations &&
+      !formEdit &&
       !pages.some((p) => p.annotations?.length))
   )
     throw new MutationError('invalid-operation');
@@ -260,6 +271,7 @@ export async function saveAnnotations(
     else target.node.delete(key('Annots'));
   }
   editNavigation?.();
+  await formEdit?.apply();
   const decorations = prepareDecorations?.();
   if (decorations) {
     for (const [i, page] of originals.entries()) {
@@ -292,16 +304,16 @@ export async function saveAnnotations(
       if (navigation) checkSavedNavigation(reloaded);
     } else inspectCompatibility(reloaded);
     await decorations?.verify(reloaded);
+    await formEdit?.verify(reloaded);
     for (const [ref, expected] of pdf.context.enumerateIndirectObjects()) {
       const actual = reloaded.context.lookup(ref);
-      if (expected instanceof PDFRawStream) {
+      if (expected instanceof PDFStream) {
+        const contents = expected.getContents();
         if (
           !(actual instanceof PDFRawStream) ||
           expected.dict.toString() !== actual.dict.toString() ||
-          expected.contents.length !== actual.contents.length ||
-          !expected.contents.every(
-            (byte, index) => byte === actual.contents[index],
-          )
+          contents.length !== actual.contents.length ||
+          !contents.every((byte, index) => byte === actual.contents[index])
         )
           throw new Error();
       } else if (expected.toString() !== actual?.toString()) throw new Error();

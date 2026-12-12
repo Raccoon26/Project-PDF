@@ -1,5 +1,13 @@
 # DEV-12B control coverage
 
+DEV-13 extends the catalog with stable `forms.*` IDs. See
+[the DEV-13 validation record](../DEV_13_VALIDATION.md) for direct
+browser workflows and still-unverified controls. The historical baseline
+and its evidence remain applicable to DEV-12B.
+The recovery extends the existing duplicate, save, undo and redo control
+evidence to a real AcroForm. It introduces no new control IDs. The page
+commands and saved values are checked in the browser and native workflow.
+
 The source inventory records stable explicit `data-control` IDs where
 assigned, and scoped source fingerprints for legacy controls. A live
 variant combines the control type and localized name. Thumbnail instances
