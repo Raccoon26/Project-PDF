@@ -18,6 +18,7 @@ import {
 } from './compatibility';
 import { readNavigation } from './navigation-pdf';
 import { countForeignWatermarks, readDecorationGraph } from './decoration-pdf';
+import { inspectDigitalSignatures } from './signature-inspection';
 import type { WorkerInput, WorkerOutput } from './protocol';
 let source: Uint8Array<ArrayBuffer> | undefined;
 let start: Extract<WorkerInput, { kind: 'start' }> | undefined;
@@ -58,6 +59,22 @@ async function next(): Promise<void> {
       send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {
       const pdf = await loadLocalPdf(source);
+      const signatures = await inspectDigitalSignatures(pdf, source);
+      if (signatures.status !== 'none') {
+        send({
+          kind: 'inspection',
+          pageCount: pdf.getPageCount(),
+          fingerprint,
+          signatures,
+          editRestriction:
+            signatures.status === 'certified'
+              ? 'signature-certified'
+              : signatures.status === 'empty'
+                ? 'signature-field'
+                : 'signature-signed',
+        });
+        return;
+      }
       let capabilities;
       try {
         const compatibility = inspectCompatibility(pdf);
@@ -86,6 +103,7 @@ async function next(): Promise<void> {
         pageCount: pdf.getPageCount(),
         geometries: pdf.getPages().map(readPageGeometry),
         fingerprint,
+        signatures,
         ...capabilities,
         annotations: readAnnotations(pdf),
         decorations: readDecorationGraph(pdf).groups,

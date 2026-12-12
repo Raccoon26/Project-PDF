@@ -54,6 +54,12 @@ must be assessed before each implementation. No feature is promised as working u
 
 ## R04 — Maintainable architecture
 
+DEV-12 covers handwritten, image and typed visual signatures, stamps, an
+opt-in local library, and offline inspection of existing digital signatures.
+Keep certificate trust and cryptographic byte integrity separate. Preserve
+signed source bytes by blocking unsupported rewrites. Certificate-based signing
+and signature-preserving incremental writes remain separately scoped work.
+
 DEV-11 adds user-selected text and image watermarks, printed page numbers,
 and six header and footer fields on Web and Desktop. Decoration groups share
 Undo/Redo, support physical page scope and standard PDF output, and remain

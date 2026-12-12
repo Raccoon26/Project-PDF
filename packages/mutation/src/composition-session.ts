@@ -10,6 +10,7 @@ import {
 import { inspectCompatibility } from './compatibility';
 import { composePdf, type ParsedSource } from './composition-backend';
 import { loadLocalPdf } from './load-pdf';
+import { requireNoHistoricalSignature } from './signature-structure';
 import type {
   CompositionInput,
   CompositionOutput,
@@ -137,6 +138,7 @@ export class CompositionSession {
       throw new MutationError('invalid-pdf');
     const pdf = await loadLocalPdf(this.buffer!);
     const compatibility = inspectCompatibility(pdf);
+    requireNoHistoricalSignature(this.buffer!);
     this.buffer = undefined;
     if (this.stopped) return;
     if (!this.start!.outputs) {

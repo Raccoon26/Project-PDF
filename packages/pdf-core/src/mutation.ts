@@ -8,6 +8,7 @@ import type { JobContext } from '@pdf/core';
 import type { PdfDocumentSource } from './viewer';
 import type { NavigationEdits, PdfNavigation } from './navigation';
 import type { Decoration, DecorationPlan } from './decoration';
+import type { DigitalSignatureReport } from './digital-signature';
 
 /** Stable logical instance, separate from the original zero-based source page. */
 export interface SourceLogicalPage {
@@ -64,6 +65,8 @@ export interface MutationInspection {
   readonly navigation?: PdfNavigation;
   readonly decorations?: readonly Decoration[];
   readonly foreignWatermarks?: number;
+  readonly signatures?: DigitalSignatureReport;
+  readonly editRestriction?: CapabilityReason;
 }
 /** Adapter may reject unsupported structures before any editing; no password API. */
 export interface PdfMutationEngine {

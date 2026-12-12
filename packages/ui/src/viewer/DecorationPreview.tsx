@@ -4,6 +4,7 @@ import {
   decorationMatrices,
   decorationTextBox,
   identityMatrix,
+  signatureCropFrame,
   visibleSize,
   textEditorPolicy,
   type Decoration,
@@ -16,6 +17,7 @@ import {
 } from '@pdf/pdf-core';
 import { GraphicPreview } from './GraphicPreview';
 import { useDecorations } from './decoration-context';
+import { InkStrokes } from './InkStrokes';
 
 type Item = { group: Decoration; fields: DecorationFields };
 const empty: readonly Item[] = [];
@@ -73,7 +75,7 @@ export function DecorationPreview({
   });
   const input = JSON.stringify(
     boxResult.values.flatMap(({ group, box, key }) =>
-      group.kind === 'image' ? [] : [{ ...decorationTextBox(group, box), key }],
+      box.text === undefined ? [] : [{ ...decorationTextBox(group, box), key }],
     ),
   );
   const controller = ctx?.controller;
@@ -108,13 +110,19 @@ export function DecorationPreview({
     };
   }, [controller, input]);
   const held = useRef<{ x: number; y: number; pointer: number } | null>(null);
+  const resize = useRef<{
+    x: number;
+    pointer: number;
+    transform: DOMMatrix;
+    boxWidth: number;
+  } | null>(null);
   if (!ctx || !geometry || (!boxResult.values.length && !boxResult.error))
     return null;
   const [width, height] = visibleSize(geometry);
   const places = boxResult.values.flatMap(({ box, group, key }) => {
     const layout =
       prepared.key === input ? prepared.values.get(key) : undefined;
-    if (group.kind !== 'image' && !layout) return [];
+    if (box.text !== undefined && !layout) return [];
     const measured = layout
       ? Math.ceil(layout.height + (box.rule ? 3 : 0) + 0.5)
       : box.height;
@@ -154,6 +162,26 @@ export function DecorationPreview({
       },
     });
   };
+  function adjustWidth(factor: number) {
+    const draft = ctx?.draft;
+    if (!ctx || !draft?.signature || !('width' in draft)) return;
+    const width = Math.max(1, Math.min(100, draft.width * factor));
+    ctx.setDraft(
+      draft.kind === 'text'
+        ? {
+            ...draft,
+            width,
+            style: {
+              ...draft.style,
+              size: Math.max(
+                4,
+                Math.min(288, (draft.style.size * width) / draft.width),
+              ),
+            },
+          }
+        : { ...draft, width },
+    );
+  }
   return (
     <div
       className="decoration-preview"
@@ -169,11 +197,71 @@ export function DecorationPreview({
             {matrices.map((matrix, i) => (
               <g key={i} transform={svgMatrix(matrix)}>
                 <Painting group={group} box={box} layout={layout} />
-                {ctx.draft?.id === group.id && i === 0 && (
+                {group.signature &&
+                  ctx.open &&
+                  ctx.signatures &&
+                  ctx.ready &&
+                  !ctx.draft &&
+                  i === 0 &&
+                  !box.companionOf && (
+                    <rect
+                      className="signature-select"
+                      width={box.width}
+                      height={box.height}
+                      tabIndex={0}
+                      role="button"
+                      aria-label={ctx.text.edit}
+                      onClick={() => ctx.editGroup(group)}
+                      onKeyDown={(event) => {
+                        if (event.key !== 'Enter' && event.key !== ' ') return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        ctx.editGroup(group);
+                      }}
+                    />
+                  )}
+                {ctx.draft?.id === group.id && i === 0 && !box.companionOf && (
                   <rect
                     className="decoration-drag"
                     width={box.width}
                     height={box.height}
+                    {...(group.signature
+                      ? {
+                          tabIndex: 0,
+                          role: 'button',
+                          'aria-label': ctx.signatureText.place,
+                        }
+                      : {})}
+                    onKeyDown={(event) => {
+                      const arrows: Record<string, [number, number]> = {
+                        ArrowLeft: [-1, 0],
+                        ArrowRight: [1, 0],
+                        ArrowUp: [0, -1],
+                        ArrowDown: [0, 1],
+                      };
+                      const step = arrows[event.key];
+                      if (!ctx.draft?.signature || !step) return;
+                      event.preventDefault();
+                      event.stopPropagation();
+                      const p = ctx.draft.position;
+                      const n = event.shiftKey ? 10 : 1;
+                      ctx.setDraft({
+                        ...ctx.draft,
+                        position: {
+                          ...p,
+                          x:
+                            p.x +
+                            step[0] *
+                              n *
+                              (p.units === 'percent' ? 100 / width : 1),
+                          y:
+                            p.y +
+                            step[1] *
+                              n *
+                              (p.units === 'percent' ? 100 / height : 1),
+                        },
+                      });
+                    }}
                     onPointerDown={(event) => {
                       if (event.button !== 0 || !event.isPrimary) return;
                       event.currentTarget.setPointerCapture(event.pointerId);
@@ -189,6 +277,61 @@ export function DecorationPreview({
                     }}
                   />
                 )}
+                {ctx.draft?.id === group.id &&
+                  group.signature &&
+                  !box.companionOf &&
+                  i === 0 && (
+                    <rect
+                      role="button"
+                      tabIndex={0}
+                      aria-label={ctx.signatureText.sizeHandle}
+                      className="signature-resize"
+                      x={Math.max(0, box.width - 8)}
+                      y={Math.max(0, box.height - 8)}
+                      width={10}
+                      height={10}
+                      onPointerDown={(event) => {
+                        if (event.button !== 0 || !event.isPrimary) return;
+                        const screen = event.currentTarget
+                          .getScreenCTM()
+                          ?.inverse();
+                        if (!screen) return;
+                        event.currentTarget.setPointerCapture(event.pointerId);
+                        resize.current = {
+                          pointer: event.pointerId,
+                          transform: screen,
+                          x: new DOMPoint(
+                            event.clientX,
+                            event.clientY,
+                          ).matrixTransform(screen).x,
+                          boxWidth: box.width,
+                        };
+                      }}
+                      onPointerUp={(event) => {
+                        const handle = resize.current;
+                        if (handle?.pointer !== event.pointerId) return;
+                        resize.current = null;
+                        const next = new DOMPoint(
+                          event.clientX,
+                          event.clientY,
+                        ).matrixTransform(handle.transform).x;
+                        adjustWidth(1 + (next - handle.x) / handle.boxWidth);
+                      }}
+                      onPointerCancel={() => {
+                        resize.current = null;
+                      }}
+                      onKeyDown={(event) => {
+                        if (
+                          event.key !== 'ArrowLeft' &&
+                          event.key !== 'ArrowRight'
+                        )
+                          return;
+                        event.preventDefault();
+                        event.stopPropagation();
+                        adjustWidth(event.key === 'ArrowLeft' ? 0.95 : 1.05);
+                      }}
+                    />
+                  )}
               </g>
             ))}
           </g>
@@ -207,24 +350,50 @@ function Painting({
   box: DecorationBox;
   layout: TextLayout | undefined;
 }) {
-  if (group.kind === 'image')
+  if (group.kind === 'image' && box.text === undefined) {
+    const frame = group.crop
+      ? signatureCropFrame(box.width, box.height, group.crop)
+      : { width: box.width, height: box.height, left: 0, top: 0 };
     return (
-      <GraphicPreview
-        object={{
-          kind: 'image',
-          id: group.id,
-          asset: group.asset,
-          opacity: group.opacity,
-          width: box.width,
-          height: box.height,
-          matrix: identityMatrix,
-          aspectLocked: true,
-        }}
-      />
+      <svg width={box.width} height={box.height} style={{ overflow: 'hidden' }}>
+        <g transform={`translate(${-frame.left} ${-frame.top})`}>
+          <GraphicPreview
+            object={{
+              kind: 'image',
+              id: group.id,
+              asset: group.asset,
+              opacity: group.opacity,
+              width: frame.width,
+              height: frame.height,
+              matrix: identityMatrix,
+              aspectLocked: true,
+            }}
+          />
+        </g>
+      </svg>
+    );
+  }
+  if (group.kind === 'ink' && box.text === undefined)
+    return (
+      <g
+        opacity={group.opacity}
+        transform={`scale(${box.width / group.ink.width} ${box.height / group.ink.height})`}
+      >
+        <InkStrokes
+          strokes={group.ink.strokes}
+          color={group.ink.color}
+          width={group.ink.penWidth}
+        />
+      </g>
     );
   return (
     <g opacity={group.opacity} aria-label={box.text}>
-      {layout && <path d={layout.path} fill={group.style.color} />}
+      {layout && (
+        <path
+          d={layout.path}
+          fill={decorationTextBox(group, box).style.color}
+        />
+      )}
       {box.rule && (
         <path
           d={`M 0 ${box.height - 1} H ${box.width}`}
@@ -233,5 +402,32 @@ function Painting({
         />
       )}
     </g>
+  );
+}
+
+export function SignaturePlacement({ page }: { page: LogicalPage }) {
+  const ctx = useDecorations();
+  if (!ctx?.placing) return null;
+  const [width, height] = visibleSize(
+    ctx.controller.editor.geometry(page).geometry,
+  );
+  return (
+    <button
+      type="button"
+      className="signature-place-layer"
+      aria-label={ctx.signatureText.place}
+      onClick={(event) => {
+        const rect = event.currentTarget.getBoundingClientRect();
+        const x =
+          event.detail && rect.width
+            ? (width * (event.clientX - rect.left)) / rect.width - width / 2
+            : 0;
+        const y =
+          event.detail && rect.height
+            ? (height * (event.clientY - rect.top)) / rect.height - height / 2
+            : 0;
+        ctx.place(page.id, x, y);
+      }}
+    />
   );
 }

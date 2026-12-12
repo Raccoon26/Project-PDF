@@ -1,5 +1,11 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-12 keeps approval signatures, declared certification and unfilled signature
+fields available for viewing. Supported detached CMS signatures are verified
+against the original byte ranges. The current full rewrite is blocked for
+protected or ambiguous signature structures. Visual signatures use the managed
+content path in eligible documents. See [signature security](PDF_DIGITAL_SIGNATURE_SECURITY.md).
+
 DEV-11 adds a page-order-preserving path for decorations in eligible passive
 documents, including hierarchical AcroForms. Page objects and content streams
 remain in the original graph alongside bounded standard decoration forms.

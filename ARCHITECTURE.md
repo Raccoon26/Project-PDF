@@ -1,5 +1,10 @@
 # Architecture
 
+DEV-12 shares the decoration form serializer and history for visual signatures.
+The local signature library is an optional browser-storage adapter. Digital
+signature integrity and edit admission have separate local paths. See
+[DEV-12 architecture](docs/DEV_12_ARCHITECTURE.md).
+
 DEV-11 uses stable page IDs for decoration scope. Mounted pages preview shared
 glyph layout and image geometry. The save Worker writes standard PDF forms and
 bounded managed artifacts through the existing page-graph-preserving path when

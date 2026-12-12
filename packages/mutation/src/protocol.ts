@@ -10,6 +10,7 @@ import type {
   PdfNavigation,
   Decoration,
   DecorationPlan,
+  DigitalSignatureReport,
 } from '@pdf/pdf-core';
 export type WorkerInput =
   | {
@@ -35,6 +36,8 @@ export type WorkerOutput =
       navigation?: PdfNavigation;
       decorations?: readonly Decoration[];
       foreignWatermarks?: number;
+      signatures?: DigitalSignatureReport;
+      editRestriction?: CapabilityReason;
     }
   | {
       kind: 'result';

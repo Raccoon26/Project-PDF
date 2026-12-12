@@ -46,3 +46,4 @@ export class BrowserFileSource implements PdfDocumentSource {
 export { browserSaveTarget } from './save';
 
 export { browserBatchSaveTarget } from './batch-save';
+export { browserSignatureLibrary } from './signature-library';

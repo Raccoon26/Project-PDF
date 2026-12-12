@@ -23,9 +23,14 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     return this.run(source, context, undefined, () => {}).then((result) => {
       if (result.kind !== 'inspection')
         throw new MutationError('invalid-output');
-      this.fingerprints.set(source, result.fingerprint);
+      if (result.editRestriction) this.fingerprints.delete(source);
+      else this.fingerprints.set(source, result.fingerprint);
       return {
         pageCount: result.pageCount,
+        ...(result.signatures ? { signatures: result.signatures } : {}),
+        ...(result.editRestriction
+          ? { editRestriction: result.editRestriction }
+          : {}),
         ...(result.geometries ? { geometries: result.geometries } : {}),
         ...(result.annotations ? { annotations: result.annotations } : {}),
         ...(result.navigation ? { navigation: result.navigation } : {}),

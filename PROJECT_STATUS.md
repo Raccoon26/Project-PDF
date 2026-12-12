@@ -1,5 +1,14 @@
 # Project status
 
+## DEV-12 — Visual signatures and digital signature protection
+
+**Local acceptance passed** on `dev/dev-12-signatures` from `47f0ccc`
+(DEV-11, PR #33). Visual signature groups, the optional local library and
+read-only digital signature reports passed 311 TypeScript, 18 Rust and 115
+browser tests. The [verification record](docs/DEV_12_VALIDATION.md) covers
+independent PDF, Windows and performance checks. The delivery PR records
+exact-head hosted checks and the merge status.
+
 ## DEV-11 — Page decorations
 
 **Local acceptance passed** on `dev/dev-11-watermarks-page-numbers` from DEV-10

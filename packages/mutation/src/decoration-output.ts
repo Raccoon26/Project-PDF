@@ -132,24 +132,37 @@ export class DecorationOutput {
         let found = output.forms.get(cacheKey);
         if (!found) {
           found =
-            group.kind === 'image'
+            group.kind === 'image' && box.text === undefined
               ? this.graphics
-                  .decorationForm({
-                    kind: 'image',
-                    id: group.id,
-                    matrix: identityMatrix,
-                    asset: group.asset,
-                    width: box.width,
-                    height: box.height,
-                    opacity: group.opacity,
-                    aspectLocked: true,
-                  })
+                  .decorationForm(
+                    {
+                      kind: 'image',
+                      id: group.id,
+                      matrix: identityMatrix,
+                      asset: group.asset,
+                      width: box.width,
+                      height: box.height,
+                      opacity: group.opacity,
+                      aspectLocked: true,
+                    },
+                    group.crop,
+                  )
                   .then((ref) => ({ ref, height: box.height }))
-              : this.text.decorationForm(
-                  decorationTextBox(group, box),
-                  group.opacity,
-                  !!box.rule,
-                );
+              : group.kind === 'ink' && box.text === undefined
+                ? Promise.resolve({
+                    ref: this.graphics.inkDecorationForm(
+                      group.ink,
+                      box.width,
+                      box.height,
+                      group.opacity,
+                    ),
+                    height: box.height,
+                  })
+                : this.text.decorationForm(
+                    decorationTextBox(group, box),
+                    group.opacity,
+                    !!box.rule,
+                  );
           output.forms.set(cacheKey, found);
         }
         const form = await found;
@@ -178,7 +191,7 @@ export class DecorationOutput {
       if (!commands) continue;
       this.marks.set(group.id, (this.marks.get(group.id) ?? 0) + 1);
       const start =
-        group.kind === 'text' || group.kind === 'image'
+        group.kind === 'text' || group.kind === 'image' || group.kind === 'ink'
           ? watermarkStart
           : artifactStart;
       const stream = context.register(

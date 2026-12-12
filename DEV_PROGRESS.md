@@ -1,5 +1,20 @@
 # Development progress
 
+## DEV-12 — 2026-12-12 JST
+
+- Confirmed Main and started the dedicated branch from `47f0ccc`.
+- Reused the shared editor, managed output records, ink curves, font and image
+  engines for visual signatures. Added explicit IndexedDB library operations.
+- Exercised real detached CMS, changed bytes, malformed coverage, a certified
+  PDF and an incrementally signed two-signature fixture. Existing editing
+  protections remain active. Independent fixture verification used .NET.
+- Windows native pickers, offline Save As and read-only certified PDF inspection
+  passed. The 1/100/1,000-page benchmarks verified reusable stamp resources and
+  runtime cleanup. See [validation](docs/DEV_12_VALIDATION.md) and
+  [measurements](docs/DEV_12_BENCHMARK.md).
+- Passed `pnpm check:all` with 311 TypeScript, 18 Rust and 115 browser tests.
+  GitHub Actions and the delivery PR track the hosted checks and merge decision.
+
 ## DEV-11 — 2026-12-12 JST
 
 - Verified DEV-10 Main and created the dedicated DEV-11 branch.

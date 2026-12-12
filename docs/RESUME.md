@@ -1,5 +1,15 @@
 # Interruption / resume protocol
 
+## DEV-12 signatures
+
+Use `dev/dev-12-signatures` from Main `47f0ccc`. Read the staged and unstaged
+diff and [validation record](DEV_12_VALIDATION.md) before repeating work. Local
+logs start with `.dev/logs/dev12-`. Use the scoped Windows environment and
+existing qpdf and Poppler before rerunning `pnpm check:all`. The final local
+gate passed 444 tests. Check exact-head Push, PR and Main Actions on the
+delivery PR before rerunning jobs. Preserve the existing Beta releases and
+keep private keys out of Git.
+
 ## DEV-11 page decorations
 
 Use `dev/dev-11-watermarks-page-numbers` from Main `f4995fa`. Inspect staged

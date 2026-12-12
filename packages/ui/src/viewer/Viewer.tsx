@@ -9,9 +9,14 @@ import { TextEditingProvider, TextModeButton } from './TextEditing';
 import { ObjectPropertiesButton, TextPlacementStatus } from './TextTools';
 import { ViewerDropZone } from './ViewerDropZone';
 import { DecorationToggle } from './DecorationPanel';
+import { DigitalSignatures } from './DigitalSignatures';
 import { ReadingTools } from './ReadingTools';
 import { PdfToImages } from '../conversion/PdfToImages';
-import type { ImageConversionEngine, PdfBatchSaveTarget } from '@pdf/pdf-core';
+import type {
+  ImageConversionEngine,
+  PdfBatchSaveTarget,
+  SignatureLibrary,
+} from '@pdf/pdf-core';
 import type { JobContext } from '@pdf/core';
 import type { RegisterGuard, CompositionRuntime } from '../composition/runtime';
 import {
@@ -41,6 +46,7 @@ import type { Messages } from '@pdf/i18n';
 import { DocumentView } from './DocumentView';
 import { Modal, PageTools } from './PageTools';
 export interface ViewerRuntime {
+  signatureLibrary?: SignatureLibrary;
   composition?: CompositionRuntime;
   conversion?: {
     createEngine(): Promise<ImageConversionEngine>;
@@ -419,6 +425,10 @@ export function Viewer({
       }}
       decorations={{
         text: text.decorations,
+        signatureText: text.signatures,
+        ...(runtime.signatureLibrary
+          ? { library: runtime.signatureLibrary }
+          : {}),
         current: state.currentPage,
         foreign: management.foreignWatermarks ?? 0,
         ready:
@@ -697,6 +707,7 @@ export function Viewer({
                 </button>
                 {!rasterMode && <NavigationToggle />}
                 {!rasterMode && <DecorationToggle />}
+                {!rasterMode && <DecorationToggle signature />}
               </>
             )}
           </div>
@@ -719,6 +730,9 @@ export function Viewer({
           )}
           {inputError && <p role="alert">{text.errors[inputError]}</p>}
           {invalidPage && <p role="alert">{text.invalidPage}</p>}
+          {state.phase === 'ready' && !rasterMode && (
+            <DigitalSignatures state={management} text={text.signatures} />
+          )}
           {state.name && (
             <p className="document-name">
               {state.name}

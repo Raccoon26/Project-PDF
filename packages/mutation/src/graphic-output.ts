@@ -19,11 +19,17 @@ import {
   jpegColorProfile,
   graphicPolicy,
   MutationError,
+  checkSignatureInk,
+  inkCurves,
+  signatureCropFrame,
   type AddedGraphic,
   type ImageAsset,
   type ImageObject,
   type PageMatrix,
   type PathSegment,
+  type SignatureCrop,
+  type SignatureInk,
+  type InkPoint,
 } from '@pdf/pdf-core';
 import { orientationMatrices } from './image-pdf';
 const name = PDFName.of;
@@ -40,11 +46,22 @@ export class GraphicOutput {
   private images = new Map<Blob, Promise<PDFImage>>();
   private imageRefs = new Set<PDFRef>();
   constructor(private readonly pdf: PDFDocument) {}
-  async decorationForm(object: ImageObject): Promise<PDFRef> {
+  async decorationForm(
+    object: ImageObject,
+    crop?: SignatureCrop,
+  ): Promise<PDFRef> {
     validateGraphic(object);
     const context = this.pdf.context;
     const image = await this.image(object.asset);
-    const matrix = imageMatrix(object);
+    const frame = crop
+      ? signatureCropFrame(object.width, object.height, crop)
+      : undefined;
+    const matrix = frame
+      ? multiplyMatrices(
+          [1, 0, 0, 1, -frame.left, -frame.top],
+          imageMatrix({ ...object, width: frame.width, height: frame.height }),
+        )
+      : imageMatrix(object);
     return context.register(
       context.flateStream(
         `q\n/Fade gs\n${numbers(matrix)} cm\n/Image Do\nQ\n`,
@@ -60,6 +77,56 @@ export class GraphicOutput {
                 ca: object.opacity,
                 CA: object.opacity,
               },
+            },
+          },
+        },
+      ),
+    );
+  }
+  inkDecorationForm(
+    ink: SignatureInk,
+    width: number,
+    height: number,
+    opacity: number,
+  ): PDFRef {
+    checkSignatureInk(ink);
+    const context = this.pdf.context;
+    const point = ([x, y]: InkPoint) => numbers([x, y]);
+    const segments = ink.strokes.flatMap((stroke) => {
+      const first = stroke[0]!;
+      const curves = inkCurves(stroke);
+      if (!curves.length)
+        return [
+          `${numbers([ink.penWidth])} w ${point(first)} m ${point([first[0] + 0.0001, first[1]])} l S`,
+        ];
+      const pressured = stroke.some((p) => p[2] !== undefined);
+      const curve = (value: (typeof curves)[number]) =>
+        `${point(value.c1)} ${point(value.c2)} ${point(value.end)} c`;
+      return pressured
+        ? curves.map(
+            (item) =>
+              `${numbers([ink.penWidth * (0.25 + item.pressure * 0.75)])} w ${point(item.start)} m ${curve(item)} S`,
+          )
+        : [
+            `${numbers([ink.penWidth])} w ${point(first)} m ${curves.map(curve).join('\n')} S`,
+          ];
+    });
+    return context.register(
+      context.flateStream(
+        [
+          'q /Fade gs 1 J 1 j',
+          `${numbers([width / ink.width, 0, 0, height / ink.height, 0, 0])} cm`,
+          `${rgb(ink.color)} RG`,
+          ...segments,
+          'Q',
+        ].join('\n'),
+        {
+          Type: 'XObject',
+          Subtype: 'Form',
+          BBox: [0, 0, width, height],
+          Resources: {
+            ExtGState: {
+              Fade: { Type: 'ExtGState', ca: opacity, CA: opacity },
             },
           },
         },

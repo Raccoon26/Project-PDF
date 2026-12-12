@@ -1438,6 +1438,54 @@ button {
   touch-action: none;
   overflow: hidden;
 }
+.signature-verification {
+  justify-self: start;
+  max-height: 10rem;
+  overflow: auto;
+}
+.signature-pad {
+  touch-action: none;
+}
+.signature-pad svg {
+  display: block;
+  height: min(10rem, 28vh);
+  border: 1px solid var(--line, #cbd5e1);
+  cursor: crosshair;
+}
+.signature-place-layer {
+  position: absolute;
+  inset: 0;
+  z-index: 5;
+  width: 100%;
+  height: 100%;
+  background: transparent;
+  opacity: 0;
+  cursor: crosshair;
+}
+.signature-place-layer:focus-visible {
+  outline: 2px solid currentColor;
+  opacity: 1;
+}
+.signature-resize {
+  pointer-events: auto;
+  fill: var(--surface, white);
+  stroke: currentColor;
+  cursor: nwse-resize;
+}
+.signature-select {
+  fill: transparent;
+  pointer-events: auto;
+  cursor: pointer;
+}
+.signature-select:is(:hover, :focus-visible) {
+  stroke: currentColor;
+  stroke-dasharray: 3 3;
+}
+.signature-library li {
+  display: grid;
+  gap: 4px;
+  padding-block: 6px;
+}
 .decoration-preview[data-layer='foreground'] {
   z-index: 1;
 }

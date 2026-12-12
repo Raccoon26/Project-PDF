@@ -91,6 +91,8 @@ export * from './viewer';
 export * from './mutation';
 export * from './navigation';
 export * from './decoration';
+export * from './digital-signature';
+export * from './visual-signature';
 export * from './composition';
 export * from './compatibility';
 
