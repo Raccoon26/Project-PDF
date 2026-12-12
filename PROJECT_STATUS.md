@@ -1,5 +1,15 @@
 # Project status
 
+## DEV-12B — Interface polish and control verification
+
+**Local acceptance passed** on `dev/dev-12b-ui-completion`, based on Main `5e84523`
+(DEV-12A, PR #35). The compact document workspace has a labeled workspace
+selector. The viewer measures the viewport before creating render tickets and
+isolates unchanged page surfaces from scroll updates. The 460-test local gate,
+native Windows workflows and active capture audit passed. Performance tails
+and physical-device coverage are recorded in the [validation record](docs/DEV_12B_VALIDATION.md).
+The delivery PR records exact-head hosted checks and merge status.
+
 ## DEV-12A — Shared interface and interaction quality
 
 **Local acceptance passed** on `dev/dev-12a-global-ui-ux` from `ddcbcc2`

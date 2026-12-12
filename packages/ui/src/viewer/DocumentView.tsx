@@ -9,6 +9,7 @@ import {
   useMemo,
   useRef,
   useState,
+  memo,
   startTransition,
   type CSSProperties,
 } from 'react';
@@ -24,6 +25,7 @@ import {
   type ViewerState,
   type EditorState,
   type PageManagementController,
+  type PageLayout,
 } from '@pdf/viewer';
 import type { Messages } from '@pdf/i18n';
 import { CanvasPage } from './CanvasPage';
@@ -44,11 +46,12 @@ const pageLeft = (spread: number, width: number) =>
 const isAtBottom = (top: number, maximum: number) =>
   top > 0 && Math.abs(top - maximum) <= 2;
 
-export function DocumentView({
+export const DocumentView = memo(function DocumentView({
   controller,
   state,
   text,
   thumbnails,
+  thumbnailMount,
   onSize,
   edit,
   manager,
@@ -61,20 +64,27 @@ export function DocumentView({
   state: ViewerState;
   text: Messages['viewer'];
   thumbnails: boolean;
+  thumbnailMount: boolean;
   onSize: (size: { width: number; height: number }) => void;
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const pageLabels = usePageLabels();
   const decorationCanvas = useDecorationCanvas();
   const sidebar = useRef<HTMLDivElement>(null);
-  const [size, setSize] = useState({ width: 800, height: 600 });
+  const [size, setSize] = useState({ width: 0, height: 0 });
   const [thumbnailWidth, setThumbnailWidth] = useState(thumbnailMin);
   const [inspectorWidth, setInspectorWidth] = useState(300);
   const [top, setTop] = useState(0);
   const [thumbTop, setThumbTop] = useState(0);
   const fitHeight = state.zoom.kind === 'page' ? size.height : 0;
   const layout = useMemo(
-    () => layoutPages(state.pages, state.zoom, size.width, fitHeight),
+    () =>
+      layoutPages(
+        size.width ? state.pages : [],
+        state.zoom,
+        size.width,
+        fitHeight,
+      ),
     [state.pages, state.zoom, size.width, fitHeight],
   );
   const previous = useRef(layout);
@@ -97,7 +107,7 @@ export function DocumentView({
     const target = viewport.current!;
     let settled = 0;
     let measuredRail = railChange.current;
-    const observer = new ResizeObserver(() => {
+    const measure = () => {
       const measured = {
         width: target.clientWidth,
         height: target.clientHeight,
@@ -124,11 +134,12 @@ export function DocumentView({
         if (deferred) startTransition(update);
         else update();
       };
-      // Only rapid rail toggles defer fit. Inspector changes publish new
-      // geometry promptly before the user selects text or edits the page.
+      // Settle short rail bursts without delaying inspector geometry.
       if (deferred) settled = window.setTimeout(apply, 40);
       else apply();
-    });
+    };
+    measure();
+    const observer = new ResizeObserver(measure);
     observer.observe(target);
     return () => {
       observer.disconnect();
@@ -328,7 +339,9 @@ export function DocumentView({
   const frame = useRef(0);
   useEffect(() => () => cancelAnimationFrame(frame.current), []);
   const thumbIndices = [
-    ...thumbnailRange(thumbTop, size.height, state.pages.length),
+    ...(size.height
+      ? thumbnailRange(thumbTop, size.height, state.pages.length)
+      : []),
   ];
   // Keep the native drag source mounted during virtual scrolling, within the same DOM cap.
   if (dragIndex !== null && !thumbIndices.includes(dragIndex)) {
@@ -346,12 +359,15 @@ export function DocumentView({
         } as CSSProperties
       }
     >
-      {thumbnails && (
+      {thumbnailMount && (
         <aside
           className="thumbnail-sidebar"
+          hidden={!thumbnails}
           aria-label={text.thumbnails}
           ref={sidebar}
-          onScroll={(event) => setThumbTop(event.currentTarget.scrollTop)}
+          onScroll={(event) => {
+            if (thumbnails) setThumbTop(event.currentTarget.scrollTop);
+          }}
           onDragOver={(event) => {
             if (!drag.current || !editable) return;
             event.preventDefault();
@@ -532,79 +548,25 @@ export function DocumentView({
             top,
             size.height,
             controller.resources.prefetch,
-          ).map((page) => (
-            <div
-              className="pdf-page"
-              data-page={page.index + 1}
-              data-page-scale={page.scale}
-              key={`${state.generation}:${edit.pages[page.index]?.id}:${page.index}:${edit.pages[page.index]?.rotation}:${JSON.stringify(edit.pages[page.index]?.edit)}`}
-              style={{
-                top: page.top,
-                width: page.width,
-                height: page.height,
-                left: pageLeft(layout.width, page.width),
-              }}
-            >
-              {edit.pages[page.index] && (
-                <DecorationPreview
-                  page={edit.pages[page.index]!}
-                  scale={page.scale}
-                  layer="background"
-                />
-              )}
-              <CanvasPage
+          ).map((page) => {
+            const logical = edit.pages[page.index];
+            return (
+              <PageSurface
+                key={`${state.generation}:${logical?.id}:${page.index}:${logical?.rotation}:${JSON.stringify(logical?.edit)}`}
                 controller={controller}
-                index={page.index}
-                scale={page.scale}
-                width={page.width}
-                height={page.height}
-                kind="page"
-                retainOnZoom={page.index === state.currentPage}
-                zoomRevision={state.zoom}
-                decorationPreview={decorationCanvas}
-                textRevision={
-                  edit.pages[page.index] &&
-                  controller.editor
-                    .suppressedAnnotationIds(edit.pages[page.index]!)
-                    .join(',')
-                }
-                priority={
+                page={page}
+                logical={logical}
+                left={pageLeft(layout.width, page.width)}
+                current={page.index + 1 === state.currentPage}
+                zoom={state.zoom}
+                decorationCanvas={decorationCanvas}
+                visible={
                   page.top + page.height >= top && page.top < top + size.height
-                    ? 0
-                    : 1
                 }
                 text={text}
               />
-              {edit.pages[page.index] && (
-                <>
-                  <DecorationPreview
-                    page={edit.pages[page.index]!}
-                    scale={page.scale}
-                    layer="foreground"
-                  />
-                  <SignaturePlacement page={edit.pages[page.index]!} />
-                </>
-              )}
-              <TextObjects index={page.index} scale={page.scale} />
-              <TextPage
-                key={JSON.stringify(edit.pages[page.index]?.addedText)}
-                controller={controller}
-                index={page.index}
-                scale={page.scale}
-                text={text}
-              />
-              {edit.pages[page.index] && (
-                <AnnotationPage
-                  page={edit.pages[page.index]!}
-                  controller={controller}
-                  scale={page.scale}
-                />
-              )}
-              {edit.pages[page.index] && (
-                <LinkPage page={edit.pages[page.index]!} scale={page.scale} />
-              )}
-            </div>
-          ))}
+            );
+          })}
         </div>
       </div>
       <TextTools />
@@ -613,4 +575,88 @@ export function DocumentView({
       <DecorationPanel />
     </div>
   );
-}
+});
+
+const PageSurface = memo(function PageSurface({
+  controller,
+  page,
+  logical,
+  left,
+  current,
+  zoom,
+  decorationCanvas,
+  visible,
+  text,
+}: {
+  controller: ViewerController;
+  page: PageLayout;
+  logical: EditorState['pages'][number] | undefined;
+  left: number;
+  current: boolean;
+  zoom: ViewerState['zoom'];
+  decorationCanvas: boolean;
+  visible: boolean;
+  text: Messages['viewer'];
+}) {
+  return (
+    <div
+      className="pdf-page"
+      data-page={page.index + 1}
+      data-page-scale={page.scale}
+      style={{ top: page.top, width: page.width, height: page.height, left }}
+    >
+      {logical && (
+        <DecorationPreview
+          page={logical}
+          scale={page.scale}
+          layer="background"
+        />
+      )}
+      <CanvasPage
+        controller={controller}
+        index={page.index}
+        scale={page.scale}
+        width={page.width}
+        height={page.height}
+        kind="page"
+        retainOnZoom={current}
+        zoomRevision={zoom}
+        decorationPreview={decorationCanvas}
+        textRevision={
+          logical &&
+          controller.editor.suppressedAnnotationIds(logical).join(',')
+        }
+        priority={visible ? 0 : 1}
+        text={text}
+      />
+      {logical && (
+        <>
+          <DecorationPreview
+            page={logical}
+            scale={page.scale}
+            layer="foreground"
+          />
+          <SignaturePlacement page={logical} />
+        </>
+      )}
+      <TextObjects index={page.index} scale={page.scale} />
+      <TextPage
+        key={JSON.stringify(logical?.addedText)}
+        controller={controller}
+        index={page.index}
+        scale={page.scale}
+        text={text}
+      />
+      {logical && (
+        <>
+          <AnnotationPage
+            page={logical}
+            controller={controller}
+            scale={page.scale}
+          />
+          <LinkPage page={logical} scale={page.scale} />
+        </>
+      )}
+    </div>
+  );
+});

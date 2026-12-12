@@ -70,7 +70,26 @@ for (const locale of locales) {
       page.locator('.pdf-page [data-render-state=ready]').first(),
     ).toBeVisible();
     await layout('viewer');
-    await button(text.conversion.pdfToImages).click();
+    const workspace = page.getByRole('combobox', {
+      name: text.composition.tools,
+      exact: true,
+    });
+    await expect(workspace).toHaveValue('viewer');
+    await expect(workspace.locator('option')).toHaveText([
+      text.composition.viewer,
+      text.composition.merge,
+      text.composition.split,
+      text.conversion.imagesToPdf,
+      text.conversion.pdfToImages,
+    ]);
+    await workspace.focus();
+    await expect(workspace).toBeFocused();
+    await workspace.selectOption({ label: text.conversion.pdfToImages });
+    await expect(workspace).toHaveValue('raster');
+    await expect(
+      page.getByRole('region', { name: text.conversion.pdfToImages }),
+    ).toBeVisible();
+    await expect(page.locator('.document-name')).toContainText('geometry.pdf');
     await layout('raster');
     expect(errors).toEqual([]);
     expect(external).toEqual([]);

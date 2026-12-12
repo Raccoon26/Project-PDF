@@ -1,5 +1,12 @@
 # Historical requirements coverage
 
+## DEV-12B interface polish
+
+See the [control inventory](design/DEV_12B_CONTROL_COVERAGE.md) for source
+identities and observable outcomes, the [visual comparison](design/DEV_12B_VISUAL_COMPARISON.md)
+for narrow layouts, and the [validation record](DEV_12B_VALIDATION.md) for PDF,
+platform and remaining coverage.
+
 ## DEV-12A shared interface audit
 
 The common controls apply across the viewer, composition and conversion tools.

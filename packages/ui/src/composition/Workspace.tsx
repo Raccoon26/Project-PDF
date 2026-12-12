@@ -22,6 +22,7 @@ import {
 import type { Messages } from '@pdf/i18n';
 import type { ViewerRuntime } from '../viewer/Viewer';
 import { Modal } from '../viewer/PageTools';
+import { ToolButton } from '../viewer/ToolButton';
 import type { RegisterGuard } from './runtime';
 import { PagePlan } from './PagePlan';
 import { CompositionPreview } from './Preview';
@@ -71,6 +72,7 @@ export function CompositionWorkspace({
     input = useRef<HTMLInputElement>(null),
     lifecycle = useRef(0),
     choosing = useRef(false);
+  const [pickerOpen, setPickerOpen] = useState(false);
   const busy = state.phase === 'reading' || state.phase === 'exporting';
   const t = text.composition,
     mt = text.viewer.management;
@@ -230,13 +232,17 @@ export function CompositionWorkspace({
       return;
     }
     choosing.current = true;
+    setPickerOpen(true);
     try {
-      const sources = await adapter.chooseMany?.(t.openMany);
+      const sources = await adapter.chooseMany?.(
+        mode === 'merge' ? t.openMany : t.openOne,
+      );
       if (sources?.length) intake(sources);
     } catch {
       setInputError(text.viewer.errors['file-read']);
     } finally {
       choosing.current = false;
+      setPickerOpen(false);
     }
   }
   const preview =
@@ -267,17 +273,21 @@ export function CompositionWorkspace({
         }
       >
         {!state.plan.sources.length && <p>{t.drop}</p>}
-        <button
+        <ToolButton
           className={state.plan.sources.length ? undefined : 'primary-action'}
-          disabled={busy}
+          icon="open"
+          data-control={mode === 'merge' ? 'merge.open' : 'split.open'}
+          disabled={busy || pickerOpen}
+          aria-busy={pickerOpen}
           onClick={() => void choose()}
-        >
-          {state.plan.sources.length && mode === 'merge'
-            ? t.add
-            : mode === 'merge'
-              ? t.openMany
-              : t.openOne}
-        </button>
+          label={
+            state.plan.sources.length && mode === 'merge'
+              ? t.add
+              : mode === 'merge'
+                ? t.openMany
+                : t.openOne
+          }
+        />
         {!!state.plan.sources.length && (
           <button
             disabled={busy}

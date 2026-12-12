@@ -1,0 +1,45 @@
+# DEV-12B control coverage
+
+The source inventory records stable explicit `data-control` IDs where
+assigned, and scoped source fingerprints for legacy controls. A live
+variant combines the control type and localized name. Thumbnail instances
+share one function and retain the tested page indices as evidence. A
+translated label alone records display coverage. A selector match points
+to an executed workflow; use the workflow assertions to check its outcome.
+
+The local report generator consumes the DEV-12A matrix, production capture
+and successful Playwright action index.
+
+```powershell
+node scripts/audit-ui-controls.mjs `
+  .dev/test-output/dev12a/control-matrix-capture.json `
+  .dev/test-output/dev12b/release/audit.json `
+  .dev/test-output/dev12b/action-coverage.json `
+  .dev/test-output/dev12b/control-coverage.json `
+  .dev/test-output/dev12b/baseline-accessible/audit.json
+```
+
+The JSON reports definition paths, expression-based accessible labels and
+conditions, executed selectors and test IDs, exact and cross-locale
+matches, and remaining gaps. It records mouse, keyboard and emulated-touch
+actions independently. Loading and error screenshots represent presentation
+evidence. Execution evidence comes from completed actions and workflow assertions.
+Physical input devices and manual assistive technology remain separate.
+
+Across 129 passing Browser E2E workflows, traces recorded 351 action selectors.
+The live audit records 91 identities across 177 active variants. Of these, 125
+match a direct test action and 52 match a localized or structural action.
+Thumbnail tests select different logical pages and navigate bounded virtual lists.
+
+The previous 118 unlinked variants include 66 exact action links, 50 localized
+or structural links, and two unnamed descendants of closed disclosures. The
+corrected capture on the same DEV-12A build filters those closed elements.
+Their corresponding open controls remain included. The historical 118-row
+denominator is preserved in the report.
+
+The 268 source definitions include conditional templates, repeated rows,
+native inputs and shared primitives. The report records display associations,
+scoped workflows and label-matched conditional actions independently. Workflow
+evidence can exercise an optional control outside the 27 captured scenes.
+The source report has 52 direct display associations and 171 scoped
+conditional-label matches. Those counts overlap.

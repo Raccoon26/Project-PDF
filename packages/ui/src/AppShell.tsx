@@ -59,6 +59,17 @@ export function AppShell({
   const [tool, setTool] = useState<
     'viewer' | 'merge' | 'split' | 'images' | 'raster'
   >('viewer');
+  const tools = [
+    { id: 'viewer', label: text.composition.viewer },
+    { id: 'merge', label: text.composition.merge },
+    { id: 'split', label: text.composition.split },
+    ...(runtime?.conversion
+      ? ([
+          { id: 'images', label: text.conversion.imagesToPdf },
+          { id: 'raster', label: text.conversion.pdfToImages },
+        ] as const)
+      : []),
+  ] as const;
   const leave = useRef<LeaveGuard | null>(null);
   const registerGuard: RegisterGuard = useCallback((guard) => {
     leave.current = guard;
@@ -108,33 +119,49 @@ export function AppShell({
           {text.brand}
         </span>
         {runtime?.composition && (
-          <nav className="tool-navigation" aria-label={text.composition.tools}>
-            {(
-              [
-                'viewer',
-                'merge',
-                'split',
-                ...(runtime.conversion ? (['images', 'raster'] as const) : []),
-              ] as const
-            ).map((value) => (
-              <button
-                key={value}
+          <>
+            <nav
+              className="tool-navigation"
+              aria-label={text.composition.tools}
+            >
+              {tools.map(({ id, label }) => (
+                <button
+                  key={id}
+                  data-control={`workspace.${id}`}
+                  disabled={!interactive}
+                  aria-pressed={tool === id}
+                  onClick={() => changeTool(id)}
+                >
+                  {label}
+                </button>
+              ))}
+            </nav>
+            <label className="compact-workspace">
+              <span>{text.composition.tools}</span>
+              <select
+                data-control="workspace.switch"
                 disabled={!interactive}
-                aria-pressed={tool === value}
-                onClick={() => changeTool(value)}
+                value={tool}
+                onChange={(event) => {
+                  const next = tools.find(
+                    ({ id }) => id === event.target.value,
+                  );
+                  if (next) changeTool(next.id);
+                }}
               >
-                {value === 'images'
-                  ? text.conversion.imagesToPdf
-                  : value === 'raster'
-                    ? text.conversion.pdfToImages
-                    : text.composition[value]}
-              </button>
-            ))}
-          </nav>
+                {tools.map(({ id, label }) => (
+                  <option key={id} value={id}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </label>
+          </>
         )}
         <label className="locale-picker">
           {text.language}
           <select
+            data-control="workspace.language"
             disabled={!interactive}
             value={locale}
             onChange={(event) => changeLocale(event.target.value)}

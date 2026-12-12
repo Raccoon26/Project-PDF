@@ -27,3 +27,8 @@
   stack below the document. Use disclosures for less frequent work.
 - Test mouse and keyboard, JA and KO input, compact viewports, Forced Colors
   and Reduced Motion. Keep test evidence synthetic or redistributable.
+- DEV-12B isolates the rail command's selected state from layout scheduling.
+  Measure its first selected frame and completed fit separately. Wait for
+  measured initial geometry before creating render tickets.
+- Reuse bounded thumbnail previews during a short manual rail toggle burst.
+  Retire them after sustained collapse and when the document is disposed.

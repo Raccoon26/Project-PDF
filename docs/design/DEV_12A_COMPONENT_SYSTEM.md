@@ -29,3 +29,7 @@ removes both. The glyphs in `ToolButton` are original repository assets.
 Use the [WCAG 2.2 recommendation](https://www.w3.org/TR/WCAG22/) for visible focus,
 keyboard operation and target size. Each new control needs a name, a real action
 and an appropriate state.
+
+DEV-12B uses the same button glyph footprint for its pending indicator. Compact
+workspace switching uses the native select and existing workspace leave guard.
+Record new controls in the [DEV-12B coverage](DEV_12B_CONTROL_COVERAGE.md).

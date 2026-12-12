@@ -35,6 +35,35 @@ test('numeric multi-page crop, validation, Undo/Redo, exact output boxes and reo
   await dialog(page)
     .getByRole('combobox', { name: 'Units', exact: true })
     .selectOption('pt');
+  const topRight = dialog(page).getByRole('button', {
+    name: 'Crop: Top Right',
+    exact: true,
+  });
+  const bottomLeft = dialog(page).getByRole('button', {
+    name: 'Crop: Bottom Left',
+    exact: true,
+  });
+  const bottomRight = dialog(page).getByRole('button', {
+    name: 'Crop: Bottom Right',
+    exact: true,
+  });
+  const rightMargin = dialog(page).getByLabel('Right', { exact: true });
+  const bottomMargin = dialog(page).getByLabel('Bottom', { exact: true });
+  await topRight.press('ArrowLeft');
+  await bottomLeft.press('ArrowUp');
+  await expect(rightMargin).toHaveValue('1');
+  await expect(bottomMargin).toHaveValue('1');
+  await bottomRight.press('ArrowLeft');
+  await bottomRight.press('ArrowUp');
+  await expect(rightMargin).toHaveValue('2');
+  await expect(bottomMargin).toHaveValue('2');
+  await rightMargin.fill('8');
+  await bottomMargin.fill('9');
+  await dialog(page)
+    .getByRole('button', { name: 'Reset adjustment', exact: true })
+    .click();
+  await expect(rightMargin).toHaveValue('0');
+  await expect(bottomMargin).toHaveValue('0');
   await dialog(page).getByLabel('Top', { exact: true }).fill('10000');
   await expect(
     dialog(page).getByRole('button', { name: 'Apply', exact: true }),

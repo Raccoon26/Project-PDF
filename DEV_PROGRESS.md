@@ -1,5 +1,26 @@
 # Development progress
 
+## DEV-12B — 2026-12-13 JST
+
+- Confirmed clean local and remote Main at `5e84523` and measured
+  28,206,665,620 logical project bytes at startup, with zero VM bytes.
+- Reproduced cramped narrow commands with the 100-page synthetic fixture.
+  Saved the exact DEV-12A Web build and recaptured 27 comparison scenes.
+- Added a labeled workspace control for open documents on narrow screens,
+  immediate pressed feedback, a fixed-size busy glyph and deferred rail work.
+- The first browser pass caught the workspace control switching back to the
+  desktop representation in narrow PDF-to-images mode. The same compact
+  control now stays visible across both open-document modes.
+- The corrected capture associated 177 active rendered variants with actions.
+  Of the historical 118 unlinked rows, 116 gained a trace association and two
+  represented inaccessible descendants of collapsed disclosures.
+- A bounded thumbnail reuse interval improved rapid rail reversals. A separate
+  resize batching trial increased the throttled tail and was dropped. The
+  recorded legacy p95 and signature CPU remain performance limitations.
+- Frozen install and the local delivery gate passed with 313 TypeScript,
+  18 Rust and 129 Browser tests. The scoped Windows bundled build and actual
+  WebView2 workflows, independent PDF checks and advisory audits passed.
+
 ## DEV-12A — 2026-12-12 JST
 
 - Verified merged DEV-12 and captured the Web and Windows baseline from clean Main.

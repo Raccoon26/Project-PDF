@@ -19,6 +19,11 @@ Use the [component system](DEV_12A_COMPONENT_SYSTEM.md) and
 The original palette and Neko identity remain the design reference. Keyboard,
 pointer and storage evidence is recorded in the [interface audit](DEV_12A_UI_AUDIT.md).
 
+DEV-12B preserves the same palette and application modes. In a narrow open
+document, a labeled select exposes the same workspaces and their current
+selection. Commands keep the same dimensions while pending. See the
+[visual comparison](DEV_12B_VISUAL_COMPARISON.md).
+
 ## Reference images and their intended role
 
 | File                           | Role                               | What to borrow                                                                                                  | Do not copy literally                                                                        |

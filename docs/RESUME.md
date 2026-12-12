@@ -1,5 +1,12 @@
 # Interruption / resume protocol
 
+## DEV-12B interface polish
+
+Use `dev/dev-12b-ui-completion` from merged DEV-12A `5e84523`. Review Git and
+`.dev/logs/dev12b-*.log` first. The exact baseline Web build is stored in
+`.dev/artifacts/dev12b-base-web`; captures, performance samples and controls
+are under `.dev/test-output/dev12b`. See [the gate record](DEV_12B_VALIDATION.md).
+
 ## DEV-12A shared interface
 
 Use `dev/dev-12a-global-ui-ux` from Main `ddcbcc2`. Inspect Git status and the

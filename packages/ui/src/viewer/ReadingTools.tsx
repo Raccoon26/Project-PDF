@@ -130,6 +130,7 @@ export function ReadingTools({
         <ToolButton
           ref={opener}
           icon="search"
+          data-control="search.open"
           label={t.search}
           data-open-search
           aria-expanded={open}
@@ -301,7 +302,12 @@ export function ReadingTools({
               {text.cancel}
             </button>
           )}
-          <button type="button" data-close-search onClick={closeSearch}>
+          <button
+            type="button"
+            data-close-search
+            data-control="search.close"
+            onClick={closeSearch}
+          >
             {t.closeSearch}
           </button>
         </div>
