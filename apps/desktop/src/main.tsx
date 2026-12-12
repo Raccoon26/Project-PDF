@@ -3,7 +3,7 @@ import { nativeBatchSaveTarget } from './native-batch';
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AppShell, type ViewerRuntime } from '@pdf/ui';
-import { isTauri } from '@tauri-apps/api/core';
+import { invoke, isTauri } from '@tauri-apps/api/core';
 import {
   chooseNative,
   chooseNativeObjectImage,
@@ -33,6 +33,7 @@ const runtime: ViewerRuntime = {
     ? {
         chooseObjectImages: chooseNativeObjectImage,
         readDroppedImage: readNativeObjectImage,
+        openExternalLink: (url) => invoke<void>('open_web_link', { url }),
       }
     : {}),
   createTextEditor: async () =>

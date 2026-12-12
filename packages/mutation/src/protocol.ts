@@ -6,6 +6,8 @@ import type {
   CompatibilitySummary,
   CompatibilityWarning,
   PdfAnnotation,
+  NavigationEdits,
+  PdfNavigation,
 } from '@pdf/pdf-core';
 export type WorkerInput =
   | {
@@ -13,6 +15,7 @@ export type WorkerInput =
       size: number;
       fingerprint?: string;
       pages?: readonly LogicalPage[];
+      navigation?: NavigationEdits;
     }
   | { kind: 'chunk'; offset: number; bytes: Uint8Array<ArrayBuffer> };
 export type WorkerOutput =
@@ -26,6 +29,7 @@ export type WorkerOutput =
       compatibility?: CompatibilitySummary;
       annotations?: readonly (readonly PdfAnnotation[])[];
       annotationOnly?: CapabilityReason;
+      navigation?: PdfNavigation;
     }
   | {
       kind: 'result';

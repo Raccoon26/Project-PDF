@@ -12,7 +12,11 @@ import { exportPages } from './backend';
 import { loadLocalPdf } from './load-pdf';
 import { readAnnotations } from './annotation-pdf';
 import { annotationOnlyReason } from './annotation-save';
-import { inspectCompatibility } from './compatibility';
+import {
+  inspectCompatibility,
+  inspectNavigationCompatibility,
+} from './compatibility';
+import { readNavigation } from './navigation-pdf';
 import type { WorkerInput, WorkerOutput } from './protocol';
 let source: Uint8Array<ArrayBuffer> | undefined;
 let start: Extract<WorkerInput, { kind: 'start' }> | undefined;
@@ -46,15 +50,34 @@ async function next(): Promise<void> {
           warnings = value;
         },
         localFont,
+        start.navigation,
+        true,
       );
       send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {
       const pdf = await loadLocalPdf(source);
       let capabilities;
       try {
-        capabilities = { compatibility: inspectCompatibility(pdf).summary };
+        const compatibility = inspectCompatibility(pdf);
+        capabilities = {
+          compatibility: compatibility.summary,
+          navigation: readNavigation(pdf, compatibility),
+        };
       } catch (error) {
-        capabilities = { annotationOnly: annotationOnlyReason(pdf, error) };
+        const annotationOnly = annotationOnlyReason(pdf, error);
+        let navigation;
+        try {
+          navigation = readNavigation(
+            pdf,
+            inspectNavigationCompatibility(pdf, true),
+          );
+        } catch {
+          /* Preserve the existing annotation capability if navigation is unsupported. */
+        }
+        capabilities = {
+          annotationOnly,
+          ...(navigation ? { navigation } : {}),
+        };
       }
       send({
         kind: 'inspection',

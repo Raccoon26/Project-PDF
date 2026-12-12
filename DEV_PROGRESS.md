@@ -1,5 +1,14 @@
 # Development progress
 
+## DEV-10 — 2026-12-12 JST
+
+- Verified Main and started the dedicated branch from `d3c2f48`.
+- Connected standard navigation PDF objects with shared local history and Save As.
+- Passed the complete local gate with 302 TypeScript, 18 Rust and 108 E2E tests.
+  Windows native Save As and reopen passed with both synthetic and Cairo PDFs.
+- Recorded the 1/100/1,000-page benchmarks, compatibility scope and independent
+  verification in [DEV-10 validation](docs/DEV_10_VALIDATION.md).
+
 ## DEV-09 — 2026-12-12 JST
 
 - Confirmed the live Main SHA and Beta 2 tag. Fast-forwarded local Main and created

@@ -5,6 +5,7 @@ import {
   validateAnnotationPlan,
   type CapabilityReason,
   type LogicalPage,
+  type NavigationEdits,
 } from '@pdf/pdf-core';
 import {
   PDFArray,
@@ -27,6 +28,7 @@ import {
   nameOf,
   scanObjects,
 } from './compatibility';
+import { checkSavedNavigation, prepareNavigationSave } from './navigation-save';
 
 /** A second, strictly page-order-preserving path for files whose document graph cannot be remapped. */
 export function annotationOnlyReason(
@@ -35,9 +37,11 @@ export function annotationOnlyReason(
 ): CapabilityReason {
   if (
     !(error instanceof CompatibilityError) ||
-    !['annotation-unsupported', 'forms-simple', 'layered', 'tagged'].includes(
+    (!['annotation-unsupported', 'forms-simple', 'layered', 'tagged'].includes(
       error.reason,
-    )
+    ) &&
+      !(error.reason === 'catalog-unknown' && error.feature === 'Names') &&
+      !(error.reason === 'annotation-relationship' && error.feature === 'IRT'))
   )
     throw error;
   scanObjects(pdf);
@@ -55,6 +59,9 @@ export function annotationOnlyReason(
     const array = page.node.lookup(key('Annots'));
     if (!array) continue;
     if (!(array instanceof PDFArray)) throw error;
+    const local = new Set(
+      array.asArray().map((entry) => pdf.context.lookup(entry)),
+    );
     for (const entry of array.asArray()) {
       if (++count > 20_000) throw error;
       const dict = pdf.context.lookup(entry);
@@ -66,6 +73,15 @@ export function annotationOnlyReason(
       )
         throw error;
       const subtype = nameOf(dict.lookup(key('Subtype')));
+      const neighbors =
+        subtype === 'Popup' ? ['Parent', 'IRT', 'Popup'] : ['IRT', 'Popup'];
+      if (
+        neighbors.some(
+          (field) =>
+            dict.has(key(field)) && !local.has(dict.lookup(key(field))),
+        )
+      )
+        throw error;
       if (
         [
           'RichMedia',
@@ -140,10 +156,17 @@ export async function saveAnnotations(
   pages: readonly LogicalPage[],
   progress: (fraction: number) => void,
   restricted: boolean,
+  navigation?: NavigationEdits,
 ): Promise<Uint8Array<ArrayBuffer>> {
-  if (!samePageOrder(pdf, pages) || !pages.some((p) => p.annotations?.length))
+  if (
+    !samePageOrder(pdf, pages) ||
+    (!navigation && !pages.some((p) => p.annotations?.length))
+  )
     throw new MutationError('invalid-operation');
   validateAnnotationPlan(pages);
+  const editNavigation = navigation
+    ? prepareNavigationSave(pdf, pages, navigation)
+    : undefined;
   const originals = pdf.getPages();
   const deleted = new Set<PDFRef>();
   const plans = pages.flatMap((page, index) => {
@@ -200,6 +223,7 @@ export async function saveAnnotations(
     if (refs.length) target.node.set(key('Annots'), pdf.context.obj(refs));
     else target.node.delete(key('Annots'));
   }
+  editNavigation?.();
   progress(0.66);
   const bytes = await pdf.save({
     updateFieldAppearances: false,
@@ -217,8 +241,10 @@ export async function saveAnnotations(
       reloaded.context.trailerInfo.Root !== pdf.context.trailerInfo.Root
     )
       throw new Error();
-    if (restricted) scanObjects(reloaded);
-    else inspectCompatibility(reloaded);
+    if (restricted) {
+      scanObjects(reloaded);
+      if (navigation) checkSavedNavigation(reloaded);
+    } else inspectCompatibility(reloaded);
     for (const [ref, expected] of pdf.context.enumerateIndirectObjects()) {
       const actual = reloaded.context.lookup(ref);
       if (expected instanceof PDFRawStream) {

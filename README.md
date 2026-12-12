@@ -10,6 +10,10 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
+DEV-10 adds link editing, bookmarks, named destinations and page labels in the shared
+viewer. See the [navigation guide](docs/PDF_NAVIGATION.md) and
+[validation record](docs/DEV_10_VALIDATION.md).
+
 Local PDF viewing and non-destructive page management are implemented. DEV-03 adds shared Merge/Split
 workflows, local ZIP/native folder saving and compatibility expansion. DEV-04 adds visual/numeric Crop,
 Fit/canvas Resize and blank-page insertion with local save/reopen validation; evidence is recorded in

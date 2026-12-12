@@ -2,6 +2,7 @@ fn main() {
     tauri_build::try_build(tauri_build::Attributes::new().app_manifest(
         tauri_build::AppManifest::new().commands(&[
             "choose_pdf",
+            "open_web_link",
             "choose_pdfs",
             "choose_images",
             "read_pdf_range",

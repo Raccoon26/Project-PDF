@@ -16,6 +16,7 @@ tauri = { version = "2", features = [] }
 tauri-plugin-dialog = "2"
 serde = { version = "1", features = ["derive"] }
 pdf-domain = { path = "../../../crates/pdf-domain" }
+open = { version = "5.4.5", features = ["shellexecute-on-windows"] }
 
 [lints]
 workspace = true

@@ -1,5 +1,14 @@
 # Project status
 
+## DEV-10 — PDF navigation
+
+**Local acceptance passed** on `dev/dev-10-links-outlines-labels`, based on
+DEV-09 merge `d3c2f48`. Link editing, bookmarks, named destinations and page
+labels share the local Save As and Undo/Redo paths. The
+[DEV-10 record](docs/DEV_10_VALIDATION.md) records local checks, including
+Windows, independent PDF parsing and resource measurements. GitHub records
+the exact-head checks and subsequent merge decision.
+
 ## DEV-09 — PDF annotations and freehand ink
 
 **Local acceptance passed.** Branch `dev/dev-09-annotations-ink` starts at the published BETA-02

@@ -1,10 +1,11 @@
 {
   "$schema": "../gen/schemas/desktop-schema.json",
   "identifier": "main",
-  "description": "Local PDF read grants, native Save As output grants and guarded window close; no arbitrary paths or network.",
+  "description": "Local PDF input and output, guarded window close and explicit HTTP(S) navigation in the system browser.",
   "windows": ["main"],
   "permissions": [
     "allow-choose-pdf",
+    "allow-open-web-link",
     "allow-read-pdf-range",
     "allow-close-pdf",
     "core:event:allow-listen",

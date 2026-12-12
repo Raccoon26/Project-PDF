@@ -54,6 +54,12 @@ must be assessed before each implementation. No feature is promised as working u
 
 ## R04 — Maintainable architecture
 
+DEV-10 covers hyperlinks, nested outlines, named destinations and page labels in the local
+Web and Desktop editor. PDF objects must remain readable in external viewers. Logical
+page identities remain distinct from display labels. Changes share Undo/Redo and the
+existing Save As boundary. Printed page numbering remains a separate capability.
+See [PDF navigation](docs/PDF_NAVIGATION.md).
+
 DEV-09 covers local Highlight, Underline, StrikeOut, Ink and Text note editing on Web
 and Desktop. The output uses standard editable PDF annotation dictionaries and
 appearances. Selection, properties, deletion and shared Undo/Redo are part of the
