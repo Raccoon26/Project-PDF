@@ -10,11 +10,11 @@ const pdfInput = (page: Page) => page.locator('input[type="file"]').first();
 const paper = (page: Page, i = 1) =>
   page.locator(`.pdf-page[data-page="${i}"]`);
 async function sourcePreview(page: Page) {
-  const canvas = paper(page).locator(
-    '.canvas-surface[data-render-state="ready"] canvas',
-  );
-  await expect(canvas).toBeAttached();
-  return canvas.evaluate((surface: HTMLCanvasElement) => {
+  return page.evaluate(() => {
+    const surface = document.querySelector<HTMLCanvasElement>(
+      '.pdf-page[data-page="1"] .canvas-surface[data-render-state="ready"] canvas',
+    );
+    if (!surface?.width || !surface.height) return false;
     const copy = document.createElement('canvas');
     copy.width = 170;
     copy.height = 200;
@@ -38,7 +38,7 @@ async function sourcePreview(page: Page) {
         else remainingInk++;
       }
     }
-    return { originalInk, remainingInk };
+    return originalInk > 20 && remainingInk === 0;
   });
 }
 
@@ -62,6 +62,7 @@ test('applies text, dropped image, page numbers and running fields, then safely 
     external.push(url.origin);
     return route.abort();
   });
+  await expect(pdfInput(page)).toBeEnabled();
   await pdfInput(page).setInputFiles({
     name: 'decorations.pdf',
     mimeType: 'application/pdf',
@@ -70,9 +71,7 @@ test('applies text, dropped image, page numbers and running fields, then safely 
   await expect(button(page, 'Page decorations')).toBeEnabled();
   await button(page, 'Page decorations').click();
   const panel = page.getByRole('complementary', { name: 'Page decorations' });
-  const firstSource = await sourcePreview(page);
-  expect(firstSource.originalInk).toBeGreaterThan(20);
-  expect(firstSource.remainingInk).toBe(0);
+  await expect.poll(() => sourcePreview(page)).toBe(true);
   const tool = panel.getByRole('combobox', {
     name: 'Page decorations',
     exact: true,
@@ -195,10 +194,7 @@ test('applies text, dropped image, page numbers and running fields, then safely 
   await expect(listing.getByRole('listitem')).toHaveCount(4);
   await panel.getByRole('checkbox', { name: 'Preview decorations' }).uncheck();
   await expect(paper(page).locator('[data-decoration-group]')).toHaveCount(0);
-  await expect
-    .poll(async () => (await sourcePreview(page)).remainingInk)
-    .toBe(0);
-  expect((await sourcePreview(page)).originalInk).toBeGreaterThan(20);
+  await expect.poll(() => sourcePreview(page)).toBe(true);
   await panel.getByRole('checkbox', { name: 'Preview decorations' }).check();
   const watermark = listing
     .getByRole('listitem')
@@ -233,6 +229,7 @@ test('keeps keyboard and touch decoration controls usable in a compact high-DPI 
     const pdf = await PDFDocument.create();
     pdf.addPage([300, 400]);
     await page.goto('/en/');
+    await expect(pdfInput(page)).toBeEnabled();
     await pdfInput(page).setInputFiles({
       name: 'touch.pdf',
       mimeType: 'application/pdf',
@@ -303,6 +300,7 @@ test('saves local JPEG and transparent WebP watermarks with the original JPEG en
   const source = await PDFDocument.create();
   source.addPage();
   await page.goto('/en/');
+  await expect(pdfInput(page)).toBeEnabled();
   await pdfInput(page).setInputFiles({
     name: 'images.pdf',
     mimeType: 'application/pdf',

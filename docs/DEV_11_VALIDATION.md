@@ -4,9 +4,17 @@ Status **local acceptance passed** on `dev/dev-11-watermarks-page-numbers` from
 `f4995fab078373c6031f344260c5084ea19365ba` (DEV-10, PR #32).
 
 The frozen install and `pnpm check:all` passed. The full gate covered format,
-lint, typechecking, 306 TypeScript tests, Web and Desktop frontend builds,
+lint, typechecking, 307 TypeScript tests, Web and Desktop frontend builds,
 Rust format, Clippy, 18 Rust tests and 111 browser E2E tests. No test failed
 in the final run. The two browser benchmark workloads passed separately.
+
+The first hosted attempt exposed timing races. A canvas could be invalidated
+between the test's readiness check and the pixel read, and the password test
+could select a file before hydration completed. The checks now read the live
+canvas atomically and follow the enabled file control. A browser download now
+acknowledges initiation before the delayed URL release. The new regression
+checks that initiation resolves while the URL is still available to the browser.
+The original output and status assertions and CI flaky-test gate are retained.
 
 ## PDF and Web verification
 
