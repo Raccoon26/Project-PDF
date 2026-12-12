@@ -1,6 +1,8 @@
 import { GeometryTools } from './GeometryTools';
 import { useState } from 'react';
 import { Modal } from './Modal';
+import { ToolButton } from './ToolButton';
+import { ToolDisclosure } from './ToolDisclosure';
 export { Modal } from './Modal';
 import type { Messages } from '@pdf/i18n';
 import type {
@@ -11,6 +13,49 @@ import type {
   ViewerController,
 } from '@pdf/viewer';
 type Text = Messages['viewer']['management'];
+
+export function PageCommands({
+  edit,
+  manager,
+  management,
+  text,
+  disabled,
+}: {
+  edit: EditorState;
+  manager: PageManagementController;
+  management: ManagementState;
+  text: Text;
+  disabled: boolean;
+}) {
+  const unavailable = disabled || management.phase !== 'ready';
+  return (
+    <div className="document-actions">
+      <ToolButton
+        icon="undo"
+        label={text.undo}
+        iconOnly
+        disabled={unavailable || !edit.canUndo}
+        onClick={() => manager.undo()}
+      />
+      <ToolButton
+        icon="redo"
+        label={text.redo}
+        iconOnly
+        disabled={unavailable || !edit.canRedo}
+        onClick={() => manager.redo()}
+      />
+      <ToolButton
+        icon="save"
+        label={text.save}
+        className="primary-action"
+        aria-busy={management.phase === 'exporting'}
+        disabled={unavailable || (!!management.annotationOnly && !edit.dirty)}
+        onClick={() => void manager.export(false, text.saveTitle)}
+      />
+    </div>
+  );
+}
+
 export function PageTools({
   editor,
   edit,
@@ -74,6 +119,7 @@ export function PageTools({
             {text.rotateRight}
           </button>
           <button
+            className="danger-action"
             type="button"
             disabled={disabled}
             onClick={() => setDeleting(true)}
@@ -105,69 +151,41 @@ export function PageTools({
             ready={pagesEditable}
           />
         </div>
-        <div className="document-actions">
-          <button
-            type="button"
-            disabled={!ready || !edit.canUndo}
-            onClick={() => manager.undo()}
+        <ToolDisclosure className="page-more" label={text.more}>
+          <p className="selection-help">{text.selectionHelp}</p>
+          <form
+            className="page-actions"
+            onSubmit={(event) => {
+              event.preventDefault();
+              manager.apply({ kind: 'reorder', before: Number(position) - 1 });
+            }}
           >
-            <span aria-hidden="true">↶ </span>
-            {text.undo}
-          </button>
-          <button
-            type="button"
-            disabled={!ready || !edit.canRedo}
-            onClick={() => manager.redo()}
-          >
-            <span aria-hidden="true">↷ </span>
-            {text.redo}
-          </button>
-          <button
-            className="primary-action"
-            type="button"
-            disabled={!ready || (!!management.annotationOnly && !edit.dirty)}
-            onClick={() => void manager.export(false, text.saveTitle)}
-          >
-            <span aria-hidden="true">↓ </span>
-            {text.save}
-          </button>
-        </div>
+            <label>
+              {text.moveBefore}{' '}
+              <input
+                type="number"
+                min={1}
+                max={edit.pages.length + 1}
+                value={position}
+                onChange={(event) => setPosition(event.target.value)}
+                required
+              />
+            </label>
+            <button type="submit" disabled={disabled}>
+              {text.move}
+            </button>
+            <button
+              type="button"
+              disabled={disabled}
+              onClick={() =>
+                manager.apply({ kind: 'reorder', before: edit.pages.length })
+              }
+            >
+              {text.moveEnd}
+            </button>
+          </form>
+        </ToolDisclosure>
       </div>
-      <details>
-        <summary>{text.more}</summary>
-        <p className="selection-help">{text.selectionHelp}</p>
-        <form
-          className="page-actions"
-          onSubmit={(event) => {
-            event.preventDefault();
-            manager.apply({ kind: 'reorder', before: Number(position) - 1 });
-          }}
-        >
-          <label>
-            {text.moveBefore}{' '}
-            <input
-              type="number"
-              min={1}
-              max={edit.pages.length + 1}
-              value={position}
-              onChange={(event) => setPosition(event.target.value)}
-              required
-            />
-          </label>
-          <button type="submit" disabled={disabled}>
-            {text.move}
-          </button>
-          <button
-            type="button"
-            disabled={disabled}
-            onClick={() =>
-              manager.apply({ kind: 'reorder', before: edit.pages.length })
-            }
-          >
-            {text.moveEnd}
-          </button>
-        </form>
-      </details>
       {management.phase === 'checking' && <p role="status">{text.checking}</p>}
       {management.phase === 'unavailable' && <p>{text.readOnly}</p>}
       {management.annotationOnly && (

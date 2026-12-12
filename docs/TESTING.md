@@ -55,6 +55,12 @@ with `PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH`; that is an alternative browser versi
 Playwright's test servers serve built outputs with actual generated security headers. They stop
 automatically after tests. No external services/keys or customer files are needed.
 
+For a UI control audit, set `PDFNEKO_CONTROL_AUDIT=1` for the local Playwright
+run. This saves locator actions without screenshots, DOM snapshots or test
+sources. Keep the resulting traces and the larger screen evidence inside the
+scoped project output directory and use synthetic files. See the
+[DEV-12A audit](design/DEV_12A_CONTROL_COVERAGE.md).
+
 Never replace meaningful checks with empty suites, change assertions to conceal failure or merge
 failing work as DONE. Distinguish Desktop frontend offline behavior from native GUI/package testing.
 A successful Cargo check is compilation evidence, not proof of rendered native UX or PDF operations.

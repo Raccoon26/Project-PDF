@@ -1321,7 +1321,7 @@ button {
   font-size: 0.875rem;
 }
 .app-shell:has(.viewer[data-document='true']) .tool-navigation > button {
-  min-height: 36px;
+  min-height: var(--toolbar-size);
   padding-block: 3px;
 }
 .app-shell:has(.viewer[data-document='true']) .site-footer {
@@ -1575,19 +1575,6 @@ button {
   min-height: 0;
 }
 
-.app-shell:has(.viewer[data-document='true']) .tool-navigation,
-.viewer[data-document='true'] .viewer-toolbar,
-.viewer[data-document='true'] .page-toolbar > .page-actions {
-  flex-wrap: nowrap;
-  overflow-x: auto;
-  scrollbar-width: thin;
-}
-.app-shell:has(.viewer[data-document='true']) .tool-navigation > *,
-.viewer[data-document='true'] .viewer-toolbar > *,
-.viewer[data-document='true'] .page-toolbar > .page-actions > :not(dialog) {
-  flex-shrink: 0;
-  white-space: nowrap;
-}
 @media (max-width: 850px) {
   .document-layout:has(.text-tools, .navigation-tools, .decoration-tools) {
     grid-template-columns: auto minmax(0, 1fr);
@@ -1641,5 +1628,414 @@ button {
   .graphic-endpoint {
     border-color: Highlight;
     background: Canvas;
+  }
+}
+
+/* Shared interactive controls in the working application and its dialogs. */
+.app-shell
+  :is(
+    button,
+    select,
+    input:not([type='checkbox'], [type='radio'], [type='range'], [type='file']),
+    textarea
+  ) {
+  font-family: inherit;
+  border-color: var(--control-border);
+  border-radius: var(--radius-control);
+}
+.app-shell :is(button, select) {
+  color: var(--ink);
+  min-block-size: var(--control-size);
+}
+.site-header:has(> .tool-navigation) {
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr) auto;
+  gap: 4px 14px;
+}
+.site-header > .tool-navigation {
+  margin: 0;
+  gap: 4px;
+  padding: 0;
+}
+.site-header > .tool-navigation button {
+  font-size: 0.875rem;
+}
+.privacy-line > h1 {
+  font-size: 1rem;
+  line-height: 1.4;
+  margin: 4px 0;
+}
+.app-shell:has(.viewer[data-document='true']) .privacy-line {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  gap: 0 10px;
+}
+.app-shell:has(.viewer[data-document='true']) .privacy-line > * {
+  font-size: 0.8rem;
+  margin-block: 2px;
+}
+.document-status {
+  display: flex;
+  align-items: baseline;
+  flex-wrap: wrap;
+  min-width: 0;
+  gap: 0 8px;
+  padding-inline: 4px;
+}
+.document-status > .document-name {
+  flex: 1 1 12rem;
+  min-width: 0;
+}
+.document-status > .signature-verification {
+  font-size: 0.8rem;
+  max-width: 100%;
+}
+.document-status > .signature-verification[open] {
+  flex-basis: 100%;
+}
+.signature-verification > summary {
+  cursor: pointer;
+  min-height: 24px;
+}
+.app-shell button {
+  transition:
+    background-color var(--interaction-fast),
+    border-color var(--interaction-fast),
+    color var(--interaction-fast);
+}
+.app-shell
+  :is(
+    button,
+    select,
+    input,
+    textarea,
+    summary,
+    [role='separator']
+  ):focus-visible {
+  outline: 2px solid var(--focus-ring);
+  outline-offset: 2px;
+}
+.app-shell button:not(:disabled):active {
+  background: var(--control-pressed);
+  border-color: var(--accent);
+}
+.app-shell button[aria-pressed='true'] {
+  color: var(--control-selected-ink);
+  background: var(--control-selected);
+  border-color: var(--accent);
+  box-shadow: inset 0 -2px var(--accent);
+}
+.app-shell button:disabled {
+  color: var(--control-disabled-ink);
+  opacity: 0.72;
+  cursor: default;
+}
+.app-shell button.primary-action {
+  color: white;
+  background: var(--accent);
+  border-color: var(--accent);
+}
+.app-shell button.primary-action:not(:disabled):active {
+  background: var(--action-pressed);
+}
+.app-shell button.danger-action:not(:disabled) {
+  color: var(--danger);
+}
+.app-shell button[aria-busy='true'] {
+  cursor: progress;
+}
+.app-shell :is(input, textarea)[aria-invalid='true'] {
+  outline: 1px solid var(--danger);
+  outline-offset: -1px;
+}
+.app-shell input:is([type='range'], [type='checkbox'], [type='radio']) {
+  accent-color: var(--accent);
+}
+@media (hover: hover) and (pointer: fine) {
+  .app-shell
+    button:not(
+      :disabled,
+      :active,
+      [aria-pressed='true'],
+      .primary-action
+    ):hover,
+  .app-shell summary:hover {
+    background-color: var(--control-hover);
+  }
+  .app-shell button.primary-action:not(:disabled, :active):hover {
+    background-color: var(--action-hover);
+  }
+}
+.tool-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  text-align: start;
+}
+.tool-button svg {
+  width: 18px;
+  height: 18px;
+  flex: 0 0 18px;
+}
+.viewer button.icon-button {
+  padding-inline: 4px;
+  inline-size: var(--toolbar-size);
+  min-inline-size: var(--toolbar-size);
+}
+.viewer[data-document='true'] .viewer-controls {
+  scrollbar-gutter: stable;
+  scroll-padding: 6px;
+}
+.viewer[data-document='true'] .viewer-controls :is(button, input, select) {
+  min-height: var(--toolbar-size);
+}
+.viewer .viewer-toolbar {
+  gap: 4px 10px;
+  border-color: var(--line);
+}
+.toolbar-section,
+.viewer .document-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: var(--control-gap);
+}
+.viewer .document-actions {
+  margin-inline-start: 4px;
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--line);
+}
+.document-zoom output {
+  min-inline-size: 4ch;
+  text-align: center;
+  font-variant-numeric: tabular-nums;
+}
+.viewer-toolbar .toolbar-section + .toolbar-section {
+  padding-inline-start: 6px;
+  border-inline-start: 1px solid var(--line);
+}
+.tool-navigation,
+.page-toolbar > .page-actions {
+  min-width: 0;
+  flex-wrap: wrap;
+}
+.viewer .page-toolbar {
+  flex-wrap: wrap;
+  align-items: start;
+}
+.viewer .page-toolbar > .page-actions {
+  flex: 1 1 24rem;
+}
+.page-toolbar > .page-more[open] {
+  flex-basis: 100%;
+}
+.viewer[data-document='true'] .reading-commands {
+  border-block-end: 1px solid var(--line);
+}
+.page-more > summary,
+.view-disclosure > summary {
+  display: list-item;
+  cursor: pointer;
+  min-height: var(--toolbar-size);
+  align-content: center;
+  padding-inline: 8px;
+  border-radius: var(--radius-control);
+}
+.page-more > summary {
+  width: fit-content;
+}
+.view-disclosure > .toolbar-section {
+  border-inline-start: 1px solid var(--line);
+  padding-inline-start: 6px;
+}
+.view-disclosure[open] {
+  flex-basis: 100%;
+}
+.compact-view-actions {
+  display: none;
+}
+@media (max-width: 460px) {
+  .viewer .viewer-toolbar .wide-view-action,
+  .viewer .close-document .tool-label {
+    display: none;
+  }
+  .viewer .viewer-toolbar .close-document {
+    min-inline-size: var(--toolbar-size);
+    padding-inline: 4px;
+  }
+  .compact-view-actions {
+    display: contents;
+  }
+  .viewer .document-actions {
+    margin-inline-start: 0;
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+}
+@media (max-width: 740px) {
+  .site-header:has(> .tool-navigation) {
+    grid-template-columns: minmax(0, 1fr) auto;
+  }
+  .site-header > .tool-navigation {
+    grid-row: 2;
+    grid-column: 1 / -1;
+  }
+  .site-header > .locale-picker {
+    grid-row: 1;
+    grid-column: 2;
+  }
+}
+.app-shell dialog {
+  max-inline-size: min(96vw, 100%);
+  max-block-size: calc(100dvh - 20px);
+  overflow: auto;
+  overscroll-behavior: contain;
+  scrollbar-gutter: stable;
+  border-radius: var(--radius-panel);
+}
+.app-shell dialog[open] {
+  animation: dialog-appear var(--interaction-panel) ease-out;
+}
+@keyframes dialog-appear {
+  from {
+    opacity: 0.86;
+  }
+}
+.document-layout {
+  position: relative;
+  border-color: var(--line);
+  border-radius: var(--radius-control);
+}
+.pdf-viewport {
+  background: var(--canvas);
+  overflow-anchor: none;
+}
+.document-layout > .thumbnail-sidebar {
+  width: var(--thumbnail-width, 144px);
+  background: var(--surface);
+  border-inline-end: 1px solid var(--line);
+}
+.viewer .thumbnail {
+  left: 50%;
+  translate: -50% 0;
+}
+.dock-divider {
+  display: grid;
+  position: absolute;
+  z-index: 6;
+  inset-block: 0;
+  width: 10px;
+  cursor: col-resize;
+  touch-action: none;
+}
+.dock-divider[data-edge='start'] {
+  inset-inline-start: calc(var(--thumbnail-width) - 5px);
+}
+.dock-divider[data-edge='end'] {
+  display: none;
+  inset-inline-end: calc(var(--inspector-width) - 5px);
+}
+.dock-divider:is(:hover, :focus-visible, :active) {
+  background: var(--accent-soft);
+  border-inline: 2px solid var(--accent);
+}
+.document-layout > :is(.text-tools, .navigation-tools, .decoration-tools) {
+  min-width: 0;
+  scrollbar-gutter: stable;
+  overscroll-behavior: contain;
+  overflow-wrap: anywhere;
+}
+@media (min-width: 851px) {
+  .document-layout > :is(.text-tools, .navigation-tools, .decoration-tools) {
+    width: var(--inspector-width);
+  }
+  .document-layout:has(.text-tools, .navigation-tools, .decoration-tools)
+    > .dock-divider[data-edge='end'] {
+    display: grid;
+  }
+}
+@media (max-width: 900px) {
+  .viewer[data-document='true'] .viewer-controls {
+    max-height: 32dvh;
+  }
+}
+@media (max-width: 850px) {
+  .document-layout > :is(.text-tools, .navigation-tools, .decoration-tools) {
+    border-block-start: 1px solid var(--line);
+  }
+}
+@media (max-width: 700px) {
+  .app-shell {
+    --toolbar-size: 40px;
+  }
+  .viewer-toolbar .toolbar-section + .toolbar-section {
+    padding-inline-start: 0;
+    border-inline-start: 0;
+  }
+  .viewer[data-document='true'] .viewer-controls {
+    max-height: 29dvh;
+  }
+  .viewer[data-document='true'] .page-toolbar > .page-actions {
+    flex-basis: auto;
+  }
+  .document-paging .page-form {
+    gap: 3px;
+  }
+  .document-paging .page-form input {
+    width: 2.5rem;
+  }
+  .document-layout > .thumbnail-sidebar {
+    width: min(144px, 34vw);
+  }
+  .viewer .thumbnail {
+    max-width: calc(100% - 10px);
+  }
+  .dock-divider[data-edge='start'] {
+    display: none;
+  }
+}
+@media (pointer: coarse) {
+  .app-shell {
+    --control-size: 44px;
+    --toolbar-size: 44px;
+  }
+}
+@media (max-width: 460px) {
+  .viewer[data-document='true'] .viewer-controls {
+    max-height: 27dvh;
+  }
+}
+@media (max-height: 640px) {
+  .app-shell:has(.viewer[data-document='true']) {
+    height: max(320px, 100dvh);
+  }
+  .viewer[data-document='true'] .viewer-controls {
+    max-height: 27dvh;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .app-shell :is(button, dialog[open]) {
+    transition: none;
+    animation: none;
+  }
+}
+@media (forced-colors: active) {
+  .app-shell
+    :is(
+      button,
+      select,
+      input,
+      textarea,
+      summary,
+      [role='separator']
+    ):focus-visible {
+    outline-color: Highlight;
+  }
+  .app-shell button[aria-pressed='true'] {
+    border-color: Highlight;
+    outline: 1px solid Highlight;
+    outline-offset: -4px;
   }
 }

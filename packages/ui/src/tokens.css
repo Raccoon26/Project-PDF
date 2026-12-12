@@ -15,5 +15,19 @@
   --danger: #c92d2d;
   --radius-control: 8px;
   --radius-panel: 12px;
+  --control-size: 38px;
+  --toolbar-size: 34px;
+  --control-gap: 4px;
+  --control-border: #cdd7e3;
+  --control-hover: #edf3fb;
+  --control-pressed: #dce8f8;
+  --control-selected: #e8f0fc;
+  --control-selected-ink: #17477f;
+  --control-disabled-ink: #58667a;
+  --action-hover: #245ab0;
+  --action-pressed: #1e4b94;
+  --focus-ring: #1e5faa;
+  --interaction-fast: 100ms;
+  --interaction-panel: 140ms;
   --ad-slot-height: 90px;
 }

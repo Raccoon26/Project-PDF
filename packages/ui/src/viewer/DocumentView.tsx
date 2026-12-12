@@ -3,9 +3,18 @@ import { TextPage } from './TextPage';
 import { AnnotationPage } from './AnnotationPage';
 import { AnnotationInspector } from './annotation-context';
 import { NavigationPanel, LinkPage, usePageLabels } from './NavigationTools';
-import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import {
+  useEffect,
+  useLayoutEffect,
+  useMemo,
+  useRef,
+  useState,
+  startTransition,
+  type CSSProperties,
+} from 'react';
 import {
   currentVisiblePage,
+  clampZoom,
   indexAtOffset,
   layoutPages,
   thumbnailRange,
@@ -18,12 +27,21 @@ import {
 } from '@pdf/viewer';
 import type { Messages } from '@pdf/i18n';
 import { CanvasPage } from './CanvasPage';
+import { DockDivider } from './DockDivider';
 import { DecorationPanel } from './DecorationPanel';
 import {
   DecorationPreview,
   SignaturePlacement,
   useDecorationCanvas,
 } from './DecorationPreview';
+
+const thumbnailMin = 144;
+const thumbnailMax = 248;
+const inspectorMin = 260;
+const inspectorMax = 370;
+const pageLeft = (spread: number, width: number) =>
+  Math.max(viewerPolicy.viewportPadding, (spread - width) / 2);
+
 export function DocumentView({
   controller,
   state,
@@ -48,45 +66,139 @@ export function DocumentView({
   const decorationCanvas = useDecorationCanvas();
   const sidebar = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
+  const [thumbnailWidth, setThumbnailWidth] = useState(thumbnailMin);
+  const [inspectorWidth, setInspectorWidth] = useState(300);
   const [top, setTop] = useState(0);
   const [thumbTop, setThumbTop] = useState(0);
+  const fitHeight = state.zoom.kind === 'page' ? size.height : 0;
   const layout = useMemo(
-    () => layoutPages(state.pages, state.zoom, size.width, size.height),
-    [state.pages, state.zoom, size],
+    () => layoutPages(state.pages, state.zoom, size.width, fitHeight),
+    [state.pages, state.zoom, size.width, fitHeight],
   );
   const previous = useRef(layout);
+  const measuredSize = useRef(size);
+  const previousSize = useRef(size);
   const scrollPosition = useRef(0);
+  const horizontalPosition = useRef(0);
+  const zoomAt = useRef<{ x: number; y: number } | null>(null);
   useLayoutEffect(() => {
     const target = viewport.current!;
+    let settled = 0;
+    let initial = true;
     const observer = new ResizeObserver(() => {
-      scrollPosition.current = target.scrollTop;
       const measured = {
         width: target.clientWidth,
         height: target.clientHeight,
       };
-      setSize(measured);
-      onSize(measured);
+      window.clearTimeout(settled);
+      if (
+        measured.width === measuredSize.current.width &&
+        measured.height === measuredSize.current.height
+      ) {
+        initial = false;
+        return;
+      }
+      const apply = () => {
+        measuredSize.current = measured;
+        startTransition(() => {
+          setSize(measured);
+          onSize(measured);
+        });
+      };
+      // A visible dock updates immediately. Fit rerenders wait for a short
+      // resize burst to settle so superseded sizes do not allocate canvases.
+      if (initial) apply();
+      else settled = window.setTimeout(apply, 40);
+      initial = false;
     });
     observer.observe(target);
-    return () => observer.disconnect();
+    return () => {
+      observer.disconnect();
+      window.clearTimeout(settled);
+    };
   }, [onSize]);
   useLayoutEffect(() => {
     const old = previous.current;
     const target = viewport.current!;
-    if (old !== layout && old.pages.length) {
-      const offset = scrollPosition.current;
+    if (old !== layout && old.pages.length && layout.pages.length) {
+      const center = previousSize.current;
+      const pointer = zoomAt.current;
+      const fromY =
+        pointer?.y ?? (scrollPosition.current > 0 ? center.height / 2 : 0);
+      const fromX = pointer?.x ?? center.width / 2;
+      const offset = scrollPosition.current + fromY;
       const index = indexAtOffset(old.pages, offset);
       const before = old.pages[index]!;
       const after = layout.pages[Math.min(index, layout.pages.length - 1)]!;
-      if (before.top !== after.top || before.extent !== after.extent) {
+      if (
+        pointer ||
+        before.top !== after.top ||
+        before.extent !== after.extent ||
+        old.width !== layout.width
+      ) {
+        const towardY = pointer?.y ?? Math.min(fromY, size.height / 2);
+        const towardX = pointer?.x ?? size.width / 2;
         target.scrollTop =
-          after.top + ((offset - before.top) / before.extent) * after.extent;
+          after.top +
+          ((offset - before.top) / before.scale) * after.scale -
+          towardY;
+        const x =
+          (horizontalPosition.current +
+            fromX -
+            pageLeft(old.width, before.width)) /
+          before.scale;
+        target.scrollLeft =
+          pageLeft(layout.width, after.width) + x * after.scale - towardX;
       }
+      zoomAt.current = null;
       scrollPosition.current = target.scrollTop;
+      horizontalPosition.current = target.scrollLeft;
       setTop(target.scrollTop);
     }
     previous.current = layout;
-  }, [layout]);
+    previousSize.current = size;
+  }, [layout, size]);
+  useEffect(() => {
+    const target = viewport.current!;
+    let frame = 0;
+    let delta = 0;
+    let point = { x: 0, y: 0 };
+    const wheel = (event: WheelEvent) => {
+      if (!event.ctrlKey || !event.cancelable) return;
+      event.preventDefault();
+      const bounds = target.getBoundingClientRect();
+      point = {
+        x: event.clientX - bounds.left - target.clientLeft,
+        y: event.clientY - bounds.top - target.clientTop,
+      };
+      delta +=
+        event.deltaY *
+        (event.deltaMode === 1
+          ? 16
+          : event.deltaMode === 2
+            ? target.clientHeight
+            : 1);
+      if (frame) return;
+      frame = requestAnimationFrame(() => {
+        frame = 0;
+        const laidOut = previous.current.pages;
+        const index = indexAtOffset(laidOut, target.scrollTop + point.y);
+        const page = laidOut[index];
+        const amount = delta;
+        delta = 0;
+        if (!page) return;
+        const scale = clampZoom(page.scale * Math.exp(-amount / 450));
+        if (scale === page.scale) return;
+        zoomAt.current = point;
+        controller.setZoom({ kind: 'manual', scale });
+      });
+    };
+    target.addEventListener('wheel', wheel, { passive: false });
+    return () => {
+      cancelAnimationFrame(frame);
+      target.removeEventListener('wheel', wheel);
+    };
+  }, [controller]);
   useEffect(() => {
     const target = viewport.current!;
     const page =
@@ -111,6 +223,7 @@ export function DocumentView({
         );
       }
       scrollPosition.current = target.scrollTop;
+      horizontalPosition.current = target.scrollLeft;
       setTop(target.scrollTop);
     }
   }, [state.navigation, state.navigationPoint, controller]);
@@ -181,7 +294,15 @@ export function DocumentView({
     thumbIndices.push(dragIndex);
   }
   return (
-    <div className="document-layout">
+    <div
+      className="document-layout"
+      style={
+        {
+          '--thumbnail-width': `${thumbnailWidth}px`,
+          '--inspector-width': `${inspectorWidth}px`,
+        } as CSSProperties
+      }
+    >
       {thumbnails && (
         <aside
           className="thumbnail-sidebar"
@@ -313,6 +434,24 @@ export function DocumentView({
           </div>
         </aside>
       )}
+      {thumbnails && (
+        <DockDivider
+          edge="start"
+          label={text.controls.thumbnailSize}
+          width={thumbnailWidth}
+          min={thumbnailMin}
+          max={thumbnailMax}
+          onWidth={setThumbnailWidth}
+        />
+      )}
+      <DockDivider
+        edge="end"
+        label={text.controls.inspectorSize}
+        width={inspectorWidth}
+        min={inspectorMin}
+        max={inspectorMax}
+        onWidth={setInspectorWidth}
+      />
       <div
         ref={viewport}
         className="pdf-viewport"
@@ -321,11 +460,14 @@ export function DocumentView({
         aria-label={text.workspace}
         onScroll={(event) => {
           scrollPosition.current = event.currentTarget.scrollTop;
-          cancelAnimationFrame(frame.current);
+          horizontalPosition.current = event.currentTarget.scrollLeft;
+          if (frame.current) return;
           frame.current = requestAnimationFrame(() => {
+            frame.current = 0;
             const target = viewport.current;
             if (!target) return;
             scrollPosition.current = target.scrollTop;
+            horizontalPosition.current = target.scrollLeft;
             setTop(target.scrollTop);
             controller.observePage(
               currentVisiblePage(
@@ -357,10 +499,7 @@ export function DocumentView({
                 top: page.top,
                 width: page.width,
                 height: page.height,
-                left: Math.max(
-                  viewerPolicy.viewportPadding,
-                  (layout.width - page.width) / 2,
-                ),
+                left: pageLeft(layout.width, page.width),
               }}
             >
               {edit.pages[page.index] && (
@@ -377,6 +516,8 @@ export function DocumentView({
                 width={page.width}
                 height={page.height}
                 kind="page"
+                retainOnZoom={page.index === state.currentPage}
+                zoomRevision={state.zoom}
                 decorationPreview={decorationCanvas}
                 textRevision={
                   edit.pages[page.index] &&

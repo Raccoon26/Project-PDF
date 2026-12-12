@@ -218,7 +218,7 @@ export function ImagesToPdf({
             {t.choose}
           </button>
           <input
-            className="sr-only"
+            hidden
             ref={input}
             type="file"
             multiple

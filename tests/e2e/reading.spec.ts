@@ -21,6 +21,10 @@ async function find(page: Page, value: string) {
     page.getByRole('status', { name: 'Search results' }),
   ).toContainText('Search complete');
 }
+async function openViewOptions(page: Page) {
+  await page.locator('.view-disclosure summary').click();
+  await expect(page.locator('.view-disclosure')).toHaveAttribute('open', '');
+}
 test('real text selection, native copy event, precise highlights and unchanged dirty state', async ({
   page,
   context,
@@ -130,6 +134,7 @@ test('navigation, calibrated physical size, persistence and reset differ from 10
     page.getByRole('textbox', { name: 'Page', exact: true }),
   ).toHaveValue('12');
   await page.getByRole('button', { name: 'First page', exact: true }).click();
+  await openViewOptions(page);
   const input = page.getByRole('textbox', { name: 'Zoom percentage' });
   await input.fill('125.5');
   await input.press('Enter');
@@ -167,6 +172,7 @@ test('navigation, calibrated physical size, persistence and reset differ from 10
   );
   expect(stored).toContain('pixelsPerMm');
   await open(page);
+  await openViewOptions(page);
   await page
     .getByRole('button', { name: 'Actual Print Size', exact: true })
     .click();
@@ -430,6 +436,7 @@ test('HiDPI and changed browser scaling preserve CSS physical math and prompt re
     .locator('input[type=file]')
     .setInputFiles(resolve('tests/fixtures/generated/reading-geometry.pdf'));
   await expect(page.locator('[data-text-state=ready]').first()).toBeVisible();
+  await openViewOptions(page);
   await page
     .getByRole('button', { name: 'Actual Print Size', exact: true })
     .click();
@@ -572,6 +579,7 @@ test('native multiline and adjacent mounted page selection keeps the original st
 }) => {
   await context.grantPermissions(['clipboard-read', 'clipboard-write']);
   await open(page);
+  await openViewOptions(page);
   await page.getByRole('textbox', { name: 'Zoom percentage' }).fill('25');
   await page.getByRole('textbox', { name: 'Zoom percentage' }).press('Enter');
   await expect(

@@ -44,7 +44,8 @@ import {
 } from '@pdf/pdf-core';
 import type { Messages } from '@pdf/i18n';
 import { DocumentView } from './DocumentView';
-import { Modal, PageTools } from './PageTools';
+import { Modal, PageCommands, PageTools } from './PageTools';
+import { ToolButton } from './ToolButton';
 export interface ViewerRuntime {
   signatureLibrary?: SignatureLibrary;
   composition?: CompositionRuntime;
@@ -453,11 +454,15 @@ export function Viewer({
         openFile={runtime.fromFile ? openFile : undefined}
         fail={() => reportInputError('file-read')}
         onKeyDown={(event) => {
+          if (event.defaultPrevented || event.nativeEvent.isComposing) return;
+          const target = event.target as HTMLElement;
+          if (target.closest('dialog')) return;
+          const command = event.ctrlKey || event.metaKey;
           if (
             state.phase === 'ready' &&
-            (event.ctrlKey || event.metaKey) &&
+            command &&
             event.key.toLowerCase() === 'f' &&
-            !(event.target as HTMLElement).closest('dialog')
+            !event.altKey
           ) {
             event.preventDefault();
             view.current
@@ -465,10 +470,7 @@ export function Viewer({
               ?.click();
             return;
           }
-          if (
-            event.key === 'Escape' &&
-            !(event.target as HTMLElement).closest('dialog')
-          ) {
+          if (event.key === 'Escape') {
             const closeSearch = view.current?.querySelector<HTMLButtonElement>(
               '[data-close-search]',
             );
@@ -478,9 +480,11 @@ export function Viewer({
               return;
             }
           }
-          if ((event.target as HTMLElement).matches('input,select,textarea'))
+          if (
+            target.closest('input, select, textarea, [contenteditable="true"]')
+          )
             return;
-          const command = event.ctrlKey || event.metaKey;
+          if (event.altKey) return;
           if (command && event.key.toLowerCase() === 'o') {
             if (management.phase === 'exporting') {
               event.preventDefault();
@@ -489,6 +493,18 @@ export function Viewer({
             event.preventDefault();
             void choose();
           } else if (state.phase === 'ready') {
+            if (command && event.key.toLowerCase() === 's' && !rasterMode) {
+              event.preventDefault();
+              if (
+                !draftActive &&
+                !rasterBusy &&
+                management.phase === 'ready' &&
+                (!management.annotationOnly || edit.dirty)
+              ) {
+                void manager.export(false, text.management.saveTitle);
+              }
+              return;
+            }
             if (
               (rasterBusy || draftActive) &&
               command &&
@@ -511,7 +527,7 @@ export function Viewer({
             if (
               command &&
               event.key.toLowerCase() === 'a' &&
-              !(event.target as HTMLElement).closest('.pdf-viewport')
+              !target.closest('.pdf-viewport')
             ) {
               event.preventDefault();
               if (management.phase === 'ready') controller.editor.selectAll();
@@ -556,158 +572,208 @@ export function Viewer({
             role="group"
             aria-label={text.workspace}
           >
-            <button
-              ref={chooseButton}
-              disabled={
-                !interactive ||
-                pickerOpen ||
-                rasterBusy ||
-                management.phase === 'exporting'
-              }
-              type="button"
-              onClick={() => void choose()}
+            <div
+              className="toolbar-section"
+              role="group"
+              aria-label={text.controls.file}
             >
-              {text.choose}
-            </button>
-            {runtime.fromFile && (
-              <input
-                ref={fileInput}
-                disabled={!interactive}
-                className="sr-only"
-                type="file"
-                accept=".pdf,application/pdf"
-                aria-label={text.choose}
-                onChange={(event) => {
-                  openFile(event.currentTarget.files?.[0]);
-                  event.currentTarget.value = '';
-                }}
+              <ToolButton
+                ref={chooseButton}
+                className={
+                  state.phase === 'idle' ? 'primary-action' : undefined
+                }
+                icon="open"
+                label={text.choose}
+                disabled={
+                  !interactive ||
+                  pickerOpen ||
+                  rasterBusy ||
+                  management.phase === 'exporting'
+                }
+                aria-busy={pickerOpen}
+                onClick={() => void choose()}
               />
-            )}
-            {state.phase !== 'idle' && (
-              <button
-                type="button"
-                disabled={management.phase === 'exporting'}
-                onClick={() => request(close)}
-              >
-                {text.close}
-              </button>
-            )}
+              {runtime.fromFile && (
+                <input
+                  ref={fileInput}
+                  disabled={!interactive}
+                  hidden
+                  type="file"
+                  accept=".pdf,application/pdf"
+                  aria-label={text.choose}
+                  onChange={(event) => {
+                    openFile(event.currentTarget.files?.[0]);
+                    event.currentTarget.value = '';
+                  }}
+                />
+              )}
+              {state.phase !== 'idle' && (
+                <ToolButton
+                  className="close-document"
+                  icon="close"
+                  label={text.close}
+                  aria-label={text.close}
+                  title={text.close}
+                  disabled={management.phase === 'exporting'}
+                  onClick={() => request(close)}
+                />
+              )}
+              {state.phase === 'ready' && !rasterBusy && (
+                <PageCommands
+                  edit={edit}
+                  manager={manager}
+                  management={management}
+                  disabled={draftActive}
+                  text={text.management}
+                />
+              )}
+            </div>
             {state.phase === 'ready' && (
               <>
-                <button
-                  type="button"
-                  aria-pressed={thumbnails}
-                  onClick={() => setThumbnails(!thumbnails)}
+                <div
+                  className="toolbar-section document-paging"
+                  role="group"
+                  aria-label={text.controls.paging}
                 >
-                  {text.thumbnails}
-                </button>
-                <button
-                  type="button"
-                  disabled={state.currentPage === 1}
-                  onClick={() => controller.navigate(1)}
-                >
-                  {text.reading.first}
-                </button>
-                <button
-                  type="button"
-                  disabled={state.currentPage === 1}
-                  onClick={() => controller.navigate(state.currentPage - 1)}
-                >
-                  {text.previous}
-                </button>
-                <form
-                  className="page-form"
-                  onSubmit={(event) => {
-                    event.preventDefault();
-                    const page = parsePageInput(
-                      pageInput ?? String(state.currentPage),
-                      state.pages.length,
-                    );
-                    setInvalidPage(page === null);
-                    if (page !== null) {
-                      controller.navigate(page);
-                      setPageInput(null);
-                    }
-                  }}
-                >
-                  <label>
-                    {text.page}
-                    <input
-                      aria-invalid={invalidPage}
-                      inputMode="numeric"
-                      value={pageInput ?? String(state.currentPage)}
-                      onFocus={() => setPageInput(String(state.currentPage))}
-                      onChange={(event) => {
-                        setPageInput(event.target.value);
-                        setInvalidPage(false);
-                      }}
-                      onBlur={() => {
+                  <ToolButton
+                    icon="sidebar"
+                    label={text.thumbnails}
+                    iconOnly
+                    aria-pressed={thumbnails}
+                    onClick={() => setThumbnails((visible) => !visible)}
+                  />
+                  <ToolButton
+                    icon="first"
+                    className="wide-view-action"
+                    label={text.reading.first}
+                    iconOnly
+                    disabled={state.currentPage === 1}
+                    onClick={() => controller.navigate(1)}
+                  />
+                  <ToolButton
+                    icon="previous"
+                    label={text.previous}
+                    iconOnly
+                    disabled={state.currentPage === 1}
+                    onClick={() => controller.navigate(state.currentPage - 1)}
+                  />
+                  <form
+                    className="page-form"
+                    onKeyDown={(event) => {
+                      if (
+                        event.nativeEvent.isComposing &&
+                        event.key === 'Enter'
+                      )
+                        event.preventDefault();
+                      if (
+                        event.key === 'Escape' &&
+                        !event.nativeEvent.isComposing
+                      ) {
+                        event.stopPropagation();
                         setPageInput(null);
                         setInvalidPage(false);
-                      }}
-                    />
-                  </label>
-                  <span>
-                    {text.of} {state.pages.length}
-                  </span>
-                  <NavigationPageLabel page={state.currentPage} />
-                </form>
-                <button
-                  type="button"
-                  disabled={state.currentPage === state.pages.length}
-                  onClick={() => controller.navigate(state.currentPage + 1)}
+                      }
+                    }}
+                    onSubmit={(event) => {
+                      event.preventDefault();
+                      const page = parsePageInput(
+                        pageInput ?? String(state.currentPage),
+                        state.pages.length,
+                      );
+                      setInvalidPage(page === null);
+                      if (page !== null) {
+                        controller.navigate(page);
+                        setPageInput(null);
+                      }
+                    }}
+                  >
+                    <label>
+                      {text.page}
+                      <input
+                        aria-invalid={invalidPage}
+                        inputMode="numeric"
+                        value={pageInput ?? String(state.currentPage)}
+                        onFocus={() => setPageInput(String(state.currentPage))}
+                        onChange={(event) => {
+                          setPageInput(event.target.value);
+                          setInvalidPage(false);
+                        }}
+                        onBlur={() => {
+                          setPageInput(null);
+                          setInvalidPage(false);
+                        }}
+                      />
+                    </label>
+                    <span>
+                      {text.of} {state.pages.length}
+                    </span>
+                    <NavigationPageLabel page={state.currentPage} />
+                  </form>
+                  <ToolButton
+                    icon="next"
+                    label={text.next}
+                    iconOnly
+                    disabled={state.currentPage === state.pages.length}
+                    onClick={() => controller.navigate(state.currentPage + 1)}
+                  />
+                  <ToolButton
+                    icon="last"
+                    className="wide-view-action"
+                    label={text.reading.last}
+                    iconOnly
+                    disabled={state.currentPage === state.pages.length}
+                    onClick={() => controller.navigate(state.pages.length)}
+                  />
+                </div>
+                <div
+                  className="toolbar-section document-zoom"
+                  role="group"
+                  aria-label={text.controls.zoom}
                 >
-                  {text.next}
-                </button>
-                <button
-                  type="button"
-                  disabled={state.currentPage === state.pages.length}
-                  onClick={() => controller.navigate(state.pages.length)}
-                >
-                  {text.reading.last}
-                </button>
-                <button
-                  type="button"
-                  title={text.zoomOut}
-                  disabled={scale <= viewerPolicy.minZoom}
-                  onClick={() => zoom(1 / viewerPolicy.zoomStep)}
-                >
-                  {text.zoomOut}
-                </button>
-                <output aria-label={text.actual}>
-                  {Math.round(scale * 100)}%
-                </output>
-                <button
-                  type="button"
-                  title={text.zoomIn}
-                  disabled={scale >= viewerPolicy.maxZoom}
-                  onClick={() => zoom(viewerPolicy.zoomStep)}
-                >
-                  {text.zoomIn}
-                </button>
-                <button
-                  type="button"
-                  onClick={() =>
-                    controller.setZoom({ kind: 'manual', scale: 1 })
-                  }
-                >
-                  {text.actual}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => controller.setZoom({ kind: 'width' })}
-                >
-                  {text.fitWidth}
-                </button>
-                <button
-                  type="button"
-                  onClick={() => controller.setZoom({ kind: 'page' })}
-                >
-                  {text.fitPage}
-                </button>
-                {!rasterMode && <NavigationToggle />}
-                {!rasterMode && <DecorationToggle />}
-                {!rasterMode && <DecorationToggle signature />}
+                  <ToolButton
+                    icon="minus"
+                    label={text.zoomOut}
+                    iconOnly
+                    disabled={scale <= viewerPolicy.minZoom}
+                    onClick={() => zoom(1 / viewerPolicy.zoomStep)}
+                  />
+                  <output aria-label={text.actual}>
+                    {Math.round(scale * 100)}%
+                  </output>
+                  <ToolButton
+                    icon="plus"
+                    label={text.zoomIn}
+                    iconOnly
+                    disabled={scale >= viewerPolicy.maxZoom}
+                    onClick={() => zoom(viewerPolicy.zoomStep)}
+                  />
+                  <button
+                    type="button"
+                    className="wide-view-action"
+                    aria-pressed={
+                      state.zoom.kind === 'manual' && state.zoom.scale === 1
+                    }
+                    onClick={() =>
+                      controller.setZoom({ kind: 'manual', scale: 1 })
+                    }
+                  >
+                    {text.actual}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={state.zoom.kind === 'width'}
+                    onClick={() => controller.setZoom({ kind: 'width' })}
+                  >
+                    {text.fitWidth}
+                  </button>
+                  <button
+                    type="button"
+                    aria-pressed={state.zoom.kind === 'page'}
+                    onClick={() => controller.setZoom({ kind: 'page' })}
+                  >
+                    {text.fitPage}
+                  </button>
+                </div>
               </>
             )}
           </div>
@@ -724,20 +790,27 @@ export function Viewer({
                   <GraphicModeButtons />
                   <ObjectPropertiesButton />
                   <AnnotationToggle />
+                  <NavigationToggle />
+                  <DecorationToggle />
+                  <DecorationToggle signature />
                 </>
               )}
             </ReadingTools>
           )}
           {inputError && <p role="alert">{text.errors[inputError]}</p>}
           {invalidPage && <p role="alert">{text.invalidPage}</p>}
-          {state.phase === 'ready' && !rasterMode && (
-            <DigitalSignatures state={management} text={text.signatures} />
-          )}
           {state.name && (
-            <p className="document-name">
-              {state.name}
-              {edit.dirty && <strong> ● {text.management.dirty}</strong>}
-            </p>
+            <div className="document-status">
+              <p className="document-name" title={state.name}>
+                <bdi>{state.name}</bdi>
+                {edit.dirty && (
+                  <strong role="status"> ● {text.management.dirty}</strong>
+                )}
+              </p>
+              {state.phase === 'ready' && !rasterMode && (
+                <DigitalSignatures state={management} text={text.signatures} />
+              )}
+            </div>
           )}
           {state.phase === 'ready' && !rasterBusy && (
             <fieldset className="page-tools-fieldset" disabled={draftActive}>

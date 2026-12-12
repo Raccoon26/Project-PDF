@@ -18,10 +18,14 @@ export function CanvasPage({
   preview,
   textRevision,
   decorationPreview,
+  retainOnZoom = false,
+  zoomRevision,
 }: {
   controller: ViewerController;
   textRevision?: unknown;
   decorationPreview?: boolean;
+  retainOnZoom?: boolean;
+  zoomRevision?: object;
   preview?: PageGeometryEdit;
   index: number;
   scale: number;
@@ -32,13 +36,37 @@ export function CanvasPage({
   text: Messages['viewer'];
 }) {
   const canvas = useRef<HTMLDivElement>(null);
+  const ticketRef = useRef<ReturnType<ViewerController['render']> | null>(null);
+  const renderHints = useRef({ priority, retainOnZoom, zoomRevision });
+  useEffect(() => {
+    renderHints.current = { priority, retainOnZoom, zoomRevision };
+    ticketRef.current?.reprioritize?.(priority);
+  }, [priority, retainOnZoom, zoomRevision]);
+  const displayed = useRef<{
+    target: HTMLCanvasElement;
+    scale: number;
+    index: number;
+    controller: ViewerController;
+    textRevision: unknown;
+    decorationPreview: boolean | undefined;
+    zoomRevision: object | undefined;
+  } | null>(null);
+  useEffect(
+    () => () => {
+      if (displayed.current) {
+        displayed.current.target.width = 0;
+        displayed.current.target.height = 0;
+        displayed.current = null;
+      }
+    },
+    [],
+  );
   const renderKey = useMemo(
     () => ({
       controller,
       index,
       scale,
       kind,
-      priority,
       page: text.page,
       width,
       height,
@@ -51,7 +79,6 @@ export function CanvasPage({
       index,
       scale,
       kind,
-      priority,
       text.page,
       width,
       height,
@@ -72,7 +99,29 @@ export function CanvasPage({
     target.setAttribute('aria-label', `${text.page} ${index + 1}`);
     target.style.width = `${width}px`;
     target.style.height = `${height}px`;
-    canvas.current!.replaceChildren(target);
+    const mount = canvas.current!;
+    const before = displayed.current;
+    const zoom = renderHints.current.zoomRevision;
+    const retain =
+      renderHints.current.retainOnZoom &&
+      !preview &&
+      before?.index === index &&
+      before.controller === controller &&
+      before.zoomRevision !== zoom &&
+      before.scale !== scale &&
+      before.textRevision === textRevision &&
+      before.decorationPreview === decorationPreview;
+    if (retain) {
+      before.target.style.width = target.style.width;
+      before.target.style.height = target.style.height;
+    } else {
+      if (before) {
+        before.target.width = 0;
+        before.target.height = 0;
+      }
+      displayed.current = null;
+      mount.replaceChildren(target);
+    }
     let active = true;
     const ticket = controller.render(
       index,
@@ -80,13 +129,29 @@ export function CanvasPage({
       scale,
       window.devicePixelRatio || 1,
       kind,
-      priority,
+      renderHints.current.priority,
       preview,
       decorationPreview,
     );
+    ticketRef.current = ticket;
     ticket.promise.then(
       () => {
-        if (active) setCompleted({ key: renderKey, result: 'ready' });
+        if (!active) return;
+        if (retain) {
+          mount.replaceChildren(target);
+          before.target.width = 0;
+          before.target.height = 0;
+        }
+        displayed.current = {
+          target,
+          controller,
+          index,
+          scale,
+          textRevision,
+          decorationPreview,
+          zoomRevision: zoom,
+        };
+        setCompleted({ key: renderKey, result: 'ready' });
       },
       (error: unknown) => {
         const code = pdfErrorCode(error);
@@ -96,10 +161,12 @@ export function CanvasPage({
     );
     return () => {
       active = false;
+      if (ticketRef.current === ticket) ticketRef.current = null;
       ticket.cancel();
       void ticket.promise
         .catch(() => {})
         .finally(() => {
+          if (displayed.current?.target === target) return;
           target.width = 0;
           target.height = 0;
         });
@@ -110,11 +177,11 @@ export function CanvasPage({
     index,
     scale,
     kind,
-    priority,
     text.page,
     width,
     height,
     preview,
+    textRevision,
     decorationPreview,
   ]);
   return (

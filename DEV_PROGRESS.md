@@ -1,5 +1,17 @@
 # Development progress
 
+## DEV-12A — 2026-12-12 JST
+
+- Verified merged DEV-12 and captured the Web and Windows baseline from clean Main.
+- Grouped the shared controls and added keyboard focus handling, responsive
+  disclosures and resizable docks.
+- Preserved zoom anchors, retained the active raster during repaint and
+  coalesced on-page drag previews.
+- Passed the full local gate with 313 TypeScript, 18 Rust and 120 browser tests
+  and two benchmark suites. Ran actual Windows native editing, composition,
+  conversion and file save checks. See the [validation](docs/DEV_12A_VALIDATION.md)
+  and [performance record](docs/DEV_12A_BENCHMARK.md).
+
 ## DEV-12 — 2026-12-12 JST
 
 - Confirmed Main and started the dedicated branch from `47f0ccc`.

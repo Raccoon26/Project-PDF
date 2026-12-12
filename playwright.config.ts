@@ -25,6 +25,16 @@ export default defineConfig({
     launchOptions: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH
       ? { executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH }
       : {},
+    ...(process.env.PDFNEKO_CONTROL_AUDIT === '1'
+      ? {
+          trace: {
+            mode: 'on',
+            snapshots: false,
+            screenshots: false,
+            sources: false,
+          },
+        }
+      : {}),
   },
   webServer: [
     {

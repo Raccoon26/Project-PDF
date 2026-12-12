@@ -1,5 +1,10 @@
 # Architecture
 
+The [shared interactive components](docs/design/DEV_12A_COMPONENT_SYSTEM.md)
+live in `packages/ui`. Viewer anchoring and drag previews remain local to
+the rendered viewport. Document mutations, export, Worker limits and file
+permissions use the existing engine boundaries.
+
 DEV-12 shares the decoration form serializer and history for visual signatures.
 The local signature library is an optional browser-storage adapter. Digital
 signature integrity and edit admission have separate local paths. See

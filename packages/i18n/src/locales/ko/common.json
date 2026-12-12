@@ -25,6 +25,14 @@
     "ko": "한국어"
   },
   "viewer": {
+    "controls": {
+      "file": "파일",
+      "paging": "페이지 이동",
+      "zoom": "확대 및 맞춤",
+      "viewOptions": "보기 옵션",
+      "thumbnailSize": "썸네일 너비 조절",
+      "inspectorSize": "속성 패널 너비 조절"
+    },
     "signatures": {
       "tool": "시각적 서명",
       "handwriting": "손글씨 서명",

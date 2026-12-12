@@ -1,5 +1,6 @@
 import type { ManagementState } from '@pdf/viewer';
 import type { SignatureCopy } from './decoration-context';
+import { ToolDisclosure } from './ToolDisclosure';
 
 export function DigitalSignatures({
   state,
@@ -14,11 +15,14 @@ export function DigitalSignatures({
   const date = (value: number) =>
     Number.isFinite(value) ? new Date(value).toLocaleString() : '—';
   return (
-    <details className="signature-verification">
-      <summary>
-        {text.digital}
-        {signatures.length > 0 && ` · ${signatures.length}`}
-      </summary>
+    <ToolDisclosure
+      className="signature-verification"
+      label={
+        signatures.length
+          ? `${text.digital} · ${signatures.length}`
+          : text.digital
+      }
+    >
       <p>
         {
           text[
@@ -90,6 +94,6 @@ export function DigitalSignatures({
           <p>{text.trust}</p>
         </>
       )}
-    </details>
+    </ToolDisclosure>
   );
 }

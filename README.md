@@ -10,6 +10,11 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
+DEV-12A groups the shared document tools, preserves the viewed point at
+different zoom levels and adds keyboard-accessible disclosures and resizable
+docks. See the [control system](docs/design/DEV_12A_COMPONENT_SYSTEM.md) and
+[validation record](docs/DEV_12A_VALIDATION.md).
+
 DEV-12 adds handwritten, image and typed visual signatures, stamps and an
 optional local library. The viewer can inspect the integrity and covered
 revision of supported digital signatures. See the [signature guide](docs/PDF_SIGNATURES.md)

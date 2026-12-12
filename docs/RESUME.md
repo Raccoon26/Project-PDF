@@ -1,5 +1,13 @@
 # Interruption / resume protocol
 
+## DEV-12A shared interface
+
+Use `dev/dev-12a-global-ui-ux` from Main `ddcbcc2`. Inspect Git status and the
+[validation record](DEV_12A_VALIDATION.md), then read the current
+`.dev/logs/dev12a-*.log` files before rerunning a build. Synthetic screen
+evidence and control inventories are under `.dev/test-output/dev12a`.
+Use the scoped environment, existing PDF validators and native fixture scripts.
+
 ## DEV-12 signatures
 
 Use `dev/dev-12-signatures` from Main `47f0ccc`. Read the staged and unstaged

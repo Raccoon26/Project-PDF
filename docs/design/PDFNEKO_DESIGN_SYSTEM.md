@@ -12,6 +12,13 @@ Status: **agreed design direction; implementation begins DEV-05**. These are ori
 - Web and Windows: shared language and components, but desktop may be denser and more keyboard-efficient.
 - Never imitate another product's exact artwork/trade dress or force existing domain logic into a mockup.
 
+## DEV-12A shared implementation
+
+Use the [component system](DEV_12A_COMPONENT_SYSTEM.md) and
+[interaction guidelines](DEV_12A_INTERACTION_GUIDELINES.md) for new controls.
+The original palette and Neko identity remain the design reference. Keyboard,
+pointer and storage evidence is recorded in the [interface audit](DEV_12A_UI_AUDIT.md).
+
 ## Reference images and their intended role
 
 | File                           | Role                               | What to borrow                                                                                                  | Do not copy literally                                                                        |

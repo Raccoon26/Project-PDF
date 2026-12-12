@@ -74,6 +74,26 @@ test('draws and stores a visual signature only on request, places, edits and reo
     .getByRole('button', { name: 'Choose position on the page' })
     .click();
   await expect(second.locator('.decoration-drag')).toBeVisible();
+  const outline = second.locator('.decoration-drag');
+  const group = await outline.evaluate((target) =>
+    target
+      .closest('g[data-decoration-group]')!
+      .getAttribute('data-decoration-group'),
+  );
+  const painted = second.locator(`g[data-decoration-group="${group}"]`);
+  // Wait for both the handwritten mark and its separately laid-out caption.
+  await expect(painted).toHaveCount(2);
+  await outline.scrollIntoViewIfNeeded();
+  const stampBounds = (await outline.boundingBox())!;
+  const startX = stampBounds.x + stampBounds.width / 2;
+  const startY = stampBounds.y + stampBounds.height / 2;
+  await page.mouse.move(startX, startY);
+  await page.mouse.down();
+  await page.mouse.move(startX + 22, startY + 12, { steps: 6 });
+  const moving = painted.and(second.locator('[transform^="translate"]'));
+  await expect(moving).toHaveCount(2);
+  await page.mouse.up();
+  await expect(moving).toHaveCount(0);
   await second.locator('.decoration-drag').press('ArrowRight');
   await second
     .getByRole('button', { name: 'Resize signature' })

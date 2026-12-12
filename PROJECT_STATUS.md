@@ -1,5 +1,13 @@
 # Project status
 
+## DEV-12A — Shared interface and interaction quality
+
+**Local acceptance passed** on `dev/dev-12a-global-ui-ux` from `ddcbcc2`
+(DEV-12). The shared interface passed 313 TypeScript, 18 Rust and 120 browser
+tests plus native Windows verification. See the
+[validation record](docs/DEV_12A_VALIDATION.md). The delivery PR records
+exact-head hosted checks and the merge status.
+
 ## DEV-12 — Visual signatures and digital signature protection
 
 **Local acceptance passed** on `dev/dev-12-signatures` from `47f0ccc`

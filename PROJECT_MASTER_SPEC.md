@@ -6,6 +6,11 @@ production origins are configured through environment settings, never hardcoded.
 Implementation evidence lives in `PROJECT_STATUS.md`; a requirement here is not a shipped feature.
 Changes require explicit user agreement when they remove features or weaken guarantees.
 
+The [PDFNeko design system](docs/design/PDFNEKO_DESIGN_SYSTEM.md) defines the
+shared interface for Web and Desktop. DEV-12A establishes common controls,
+task groups, stable document navigation and local interaction feedback under
+the existing privacy and PDF preservation policies.
+
 ## R01 — Product promise
 
 One brand, two products: Web App and Desktop App. All core PDF features are free, without

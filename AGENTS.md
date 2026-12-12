@@ -54,6 +54,9 @@
 - Dependency additions need a documented reason, license/security review and lockfile changes.
 - New features include meaningful tests, docs and regression consideration. Use
   `docs/TESTING.md` and update `docs/REQUIREMENTS_COVERAGE.md` every DEV.
+- Build UI with the shared [component system](docs/design/DEV_12A_COMPONENT_SYSTEM.md)
+  and [interaction guidelines](docs/design/DEV_12A_INTERACTION_GUIDELINES.md).
+  Preserve common focus, busy-state, keyboard and reduced-motion behavior.
 - Do not claim fixture scaffolding or a policy microbenchmark as PDF functionality/performance.
 - No whole-document copies, unbounded queues, all-page rendering or uncancellable long jobs.
 - Production CSP/permissions must remain narrow. Do not disable assertions, signature/checksum/TLS

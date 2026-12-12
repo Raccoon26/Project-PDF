@@ -25,6 +25,14 @@
     "ko": "한국어"
   },
   "viewer": {
+    "controls": {
+      "file": "File",
+      "paging": "Page navigation",
+      "zoom": "Zoom and fit",
+      "viewOptions": "View options",
+      "thumbnailSize": "Resize thumbnails",
+      "inspectorSize": "Resize the properties panel"
+    },
     "signatures": {
       "tool": "Visual signatures",
       "handwriting": "Draw a signature",

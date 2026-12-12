@@ -1,0 +1,63 @@
+# DEV-12A validation
+
+Base `ddcbcc220a342ea9359df569c2affec649dedf6e` is merged DEV-12 (PR #34).
+The working tree began clean on the base. The dedicated branch is
+`dev/dev-12a-global-ui-ux`.
+
+See the [interface audit](design/DEV_12A_UI_AUDIT.md),
+[control coverage](design/DEV_12A_CONTROL_COVERAGE.md) and
+[benchmark](DEV_12A_BENCHMARK.md).
+
+Frozen install passed. The initial layout suite identified a viewport height
+regression while toolbar overflow was being removed. Moving app navigation
+into the header, placing advanced view controls in a disclosure and limiting
+compact chrome recovered space. The existing viewport assertions remain.
+
+The exact `pnpm check:all` passed Format, Lint and Typecheck, Web and Desktop
+production builds, and 451 tests (313 TypeScript, 18 Rust and 120 Browser)
+with zero failures. The two performance suites passed separately.
+See `.dev/logs/dev12a-delivery-exact.log` and
+`.dev/logs/dev12a-final-pdf-benchmarks.log`.
+
+## Windows and independent PDF checks
+
+The native Debug Tauri executable ran with bundled assets and the installed
+Windows 10 Pro x64 WebView2 runtime. The host reported 150% scale. CDP exercised
+100%, 125%, 150% and 200% logical scale factors without changing OS settings.
+The 1093 × 614 and 911 × 512 layouts kept about 342 and 267 CSS px for the PDF.
+The 683 × 384 simulated window kept the viewport inside the window.
+
+Native workflows exercised file selection, search, page navigation, fit,
+rotation and Undo, crop dialog, document navigation, merge and split, image
+conversion, BETA-02 image insertion, all five standard annotation appearances,
+Unicode marks, signature library, native Save As and reopen. The Merge and Split
+outputs had 13 and 2 pages. The conversion produced a one-page PDF and a PNG.
+qpdf, Poppler and PDF.js independently checked the applicable outputs. The
+certified fixture stayed readable and protected. EN/JA/KO and canvas release
+were verified. Native WebView2 traces recorded zero external requests.
+The native reopen probe waits for the chosen filename and available signature
+controls before opening the panel. See `.dev/logs/dev12a-exact-native.log` and
+`.dev/logs/dev12a-exact-native-edit.log`.
+
+Physical touch or stylus hardware, a manual screen reader, changing OS scale
+by hand, the hardware GPU pipeline, and physical 4 GB or 8 GB machines remain
+unverified. The browser tests exercised touch emulation, keyboard, localized
+controls, Reduced Motion and Forced Colors.
+
+## Security and storage
+
+The npm audit had six moderate and one low advisory, with zero high or
+critical. RustSec returned the existing seven warnings and no vulnerability
+errors. Production dependencies, CSP, allowed origins and native permissions
+are unchanged. The browser audit observed zero external requests in its
+synthetic workflow captures.
+
+Controlled data stays under the E-drive checkout. The startup measurement was
+27,442,502,354 logical bytes. The highest sampled pre-delivery measurement was
+28,337,671,351 bytes and VM usage was zero. The cached baseline was restored
+only for comparison. Its 55,645,184-byte decompressed temporary tar was removed
+after extraction and verification. The compressed cache and original captures
+remain. No new project tool or controllable project output was placed on C or D.
+
+The delivery PR records the exact-head Push and PR checks, GitHub rules and
+both Main workflows. No public release accompanies this milestone.
