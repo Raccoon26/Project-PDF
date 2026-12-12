@@ -134,6 +134,7 @@ export function DecorationPanel() {
         <button
           type="button"
           aria-label={text.close}
+          data-control="decorations.close"
           onClick={() => ctx.toggle(signatures)}
         >
           ×
@@ -148,6 +149,7 @@ export function DecorationPanel() {
       <label>
         {text.previewPage}
         <input
+          data-control="decorations.preview-page"
           key={ctx.current}
           type="number"
           min={1}
@@ -159,8 +161,11 @@ export function DecorationPanel() {
               Number.isInteger(page) &&
               page >= 1 &&
               page <= ctx.edit.pages.length
-            )
+            ) {
               ctx.controller.navigate(page);
+            } else {
+              event.currentTarget.value = String(ctx.current);
+            }
           }}
           onKeyDown={(event) => {
             if (event.key === 'Enter' && !event.nativeEvent.isComposing)

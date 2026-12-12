@@ -57,6 +57,12 @@
 - Build UI with the shared [component system](docs/design/DEV_12A_COMPONENT_SYSTEM.md)
   and [interaction guidelines](docs/design/DEV_12A_INTERACTION_GUIDELINES.md).
   Preserve common focus, busy-state, keyboard and reduced-motion behavior.
+- Review toolbar placement and token states for changed controls. Record stable
+  control identifiers, localized accessible names and observable action outcomes
+  in the [control coverage](docs/design/DEV_12B_CONTROL_COVERAGE.md). Test keyboard,
+  applicable touch, JA/EN/KO, narrow windows, immediate feedback and pending/error
+  paths. Retain synthetic visual evidence and compare UI and PDF performance for
+  changes to layout or rendering.
 - Do not claim fixture scaffolding or a policy microbenchmark as PDF functionality/performance.
 - No whole-document copies, unbounded queues, all-page rendering or uncancellable long jobs.
 - Production CSP/permissions must remain narrow. Do not disable assertions, signature/checksum/TLS

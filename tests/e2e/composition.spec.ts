@@ -11,7 +11,9 @@ const button = (page: Page, name: string) =>
 async function openTool(page: Page, tool: 'Merge' | 'Split', files: string[]) {
   await page.goto('/en/');
   await button(page, tool).click();
-  await page.locator('input[type=file]').setInputFiles(files.map(fixture));
+  const picker = page.waitForEvent('filechooser');
+  await button(page, tool === 'Merge' ? 'Open PDFs' : 'Open PDF').click();
+  await (await picker).setFiles(files.map(fixture));
   await expect(
     page.locator('.composition-preview canvas[data-render-state=ready]'),
   ).toBeVisible();

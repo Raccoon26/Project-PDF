@@ -37,6 +37,7 @@ export function ToolButton({
       {...(iconOnly ? { 'aria-label': label, title: label } : {})}
     >
       <svg
+        className="tool-glyph"
         aria-hidden="true"
         viewBox="0 0 20 20"
         fill="none"
@@ -47,6 +48,9 @@ export function ToolButton({
       >
         <path d={paths[icon]} />
       </svg>
+      {props['aria-busy'] === true && (
+        <span className="tool-progress" aria-hidden="true" />
+      )}
       <span className={iconOnly ? 'sr-only' : 'tool-label'}>{label}</span>
     </button>
   );

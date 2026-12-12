@@ -32,6 +32,7 @@ export function PageCommands({
     <div className="document-actions">
       <ToolButton
         icon="undo"
+        data-control="history.undo"
         label={text.undo}
         iconOnly
         disabled={unavailable || !edit.canUndo}
@@ -39,6 +40,7 @@ export function PageCommands({
       />
       <ToolButton
         icon="redo"
+        data-control="history.redo"
         label={text.redo}
         iconOnly
         disabled={unavailable || !edit.canRedo}
@@ -46,6 +48,7 @@ export function PageCommands({
       />
       <ToolButton
         icon="save"
+        data-control="document.save"
         label={text.save}
         className="primary-action"
         aria-busy={management.phase === 'exporting'}
@@ -90,6 +93,7 @@ export function PageTools({
           </strong>
           <button
             type="button"
+            data-control="pages.select-all"
             onClick={() => editor.selectAll()}
             disabled={!pagesEditable}
           >
@@ -97,6 +101,7 @@ export function PageTools({
           </button>
           <button
             type="button"
+            data-control="pages.clear-selection"
             onClick={() => editor.clearSelection()}
             disabled={!selected}
           >
@@ -120,6 +125,7 @@ export function PageTools({
           </button>
           <button
             className="danger-action"
+            data-control="pages.delete"
             type="button"
             disabled={disabled}
             onClick={() => setDeleting(true)}
@@ -131,6 +137,7 @@ export function PageTools({
             type="button"
             disabled={disabled}
             onClick={() => manager.apply({ kind: 'duplicate' })}
+            data-control="pages.duplicate"
           >
             <span aria-hidden="true">＋ </span>
             {text.duplicate}
@@ -164,6 +171,7 @@ export function PageTools({
               {text.moveBefore}{' '}
               <input
                 type="number"
+                data-control="pages.move-before-input"
                 min={1}
                 max={edit.pages.length + 1}
                 value={position}
@@ -171,7 +179,11 @@ export function PageTools({
                 required
               />
             </label>
-            <button type="submit" disabled={disabled}>
+            <button
+              type="submit"
+              disabled={disabled}
+              data-control="pages.move-before"
+            >
               {text.move}
             </button>
             <button

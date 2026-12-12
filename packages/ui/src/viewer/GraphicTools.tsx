@@ -15,6 +15,7 @@ export function GraphicModeButtons() {
     <>
       <button
         type="button"
+        data-control="object.add-image"
         disabled={disabled}
         onClick={() => void ctx.chooseImage()}
       >
@@ -28,6 +29,7 @@ export function GraphicModeButtons() {
       <label>
         <span className="sr-only">{ctx.text.shape}</span>
         <select
+          data-control="object.choose-shape"
           value={ctx.mode && ctx.tool !== 'text' ? (ctx.tool ?? '') : ''}
           disabled={disabled}
           onChange={(event) => ctx.chooseTool(event.target.value as ShapeKind)}

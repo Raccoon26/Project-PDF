@@ -20,8 +20,10 @@ import type {
 import type { JobContext } from '@pdf/core';
 import type { RegisterGuard, CompositionRuntime } from '../composition/runtime';
 import {
+  startTransition,
   useCallback,
   useEffect,
+  useEffectEvent,
   useRef,
   useState,
   useSyncExternalStore,
@@ -46,6 +48,35 @@ import type { Messages } from '@pdf/i18n';
 import { DocumentView } from './DocumentView';
 import { Modal, PageCommands, PageTools } from './PageTools';
 import { ToolButton } from './ToolButton';
+
+function ThumbnailToggle({
+  label,
+  initialVisible,
+  onVisibilityChange,
+}: {
+  label: string;
+  initialVisible: boolean;
+  onVisibilityChange: (visible: boolean) => void;
+}) {
+  const [visible, setVisible] = useState(initialVisible);
+  const requested = useRef(initialVisible);
+  return (
+    <ToolButton
+      icon="sidebar"
+      data-control="view.thumbnails"
+      label={label}
+      iconOnly
+      aria-pressed={visible}
+      onClick={() => {
+        const next = !requested.current;
+        requested.current = next;
+        setVisible(next);
+        startTransition(() => onVisibilityChange(next));
+      }}
+    />
+  );
+}
+
 export interface ViewerRuntime {
   signatureLibrary?: SignatureLibrary;
   composition?: CompositionRuntime;
@@ -232,18 +263,22 @@ export function Viewer({
       ),
     [registerGuard, request],
   );
+  const guardWindowClose = useEffectEvent((action: () => void) =>
+    request(action),
+  );
+  const guardUnload = useEffectEvent((event: BeforeUnloadEvent) => {
+    if (controller.editor.getSnapshot().dirty || draftActive) {
+      event.preventDefault();
+      event.returnValue = '';
+    }
+  });
   useEffect(() => {
-    const unload = (event: BeforeUnloadEvent) => {
-      if (controller.editor.getSnapshot().dirty || draftActive) {
-        event.preventDefault();
-        event.returnValue = '';
-      }
-    };
+    const unload = (event: BeforeUnloadEvent) => guardUnload(event);
     window.addEventListener('beforeunload', unload);
     let active = true;
     let stop: (() => void) | undefined;
     runtime
-      .listenClose?.((action) => request(action))
+      .listenClose?.((action) => guardWindowClose(action))
       .then((unsubscribe) => {
         if (active) stop = unsubscribe;
         else unsubscribe();
@@ -255,7 +290,7 @@ export function Viewer({
       pendingRef.current?.cancel();
       pendingRef.current = null;
     };
-  }, [controller, runtime, request, draftActive]);
+  }, [runtime]);
   const [inputError, setInputError] = useState<PdfErrorCode | null>(null);
   const reportInputError = useCallback(
     (code: PdfErrorCode) => {
@@ -273,9 +308,27 @@ export function Viewer({
   const password = useRef<HTMLInputElement>(null);
   const [pageInput, setPageInput] = useState<string | null>(null);
   const [invalidPage, setInvalidPage] = useState(false);
-  const [thumbnails, setThumbnails] = useState(
-    () => typeof window === 'undefined' || window.innerWidth >= 700,
-  );
+  const [rail, setRail] = useState(() => {
+    const visible = typeof window === 'undefined' || window.innerWidth >= 700;
+    return { visible, mounted: visible };
+  });
+  const releaseRail = useRef(0);
+  function setThumbnails(visible: boolean) {
+    window.clearTimeout(releaseRail.current);
+    setRail((previous) => ({ visible, mounted: visible || previous.mounted }));
+    if (!visible) {
+      // Reopening during a burst can reuse the same bounded thumbnails.
+      // A sustained close releases them and the CSS hidden rail is inert.
+      releaseRail.current = window.setTimeout(() => {
+        startTransition(() =>
+          setRail((previous) =>
+            previous.visible ? previous : { visible: false, mounted: false },
+          ),
+        );
+      }, 180);
+    }
+  }
+  useEffect(() => () => window.clearTimeout(releaseRail.current), []);
   useEffect(
     () => () => {
       inputSequence.current++;
@@ -579,6 +632,7 @@ export function Viewer({
             >
               <ToolButton
                 ref={chooseButton}
+                data-control="document.open"
                 className={
                   state.phase === 'idle' ? 'primary-action' : undefined
                 }
@@ -610,6 +664,7 @@ export function Viewer({
               {state.phase !== 'idle' && (
                 <ToolButton
                   className="close-document"
+                  data-control="document.close"
                   icon="close"
                   label={text.close}
                   aria-label={text.close}
@@ -635,12 +690,10 @@ export function Viewer({
                   role="group"
                   aria-label={text.controls.paging}
                 >
-                  <ToolButton
-                    icon="sidebar"
+                  <ThumbnailToggle
                     label={text.thumbnails}
-                    iconOnly
-                    aria-pressed={thumbnails}
-                    onClick={() => setThumbnails((visible) => !visible)}
+                    initialVisible={rail.visible}
+                    onVisibilityChange={setThumbnails}
                   />
                   <ToolButton
                     icon="first"
@@ -882,7 +935,8 @@ export function Viewer({
             }
             state={state}
             text={text}
-            thumbnails={thumbnails}
+            thumbnails={rail.visible}
+            thumbnailMount={rail.mounted}
             onSize={setViewportSize}
           />
         )}

@@ -157,3 +157,46 @@ test('a scroll to the end during a pending dock resize stays at the last page', 
     ),
   ).toBeLessThanOrEqual(2);
 });
+
+test('rapid rail reopening reuses its bounded thumbnails and sustained close releases them', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/en/');
+  const input = page.locator('.viewer input[type=file]');
+  await expect(input).toBeEnabled();
+  await input.setInputFiles(resolve('tests/fixtures/generated/pages-100.pdf'));
+  const rail = page.locator('.thumbnail-sidebar');
+  await expect(rail.locator('[data-render-state=ready]').first()).toBeVisible();
+  const toggle = page.getByRole('button', { name: 'Thumbnails', exact: true });
+  expect(
+    await toggle.evaluate(async (element) => {
+      const control = element as HTMLButtonElement;
+      const sidebar =
+        document.querySelector<HTMLElement>('.thumbnail-sidebar')!;
+      const canvas = sidebar.querySelector('canvas');
+      await new Promise<void>((reopened) => {
+        let closed = false;
+        const observer = new MutationObserver(() => {
+          if (sidebar.hidden && !closed) {
+            closed = true;
+            control.click();
+          } else if (!sidebar.hidden && closed) {
+            observer.disconnect();
+            reopened();
+          }
+        });
+        observer.observe(sidebar, {
+          attributes: true,
+          attributeFilter: ['hidden'],
+        });
+        control.click();
+      });
+      return !!canvas && sidebar.querySelector('canvas') === canvas;
+    }),
+  ).toBe(true);
+  await expect(rail).toBeVisible();
+  await toggle.click();
+  await expect(rail).toBeHidden();
+  await expect(rail).toHaveCount(0);
+});

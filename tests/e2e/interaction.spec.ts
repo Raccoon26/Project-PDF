@@ -81,6 +81,38 @@ test('file pickers expose one keyboard-operable button per workspace', async ({
   await expect(page.locator('.conversion-preview img')).toBeVisible();
 });
 
+test('compact workspace cancellation keeps the edited PDF and restores the current workspace choice', async ({
+  page,
+}) => {
+  await page.setViewportSize({ width: 390, height: 844 });
+  await open(page);
+  const workspace = page.getByRole('combobox', {
+    name: messages.en.composition.tools,
+    exact: true,
+  });
+  const documentName = page.locator('.document-name');
+  await button(page, text.management.selectAll).click();
+  await button(page, text.management.rotateRight).click();
+  await expect(documentName).toContainText(text.management.dirty);
+  await workspace.focus();
+  await workspace.selectOption('merge');
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  await dialog.getByRole('button', { name: text.management.cancel }).click();
+  await expect(dialog).toHaveCount(0);
+  await expect(workspace).toHaveValue('viewer');
+  await expect(workspace).toBeFocused();
+  await expect(documentName).toContainText('pages-100.pdf');
+  await expect(documentName).toContainText(text.management.dirty);
+  await button(page, text.management.undo).click();
+  await expect(documentName).not.toContainText(text.management.dirty);
+  await workspace.selectOption('raster');
+  await expect(
+    page.getByRole('region', { name: messages.en.conversion.pdfToImages }),
+  ).toBeVisible();
+  await expect(documentName).toContainText('pages-100.pdf');
+});
+
 test('pointer zoom preserves the PDF point and the thumbnail divider commits once', async ({
   page,
 }) => {

@@ -10,6 +10,8 @@ The [PDFNeko design system](docs/design/PDFNEKO_DESIGN_SYSTEM.md) defines the
 shared interface for Web and Desktop. DEV-12A establishes common controls,
 task groups, stable document navigation and local interaction feedback under
 the existing privacy and PDF preservation policies.
+DEV-12B adds a narrow-window workspace selector and records control outcomes by
+stable identity, including localized display, input, feedback and cancellation.
 
 ## R01 — Product promise
 

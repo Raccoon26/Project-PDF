@@ -5,6 +5,12 @@ live in `packages/ui`. Viewer anchoring and drag previews remain local to
 the rendered viewport. Document mutations, export, Worker limits and file
 permissions use the existing engine boundaries.
 
+DEV-12B measures the viewport before admission of the first raster. A memoized
+page surface receives its logical page and visibility rank so scrolling can
+preserve unrelated mounted surfaces. The thumbnail command updates its local
+pressed state immediately and schedules the rail separately. Native window-close
+listeners stay registered throughout an editor draft and read its live state.
+
 DEV-12 shares the decoration form serializer and history for visual signatures.
 The local signature library is an optional browser-storage adapter. Digital
 signature integrity and edit admission have separate local paths. See
