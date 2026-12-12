@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-12 visual and digital signatures
+
+- [x] Verify the focused visual workflows and real detached CMS fixtures.
+- [x] Verify native offline Save As, signature library and certificate protection.
+- [x] Measure signature workflows, image reuse and cleanup at 1/100/1,000 pages.
+- [x] Pass the full local gate with 311 TypeScript, 18 Rust and 115 browser tests.
+
+The delivery PR tracks exact-head Push and PR checks, applicable branch rules
+and both Main workflows. See [DEV-12 validation](docs/DEV_12_VALIDATION.md).
+
 ## DEV-11 page decorations
 
 - [x] Verify managed groups, independent content rendering, original bytes and references.

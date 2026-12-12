@@ -10,6 +10,11 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
+DEV-12 adds handwritten, image and typed visual signatures, stamps and an
+optional local library. The viewer can inspect the integrity and covered
+revision of supported digital signatures. See the [signature guide](docs/PDF_SIGNATURES.md)
+and [digital signature security policy](docs/PDF_DIGITAL_SIGNATURE_SECURITY.md).
+
 DEV-11 adds text and image watermarks, printed page numbers, and headers and
 footers. Choose **Page decorations** in the local Web or Desktop viewer. See the
 [workflow and support limits](docs/PDF_DOCUMENT_DECORATIONS.md) and

@@ -19,7 +19,11 @@ import {
 import type { Messages } from '@pdf/i18n';
 import { CanvasPage } from './CanvasPage';
 import { DecorationPanel } from './DecorationPanel';
-import { DecorationPreview, useDecorationCanvas } from './DecorationPreview';
+import {
+  DecorationPreview,
+  SignaturePlacement,
+  useDecorationCanvas,
+} from './DecorationPreview';
 export function DocumentView({
   controller,
   state,
@@ -388,11 +392,14 @@ export function DocumentView({
                 text={text}
               />
               {edit.pages[page.index] && (
-                <DecorationPreview
-                  page={edit.pages[page.index]!}
-                  scale={page.scale}
-                  layer="foreground"
-                />
+                <>
+                  <DecorationPreview
+                    page={edit.pages[page.index]!}
+                    scale={page.scale}
+                    layer="foreground"
+                  />
+                  <SignaturePlacement page={edit.pages[page.index]!} />
+                </>
               )}
               <TextObjects index={page.index} scale={page.scale} />
               <TextPage

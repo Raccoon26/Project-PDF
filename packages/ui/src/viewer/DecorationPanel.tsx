@@ -1,4 +1,5 @@
 import type { FormEvent, ReactNode } from 'react';
+import { emptySignatureCrop } from '@pdf/pdf-core';
 import type {
   Decoration,
   DecorationAlignment,
@@ -8,10 +9,13 @@ import type {
 } from '@pdf/pdf-core';
 import {
   initialScope,
+  completeDecoration,
   useDecorations,
   type Copy,
   type Draft,
 } from './decoration-context';
+import { SignaturePad } from './SignaturePad';
+import { SignatureLibrary } from './SignatureLibrary';
 
 const kinds = ['text', 'image', 'number', 'running'] as const;
 const alignments = ['left', 'center', 'right'] as const;
@@ -96,27 +100,42 @@ function Check({
 }
 type Context = NonNullable<ReturnType<typeof useDecorations>>;
 
-export function DecorationToggle() {
+export function DecorationToggle({
+  signature = false,
+}: {
+  signature?: boolean;
+}) {
   const ctx = useDecorations();
   return ctx ? (
     <button
       type="button"
-      aria-expanded={ctx.open}
-      disabled={!ctx.open && !ctx.ready}
-      onClick={ctx.toggle}
+      aria-expanded={ctx.open && ctx.signatures === signature}
+      disabled={
+        (!ctx.open && !ctx.ready) ||
+        (!!ctx.draft && ctx.signatures !== signature)
+      }
+      onClick={() => ctx.toggle(signature)}
     >
-      {ctx.text.tool}
+      {signature ? ctx.signatureText.tool : ctx.text.tool}
     </button>
   ) : null;
 }
 export function DecorationPanel() {
   const ctx = useDecorations();
   if (!ctx?.open) return null;
-  const { text, draft } = ctx;
+  const { text, draft, signatures, signatureText: s } = ctx;
+  const title = signatures ? s.tool : text.tool;
+  const groups = ctx.edit.decorations.filter(
+    (group) => !!group.signature === signatures,
+  );
   return (
-    <aside className="decoration-tools" aria-label={text.tool}>
+    <aside className="decoration-tools" aria-label={title}>
       <div className="navigation-tabs">
-        <button type="button" aria-label={text.close} onClick={ctx.toggle}>
+        <button
+          type="button"
+          aria-label={text.close}
+          onClick={() => ctx.toggle(signatures)}
+        >
           ×
         </button>
         <Check
@@ -125,6 +144,7 @@ export function DecorationPanel() {
           onChange={ctx.setPreview}
         />
       </div>
+      {signatures && <p>{s.notice}</p>}
       <label>
         {text.previewPage}
         <input
@@ -168,25 +188,48 @@ export function DecorationPanel() {
       ) : (
         <>
           <Select
-            label={text.tool}
+            label={title}
             value={ctx.addKind}
-            choices={kinds.map((kind) => [kind, text[kind]])}
+            choices={
+              signatures
+                ? (['handwriting', 'typed', 'image', 'stamp'] as const).map(
+                    (kind) => [kind, s[kind]],
+                  )
+                : kinds.map((kind) => [kind, text[kind]])
+            }
             onChange={ctx.setKind}
           />
           <button type="button" disabled={!ctx.ready} onClick={ctx.add}>
-            {text.add}
+            {signatures ? s.add : text.add}
           </button>
         </>
       )}
-      {!draft && ctx.edit.decorations.length > 0 && (
+      {!draft && groups.length > 0 && (
         <>
-          <ul aria-label={text.existing} className="decoration-list">
-            {ctx.edit.decorations.map((group) => (
+          <ul
+            aria-label={signatures ? s.list : text.existing}
+            className="decoration-list"
+          >
+            {groups.map((group) => (
               <li key={group.id} className="navigation-row">
                 <span>
-                  {text[group.kind]} · {group.pageIds.length}
+                  {group.signature ? s[group.signature] : text[group.kind]} ·{' '}
+                  {group.pageIds.length}
                 </span>
                 {group.kind === 'text' && <bdi>{group.text.slice(0, 48)}</bdi>}
+                {signatures && (
+                  <button
+                    type="button"
+                    onClick={() => {
+                      const index = ctx.edit.pages.findIndex((page) =>
+                        group.pageIds.includes(page.id),
+                      );
+                      if (index >= 0) ctx.controller.navigate(index + 1);
+                    }}
+                  >
+                    {s.go}
+                  </button>
+                )}
                 <button
                   type="button"
                   disabled={!ctx.ready}
@@ -216,16 +259,18 @@ export function DecorationPanel() {
             disabled={!ctx.ready}
             onClick={() => ctx.remove()}
           >
-            {text.clear}
+            {signatures ? s.clear : text.clear}
           </button>
         </>
       )}
+      {signatures && <SignatureLibrary />}
     </aside>
   );
 }
 
 function DraftForm({ ctx, draft }: { ctx: Context; draft: Draft }) {
   const { text, setDraft } = ctx;
+  const s = ctx.signatureText;
   const position = draft.position;
   const changePosition = (patch: Partial<DecorationPosition>) =>
     setDraft({ ...draft, position: { ...position, ...patch } });
@@ -235,7 +280,7 @@ function DraftForm({ ctx, draft }: { ctx: Context; draft: Draft }) {
   }
   return (
     <form
-      aria-label={text[draft.kind]}
+      aria-label={draft.signature ? s[draft.signature] : text[draft.kind]}
       className="navigation-form"
       onSubmit={submit}
       onKeyDown={(event) => {
@@ -249,8 +294,99 @@ function DraftForm({ ctx, draft }: { ctx: Context; draft: Draft }) {
       <fieldset className="decoration-fields" disabled={ctx.busy || !ctx.ready}>
         {draft.kind === 'image' ? (
           <ImageFields ctx={ctx} />
+        ) : draft.kind === 'ink' ? (
+          <SignaturePad
+            key={draft.id}
+            ink={draft.ink}
+            text={s}
+            change={(ink) => {
+              if (ink) setDraft({ ...draft, ink });
+              else {
+                const next = { ...draft };
+                delete next.ink;
+                setDraft(next);
+              }
+            }}
+          />
         ) : (
-          <TextFields draft={draft} text={text} change={setDraft} />
+          <TextFields
+            draft={draft}
+            text={text}
+            change={setDraft}
+            signatureLabel={s.typed}
+          />
+        )}
+        {draft.signature && (
+          <>
+            {draft.kind === 'image' && draft.asset && (
+              <fieldset className="navigation-coordinates">
+                <legend>{s.crop}</legend>
+                {(['left', 'top', 'right', 'bottom'] as const).map((side) => (
+                  <NumberField
+                    key={side}
+                    label={`${s.crop} · ${text[side]}`}
+                    min={0}
+                    max={95}
+                    value={(draft.crop ?? emptySignatureCrop)[side] * 100}
+                    change={(number) =>
+                      setDraft({
+                        ...draft,
+                        crop: {
+                          ...(draft.crop ?? emptySignatureCrop),
+                          [side]: number / 100,
+                        },
+                      })
+                    }
+                  />
+                ))}
+              </fieldset>
+            )}
+            <label>
+              {s.caption}
+              <textarea
+                rows={2}
+                maxLength={220}
+                value={draft.signatureCaption ?? ''}
+                onChange={(event) =>
+                  setDraft({
+                    ...draft,
+                    signatureCaption: event.currentTarget.value,
+                  })
+                }
+              />
+            </label>
+            <button
+              type="button"
+              disabled={(draft.signatureCaption?.length ?? 0) > 209}
+              onClick={() => {
+                const now = new Date();
+                const date = [
+                  now.getFullYear(),
+                  now.getMonth() + 1,
+                  now.getDate(),
+                ]
+                  .map((v) => String(v).padStart(2, '0'))
+                  .join('-');
+                setDraft({
+                  ...draft,
+                  signatureCaption: [draft.signatureCaption, date]
+                    .filter(Boolean)
+                    .join('\n'),
+                });
+              }}
+            >
+              {s.today}
+            </button>
+            <button
+              type="button"
+              aria-pressed={ctx.placing}
+              disabled={!completeDecoration(draft)}
+              onClick={ctx.choosePlacement}
+            >
+              {s.place}
+            </button>
+            {ctx.placing && <p role="status">{s.placeHelp}</p>}
+          </>
         )}
         <fieldset className="decoration-fields">
           <legend>{text.position}</legend>
@@ -369,44 +505,46 @@ function DraftForm({ ctx, draft }: { ctx: Context; draft: Draft }) {
           onChange={(layer) => setDraft({ ...draft, layer })}
         />
         {draft.layer === 'background' && <span>{text.backgroundHint}</span>}
-        {(draft.kind === 'text' || draft.kind === 'image') && (
-          <>
-            <Check
-              label={text.repeat}
-              value={!!draft.repeat}
-              onChange={(enabled) => {
-                if (enabled) setDraft({ ...draft, repeat: { x: 220, y: 160 } });
-                else {
-                  const next = { ...draft };
-                  delete next.repeat;
-                  setDraft(next);
-                }
-              }}
-            />
-            {draft.repeat && (
-              <div className="navigation-coordinates">
-                <NumberField
-                  label={text.stepX}
-                  value={draft.repeat.x}
-                  min={8}
-                  max={14400}
-                  change={(x) =>
-                    setDraft({ ...draft, repeat: { x, y: draft.repeat!.y } })
+        {!draft.signature &&
+          (draft.kind === 'text' || draft.kind === 'image') && (
+            <>
+              <Check
+                label={text.repeat}
+                value={!!draft.repeat}
+                onChange={(enabled) => {
+                  if (enabled)
+                    setDraft({ ...draft, repeat: { x: 220, y: 160 } });
+                  else {
+                    const next = { ...draft };
+                    delete next.repeat;
+                    setDraft(next);
                   }
-                />
-                <NumberField
-                  label={text.stepY}
-                  value={draft.repeat.y}
-                  min={8}
-                  max={14400}
-                  change={(y) =>
-                    setDraft({ ...draft, repeat: { y, x: draft.repeat!.x } })
-                  }
-                />
-              </div>
-            )}
-          </>
-        )}
+                }}
+              />
+              {draft.repeat && (
+                <div className="navigation-coordinates">
+                  <NumberField
+                    label={text.stepX}
+                    value={draft.repeat.x}
+                    min={8}
+                    max={14400}
+                    change={(x) =>
+                      setDraft({ ...draft, repeat: { x, y: draft.repeat!.y } })
+                    }
+                  />
+                  <NumberField
+                    label={text.stepY}
+                    value={draft.repeat.y}
+                    min={8}
+                    max={14400}
+                    change={(y) =>
+                      setDraft({ ...draft, repeat: { y, x: draft.repeat!.x } })
+                    }
+                  />
+                </div>
+              )}
+            </>
+          )}
         <ScopeFields ctx={ctx} />
       </fieldset>
       <output>
@@ -417,7 +555,7 @@ function DraftForm({ ctx, draft }: { ctx: Context; draft: Draft }) {
           type="submit"
           disabled={ctx.busy || !ctx.ready || !ctx.targets.length}
         >
-          {text.apply}
+          {draft.signature ? s.apply : text.apply}
         </button>
         <button type="button" onClick={ctx.cancel}>
           {text.cancel}
@@ -427,6 +565,7 @@ function DraftForm({ ctx, draft }: { ctx: Context; draft: Draft }) {
   );
 }
 function ImageFields({ ctx }: { ctx: Context }) {
+  const pick = ctx.signatures ? ctx.signatureText.chooseImage : ctx.text.pick;
   return (
     <div
       className="decoration-image-drop"
@@ -443,11 +582,11 @@ function ImageFields({ ctx }: { ctx: Context }) {
     >
       {ctx.chooseImages ? (
         <button type="button" onClick={() => void ctx.chooseImage()}>
-          {ctx.text.pick}
+          {pick}
         </button>
       ) : (
         <label>
-          {ctx.text.pick}
+          {pick}
           <input
             type="file"
             accept=".png,.jpeg,.jpg,.webp,image/png,image/jpeg,image/webp"
@@ -525,10 +664,12 @@ function TextFields({
   draft,
   text,
   change,
+  signatureLabel,
 }: {
-  draft: Exclude<Decoration, { kind: 'image' }>;
+  draft: Exclude<Decoration, { kind: 'image' | 'ink' }>;
   text: Copy;
   change(value: Draft): void;
+  signatureLabel: string;
 }) {
   const style = draft.style;
   const setStyle = (patch: Partial<TextStyle>) =>
@@ -553,7 +694,7 @@ function TextFields({
     <>
       {draft.kind === 'text' && (
         <label>
-          {text.input}
+          {draft.signature ? signatureLabel : text.input}
           <textarea
             rows={3}
             required

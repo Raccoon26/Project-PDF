@@ -1,7 +1,18 @@
 import { MutationError } from './mutation';
 import { pageLabel } from './navigation';
 import { type ImageAsset, validateGraphic } from './graphic-editor';
-import { type AddedText, type TextStyle, validateTextBox } from './text-editor';
+import {
+  type AddedText,
+  type TextStyle,
+  defaultTextStyle,
+  validateTextBox,
+} from './text-editor';
+import {
+  checkSignatureInk,
+  checkSignatureCrop,
+  type SignatureInk,
+  type SignatureCrop,
+} from './visual-signature';
 import {
   identityMatrix,
   invertMatrix,
@@ -39,6 +50,8 @@ export interface DecorationBase {
   readonly angle: number;
   readonly layer: 'foreground' | 'background';
   readonly repeat?: { readonly x: number; readonly y: number };
+  readonly signature?: 'handwriting' | 'typed' | 'image' | 'stamp';
+  readonly signatureCaption?: string;
 }
 export type Decoration =
   | (DecorationBase & {
@@ -50,6 +63,13 @@ export type Decoration =
   | (DecorationBase & {
       readonly kind: 'image';
       readonly asset: ImageAsset;
+      readonly width: number;
+      readonly crop?: SignatureCrop;
+    })
+  | (DecorationBase & {
+      readonly kind: 'ink';
+      readonly signature: 'handwriting';
+      readonly ink: SignatureInk;
       readonly width: number;
     })
   | (DecorationBase & {
@@ -176,14 +196,24 @@ export function validateDecorations(groups: readonly Decoration[]): void {
       !inRange(group.opacity, 0, 1) ||
       !inRange(group.angle, -360, 360) ||
       !['foreground', 'background'].includes(group.layer) ||
+      (group.signature !== undefined &&
+        (group.signature !== 'handwriting' || group.kind !== 'ink') &&
+        (group.signature !== 'typed' || group.kind !== 'text') &&
+        (!['image', 'stamp'].includes(group.signature) ||
+          group.kind !== 'image')) ||
       (group.evenHorizontal !== undefined &&
         !alignments.includes(group.evenHorizontal)) ||
       (group.repeat &&
-        (!['text', 'image'].includes(group.kind) ||
+        (group.signature ||
+          !['text', 'image'].includes(group.kind) ||
           !inRange(group.repeat.x, 8, 14400) ||
           !inRange(group.repeat.y, 8, 14400)))
     )
       invalid();
+    if (group.signatureCaption !== undefined) {
+      if (!group.signature) invalid();
+      validateText(group.signatureCaption, defaultTextStyle);
+    }
     switch (group.kind) {
       case 'text':
         if (!group.text.trim() || !inRange(group.width, 1, 100)) invalid();
@@ -191,6 +221,10 @@ export function validateDecorations(groups: readonly Decoration[]): void {
         break;
       case 'image':
         if (!inRange(group.width, 1, 100)) invalid();
+        if (group.crop) {
+          if (!group.signature) invalid();
+          checkSignatureCrop(group.crop);
+        }
         validateGraphic({
           kind: 'image',
           id: group.id,
@@ -205,6 +239,11 @@ export function validateDecorations(groups: readonly Decoration[]): void {
           assets.add(group.asset.blob);
           bytes += group.asset.blob.size;
         }
+        break;
+      case 'ink':
+        if (group.signature !== 'handwriting' || !inRange(group.width, 1, 100))
+          invalid();
+        checkSignatureInk(group.ink);
         break;
       case 'number':
         if (
@@ -291,6 +330,7 @@ export interface DecorationBox {
   readonly position: DecorationPosition;
   readonly text?: string;
   readonly rule?: boolean;
+  readonly companionOf?: { readonly height: number };
 }
 export function decorationBoxes(
   group: Decoration,
@@ -308,11 +348,20 @@ export function decorationBoxes(
       : group.position;
   if (group.kind === 'image') {
     const turned = group.asset.orientation >= 5;
-    const aspect = turned
+    const originalAspect = turned
       ? group.asset.height / group.asset.width
       : group.asset.width / group.asset.height;
+    const aspect = group.crop
+      ? (originalAspect * (1 - group.crop.left - group.crop.right)) /
+        (1 - group.crop.top - group.crop.bottom)
+      : originalAspect;
     const width = Math.min((space * group.width) / 100, height * aspect);
-    return [{ width, height: width / aspect, position }];
+    return signatureBoxes(group, { width, height: width / aspect, position });
+  }
+  if (group.kind === 'ink') {
+    const aspect = group.ink.width / group.ink.height;
+    const width = Math.min((space * group.width) / 100, height * aspect);
+    return signatureBoxes(group, { width, height: width / aspect, position });
   }
   if (group.kind === 'running')
     return group.fields.flatMap((value, index) => {
@@ -345,7 +394,7 @@ export function decorationBoxes(
   const text =
     group.kind === 'number'
       ? decorationText(group, group.template, fields)
-      : group.text;
+      : [group.text, group.signatureCaption].filter(Boolean).join('\n');
   return text
     ? [
         {
@@ -359,13 +408,38 @@ export function decorationBoxes(
     : [];
 }
 
+function signatureBoxes(
+  group: Decoration,
+  box: DecorationBox,
+): readonly DecorationBox[] {
+  if (!group.signatureCaption?.trim()) return [box];
+  return [
+    box,
+    {
+      ...box,
+      companionOf: { height: box.height },
+      text: group.signatureCaption,
+      height: 72,
+    },
+  ];
+}
+
 /** Coordinates are physical display points. A 90-degree page uses the same visible anchors. */
 export function decorationMatrices(
   group: Decoration,
   geometry: PdfPageGeometry,
-  box: Pick<DecorationBox, 'width' | 'height' | 'position'>,
+  box: Pick<DecorationBox, 'width' | 'height' | 'position' | 'companionOf'>,
   output = false,
 ): readonly PageMatrix[] {
+  if (box.companionOf) {
+    const height = box.companionOf.height;
+    return decorationMatrices(
+      group,
+      geometry,
+      { height, width: box.width, position: box.position },
+      output,
+    ).map((matrix) => multiplyMatrices(matrix, [1, 0, 0, 1, 0, height + 4]));
+  }
   const [pageWidth, pageHeight] = visibleSize(geometry);
   const p = box.position,
     w = box.width,
@@ -391,6 +465,14 @@ export function decorationMatrices(
         : pageHeight - margin - boundsHeight) +
     (p.units === 'percent' ? (p.y * pageHeight) / 100 : p.y);
   const base = output ? invertMatrix(pdfToVisible(geometry)) : identityMatrix;
+  if (
+    group.signature &&
+    (x >= pageWidth ||
+      y >= pageHeight ||
+      x + boundsWidth <= 0 ||
+      y + boundsHeight <= 0)
+  )
+    throw new MutationError('invalid-operation');
   const position = (left: number, top: number): PageMatrix =>
     multiplyMatrices(base, [
       a,
@@ -418,7 +500,7 @@ export function decorationMatrices(
 }
 
 export const decorationTextBox = (
-  group: Exclude<Decoration, { kind: 'image' }>,
+  group: Decoration,
   box: DecorationBox,
 ): AddedText => ({
   id: group.id,
@@ -428,6 +510,8 @@ export const decorationTextBox = (
   style:
     group.kind === 'running'
       ? { ...group.style, align: box.position.horizontal }
-      : group.style,
+      : group.kind === 'image' || group.kind === 'ink'
+        ? { ...defaultTextStyle, size: 10, align: 'center' }
+        : group.style,
   matrix: identityMatrix,
 });

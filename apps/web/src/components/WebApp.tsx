@@ -3,9 +3,11 @@ import {
   BrowserFileSource,
   browserSaveTarget,
   browserBatchSaveTarget,
+  browserSignatureLibrary,
 } from '@pdf/platform-browser';
 import type { Locale } from '@pdf/i18n';
 const runtime: ViewerRuntime = {
+  signatureLibrary: browserSignatureLibrary,
   conversion: {
     createEngine: async () =>
       (await import('@pdf/mutation')).imageConversionEngine,

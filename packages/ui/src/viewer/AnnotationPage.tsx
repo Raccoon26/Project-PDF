@@ -7,7 +7,6 @@ import {
 import {
   annotationBounds,
   annotationPolicy,
-  inkCurves,
   invertMatrix,
   markupEdge,
   multiplyMatrices,
@@ -20,16 +19,9 @@ import {
 } from '@pdf/pdf-core';
 import type { ViewerController } from '@pdf/viewer';
 import { AnnotationContext } from './annotation-context';
+import { InkStrokes, inkStrokePath as inkPath } from './InkStrokes';
 
 const xy = ([x, y]: InkPoint) => `${x} ${y}`;
-function inkPath(stroke: readonly InkPoint[]) {
-  if (!stroke.length) return '';
-  const first = stroke[0]!;
-  const curves = inkCurves(stroke);
-  if (!curves.length)
-    return `M ${xy(first)} L ${first[0] + 0.000001} ${first[1]}`;
-  return `M ${xy(first)} ${curves.map((c) => `C ${xy(c.c1)} ${xy(c.c2)} ${xy(c.end)}`).join(' ')}`;
-}
 
 function Painting({ value }: { value: PdfAnnotation }) {
   if (value.kind === 'Text') {
@@ -60,57 +52,35 @@ function Painting({ value }: { value: PdfAnnotation }) {
   }
   return (
     <g opacity={value.opacity} strokeLinecap="round" strokeLinejoin="round">
-      {value.kind === 'Ink'
-        ? value.strokes.map((stroke, index) => {
-            const withPressure = stroke.some((p) => p[2] !== undefined);
-            const curves = withPressure ? inkCurves(stroke) : [];
-            return curves.length ? (
-              <g key={index}>
-                {curves.map((c, i) => (
-                  <path
-                    key={i}
-                    d={`M ${xy(c.start)} C ${xy(c.c1)} ${xy(c.c2)} ${xy(c.end)}`}
-                    fill="none"
-                    stroke={value.color}
-                    strokeWidth={value.width * (0.25 + c.pressure * 0.75)}
-                  />
-                ))}
-              </g>
-            ) : (
-              <path
-                key={index}
-                d={inkPath(stroke)}
-                fill="none"
-                stroke={value.color}
-                strokeWidth={
-                  withPressure
-                    ? value.width * (0.25 + (stroke[0]?.[2] ?? 0.5) * 0.75)
-                    : value.width
-                }
-              />
-            );
-          })
-        : value.quads.map((q, index) => {
-            if (value.kind === 'Highlight')
-              return (
-                <polygon
-                  key={index}
-                  points={[q[0], q[1], q[3], q[2]]
-                    .map((p) => p.join(','))
-                    .join(' ')}
-                  fill={value.color}
-                />
-              );
-            const [a, b] = markupEdge(q, value.kind);
+      {value.kind === 'Ink' ? (
+        <InkStrokes
+          strokes={value.strokes}
+          color={value.color}
+          width={value.width}
+        />
+      ) : (
+        value.quads.map((q, index) => {
+          if (value.kind === 'Highlight')
             return (
-              <path
+              <polygon
                 key={index}
-                d={`M ${xy(a)} L ${xy(b)}`}
-                stroke={value.color}
-                strokeWidth={value.width}
+                points={[q[0], q[1], q[3], q[2]]
+                  .map((p) => p.join(','))
+                  .join(' ')}
+                fill={value.color}
               />
             );
-          })}
+          const [a, b] = markupEdge(q, value.kind);
+          return (
+            <path
+              key={index}
+              d={`M ${xy(a)} L ${xy(b)}`}
+              stroke={value.color}
+              strokeWidth={value.width}
+            />
+          );
+        })
+      )}
     </g>
   );
 }

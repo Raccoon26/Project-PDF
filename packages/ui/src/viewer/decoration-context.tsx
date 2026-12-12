@@ -19,18 +19,23 @@ import {
   type DecorationBase,
   type DecorationFields,
   type DecorationScope,
+  type SignatureLibrary,
 } from '@pdf/pdf-core';
 import { AnnotationContext } from './annotation-context';
 import { EditingContext } from './text-editing-context';
 import { NavigationContext } from './NavigationTools';
 
 export type Copy = Messages['viewer']['decorations'];
+export type SignatureCopy = Messages['viewer']['signatures'];
+type Tool =
+  Exclude<Decoration['kind'], 'ink'> | NonNullable<DecorationBase['signature']>;
 export type Draft =
   | Decoration
-  | (DecorationBase & {
-      readonly kind: 'image';
-      readonly width: number;
+  | (Omit<Extract<Decoration, { kind: 'image' }>, 'asset'> & {
       readonly asset?: undefined;
+    })
+  | (Omit<Extract<Decoration, { kind: 'ink' }>, 'ink'> & {
+      readonly ink?: undefined;
     });
 export const initialScope: DecorationScope = {
   range: 'all',
@@ -39,19 +44,25 @@ export const initialScope: DecorationScope = {
   excludeFirst: false,
   excludeLast: false,
 };
-const allowed = (draft: Draft | null): draft is Decoration =>
-  !!draft && (draft.kind !== 'image' || !!draft.asset);
+export const completeDecoration = (draft: Draft | null): draft is Decoration =>
+  !!draft &&
+  (draft.kind !== 'image' || !!draft.asset) &&
+  (draft.kind !== 'ink' || !!draft.ink);
 
 interface DecorationContextValue {
   readonly text: Copy;
+  readonly signatureText: SignatureCopy;
+  readonly library?: SignatureLibrary;
   readonly controller: ViewerController;
   readonly edit: EditorState;
   readonly open: boolean;
+  readonly signatures: boolean;
+  readonly placing: boolean;
   readonly ready: boolean;
   readonly current: number;
   readonly labels: readonly string[];
   readonly draft: Draft | null;
-  readonly addKind: Decoration['kind'];
+  readonly addKind: Tool;
   readonly scope: DecorationScope | null;
   readonly targets: readonly string[];
   readonly preview: boolean;
@@ -63,8 +74,8 @@ interface DecorationContextValue {
     string,
     readonly { group: Decoration; fields: DecorationFields }[]
   >;
-  toggle(): void;
-  setKind(kind: Decoration['kind']): void;
+  toggle(signatures?: boolean): void;
+  setKind(kind: Tool): void;
   add(): void;
   editGroup(group: Decoration, duplicate?: boolean): void;
   setDraft(next: Draft): void;
@@ -78,6 +89,9 @@ interface DecorationContextValue {
   ): Promise<void>;
   chooseImage(): Promise<void>;
   rejectImage(): void;
+  choosePlacement(): void;
+  place(pageId: string, x: number, y: number): void;
+  reuse(group: Decoration): void;
 }
 type ImagePicker = (
   title: string,
@@ -86,17 +100,17 @@ type ImagePicker = (
 const DecorationContext = createContext<DecorationContextValue | null>(null);
 export const useDecorations = () => useContext(DecorationContext);
 
-function newGroup(kind: Decoration['kind'], page: string): Draft {
-  const watermark = kind === 'image' || kind === 'text';
+function newGroup(kind: Tool, page: string, signatures: boolean): Draft {
+  const watermark = !signatures && (kind === 'image' || kind === 'text');
   const base: DecorationBase = {
     id: crypto.randomUUID(),
     pageIds: [page],
     opacity: watermark ? 0.4 : 1,
-    angle: kind === 'text' ? -30 : 0,
+    angle: watermark && kind === 'text' ? -30 : 0,
     layer: 'foreground',
     position: {
       horizontal: 'center',
-      vertical: watermark ? 'middle' : 'bottom',
+      vertical: watermark || signatures ? 'middle' : 'bottom',
       x: 0,
       y: 0,
       margin: 18,
@@ -108,6 +122,25 @@ function newGroup(kind: Decoration['kind'], page: string): Draft {
     align: 'center' as const,
     size: watermark ? 36 : 12,
   };
+  if (signatures) {
+    if (kind === 'handwriting')
+      return { ...base, kind: 'ink', signature: kind, width: 30 };
+    if (kind === 'typed')
+      return {
+        ...base,
+        kind: 'text',
+        signature: kind,
+        width: 35,
+        style: { ...style, size: 24 },
+        text: '',
+      };
+    return {
+      ...base,
+      kind: 'image',
+      signature: kind === 'stamp' ? 'stamp' : 'image',
+      width: 30,
+    };
+  }
   switch (kind) {
     case 'image':
       return { ...base, kind, width: 35 };
@@ -134,6 +167,8 @@ function newGroup(kind: Decoration['kind'], page: string): Draft {
         line: false,
         style,
       };
+    default:
+      return { ...base, kind: 'text', width: 70, text: '', style };
   }
 }
 
@@ -142,6 +177,8 @@ export function DecorationProvider({
   edit,
   ready,
   text,
+  signatureText,
+  library,
   current,
   foreign,
   onDraft,
@@ -152,6 +189,8 @@ export function DecorationProvider({
   edit: EditorState;
   ready: boolean;
   text: Copy;
+  signatureText: SignatureCopy;
+  library?: SignatureLibrary;
   current: number;
   foreign: number;
   onDraft(value: boolean): void;
@@ -159,13 +198,17 @@ export function DecorationProvider({
   children: ReactNode;
 }) {
   const [showPanel, setOpen] = useState(false);
+  const [signatures, setSignatures] = useState(false);
+  const [placing, setPlacing] = useState(false);
   const annotations = useContext(AnnotationContext);
   const objects = useContext(EditingContext);
   const navigation = useContext(NavigationContext);
   const open =
     showPanel && !(annotations?.mode || objects?.mode || navigation?.section);
   const [draft, changeDraft] = useState<Draft | null>(null);
-  const [addKind, setKind] = useState<Decoration['kind']>('text');
+  const [decorationKind, setDecorationKind] = useState<Tool>('text');
+  const [signatureKind, setSignatureKind] = useState<Tool>('handwriting');
+  const addKind = signatures ? signatureKind : decorationKind;
   const [scope, setScope] = useState<DecorationScope | null>(null);
   const [preview, setPreview] = useState(true);
   const [busy, setBusy] = useState(false);
@@ -203,7 +246,9 @@ export function DecorationProvider({
     if (!preview) return byPage;
     const indices = new Map(edit.pages.map((page, index) => [page.id, index]));
     const currentDraft =
-      allowed(draft) && targets.length ? { ...draft, pageIds: targets } : null;
+      completeDecoration(draft) && targets.length
+        ? { ...draft, pageIds: targets }
+        : null;
     let groups = draft
       ? edit.decorations.flatMap((group) =>
           group.id === draft.id
@@ -246,6 +291,7 @@ export function DecorationProvider({
     job.current = new AbortController();
     inFlight.current = false;
     changeDraft(null);
+    setPlacing(false);
     setBusy(false);
     setError('');
     onDraft(false);
@@ -259,8 +305,10 @@ export function DecorationProvider({
   }
   function apply() {
     if (!ready || busy) return;
-    if (!allowed(draft)) {
-      setError(text.needsImage);
+    if (!completeDecoration(draft)) {
+      setError(
+        draft?.kind === 'ink' ? signatureText.emptyInk : text.needsImage,
+      );
       return;
     }
     try {
@@ -280,7 +328,9 @@ export function DecorationProvider({
     if (!ready || draft) return;
     try {
       controller.editor.changeDecorations(
-        id ? edit.decorations.filter((group) => group.id !== id) : [],
+        edit.decorations.filter((group) =>
+          id ? group.id !== id : !!group.signature !== signatures,
+        ),
       );
     } catch {
       setError(text.invalid);
@@ -313,9 +363,13 @@ export function DecorationProvider({
   }
   const value: DecorationContextValue = {
     text,
+    signatureText,
+    ...(library ? { library } : {}),
     controller,
     edit,
     open,
+    signatures,
+    placing,
     ready,
     current,
     labels,
@@ -329,22 +383,27 @@ export function DecorationProvider({
     foreign,
     pageItems: items,
     ...(chooseImages ? { chooseImages } : {}),
-    toggle() {
-      if (open) {
+    toggle(requested = false) {
+      if (open && requested === signatures) {
         cancel();
         setOpen(false);
       } else {
-        if (!ready) return;
+        if (!ready || draft) return;
         if (objects?.mode) objects.setMode(false);
         if (annotations?.mode) annotations.close();
         if (navigation?.section) navigation.open(null);
         setOpen(true);
+        setSignatures(requested);
         setPreview(true);
       }
     },
-    setKind,
+    setKind: signatures ? setSignatureKind : setDecorationKind,
     add() {
-      if (currentId) start(newGroup(addKind, currentId), initialScope);
+      if (currentId)
+        start(
+          newGroup(addKind, currentId, signatures),
+          signatures ? null : initialScope,
+        );
     },
     editGroup(group, duplicate) {
       start(duplicate ? { ...group, id: crypto.randomUUID() } : group, null);
@@ -361,13 +420,40 @@ export function DecorationProvider({
     cancel,
     apply,
     remove,
+    choosePlacement() {
+      setPlacing(!placing);
+    },
+    place(pageId, x, y) {
+      if (!draft?.signature || !placing) return;
+      setPlacing(false);
+      setScope(null);
+      changeDraft({
+        ...draft,
+        pageIds: [pageId],
+        position: {
+          ...draft.position,
+          horizontal: 'center',
+          vertical: 'middle',
+          units: 'points',
+          x,
+          y,
+        },
+      });
+    },
+    reuse(group) {
+      if (currentId && group.signature && !draft)
+        start(
+          { ...group, id: crypto.randomUUID(), pageIds: [currentId] },
+          null,
+        );
+    },
     async importImage(file) {
       await readImage(async (signal) =>
         typeof file === 'function'
           ? (
               await controller.chooseImages(
                 async (_title, context) => [await file(context)],
-                text.pick,
+                signatures ? signatureText.chooseImage : text.pick,
                 signal,
               )
             )[0]
@@ -379,7 +465,7 @@ export function DecorationProvider({
         await readImage(async (signal) => {
           const files = await controller.chooseImages(
             chooseImages,
-            text.pick,
+            signatures ? signatureText.chooseImage : text.pick,
             signal,
           );
           if (files.length > 1) throw new Error('single-image');

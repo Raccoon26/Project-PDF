@@ -11,6 +11,7 @@ import { composePdf } from './composition-backend';
 import { loadLocalPdf } from './load-pdf';
 import { DecorationOutput } from './decoration-output';
 import { readDecorationGraph } from './decoration-pdf';
+import { requireNoHistoricalSignature } from './signature-structure';
 import {
   annotationOnlyReason,
   samePageOrder,
@@ -20,6 +21,7 @@ import {
 export async function loadEditable(bytes: Uint8Array): Promise<PDFDocument> {
   const pdf = await loadLocalPdf(bytes);
   inspectCompatibility(pdf);
+  requireNoHistoricalSignature(bytes);
   return pdf;
 }
 export async function exportPages(
@@ -44,8 +46,10 @@ export async function exportPages(
     compatibility = inspectCompatibility(pdf);
   } catch (error) {
     annotationOnlyReason(pdf, error);
+    requireNoHistoricalSignature(bytes);
     return saveAnnotations(pdf, pages, progress, true, navigation, prepare);
   }
+  requireNoHistoricalSignature(bytes);
   if (
     samePageOrder(pdf, pages) &&
     (navigation || decorations || pages.some((p) => p.annotations?.length))

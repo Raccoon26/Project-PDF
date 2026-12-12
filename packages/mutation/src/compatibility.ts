@@ -102,7 +102,9 @@ export function scanObjects(pdf: PDFDocument): void {
     )
       throw new CompatibilityError('signature-signed');
     if (nameOf(object.get(key('FT'))) === 'Sig')
-      throw new CompatibilityError('signature-field');
+      throw new CompatibilityError(
+        object.get(key('V')) ? 'signature-signed' : 'signature-field',
+      );
     const action = nameOf(object.get(key('S')));
     if (action && unsafeActions.has(action))
       throw new CompatibilityError('action-unsafe', action);

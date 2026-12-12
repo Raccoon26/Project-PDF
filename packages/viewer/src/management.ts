@@ -10,6 +10,7 @@ import {
   type MutationErrorCode,
   type PdfMutationEngine,
   type PdfSaveTarget,
+  type DigitalSignatureReport,
 } from '@pdf/pdf-core';
 import type { ViewerController } from './controller';
 import { exportFilename, type PageCommand } from './editor';
@@ -21,6 +22,7 @@ export interface ManagementState {
   readonly warnings: readonly CompatibilityWarning[];
   readonly internalLinks: boolean;
   readonly foreignWatermarks?: number;
+  readonly signatures: DigitalSignatureReport | null;
   readonly progress: number;
   readonly feedback:
     | 'none'
@@ -44,6 +46,7 @@ const initial = (): ManagementState => ({
   warnings: [],
   internalLinks: false,
   progress: 0,
+  signatures: null,
   feedback: 'none',
 });
 /** Domain orchestration owns bytes, inspection, cancellation and saves. UI only issues commands. */
@@ -103,6 +106,7 @@ export class PageManagementController {
       annotationOnly: null,
       warnings: [],
       internalLinks: false,
+      signatures: null,
       feedback: 'none',
     });
     try {
@@ -116,6 +120,15 @@ export class PageManagementController {
       if (abort.signal.aborted || this.generation !== generation) return;
       if (inspected.pageCount !== this.viewer.editor.getSnapshot().pages.length)
         throw new MutationError('invalid-pdf');
+      if (inspected.editRestriction) {
+        this.set({
+          phase: 'unavailable',
+          reason: inspected.editRestriction,
+          error: 'unsupported-feature',
+          signatures: inspected.signatures ?? null,
+        });
+        return;
+      }
       if (inspected.geometries)
         this.viewer.editor.setGeometries(inspected.geometries);
       if (inspected.annotations)
@@ -129,6 +142,7 @@ export class PageManagementController {
         annotationOnly: inspected.annotationOnly ?? null,
         internalLinks: (inspected.compatibility?.internalLinks ?? 0) > 0,
         foreignWatermarks: inspected.foreignWatermarks ?? 0,
+        signatures: inspected.signatures ?? null,
       });
     } catch (error) {
       if (!abort.signal.aborted && this.generation === generation)

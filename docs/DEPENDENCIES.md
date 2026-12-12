@@ -1,5 +1,20 @@
 # Dependency decisions
 
+## DEV-12 offline CMS verification
+
+`pkijs` 4.0.1 and its matching `asn1js` 4.1.0 parser are pinned BSD-3-Clause
+libraries. They are used only in the local mutation Worker for supported CMS
+verification and certificate metadata. The PKIjs backend delegates supported
+signature operations to Web Crypto. ASN.1 limits and an algorithm allowlist
+restrict the application entry point. The lockfile also includes `bytestreamjs`,
+`@peculiar/utils` and `@noble/hashes` from the pinned libraries. The noble hash
+peer activation in the jsdom test graph is recorded in the same lockfile.
+See [PKIjs source](https://github.com/PeculiarVentures/PKI.js) and
+[ASN1js source](https://github.com/PeculiarVentures/asn1.js).
+
+The refreshed high-severity npm audit passed with the same six moderate and
+one low findings. Existing paths and update constraints are listed below.
+
 ## DEV-11 advisory and license review
 
 The npm high-severity gate passed with six moderate and one low advisory.

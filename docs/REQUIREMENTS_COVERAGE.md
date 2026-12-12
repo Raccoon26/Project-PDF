@@ -1,5 +1,17 @@
 # Historical requirements coverage
 
+## DEV-12 signature audit
+
+| Requirement                      | Implementation and evidence                                                                                                                                   |
+| -------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Handwritten and typed signatures | Shared stroke curves with pen pressure, bounded brush geometry, vector output, existing local fonts and Unicode. Focused visual and byte-level tests pass.    |
+| Image signatures and stamps      | Existing local PNG/JPEG/WebP intake, opacity, orientation and reversible crop. Windows native PNG intake and offline stamp output passed.                     |
+| Group placement and editing      | Page placement, crop-aware preview, rotation, shared Undo/Redo and managed reopen. Only owned signature records enter the editing list.                       |
+| Local signature library          | Explicit save, reuse, rename and deletion in the app profile. Document editing and library deletion are independent.                                          |
+| Digital signature protection     | Local detached CMS verification and separate byte coverage, certificate, policy and trust results. Signed documents remain viewable while rewrite is blocked. |
+
+See [DEV-12 validation](DEV_12_VALIDATION.md) for evidence and remaining gates.
+
 ## DEV-11 page decorations audit
 
 | Requirement                            | Implementation and evidence                                                                                                                                                                                                                                  |

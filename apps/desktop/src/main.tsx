@@ -13,7 +13,9 @@ import {
   listenNativeManyDrops,
 } from './native-source';
 import { nativeSaveTarget, listenNativeClose } from './native-output';
+import { browserSignatureLibrary } from '@pdf/platform-browser';
 const runtime: ViewerRuntime = {
+  signatureLibrary: browserSignatureLibrary,
   conversion: {
     createEngine: async () =>
       (await import('@pdf/mutation')).imageConversionEngine,
