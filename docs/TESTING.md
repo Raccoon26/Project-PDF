@@ -90,6 +90,8 @@ native grants instead of DEV-00's empty capabilities; executable CSP restriction
 
 `pnpm bench:viewer` runs a real Chromium benchmark separately from CI's ordinary correctness gate.
 It writes `test-results/viewer-benchmark.json`; see `docs/VIEWER_BENCHMARK.md` for measured scope.
+The Windows development environment writes the report to its session's Playwright output
+under `.dev/test-output`. DEV-09 also provides `annotations.benchmark.ts` in the same runner.
 `tests/native/viewer.py` is an opt-in actual Linux Tauri/WebKit smoke using tauri-driver and xdotool.
 It selects synthetic files through the real OS dialog, verifies range IPC/render/password/replacement
 and close. Run the driver/test with loopback-only networking to prove packaged offline behavior.

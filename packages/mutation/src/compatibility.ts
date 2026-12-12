@@ -56,7 +56,7 @@ const unsafeActions = new Set([
 const limit = 100_000;
 
 /** Bounded object walk before copying: never execute/decompress an action or trust circular links. */
-function scanObjects(pdf: PDFDocument): void {
+export function scanObjects(pdf: PDFDocument): void {
   const visited = new Set<PDFObject>();
   const indirect = pdf.context.enumerateIndirectObjects();
   if (indirect.length > limit) throw new CompatibilityError('structure-limit');
@@ -561,6 +561,7 @@ export function inspectCompatibility(pdf: PDFDocument): Compatibility {
           'Highlight',
           'Underline',
           'StrikeOut',
+          'Ink',
           'FreeText',
           'Popup',
         ].includes(type)

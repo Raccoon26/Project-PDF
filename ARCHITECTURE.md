@@ -287,3 +287,13 @@ shared PageEditor history, local font/layout Worker, bounded virtual previews, T
 integration and verified subset-font vector output. Existing compatibility/save/security paths remain
 mandatory. New text is editable in the current session; advanced modification of source PDF text is
 future scope. Font assets are lazy local resources, not a network service or per-keystroke PDF rebuild.
+
+## DEV-09 annotations
+
+Source-indexed annotation projections come from the disposable mutation Worker. Logical
+page instances own immutable changes for shared history. UI geometry uses the inverse of
+the existing page transform. Virtual page overlays show edits while the PDF.js adapter
+suppresses only the replaced original appearances. An annotation-only save keeps the
+original document graph and verifies reopened objects. The composer handles supported
+page remapping, annotation appearance transforms and new logical pages. See
+[annotation architecture and usage](docs/PDF_ANNOTATIONS.md).

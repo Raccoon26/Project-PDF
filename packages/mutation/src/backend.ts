@@ -4,6 +4,11 @@ import type { CompatibilityWarning, LogicalPage } from '@pdf/pdf-core';
 import { inspectCompatibility } from './compatibility';
 import { composePdf } from './composition-backend';
 import { loadLocalPdf } from './load-pdf';
+import {
+  annotationOnlyReason,
+  samePageOrder,
+  saveAnnotations,
+} from './annotation-save';
 /** The same capability gate and object serializer serve page management and composition. */
 export async function loadEditable(bytes: Uint8Array): Promise<PDFDocument> {
   const pdf = await loadLocalPdf(bytes);
@@ -18,7 +23,15 @@ export async function exportPages(
   provideFont?: FontProvider,
 ): Promise<Uint8Array<ArrayBuffer>> {
   const pdf = await loadLocalPdf(bytes);
-  const compatibility = inspectCompatibility(pdf);
+  let compatibility;
+  try {
+    compatibility = inspectCompatibility(pdf);
+  } catch (error) {
+    annotationOnlyReason(pdf, error);
+    return saveAnnotations(pdf, pages, progress, true);
+  }
+  if (samePageOrder(pdf, pages) && pages.some((p) => p.annotations?.length))
+    return saveAnnotations(pdf, pages, progress, false);
   const result = await composePdf(
     [{ id: 'document', name: '', pdf, compatibility }],
     pages.map((page) =>

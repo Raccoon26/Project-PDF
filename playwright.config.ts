@@ -1,5 +1,16 @@
 import { defineConfig } from '@playwright/test';
+import { join } from 'node:path';
 export default defineConfig({
+  ...(process.env.PDFNEKO_DEV_ROOT
+    ? {
+        outputDir: join(
+          process.env.PDFNEKO_DEV_ROOT,
+          'test-output',
+          'playwright',
+          process.env.PDFNEKO_DEV_SESSION ?? 'default',
+        ),
+      }
+    : {}),
   testDir: './tests/e2e',
   fullyParallel: true,
   forbidOnly: !!process.env.CI,

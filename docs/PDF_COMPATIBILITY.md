@@ -54,3 +54,12 @@ annotations intersecting the retained crop boundary are explicitly refused for a
 non-geometry export is preserved. See PDF_PAGE_GEOMETRY.md for the exact conservative policy and
 DEV_04_VALIDATION.md for executed output/browser/native evidence. Forms/signatures are still protected;
 DEV-04 is not authorization to enable form rewriting.
+
+## DEV-09 annotation-only export
+
+DEV-09 preserves eligible document graphs that lack a safe page-remapping path. The
+annotation-only route keeps the original page identities, order, form and structure
+objects, and opaque annotation dictionaries. It limits mutation to the approved
+annotation objects and verifies reopened dictionaries and stream bytes. The old
+composition gate still applies to page remapping.
+[Supported annotation structures and editing limits](PDF_ANNOTATIONS.md)

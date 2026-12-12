@@ -1,5 +1,14 @@
 # Interruption / resume protocol
 
+## DEV-09 annotations
+
+Use `dev/dev-09-annotations-ink`, based on Main `a2df020`. Inspect the staged and
+unstaged diff and `.dev/logs/dev09-*.log`. Read [DEV-09 validation](DEV_09_VALIDATION.md)
+before running another build. The working browser fixtures and actual Windows Save As
+outputs are in `.dev/test-output/dev09-*`. Full local and GUI acceptance passed.
+Check the PR and latest branch/Main CI before changing delivery state. Keep existing
+Beta artifacts and Git history.
+
 ## Windows Desktop BETA-02
 
 Resolve the checkout with `git rev-parse --show-toplevel` and apply the

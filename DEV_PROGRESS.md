@@ -1,5 +1,23 @@
 # Development progress
 
+## DEV-09 — 2026-12-12 JST
+
+- Confirmed the live Main SHA and Beta 2 tag. Fast-forwarded local Main and created
+  `dev/dev-09-annotations-ink` in the existing checkout.
+- Added bounded annotation parsing, selection geometry and pointer-captured ink. The
+  shared page editor records committed annotation changes in existing Undo/Redo.
+- Added an annotation-only export that keeps original page and object references, and
+  passed PDF reparse, qpdf, Poppler and PDF.js validation on mixed and rotated output.
+- The Windows Tauri debug build and native reopen verified the image-picker regression,
+  annotation serialization, native Save As and language switching. Fixed the upright
+  assumption in markup measurement after the four-rotation CJK test exposed it.
+  All five focused browser workflows passed after the fix.
+- Passed `pnpm check:all` with 296 TypeScript, 17 Rust and 106 browser tests. Verified
+  the final bundled Windows app with the checked-in native picker, local-only proxy
+  settings and independent PDF checks. The viewer and annotation benchmarks passed.
+- The delivery PR and GitHub Actions retain the exact branch and Main gate results.
+  See [DEV-09 validation](docs/DEV_09_VALIDATION.md) for acceptance and compatibility limits.
+
 ## Windows Desktop BETA-02
 
 ### Release acceptance and Windows development storage

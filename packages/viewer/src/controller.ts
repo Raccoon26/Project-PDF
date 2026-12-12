@@ -278,8 +278,13 @@ export class ViewerController {
           );
         });
       const activeId = this.logicalPages[this.state.currentPage - 1]?.id;
+      const unchangedText =
+        textOnly &&
+        pages.every(
+          (page, i) => page.addedText === this.logicalPages[i]?.addedText,
+        );
       this.logicalPages = pages;
-      this.clearText();
+      if (!unchangedText) this.clearText();
       if (this.state.phase !== 'ready') return;
       if (textOnly) return;
       const currentIndex = pages.findIndex((page) => page.id === activeId);
@@ -579,6 +584,10 @@ export class ViewerController {
           throwIfCancelled(signal);
           return;
         }
+        const suppressed =
+          logical && kind === 'page' && !preview
+            ? this.editor.suppressedAnnotationIds(logical)
+            : [];
         const render = session.pdf.renderPage(
           {
             pageIndex: logical?.sourceIndex ?? pageIndex,
@@ -589,6 +598,9 @@ export class ViewerController {
                 ? { edit: this.editor.geometry(logical) }
                 : {}),
             canvas,
+            ...(suppressed.length
+              ? { suppressedAnnotationIds: suppressed }
+              : {}),
             scale,
             pixelRatio: Math.min(viewerPolicy.maxPixelRatio, pixelRatio),
             maxPixels:

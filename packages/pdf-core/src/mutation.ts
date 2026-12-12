@@ -1,8 +1,9 @@
 import type { AddedGraphic } from './graphic-editor';
+import type { AnnotationChange, PdfAnnotation } from './annotation';
 import type { AddedText } from './text-editor';
 import type { PageGeometryEdit, PdfPageGeometry } from './geometry';
 import type { CompatibilityWarning } from './composition';
-import type { CompatibilitySummary } from './compatibility';
+import type { CapabilityReason, CompatibilitySummary } from './compatibility';
 import type { JobContext } from '@pdf/core';
 import type { PdfDocumentSource } from './viewer';
 
@@ -14,6 +15,7 @@ export interface SourceLogicalPage {
   readonly rotation: number;
   readonly addedText?: readonly AddedText[];
   readonly graphics?: readonly AddedGraphic[];
+  readonly annotations?: readonly AnnotationChange[];
   readonly objectOrder?: readonly string[];
   readonly edit?: PageGeometryEdit;
 }
@@ -23,6 +25,7 @@ export interface GeneratedBlankPage {
   readonly rotation: number;
   readonly addedText?: readonly AddedText[];
   readonly graphics?: readonly AddedGraphic[];
+  readonly annotations?: readonly AnnotationChange[];
   readonly objectOrder?: readonly string[];
   readonly edit: PageGeometryEdit;
 }
@@ -54,6 +57,8 @@ export interface MutationInspection {
   readonly pageCount: number;
   readonly geometries?: readonly PdfPageGeometry[];
   readonly compatibility?: CompatibilitySummary;
+  readonly annotations?: readonly (readonly PdfAnnotation[])[];
+  readonly annotationOnly?: CapabilityReason;
 }
 /** Adapter may reject unsupported structures before any editing; no password API. */
 export interface PdfMutationEngine {

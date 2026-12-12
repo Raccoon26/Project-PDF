@@ -10,6 +10,8 @@ import {
 import { readPageGeometry } from './page-geometry';
 import { exportPages } from './backend';
 import { loadLocalPdf } from './load-pdf';
+import { readAnnotations } from './annotation-pdf';
+import { annotationOnlyReason } from './annotation-save';
 import { inspectCompatibility } from './compatibility';
 import type { WorkerInput, WorkerOutput } from './protocol';
 let source: Uint8Array<ArrayBuffer> | undefined;
@@ -48,12 +50,19 @@ async function next(): Promise<void> {
       send({ kind: 'result', bytes, warnings }, [bytes.buffer]);
     } else {
       const pdf = await loadLocalPdf(source);
+      let capabilities;
+      try {
+        capabilities = { compatibility: inspectCompatibility(pdf).summary };
+      } catch (error) {
+        capabilities = { annotationOnly: annotationOnlyReason(pdf, error) };
+      }
       send({
         kind: 'inspection',
         pageCount: pdf.getPageCount(),
         geometries: pdf.getPages().map(readPageGeometry),
         fingerprint,
-        compatibility: inspectCompatibility(pdf).summary,
+        ...capabilities,
+        annotations: readAnnotations(pdf),
       });
     }
   } catch (error) {

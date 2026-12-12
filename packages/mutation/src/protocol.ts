@@ -5,6 +5,7 @@ import type {
   CapabilityReason,
   CompatibilitySummary,
   CompatibilityWarning,
+  PdfAnnotation,
 } from '@pdf/pdf-core';
 export type WorkerInput =
   | {
@@ -23,6 +24,8 @@ export type WorkerOutput =
       pageCount: number;
       fingerprint: string;
       compatibility?: CompatibilitySummary;
+      annotations?: readonly (readonly PdfAnnotation[])[];
+      annotationOnly?: CapabilityReason;
     }
   | {
       kind: 'result';

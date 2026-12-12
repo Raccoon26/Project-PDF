@@ -85,7 +85,8 @@ password retries, mixed geometry, multilingual text, navigation, responsive keyb
 replacement/open/close, rapid zoom and 1000-page bounds. Native tests additionally verify read grants,
 range bounds and original-byte preservation. Hosted CI and Windows/macOS GUI runs are separate gates.
 
-`pnpm build && pnpm bench:viewer` writes `test-results/viewer-benchmark.json`. Measurements include
+`pnpm build && pnpm bench:viewer` writes `test-results/viewer-benchmark.json`. The Windows setup
+uses the Playwright session output under `.dev/test-output`. Measurements include
 first rendered page, navigation, zoom, thumbnail wait, DOM/canvas pixels, Worker teardown, main JS
 heap after explicit GC and a 16ms UI heartbeat. Automation latency is included. Main JS heap excludes
 Worker/native/GPU memory; no cross-device performance guarantee follows. See `docs/VIEWER_BENCHMARK.md`

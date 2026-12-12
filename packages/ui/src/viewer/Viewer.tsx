@@ -1,4 +1,5 @@
 import { GraphicModeButtons } from './GraphicTools';
+import { AnnotationToggle } from './annotation-context';
 import { TextEditingProvider, TextModeButton } from './TextEditing';
 import { ObjectPropertiesButton, TextPlacementStatus } from './TextTools';
 import { ViewerDropZone } from './ViewerDropZone';
@@ -137,7 +138,12 @@ export function Viewer({
   );
   const [rasterBusy, setRasterBusy] = useState(false);
   type Pending = { action: () => void; cancel: () => void };
-  const [draftActive, setDraftActive] = useState(false);
+  const [objectDraft, setObjectDraft] = useState(false);
+  const [annotationDraftGeneration, setAnnotationDraftGeneration] = useState<
+    number | null
+  >(null);
+  const annotationDraft = annotationDraftGeneration === state.generation;
+  const draftActive = objectDraft || annotationDraft;
   const pendingRef = useRef<Pending | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const request = useCallback(
@@ -157,7 +163,11 @@ export function Viewer({
       if (preservesDocument && draftActive) {
         cancel();
         view.current
-          ?.querySelector<HTMLTextAreaElement>('.text-inspector textarea')
+          ?.querySelector<HTMLElement>(
+            annotationDraft
+              ? '.annotation-panel textarea, .annotation-panel button[type="submit"]'
+              : '.text-inspector textarea',
+          )
           ?.focus();
         return;
       }
@@ -170,7 +180,7 @@ export function Viewer({
         setPending(next);
       } else action();
     },
-    [controller, manager, rasterBusy, draftActive],
+    [controller, manager, rasterBusy, draftActive, annotationDraft],
   );
   function resolvePending(proceed: boolean) {
     const current = pendingRef.current;
@@ -335,12 +345,24 @@ export function Viewer({
         : {})}
       enabled={
         management.phase === 'ready' &&
+        !management.annotationOnly &&
         !rasterBusy &&
         !rasterMode &&
+        !annotationDraft &&
         !!runtime.createTextEditor
       }
       text={text.textEditor}
-      onDraft={setDraftActive}
+      onDraft={setObjectDraft}
+      annotation={{
+        text: text.annotation,
+        enabled:
+          management.phase === 'ready' &&
+          !rasterBusy &&
+          !rasterMode &&
+          !objectDraft,
+        onDraft: (value) =>
+          setAnnotationDraftGeneration(value ? state.generation : null),
+      }}
     >
       <ViewerDropZone
         ref={view}
@@ -619,6 +641,7 @@ export function Viewer({
                   <TextModeButton />
                   <GraphicModeButtons />
                   <ObjectPropertiesButton />
+                  <AnnotationToggle />
                 </>
               )}
             </ReadingTools>
@@ -693,7 +716,10 @@ export function Viewer({
             edit={edit}
             manager={manager}
             editable={
-              management.phase === 'ready' && !rasterBusy && !draftActive
+              management.phase === 'ready' &&
+              !management.annotationOnly &&
+              !rasterBusy &&
+              !draftActive
             }
             state={state}
             text={text}

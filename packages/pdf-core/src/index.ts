@@ -95,6 +95,7 @@ export * from './compatibility';
 export * from './output-names';
 
 export * from './geometry';
+export * from './annotation';
 
 export * from './images';
 
