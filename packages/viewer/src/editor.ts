@@ -1,6 +1,13 @@
 import {
   MutationError,
+  CompatibilityError,
+  annotationBounds,
   validateGraphicPlan,
+  validateAnnotationPlan,
+  mergeAnnotations,
+  annotationWeight,
+  type AnnotationChange,
+  type PdfAnnotation,
   orderedPageObjects,
   type AddedGraphic,
   type ImageAsset,
@@ -73,6 +80,7 @@ interface Checkpoint {
   pages: readonly LogicalPage[];
   selected: ReadonlySet<string>;
 }
+const noAnnotations: readonly PdfAnnotation[] = [];
 /** Only small immutable page references enter history. No bytes, renderer or UI lifecycle. */
 export class PageEditor {
   private state: EditorState = {
@@ -89,6 +97,7 @@ export class PageEditor {
   private serial = 0;
   private textSizes = new WeakMap<readonly AddedText[], number>();
   private geometries: readonly PdfPageGeometry[] = [];
+  private annotationSources: readonly (readonly PdfAnnotation[])[] = [];
   private listeners = new Set<() => void>();
   getSnapshot = (): EditorState => this.state;
   /** Assets owned by the live document, saved checkpoint and undo/redo history. */
@@ -115,6 +124,7 @@ export class PageEditor {
   reset(count: number): void {
     this.serial = 0;
     this.geometries = [];
+    this.annotationSources = [];
     this.past = [];
     this.future = [];
     this.anchor = undefined;
@@ -130,6 +140,28 @@ export class PageEditor {
     if (geometries.length !== this.state.pages.length || this.state.dirty)
       throw new MutationError('invalid-operation');
     this.geometries = geometries;
+  }
+  setAnnotationSources(value: readonly (readonly PdfAnnotation[])[]): void {
+    if (value.length !== this.state.pages.length || this.state.dirty)
+      throw new MutationError('invalid-operation');
+    this.annotationSources = value;
+  }
+  annotations(page: LogicalPage): readonly PdfAnnotation[] {
+    return mergeAnnotations(
+      page.kind === 'source'
+        ? (this.annotationSources[page.sourceIndex] ?? noAnnotations)
+        : noAnnotations,
+      page.annotations ?? [],
+    );
+  }
+  suppressedAnnotationIds(page: LogicalPage): readonly string[] {
+    if (page.kind !== 'source' || !page.annotations?.length) return [];
+    const changed = new Set(page.annotations.map((a) => a.slot));
+    return (this.annotationSources[page.sourceIndex] ?? []).flatMap((a) =>
+      a.source?.renderId && changed.has(a.source.slot)
+        ? [a.source.renderId]
+        : [],
+    );
   }
   geometry(page: LogicalPage): PageGeometryEdit {
     const original =
@@ -166,6 +198,9 @@ export class PageEditor {
             other.kind === 'source' &&
             page.sourceIndex !== other.sourceIndex) ||
           page.rotation !== other.rotation ||
+          (page.annotations !== other.annotations &&
+            JSON.stringify(page.annotations ?? []) !==
+              JSON.stringify(other.annotations ?? [])) ||
           JSON.stringify(page.edit) !== JSON.stringify(other.edit) ||
           (page.addedText !== other.addedText &&
             JSON.stringify(page.addedText) !== JSON.stringify(other.addedText))
@@ -238,6 +273,29 @@ export class PageEditor {
           )
             return page;
           const current = this.geometry(page);
+          if (command.kind === 'resize' && page.annotations?.length) {
+            const [left, bottom, right, top] = transformBox(
+              invertMatrix(current.transform),
+              visibleBox(current.geometry),
+            );
+            for (const change of page.annotations) {
+              if (change.slot !== undefined || !change.value) continue;
+              const [x0, y0, x1, y1] = annotationBounds(
+                change.value,
+                change.value.kind === 'Highlight' ? 0 : undefined,
+              );
+              if (
+                x0 < left - 1e-7 ||
+                y0 < bottom - 1e-7 ||
+                x1 > right + 1e-7 ||
+                y1 > top + 1e-7
+              )
+                throw new CompatibilityError(
+                  'annotation-geometry',
+                  'cropped-appearance',
+                );
+            }
+          }
           const edit =
             command.kind === 'crop'
               ? cropMargins(current, command.margins)
@@ -370,6 +428,7 @@ export class PageEditor {
       return false;
     validateTextPlan(next);
     validateGraphicPlan(next);
+    validateAnnotationPlan(next);
     this.past.push({ pages, selected });
     this.future = [];
     this.trimHistory();
@@ -377,6 +436,61 @@ export class PageEditor {
     return true;
   }
   /** One committed object transaction shares page Undo/Redo; drafts never enter history. */
+  changeAnnotation(
+    pageId: string,
+    id: string,
+    value: PdfAnnotation | null,
+  ): boolean {
+    const { pages, selected } = this.state;
+    const index = pages.findIndex((p) => p.id === pageId);
+    if (index < 0) throw new MutationError('invalid-operation');
+    const page = pages[index]!;
+    const old = this.annotations(page).find((a) => a.id === id);
+    if (
+      old?.source?.locked ||
+      (old && value && old.kind !== value.kind) ||
+      (value && (value.id !== id || value.source?.slot !== old?.source?.slot))
+    )
+      throw new MutationError('invalid-operation');
+    if (
+      (!old && !value) ||
+      (old && value && JSON.stringify(old) === JSON.stringify(value))
+    )
+      return false;
+    const slot = old?.source?.slot;
+    const now = Date.now();
+    const changes: AnnotationChange[] = (page.annotations ?? []).filter(
+      (a) => a.id !== id,
+    );
+    if (value || slot !== undefined)
+      changes.push(
+        Object.freeze({
+          id,
+          ...(slot !== undefined ? { slot } : {}),
+          value: value
+            ? Object.freeze(
+                structuredClone({
+                  ...value,
+                  date: Math.max(now, old?.created ?? now),
+                  ...(slot === undefined
+                    ? { created: old?.created ?? now }
+                    : {}),
+                }),
+              )
+            : null,
+        }),
+      );
+    const next = pages.map((p, i) =>
+      i === index ? { ...page, annotations: Object.freeze(changes) } : p,
+    );
+    validateAnnotationPlan(next);
+    this.past.push({ pages, selected });
+    this.future = [];
+    this.trimHistory();
+    this.publish(next, selected);
+    return true;
+  }
+
   setText(pageId: string, values: readonly AddedText[]): boolean {
     const { pages } = this.state;
     const index = pages.findIndex((page) => page.id === pageId);
@@ -474,8 +588,19 @@ export class PageEditor {
         assetBytes = 0;
       const assets = new Set<Blob>();
       const graphics = new Set<readonly AddedGraphic[]>();
+      const annotations = new Set<PdfAnnotation>();
       for (const entry of [...this.past, ...this.future])
         for (const page of entry.pages) {
+          for (const change of page.annotations ?? []) {
+            bytes += 48;
+            const a = change.value;
+            if (!a || annotations.has(a)) continue;
+            annotations.add(a);
+            bytes +=
+              128 +
+              40 * annotationWeight(a) +
+              (a.kind === 'Text' ? 2 * a.contents.length : 0);
+          }
           if (page.graphics && !graphics.has(page.graphics)) {
             graphics.add(page.graphics);
             bytes += JSON.stringify(page.graphics).length * 2;

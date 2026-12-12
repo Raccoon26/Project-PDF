@@ -15,6 +15,7 @@ export interface ManagementState {
   readonly phase: 'idle' | 'checking' | 'ready' | 'unavailable' | 'exporting';
   readonly error: MutationErrorCode | null;
   readonly reason: CapabilityReason | null;
+  readonly annotationOnly: CapabilityReason | null;
   readonly warnings: readonly CompatibilityWarning[];
   readonly internalLinks: boolean;
   readonly progress: number;
@@ -36,6 +37,7 @@ const initial = (): ManagementState => ({
   phase: 'idle',
   error: null,
   reason: null,
+  annotationOnly: null,
   warnings: [],
   internalLinks: false,
   progress: 0,
@@ -95,6 +97,7 @@ export class PageManagementController {
       phase: 'checking',
       error: null,
       reason: null,
+      annotationOnly: null,
       warnings: [],
       internalLinks: false,
       feedback: 'none',
@@ -112,8 +115,11 @@ export class PageManagementController {
         throw new MutationError('invalid-pdf');
       if (inspected.geometries)
         this.viewer.editor.setGeometries(inspected.geometries);
+      if (inspected.annotations)
+        this.viewer.editor.setAnnotationSources(inspected.annotations);
       this.set({
         phase: 'ready',
+        annotationOnly: inspected.annotationOnly ?? null,
         internalLinks: (inspected.compatibility?.internalLinks ?? 0) > 0,
       });
     } catch (error) {
@@ -126,12 +132,13 @@ export class PageManagementController {
     }
   }
   apply(command: PageCommand): void {
-    if (this.state.phase !== 'ready') return;
+    if (this.state.phase !== 'ready' || this.state.annotationOnly) return;
     try {
       if (this.viewer.editor.apply(command))
-        this.set({ feedback: command.kind, error: null });
+        this.set({ feedback: command.kind, error: null, reason: null });
     } catch (error) {
       this.set({
+        reason: error instanceof CompatibilityError ? error.reason : null,
         error:
           error instanceof GeometryError
             ? 'invalid-operation'
@@ -153,6 +160,11 @@ export class PageManagementController {
   async export(extract: boolean, title: string): Promise<boolean> {
     if (this.state.phase !== 'ready' || !this.engine) return false;
     const snapshot = this.viewer.editor.getSnapshot();
+    if (
+      this.state.annotationOnly &&
+      (extract || !snapshot.pages.some((p) => p.annotations?.length))
+    )
+      return false;
     const pages = extract ? this.viewer.editor.selectedPages() : snapshot.pages;
     if (!pages.length) return false;
     const indices = extract
@@ -170,6 +182,7 @@ export class PageManagementController {
       warnings: [],
       progress: 0,
       error: null,
+      reason: null,
       feedback: 'none',
     });
     try {

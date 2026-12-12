@@ -1175,6 +1175,74 @@ button {
 .text-objects[data-active='true'] {
   z-index: 3;
 }
+.annotation-surface {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+  z-index: 2;
+}
+.annotation-surface:is(
+  [data-annotation-mode='ink'],
+  [data-annotation-mode='note'],
+  [data-annotation-mode='move']
+) {
+  pointer-events: auto;
+  touch-action: none;
+  cursor: crosshair;
+}
+.annotation-surface[data-annotation-mode='select'] .annotation-hit {
+  pointer-events: painted;
+  cursor: pointer;
+}
+.annotation-selection {
+  stroke: #3978d9;
+  stroke-width: 1px;
+  stroke-dasharray: 4 2;
+}
+.annotation-mark:focus-visible {
+  outline: 2px solid #3978d9;
+}
+.annotation-panel p {
+  font-size: 0.875rem;
+}
+.annotation-list {
+  list-style: none;
+  padding: 0;
+}
+.annotation-list button {
+  text-align: start;
+  width: 100%;
+}
+.annotation-color {
+  display: inline-block;
+  width: 0.75em;
+  height: 0.75em;
+  margin-inline-end: 0.4em;
+  border: 1px solid currentColor;
+}
+.annotation-excerpt {
+  display: block;
+  overflow-wrap: anywhere;
+  white-space: pre-wrap;
+}
+.annotation-presets {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+.annotation-presets button {
+  width: 24px;
+  height: 24px;
+  min-height: 0;
+  padding: 0;
+}
+.annotation-presets button[aria-pressed='true'] {
+  outline: 2px solid #3978d9;
+  outline-offset: 1px;
+}
 .text-placement {
   position: absolute;
   inset: 0;

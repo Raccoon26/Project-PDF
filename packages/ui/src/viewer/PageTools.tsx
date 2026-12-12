@@ -31,8 +31,9 @@ export function PageTools({
   const [deleting, setDeleting] = useState(false);
   const [position, setPosition] = useState('1');
   const ready = management.phase === 'ready';
+  const pagesEditable = ready && !management.annotationOnly;
   const selected = edit.selected.size;
-  const disabled = !ready || !selected;
+  const disabled = !pagesEditable || !selected;
   return (
     <div className="page-tools">
       <div className="page-toolbar">
@@ -45,7 +46,7 @@ export function PageTools({
           <button
             type="button"
             onClick={() => editor.selectAll()}
-            disabled={!ready}
+            disabled={!pagesEditable}
           >
             {text.selectAll}
           </button>
@@ -101,7 +102,7 @@ export function PageTools({
             manager={manager}
             controller={controller}
             text={viewerText}
-            ready={ready}
+            ready={pagesEditable}
           />
         </div>
         <div className="document-actions">
@@ -124,7 +125,7 @@ export function PageTools({
           <button
             className="primary-action"
             type="button"
-            disabled={!ready}
+            disabled={!ready || (!!management.annotationOnly && !edit.dirty)}
             onClick={() => void manager.export(false, text.saveTitle)}
           >
             <span aria-hidden="true">↓ </span>
@@ -169,6 +170,12 @@ export function PageTools({
       </details>
       {management.phase === 'checking' && <p role="status">{text.checking}</p>}
       {management.phase === 'unavailable' && <p>{text.readOnly}</p>}
+      {management.annotationOnly && (
+        <p role="status">
+          {viewerText.annotation.annotationOnly}{' '}
+          {text.capabilities[management.annotationOnly]}
+        </p>
+      )}
       {management.error && (
         <p role="alert">
           {management.reason

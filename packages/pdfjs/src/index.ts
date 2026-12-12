@@ -6,6 +6,7 @@ import {
   PDFWorker,
   PasswordResponses,
   AnnotationMode,
+  OPS,
   type PDFDocumentLoadingTask,
   type PDFDocumentProxy,
   type RenderTask,
@@ -351,11 +352,25 @@ export class PdfJsEngine implements PdfViewerEngine {
       const onAbort = () => task?.cancel();
       signal.addEventListener('abort', onAbort, { once: true });
       try {
+        const suppressed = new Set(request.suppressedAnnotationIds);
+        let skipAppearance = false;
         task = page.render({
           canvas: request.canvas,
           viewport,
           transform: [ratio, 0, 0, ratio, 0, 0],
           annotationMode: AnnotationMode.ENABLE,
+          ...(suppressed.size
+            ? {
+                operationsFilter(index, list) {
+                  const operation = list.fnArray[index];
+                  if (operation === OPS.beginAnnotation)
+                    skipAppearance = suppressed.has(list.argsArray[index]?.[0]);
+                  const show = !skipAppearance;
+                  if (operation === OPS.endAnnotation) skipAppearance = false;
+                  return show;
+                },
+              }
+            : {}),
           ...(request.transparent ? { background: 'rgba(0,0,0,0)' } : {}),
         });
         await task.promise;

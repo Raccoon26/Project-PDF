@@ -1,5 +1,10 @@
 import { GraphicOutput } from './graphic-output';
 import { TextOutput } from './text-output';
+import {
+  checkedAnnotationChange,
+  relatedAnnotations,
+  writeAnnotation,
+} from './annotation-pdf';
 import type { FontProvider } from './text-layout';
 import { readPageGeometry } from './page-geometry';
 import {
@@ -29,6 +34,7 @@ import {
   mutationPolicy,
   validateTextPlan,
   validateGraphicPlan,
+  validateAnnotationPlan,
   orderedPageObjects,
   isGraphic,
   type CompatibilityWarning,
@@ -98,6 +104,7 @@ export async function composePdf(
     throw new MutationError('invalid-operation');
   validateTextPlan(pages);
   validateGraphicPlan(pages);
+  validateAnnotationPlan(pages);
   const byId = new Map(sources.map((s) => [s.id, s]));
   if (
     byId.size !== sources.length ||
@@ -239,16 +246,57 @@ export async function composePdf(
   }
   for (let i = 0; i < pages.length; i++) {
     const logical = pages[i]!;
-    if (logical.kind === 'generatedBlank') continue;
-    const source = byId.get(logical.sourceId)!,
-      page = output.getPage(i);
-    const originals = source.pdf
-      .getPage(logical.sourceIndex)
-      .node.lookupMaybe(key('Annots'), PDFArray);
-    if (!originals?.size()) continue;
+    const page = output.getPage(i);
+    const newAnnotations = () =>
+      (logical.annotations ?? []).flatMap((change) => {
+        if (change.slot !== undefined || !change.value) return [];
+        const dict = writeAnnotation(
+          output,
+          page,
+          change.value,
+          `${logical.id}-${change.id}`,
+        );
+        if (logical.edit)
+          transformAnnotation(output, dict, logical.edit.transform);
+        return [output.context.register(dict)];
+      });
+    if (logical.kind === 'generatedBlank') {
+      if (logical.annotations?.some((change) => change.slot !== undefined))
+        throw new MutationError('invalid-operation');
+      const refs = newAnnotations();
+      if (refs.length) page.node.set(key('Annots'), output.context.obj(refs));
+      continue;
+    }
+    const source = byId.get(logical.sourceId)!;
+    const originalPage = source.pdf.getPage(logical.sourceIndex);
+    const originals =
+      originalPage.node.lookupMaybe(key('Annots'), PDFArray)?.asArray() ?? [];
+    const changes = new Map(
+      (logical.annotations ?? []).flatMap((change) =>
+        change.slot === undefined ? [] : [[change.slot, change] as const],
+      ),
+    );
+    if ([...changes.keys()].some((slot) => slot >= originals.length))
+      throw new MutationError('invalid-operation');
+    if (!originals.length && !logical.annotations?.length) continue;
+    const related = changes.size
+      ? relatedAnnotations(source.pdf, originals)
+      : new Set<PDFObject>();
     const copied = new Map<PDFDict, { dict: PDFDict; ref: PDFRef }>();
-    for (const value of originals.asArray()) {
+    for (const [slot, value] of originals.entries()) {
       const original = source.pdf.context.lookup(value) as PDFDict;
+      const change = changes.get(slot);
+      if (change) {
+        checkedAnnotationChange(
+          source.pdf,
+          originalPage,
+          value,
+          slot,
+          change,
+          related,
+        );
+        if (!change.value) continue;
+      }
       const dest = actionDestination(
         source.pdf,
         original,
@@ -262,6 +310,8 @@ export async function composePdf(
         detached.delete(key(field));
       if (dest) detached.delete(key('A'));
       const dict = copiers.get(source.id)!.copy(detached);
+      if (change?.value)
+        writeAnnotation(output, page, change.value, change.id, dict);
       if (logical.edit)
         transformAnnotation(
           output,
@@ -271,11 +321,6 @@ export async function composePdf(
         );
       dict.set(key('P'), page.ref);
       if (target) dict.set(key('Dest'), target);
-      if (dict.has(key('NM')))
-        dict.set(
-          key('NM'),
-          PDFHexString.fromText(`page-${i}-annotation-${copied.size}`),
-        );
       copied.set(original, { dict, ref: output.context.register(dict) });
     }
     for (const [original, copy] of copied)
@@ -288,10 +333,11 @@ export async function composePdf(
           throw new CompatibilityError('annotation-relationship', field);
         copy.dict.set(key(field), related.ref);
       }
-    page.node.set(
-      key('Annots'),
-      output.context.obj([...copied.values()].map((v) => v.ref)),
-    );
+    const refs = [
+      ...Array.from(copied.values(), (v) => v.ref),
+      ...newAnnotations(),
+    ];
+    if (refs.length) page.node.set(key('Annots'), output.context.obj(refs));
   }
 
   const first = used[0]!,

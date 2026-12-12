@@ -1,5 +1,7 @@
 import { TextObjects, TextTools } from './TextEditing';
 import { TextPage } from './TextPage';
+import { AnnotationPage } from './AnnotationPage';
+import { AnnotationInspector } from './annotation-context';
 import { useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import {
   currentVisiblePage,
@@ -317,6 +319,7 @@ export function DocumentView({
             <div
               className="pdf-page"
               data-page={page.index + 1}
+              data-page-scale={page.scale}
               key={`${state.generation}:${edit.pages[page.index]?.id}:${page.index}:${edit.pages[page.index]?.rotation}:${JSON.stringify(edit.pages[page.index]?.edit)}`}
               style={{
                 top: page.top,
@@ -335,6 +338,12 @@ export function DocumentView({
                 width={page.width}
                 height={page.height}
                 kind="page"
+                textRevision={
+                  edit.pages[page.index] &&
+                  controller.editor
+                    .suppressedAnnotationIds(edit.pages[page.index]!)
+                    .join(',')
+                }
                 priority={
                   page.top + page.height >= top && page.top < top + size.height
                     ? 0
@@ -350,11 +359,19 @@ export function DocumentView({
                 scale={page.scale}
                 text={text}
               />
+              {edit.pages[page.index] && (
+                <AnnotationPage
+                  page={edit.pages[page.index]!}
+                  controller={controller}
+                  scale={page.scale}
+                />
+              )}
             </div>
           ))}
         </div>
       </div>
       <TextTools />
+      <AnnotationInspector />
     </div>
   );
 }

@@ -1,0 +1,243 @@
+import {
+  CompatibilityError,
+  MutationError,
+  mutationPolicy,
+  validateAnnotationPlan,
+  type CapabilityReason,
+  type LogicalPage,
+} from '@pdf/pdf-core';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFRawStream,
+  PDFRef,
+  PDFStream,
+  type PDFObject,
+} from 'pdf-lib';
+import {
+  checkedAnnotationChange,
+  relatedAnnotations,
+  writeAnnotation,
+} from './annotation-pdf';
+import {
+  actionDestination,
+  inspectCompatibility,
+  key,
+  nameOf,
+  scanObjects,
+} from './compatibility';
+
+/** A second, strictly page-order-preserving path for files whose document graph cannot be remapped. */
+export function annotationOnlyReason(
+  pdf: PDFDocument,
+  error: unknown,
+): CapabilityReason {
+  if (
+    !(error instanceof CompatibilityError) ||
+    !['annotation-unsupported', 'forms-simple', 'layered', 'tagged'].includes(
+      error.reason,
+    )
+  )
+    throw error;
+  scanObjects(pdf);
+  if (pdf.catalog.has(key('AA'))) throw error;
+  const open = pdf.catalog.lookup(key('OpenAction'));
+  if (
+    open instanceof PDFDict &&
+    (nameOf(open.get(key('S'))) !== 'GoTo' || open.has(key('Next')))
+  )
+    throw error;
+  const owned = new Set<PDFObject>();
+  let count = 0;
+  for (const page of pdf.getPages()) {
+    if (page.node.has(key('AA'))) throw error;
+    const array = page.node.lookup(key('Annots'));
+    if (!array) continue;
+    if (!(array instanceof PDFArray)) throw error;
+    for (const entry of array.asArray()) {
+      if (++count > 20_000) throw error;
+      const dict = pdf.context.lookup(entry);
+      if (
+        !(dict instanceof PDFDict) ||
+        owned.has(dict) ||
+        dict.has(key('AA')) ||
+        (dict.has(key('P')) && dict.get(key('P')) !== page.ref)
+      )
+        throw error;
+      const subtype = nameOf(dict.lookup(key('Subtype')));
+      if (
+        [
+          'RichMedia',
+          'Screen',
+          'Sound',
+          'Movie',
+          '3D',
+          'FileAttachment',
+        ].includes(subtype ?? '')
+      )
+        throw error;
+      const action = dict.lookup(key('A'));
+      if (action) {
+        if (!(action instanceof PDFDict) || action.has(key('Next')))
+          throw error;
+        const kind = nameOf(action.get(key('S')));
+        if (kind === 'URI')
+          actionDestination(pdf, dict, () => {
+            throw error;
+          });
+        else if (kind !== 'GoTo') throw error;
+      }
+      owned.add(dict);
+    }
+  }
+  return error.reason;
+}
+
+export function samePageOrder(
+  pdf: PDFDocument,
+  pages: readonly LogicalPage[],
+): boolean {
+  return (
+    pages.length === pdf.getPageCount() &&
+    pages.every(
+      (p, i) =>
+        p.kind === 'source' &&
+        p.sourceIndex === i &&
+        !p.rotation &&
+        !p.edit &&
+        !p.addedText?.length &&
+        !p.graphics?.length,
+    )
+  );
+}
+
+function countIndirectReferences(
+  pdf: PDFDocument,
+  targets: ReadonlySet<PDFRef>,
+) {
+  const counts = new Map<PDFRef, number>();
+  const seen = new Set<PDFObject>();
+  const stack = pdf.context.enumerateIndirectObjects().map(([, o]) => o);
+  while (stack.length) {
+    const item = stack.pop()!;
+    if (item instanceof PDFRef) {
+      if (targets.has(item)) counts.set(item, (counts.get(item) ?? 0) + 1);
+    } else if (!seen.has(item)) {
+      seen.add(item);
+      if (item instanceof PDFDict) {
+        for (const [, value] of item.entries()) stack.push(value);
+      } else if (item instanceof PDFArray) {
+        for (const value of item.asArray()) stack.push(value);
+      } else if (item instanceof PDFStream) stack.push(item.dict);
+    }
+  }
+  return counts;
+}
+
+export async function saveAnnotations(
+  pdf: PDFDocument,
+  pages: readonly LogicalPage[],
+  progress: (fraction: number) => void,
+  restricted: boolean,
+): Promise<Uint8Array<ArrayBuffer>> {
+  if (!samePageOrder(pdf, pages) || !pages.some((p) => p.annotations?.length))
+    throw new MutationError('invalid-operation');
+  validateAnnotationPlan(pages);
+  const originals = pdf.getPages();
+  const deleted = new Set<PDFRef>();
+  const plans = pages.flatMap((page, index) => {
+    if (!page.annotations?.length) return [];
+    const target = originals[index]!;
+    const array = target.node.lookup(key('Annots'));
+    if (array && !(array instanceof PDFArray))
+      throw new MutationError('invalid-pdf');
+    const entries = array?.asArray() ?? [];
+    const related = relatedAnnotations(pdf, entries);
+    const bySlot = new Map(
+      page.annotations.flatMap((a) =>
+        a.slot === undefined ? [] : [[a.slot, a] as const],
+      ),
+    );
+    for (const [slot, change] of bySlot) {
+      const entry = entries[slot];
+      if (!(entry instanceof PDFRef))
+        throw new MutationError('invalid-operation');
+      checkedAnnotationChange(pdf, target, entry, slot, change, related);
+      if (!change.value) deleted.add(entry);
+    }
+    return [{ page, target, entries, bySlot }];
+  });
+  const counts = deleted.size
+    ? countIndirectReferences(pdf, deleted)
+    : new Map<PDFRef, number>();
+  if ([...deleted].some((ref) => counts.get(ref) !== 1))
+    throw new CompatibilityError('annotation-relationship');
+  for (const { target, page, entries, bySlot } of plans) {
+    const refs = entries.flatMap((entry, slot) => {
+      const change = bySlot.get(slot);
+      if (!change) return [entry];
+      const ref = entry as PDFRef;
+      if (!change.value) {
+        pdf.context.delete(ref);
+        return [];
+      }
+      const dict = pdf.context.lookup(ref, PDFDict).clone();
+      pdf.context.assign(
+        ref,
+        writeAnnotation(pdf, target, change.value, change.id, dict),
+      );
+      return [ref];
+    });
+    for (const a of page.annotations ?? []) {
+      if (a.slot !== undefined || !a.value) continue;
+      refs.push(
+        pdf.context.register(
+          writeAnnotation(pdf, target, a.value, `${page.id}-${a.id}`),
+        ),
+      );
+    }
+    if (refs.length) target.node.set(key('Annots'), pdf.context.obj(refs));
+    else target.node.delete(key('Annots'));
+  }
+  progress(0.66);
+  const bytes = await pdf.save({
+    updateFieldAppearances: false,
+    objectsPerTick: 32,
+  });
+  if (bytes.length > mutationPolicy.maxOutputBytes)
+    throw new MutationError('memory-pressure');
+  try {
+    const reloaded = await PDFDocument.load(bytes, {
+      updateMetadata: false,
+      throwOnInvalidObject: true,
+    });
+    if (
+      reloaded.getPageCount() !== originals.length ||
+      reloaded.context.trailerInfo.Root !== pdf.context.trailerInfo.Root
+    )
+      throw new Error();
+    if (restricted) scanObjects(reloaded);
+    else inspectCompatibility(reloaded);
+    for (const [ref, expected] of pdf.context.enumerateIndirectObjects()) {
+      const actual = reloaded.context.lookup(ref);
+      if (expected instanceof PDFRawStream) {
+        if (
+          !(actual instanceof PDFRawStream) ||
+          expected.dict.toString() !== actual.dict.toString() ||
+          expected.contents.length !== actual.contents.length ||
+          !expected.contents.every(
+            (byte, index) => byte === actual.contents[index],
+          )
+        )
+          throw new Error();
+      } else if (expected.toString() !== actual?.toString()) throw new Error();
+    }
+    if ([...deleted].some((ref) => reloaded.context.lookup(ref)))
+      throw new Error();
+  } catch {
+    throw new MutationError('invalid-output');
+  }
+  progress(1);
+  return bytes as Uint8Array<ArrayBuffer>;
+}

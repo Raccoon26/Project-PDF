@@ -25,6 +25,10 @@ export class WorkerMutationEngine implements PdfMutationEngine {
       return {
         pageCount: result.pageCount,
         ...(result.geometries ? { geometries: result.geometries } : {}),
+        ...(result.annotations ? { annotations: result.annotations } : {}),
+        ...(result.annotationOnly
+          ? { annotationOnly: result.annotationOnly }
+          : {}),
         ...(result.compatibility
           ? { compatibility: result.compatibility }
           : {}),

@@ -4,6 +4,7 @@ import {
   useLayoutEffect,
   useRef,
   useState,
+  type ComponentProps,
   type ReactNode,
 } from 'react';
 import {
@@ -22,6 +23,7 @@ import {
   type TextLayout,
 } from '@pdf/pdf-core';
 import type { ViewerController, EditorState } from '@pdf/viewer';
+import { AnnotationProvider } from './Annotations';
 import {
   EditingContext,
   type Selection,
@@ -67,6 +69,7 @@ export function TextEditingProvider({
   enabled: editable,
   text,
   onDraft,
+  annotation,
   children,
 }: {
   controller: ViewerController;
@@ -78,6 +81,10 @@ export function TextEditingProvider({
   enabled: boolean;
   text: Copy;
   onDraft(value: boolean): void;
+  annotation?: Pick<
+    ComponentProps<typeof AnnotationProvider>,
+    'enabled' | 'text' | 'onDraft'
+  >;
   children: ReactNode;
 }) {
   const [mode, setMode] = useState(false),
@@ -558,7 +565,13 @@ export function TextEditingProvider({
         commit,
       }}
     >
-      {children}
+      {annotation ? (
+        <AnnotationProvider controller={controller} edit={edit} {...annotation}>
+          {children}
+        </AnnotationProvider>
+      ) : (
+        children
+      )}
     </EditingContext.Provider>
   );
 }

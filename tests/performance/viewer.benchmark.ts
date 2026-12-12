@@ -1,12 +1,12 @@
 import { expect, test } from '@playwright/test';
-import { resolve } from 'node:path';
+import { dirname, resolve } from 'node:path';
 import { mkdir, writeFile } from 'node:fs/promises';
 import { cpus, totalmem } from 'node:os';
 // Opt-in measurements of real local PDFs, not policy microbenchmarks. No user data.
 test('viewer baseline: first paint, navigation, zoom, thumbnails, cleanup and UI heartbeat', async ({
   page,
   browser,
-}) => {
+}, info) => {
   const session = await page.context().newCDPSession(page);
   const workers = new Set<string>();
   let peakWorkers = 0;
@@ -125,9 +125,12 @@ test('viewer baseline: first paint, navigation, zoom, thumbnails, cleanup and UI
     () => Reflect.get(window, 'benchmarkGaps') as number[],
   );
   gaps.sort((a, b) => a - b);
-  await mkdir('test-results', { recursive: true });
+  const reportPath = process.env.PDFNEKO_DEV_ROOT
+    ? info.outputPath('viewer-benchmark.json')
+    : 'test-results/viewer-benchmark.json';
+  await mkdir(dirname(reportPath), { recursive: true });
   await writeFile(
-    'test-results/viewer-benchmark.json',
+    reportPath,
     JSON.stringify(
       {
         date: new Date().toISOString(),

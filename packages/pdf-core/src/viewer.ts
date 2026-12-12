@@ -39,6 +39,8 @@ export interface PdfCanvasRequest {
   /** Explicit image export; reject oversize rather than silently downsample. */
   readonly exactSize?: { readonly width: number; readonly height: number };
   readonly transparent?: boolean;
+  /** Source appearances replaced by this logical page's live annotation edits. */
+  readonly suppressedAnnotationIds?: readonly string[];
   readonly canvas: HTMLCanvasElement;
   readonly scale: number;
   readonly pixelRatio: number;
