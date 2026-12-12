@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-09 annotations
+
+- [x] Standard markup, ink and note dictionaries, appearances and Unicode round trip.
+- [x] Independent qpdf, PDF.js and Poppler mixed and rotated output checks.
+- [x] One-, 100- and 1,000-page resource and export measurements.
+- [x] Final Windows native, browser and whole-foundation acceptance.
+- [ ] Verify required review and CI before any Main merge.
+
+[DEV-09 validation and remaining checks](docs/DEV_09_VALIDATION.md)
+
 ## Windows Desktop BETA-02
 
 - [x] Preserve the beta.1 package and measure its application, frontend, runtime and NSIS payload.

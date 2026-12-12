@@ -54,6 +54,12 @@ must be assessed before each implementation. No feature is promised as working u
 
 ## R04 — Maintainable architecture
 
+DEV-09 covers local Highlight, Underline, StrikeOut, Ink and Text note editing on Web
+and Desktop. The output uses standard editable PDF annotation dictionaries and
+appearances. Selection, properties, deletion and shared Undo/Redo are part of the
+feature. Existing annotation and document references must remain intact. Require a
+safe page-preserving export or a validated remapping for each supported operation.
+
 pnpm workspace with lightweight orchestration, TypeScript strict mode and shared React UI.
 Static multilingual Web shell; Tauri 2/Rust Desktop shell. Shared domain APIs cannot depend
 on a particular engine, UI framework, network transport or native shell. Planned adapters:

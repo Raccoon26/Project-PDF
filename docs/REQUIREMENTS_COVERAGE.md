@@ -1,5 +1,17 @@
 # Historical requirements coverage
 
+## DEV-09 annotation audit
+
+| Requirement     | Implemented path and verification                                                                                                                         |
+| --------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| R01–R06 and R15 | Local Worker admission/serialization, original-preserving Save As, no network adapter or new native grant. Tests reject signatures and unsafe actions.    |
+| R03–R04         | Five standard annotation subtypes, shared logical page history, bounded inspection and a restricted export that retains opaque document objects.          |
+| R09–R11         | Real byte integration and browser tests, PDF.js/qpdf/Poppler, Windows native acceptance and JA/EN/KO interface. Consult the latest recorded check status. |
+| R14             | Virtual page overlays, bounded annotation list pages, no per-pointer React update and measured 1/100/1000-page export/cleanup.                            |
+
+See [DEV-09 validation](DEV_09_VALIDATION.md) for observed checks and
+[annotation compatibility](PDF_ANNOTATIONS.md) for per-subtype support and limits.
+
 ## Windows Desktop BETA-02 audit
 
 The final validation and Git-root storage update preserves the exact NSIS artifact and

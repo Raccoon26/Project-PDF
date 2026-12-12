@@ -27,6 +27,10 @@ save and after reopening. See the [text editing guide](docs/PDF_TEXT_EDITING.md)
 [architecture](docs/DEV_07_ARCHITECTURE.md) and [validation](docs/DEV_07_VALIDATION.md).
 Final acceptance/CI/delivery is tracked in PROJECT_STATUS; this is not advanced editing of source text.
 
+DEV-09 adds standard PDF markup, ink and notes to the shared editor. See the
+[annotation workflow and support matrix](docs/PDF_ANNOTATIONS.md) and the
+[DEV-09 verification record](docs/DEV_09_VALIDATION.md).
+
 ## Requirements
 
 - Node **24.19.0** (`.node-version` / `.nvmrc`, supported range 24.19+ within major 24).

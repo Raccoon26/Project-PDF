@@ -1,5 +1,16 @@
 # Project status
 
+## DEV-09 — PDF annotations and freehand ink
+
+**Local acceptance passed.** Branch `dev/dev-09-annotations-ink` starts at the published BETA-02
+Main merge `a2df0200071801a350490ecf2e2d57cee7148523`. The shared editor creates all
+five annotation types, supports property edits, note and ink movement and shared
+history, and writes standard PDF appearances through the local mutation Worker.
+Local `pnpm check:all` passed with 296 TypeScript, 17 Rust and 106 browser tests.
+Windows native acceptance, independent PDF checks and resource measurements are
+recorded in [DEV-09 validation](docs/DEV_09_VALIDATION.md). GitHub Actions and the
+delivery PR record the hosted checks and merge outcome.
+
 ## Windows Desktop BETA-02
 
 The published beta.1 image-placement failure was reproduced in the Windows NSIS install with a
