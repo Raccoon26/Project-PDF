@@ -25,6 +25,14 @@
     "ko": "한국어"
   },
   "viewer": {
+    "controls": {
+      "file": "ファイル",
+      "paging": "ページ移動",
+      "zoom": "拡大・表示",
+      "viewOptions": "表示オプション",
+      "thumbnailSize": "サムネイルの幅を調整",
+      "inspectorSize": "プロパティパネルの幅を調整"
+    },
     "signatures": {
       "tool": "視覚的な署名",
       "handwriting": "手書き署名",

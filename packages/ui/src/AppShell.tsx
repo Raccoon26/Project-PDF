@@ -107,6 +107,31 @@ export function AppShell({
           </span>
           {text.brand}
         </span>
+        {runtime?.composition && (
+          <nav className="tool-navigation" aria-label={text.composition.tools}>
+            {(
+              [
+                'viewer',
+                'merge',
+                'split',
+                ...(runtime.conversion ? (['images', 'raster'] as const) : []),
+              ] as const
+            ).map((value) => (
+              <button
+                key={value}
+                disabled={!interactive}
+                aria-pressed={tool === value}
+                onClick={() => changeTool(value)}
+              >
+                {value === 'images'
+                  ? text.conversion.imagesToPdf
+                  : value === 'raster'
+                    ? text.conversion.pdfToImages
+                    : text.composition[value]}
+              </button>
+            ))}
+          </nav>
+        )}
         <label className="locale-picker">
           {text.language}
           <select
@@ -123,42 +148,14 @@ export function AppShell({
         </label>
       </header>
       <main className="workspace">
-        <h1 id="privacy-title">{text.privacy}</h1>
-        {platform === 'desktop' && (
-          <p className="offline-note">{text.offline}</p>
-        )}
+        <div className="privacy-line">
+          <h1 id="privacy-title">{text.privacy}</h1>
+          {platform === 'desktop' && (
+            <p className="offline-note">{text.offline}</p>
+          )}
+        </div>
         {runtime ? (
           <>
-            {runtime.composition && (
-              <nav
-                className="tool-navigation"
-                aria-label={text.composition.tools}
-              >
-                {(
-                  [
-                    'viewer',
-                    'merge',
-                    'split',
-                    ...(runtime.conversion
-                      ? (['images', 'raster'] as const)
-                      : []),
-                  ] as const
-                ).map((value) => (
-                  <button
-                    key={value}
-                    disabled={!interactive}
-                    aria-pressed={tool === value}
-                    onClick={() => changeTool(value)}
-                  >
-                    {value === 'images'
-                      ? text.conversion.imagesToPdf
-                      : value === 'raster'
-                        ? text.conversion.pdfToImages
-                        : text.composition[value]}
-                  </button>
-                ))}
-              </nav>
-            )}
             {tool === 'images' && runtime.conversion ? (
               <ImagesToPdf
                 runtime={runtime}

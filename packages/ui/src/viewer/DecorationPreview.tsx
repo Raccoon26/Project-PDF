@@ -109,13 +109,49 @@ export function DecorationPreview({
       abort.abort();
     };
   }, [controller, input]);
-  const held = useRef<{ x: number; y: number; pointer: number } | null>(null);
+  const held = useRef<{
+    x: number;
+    y: number;
+    pointer: number;
+    nodes: () => readonly SVGElement[];
+  } | null>(null);
   const resize = useRef<{
     x: number;
     pointer: number;
     transform: DOMMatrix;
     boxWidth: number;
+    painting: SVGElement;
   } | null>(null);
+  const previewFrame = useRef(0);
+  const previews = useRef<readonly SVGElement[]>([]);
+  const nextPreview = useRef<{
+    nodes: () => readonly SVGElement[];
+    transform: string;
+  } | null>(null);
+  function clearGesture() {
+    cancelAnimationFrame(previewFrame.current);
+    previewFrame.current = 0;
+    nextPreview.current = null;
+    for (const node of previews.current) node.removeAttribute('transform');
+    previews.current = [];
+  }
+  useEffect(() => () => cancelAnimationFrame(previewFrame.current), []);
+  function previewGesture(
+    nodes: () => readonly SVGElement[],
+    transform: string,
+  ) {
+    nextPreview.current = { nodes, transform };
+    if (previewFrame.current) return;
+    previewFrame.current = requestAnimationFrame(() => {
+      previewFrame.current = 0;
+      const next = nextPreview.current;
+      if (next) {
+        previews.current = next.nodes();
+        for (const node of previews.current)
+          node.setAttribute('transform', next.transform);
+      }
+    });
+  }
   if (!ctx || !geometry || (!boxResult.values.length && !boxResult.error))
     return null;
   const [width, height] = visibleSize(geometry);
@@ -150,6 +186,8 @@ export function DecorationPreview({
     const dx = (event.clientX - held.current.x) / scale;
     const dy = (event.clientY - held.current.y) / scale;
     held.current = null;
+    clearGesture();
+    if (dx === 0 && dy === 0) return;
     ctx.setDraft({
       ...ctx.draft,
       position: {
@@ -196,142 +234,201 @@ export function DecorationPreview({
           <g key={key} data-decoration-group={group.id}>
             {matrices.map((matrix, i) => (
               <g key={i} transform={svgMatrix(matrix)}>
-                <Painting group={group} box={box} layout={layout} />
-                {group.signature &&
-                  ctx.open &&
-                  ctx.signatures &&
-                  ctx.ready &&
-                  !ctx.draft &&
-                  i === 0 &&
-                  !box.companionOf && (
-                    <rect
-                      className="signature-select"
-                      width={box.width}
-                      height={box.height}
-                      tabIndex={0}
-                      role="button"
-                      aria-label={ctx.text.edit}
-                      onClick={() => ctx.editGroup(group)}
-                      onKeyDown={(event) => {
-                        if (event.key !== 'Enter' && event.key !== ' ') return;
-                        event.preventDefault();
-                        event.stopPropagation();
-                        ctx.editGroup(group);
-                      }}
-                    />
-                  )}
-                {ctx.draft?.id === group.id && i === 0 && !box.companionOf && (
-                  <rect
-                    className="decoration-drag"
-                    width={box.width}
-                    height={box.height}
-                    {...(group.signature
-                      ? {
-                          tabIndex: 0,
-                          role: 'button',
-                          'aria-label': ctx.signatureText.place,
-                        }
-                      : {})}
-                    onKeyDown={(event) => {
-                      const arrows: Record<string, [number, number]> = {
-                        ArrowLeft: [-1, 0],
-                        ArrowRight: [1, 0],
-                        ArrowUp: [0, -1],
-                        ArrowDown: [0, 1],
-                      };
-                      const step = arrows[event.key];
-                      if (!ctx.draft?.signature || !step) return;
-                      event.preventDefault();
-                      event.stopPropagation();
-                      const p = ctx.draft.position;
-                      const n = event.shiftKey ? 10 : 1;
-                      ctx.setDraft({
-                        ...ctx.draft,
-                        position: {
-                          ...p,
-                          x:
-                            p.x +
-                            step[0] *
-                              n *
-                              (p.units === 'percent' ? 100 / width : 1),
-                          y:
-                            p.y +
-                            step[1] *
-                              n *
-                              (p.units === 'percent' ? 100 / height : 1),
-                        },
-                      });
-                    }}
-                    onPointerDown={(event) => {
-                      if (event.button !== 0 || !event.isPrimary) return;
-                      event.currentTarget.setPointerCapture(event.pointerId);
-                      held.current = {
-                        x: event.clientX,
-                        y: event.clientY,
-                        pointer: event.pointerId,
-                      };
-                    }}
-                    onPointerUp={drag}
-                    onPointerCancel={() => {
-                      held.current = null;
-                    }}
-                  />
-                )}
-                {ctx.draft?.id === group.id &&
-                  group.signature &&
-                  !box.companionOf &&
-                  i === 0 && (
-                    <rect
-                      role="button"
-                      tabIndex={0}
-                      aria-label={ctx.signatureText.sizeHandle}
-                      className="signature-resize"
-                      x={Math.max(0, box.width - 8)}
-                      y={Math.max(0, box.height - 8)}
-                      width={10}
-                      height={10}
-                      onPointerDown={(event) => {
-                        if (event.button !== 0 || !event.isPrimary) return;
-                        const screen = event.currentTarget
-                          .getScreenCTM()
-                          ?.inverse();
-                        if (!screen) return;
-                        event.currentTarget.setPointerCapture(event.pointerId);
-                        resize.current = {
-                          pointer: event.pointerId,
-                          transform: screen,
-                          x: new DOMPoint(
+                <g className="decoration-paint">
+                  <Painting group={group} box={box} layout={layout} />
+                  {group.signature &&
+                    ctx.open &&
+                    ctx.signatures &&
+                    ctx.ready &&
+                    !ctx.draft &&
+                    i === 0 &&
+                    !box.companionOf && (
+                      <rect
+                        className="signature-select"
+                        width={box.width}
+                        height={box.height}
+                        tabIndex={0}
+                        role="button"
+                        aria-label={ctx.text.edit}
+                        onClick={() => ctx.editGroup(group)}
+                        onKeyDown={(event) => {
+                          if (event.key !== 'Enter' && event.key !== ' ')
+                            return;
+                          event.preventDefault();
+                          event.stopPropagation();
+                          ctx.editGroup(group);
+                        }}
+                      />
+                    )}
+                  {ctx.draft?.id === group.id &&
+                    i === 0 &&
+                    !box.companionOf && (
+                      <rect
+                        className="decoration-drag"
+                        width={box.width}
+                        height={box.height}
+                        {...(group.signature
+                          ? {
+                              tabIndex: 0,
+                              role: 'button',
+                              'aria-label': ctx.signatureText.place,
+                            }
+                          : {})}
+                        onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing) return;
+                          const arrows: Record<string, [number, number]> = {
+                            ArrowLeft: [-1, 0],
+                            ArrowRight: [1, 0],
+                            ArrowUp: [0, -1],
+                            ArrowDown: [0, 1],
+                          };
+                          const step = arrows[event.key];
+                          if (!ctx.draft?.signature || !step) return;
+                          event.preventDefault();
+                          event.stopPropagation();
+                          const p = ctx.draft.position;
+                          const n = event.shiftKey ? 10 : 1;
+                          ctx.setDraft({
+                            ...ctx.draft,
+                            position: {
+                              ...p,
+                              x:
+                                p.x +
+                                step[0] *
+                                  n *
+                                  (p.units === 'percent' ? 100 / width : 1),
+                              y:
+                                p.y +
+                                step[1] *
+                                  n *
+                                  (p.units === 'percent' ? 100 / height : 1),
+                            },
+                          });
+                        }}
+                        onPointerDown={(event) => {
+                          if (event.button !== 0 || !event.isPrimary) return;
+                          const rect = event.currentTarget;
+                          const svg = rect.ownerSVGElement;
+                          if (!svg) return;
+                          rect.setPointerCapture(event.pointerId);
+                          held.current = {
+                            x: event.clientX,
+                            y: event.clientY,
+                            pointer: event.pointerId,
+                            nodes: () =>
+                              Array.from(
+                                svg.querySelectorAll<SVGElement>(
+                                  'g[data-decoration-group]',
+                                ),
+                              ).filter(
+                                (element) =>
+                                  element.dataset.decorationGroup === group.id,
+                              ),
+                          };
+                        }}
+                        onPointerMove={(event) => {
+                          const active = held.current;
+                          if (active?.pointer !== event.pointerId) return;
+                          const x = (event.clientX - active.x) / scale;
+                          const y = (event.clientY - active.y) / scale;
+                          previewGesture(active.nodes, `translate(${x} ${y})`);
+                        }}
+                        onPointerUp={drag}
+                        onLostPointerCapture={() => {
+                          held.current = null;
+                          clearGesture();
+                        }}
+                      />
+                    )}
+                  {ctx.draft?.id === group.id &&
+                    group.signature &&
+                    !box.companionOf &&
+                    i === 0 && (
+                      <rect
+                        role="button"
+                        tabIndex={0}
+                        aria-label={ctx.signatureText.sizeHandle}
+                        className="signature-resize"
+                        x={Math.max(0, box.width - 8)}
+                        y={Math.max(0, box.height - 8)}
+                        width={10}
+                        height={10}
+                        onPointerDown={(event) => {
+                          if (event.button !== 0 || !event.isPrimary) return;
+                          const painting =
+                            event.currentTarget.closest<SVGElement>(
+                              '.decoration-paint',
+                            );
+                          const screen = event.currentTarget
+                            .getScreenCTM()
+                            ?.inverse();
+                          if (!screen || !painting) return;
+                          event.currentTarget.setPointerCapture(
+                            event.pointerId,
+                          );
+                          resize.current = {
+                            pointer: event.pointerId,
+                            transform: screen,
+                            x: new DOMPoint(
+                              event.clientX,
+                              event.clientY,
+                            ).matrixTransform(screen).x,
+                            boxWidth: box.width,
+                            painting,
+                          };
+                        }}
+                        onPointerMove={(event) => {
+                          const active = resize.current;
+                          if (
+                            active?.pointer !== event.pointerId ||
+                            !('width' in group)
+                          )
+                            return;
+                          const next = new DOMPoint(
                             event.clientX,
                             event.clientY,
-                          ).matrixTransform(screen).x,
-                          boxWidth: box.width,
-                        };
-                      }}
-                      onPointerUp={(event) => {
-                        const handle = resize.current;
-                        if (handle?.pointer !== event.pointerId) return;
-                        resize.current = null;
-                        const next = new DOMPoint(
-                          event.clientX,
-                          event.clientY,
-                        ).matrixTransform(handle.transform).x;
-                        adjustWidth(1 + (next - handle.x) / handle.boxWidth);
-                      }}
-                      onPointerCancel={() => {
-                        resize.current = null;
-                      }}
-                      onKeyDown={(event) => {
-                        if (
-                          event.key !== 'ArrowLeft' &&
-                          event.key !== 'ArrowRight'
-                        )
-                          return;
-                        event.preventDefault();
-                        event.stopPropagation();
-                        adjustWidth(event.key === 'ArrowLeft' ? 0.95 : 1.05);
-                      }}
-                    />
-                  )}
+                          ).matrixTransform(active.transform).x;
+                          const desired =
+                            group.width *
+                            (1 + (next - active.x) / active.boxWidth);
+                          const scaled =
+                            Math.min(100, Math.max(1, desired)) / group.width;
+                          const x = box.width / 2;
+                          const y = box.height / 2;
+                          previewGesture(
+                            () => [active.painting],
+                            `translate(${x} ${y}) scale(${scaled}) translate(${-x} ${-y})`,
+                          );
+                        }}
+                        onPointerUp={(event) => {
+                          const handle = resize.current;
+                          if (handle?.pointer !== event.pointerId) return;
+                          resize.current = null;
+                          clearGesture();
+                          const next = new DOMPoint(
+                            event.clientX,
+                            event.clientY,
+                          ).matrixTransform(handle.transform).x;
+                          adjustWidth(1 + (next - handle.x) / handle.boxWidth);
+                        }}
+                        onLostPointerCapture={() => {
+                          resize.current = null;
+                          clearGesture();
+                        }}
+                        onKeyDown={(event) => {
+                          if (event.nativeEvent.isComposing) return;
+                          if (
+                            event.key !== 'ArrowLeft' &&
+                            event.key !== 'ArrowRight'
+                          )
+                            return;
+                          event.preventDefault();
+                          event.stopPropagation();
+                          adjustWidth(event.key === 'ArrowLeft' ? 0.95 : 1.05);
+                        }}
+                      />
+                    )}
+                </g>
               </g>
             ))}
           </g>

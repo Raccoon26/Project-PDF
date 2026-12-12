@@ -1,5 +1,12 @@
 # Historical requirements coverage
 
+## DEV-12A shared interface audit
+
+The common controls apply across the viewer, composition and conversion tools.
+Each uses the existing local operation, security gate and output semantics.
+See [control coverage](design/DEV_12A_CONTROL_COVERAGE.md) and
+[layout and regression evidence](DEV_12A_VALIDATION.md).
+
 ## DEV-12 signature audit
 
 | Requirement                      | Implementation and evidence                                                                                                                                   |

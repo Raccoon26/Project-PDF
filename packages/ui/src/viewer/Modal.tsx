@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useLayoutEffect, useRef, type ReactNode } from 'react';
 export function Modal({
   label,
   children,
@@ -9,17 +9,23 @@ export function Modal({
   cancel: () => void;
 }) {
   const ref = useRef<HTMLDialogElement>(null);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const previous = document.activeElement as HTMLElement | null;
-    ref.current?.showModal();
+    const dialog = ref.current!;
+    dialog.showModal();
     return () => {
-      if (previous?.isConnected) previous.focus();
+      dialog.close();
+      if (previous?.isConnected) previous.focus({ preventScroll: true });
     };
   }, []);
   return (
     <dialog
       ref={ref}
       aria-label={label}
+      onKeyDown={(event) => {
+        if (event.key === 'Escape' && event.nativeEvent.isComposing)
+          event.preventDefault();
+      }}
       onCancel={(event) => {
         event.preventDefault();
         cancel();

@@ -1,5 +1,6 @@
 import {
   useEffect,
+  useId,
   useRef,
   useState,
   useSyncExternalStore,
@@ -15,6 +16,8 @@ import {
   type ViewerController,
 } from '@pdf/viewer';
 import type { Messages } from '@pdf/i18n';
+import { ToolButton } from './ToolButton';
+import { ToolDisclosure } from './ToolDisclosure';
 const calibrationKey = 'pdfneko.print-calibration.v1';
 function environment(): DisplayEnvironment {
   return {
@@ -36,8 +39,10 @@ export function ReadingTools({
   children?: ReactNode;
 }) {
   const t = text.reading;
+  const searchId = useId();
   const [open, setOpen] = useState(false),
     [query, setQuery] = useState('');
+  const [composing, setComposing] = useState(false);
   const input = useRef<HTMLInputElement>(null),
     opener = useRef<HTMLButtonElement>(null);
   const previousFocus = useRef<HTMLElement | null>(null);
@@ -86,15 +91,16 @@ export function ReadingTools({
     if (open) input.current?.focus();
   }, [open]);
   useEffect(() => {
-    if (!open) return;
+    if (!open || composing) return;
     const timer = setTimeout(() => {
       void controller.search.find(query);
     }, 180);
     return () => clearTimeout(timer);
-  }, [controller, open, query]);
+  }, [controller, open, query, composing]);
   function closeSearch() {
     setOpen(false);
     setQuery('');
+    setComposing(false);
     controller.search.clear();
     if (previousFocus.current?.isConnected) previousFocus.current.focus();
     else opener.current?.focus();
@@ -115,13 +121,19 @@ export function ReadingTools({
   }
   return (
     <div className="reading-tools">
-      <div className="search-bar" role="group" aria-label={t.tools}>
+      <div
+        className="search-bar reading-commands"
+        role="group"
+        aria-label={t.tools}
+      >
         {children}
-        <button
+        <ToolButton
           ref={opener}
-          type="button"
+          icon="search"
+          label={t.search}
           data-open-search
           aria-expanded={open}
+          aria-controls={open ? searchId : undefined}
           onClick={() => {
             if (open) input.current?.focus();
             else {
@@ -130,60 +142,105 @@ export function ReadingTools({
               setOpen(true);
             }
           }}
+        />
+        <ToolDisclosure
+          className="view-disclosure"
+          label={text.controls.viewOptions}
         >
-          {t.search}
-        </button>
-        <form
-          onSubmit={(event) => {
-            event.preventDefault();
-            const percent = Number(zoomValue ?? scale * 100);
-            const valid =
-              Number.isFinite(percent) && percent >= 25 && percent <= 500;
-            setZoomError(!valid);
-            if (valid) {
-              controller.setZoom({ kind: 'manual', scale: percent / 100 });
-              setZoomValue(null);
-            }
-          }}
-        >
-          <label>
-            {t.zoomPercent}{' '}
-            <input
-              className="zoom-input"
-              inputMode="decimal"
-              aria-invalid={zoomError}
-              value={zoomValue ?? String(Math.round(scale * 1000) / 10)}
-              onChange={(event) => {
-                setZoomValue(event.target.value);
-                setZoomError(false);
+          <div className="toolbar-section">
+            <div className="compact-view-actions">
+              <button
+                type="button"
+                disabled={viewer.currentPage === 1}
+                onClick={() => controller.navigate(1)}
+              >
+                {t.first}
+              </button>
+              <button
+                type="button"
+                disabled={viewer.currentPage === viewer.pages.length}
+                onClick={() => controller.navigate(viewer.pages.length)}
+              >
+                {t.last}
+              </button>
+              <button
+                type="button"
+                aria-pressed={
+                  viewer.zoom.kind === 'manual' && viewer.zoom.scale === 1
+                }
+                onClick={() => controller.setZoom({ kind: 'manual', scale: 1 })}
+              >
+                {text.actual}
+              </button>
+            </div>
+            <form
+              onKeyDown={(event) => {
+                if (event.nativeEvent.isComposing && event.key === 'Enter')
+                  event.preventDefault();
+                if (
+                  event.key === 'Escape' &&
+                  !event.nativeEvent.isComposing &&
+                  (zoomValue !== null || zoomError)
+                ) {
+                  event.stopPropagation();
+                  setZoomValue(null);
+                  setZoomError(false);
+                }
               }}
-              onBlur={() => setZoomValue(null)}
-            />{' '}
-            %
-          </label>
-        </form>
-        <button
-          type="button"
-          aria-pressed={viewer.zoom.kind === 'print'}
-          onClick={() => controller.setZoom({ kind: 'print', pixelsPerMm })}
-        >
-          {t.printSize}
-        </button>
-        <button
-          type="button"
-          aria-expanded={calibrate}
-          onClick={() => setCalibrate(!calibrate)}
-        >
-          {t.calibrate}
-        </button>
-        {zoomError && <span role="alert">{t.zoomError}</span>}
+              onSubmit={(event) => {
+                event.preventDefault();
+                const percent = Number(zoomValue ?? scale * 100);
+                const valid =
+                  Number.isFinite(percent) && percent >= 25 && percent <= 500;
+                setZoomError(!valid);
+                if (valid) {
+                  controller.setZoom({ kind: 'manual', scale: percent / 100 });
+                  setZoomValue(null);
+                }
+              }}
+            >
+              <label>
+                {t.zoomPercent}{' '}
+                <input
+                  className="zoom-input"
+                  inputMode="decimal"
+                  aria-invalid={zoomError}
+                  value={zoomValue ?? String(Math.round(scale * 1000) / 10)}
+                  onChange={(event) => {
+                    setZoomValue(event.target.value);
+                    setZoomError(false);
+                  }}
+                  onBlur={() => setZoomValue(null)}
+                />{' '}
+                %
+              </label>
+            </form>
+            <button
+              type="button"
+              aria-pressed={viewer.zoom.kind === 'print'}
+              onClick={() => controller.setZoom({ kind: 'print', pixelsPerMm })}
+            >
+              {t.printSize}
+            </button>
+            <button
+              type="button"
+              aria-expanded={calibrate}
+              onClick={() => setCalibrate(!calibrate)}
+            >
+              {t.calibrate}
+            </button>
+            {zoomError && <span role="alert">{t.zoomError}</span>}
+          </div>
+        </ToolDisclosure>
       </div>
       {open && (
         <div
           className="search-bar"
+          id={searchId}
           role="search"
           aria-label={t.search}
           onKeyDown={(event) => {
+            if (event.nativeEvent.isComposing) return;
             if (event.key === 'Escape') {
               event.preventDefault();
               event.stopPropagation();
@@ -205,6 +262,8 @@ export function ReadingTools({
               type="search"
               maxLength={512}
               value={query}
+              onCompositionStart={() => setComposing(true)}
+              onCompositionEnd={() => setComposing(false)}
               onChange={(event) => {
                 controller.search.clear();
                 setQuery(event.target.value);

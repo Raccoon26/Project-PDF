@@ -26,7 +26,7 @@ export function GraphicModeButtons() {
         </button>
       )}
       <label>
-        {ctx.text.shape}
+        <span className="sr-only">{ctx.text.shape}</span>
         <select
           value={ctx.mode && ctx.tool !== 'text' ? (ctx.tool ?? '') : ''}
           disabled={disabled}

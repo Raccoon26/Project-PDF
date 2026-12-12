@@ -177,6 +177,19 @@ function TextObject({
     endpoint?: 'start' | 'end';
     pointerId: number;
   } | null>(null);
+  const previewFrame = useRef(0);
+  const pointer = useRef<{
+    clientX: number;
+    clientY: number;
+    shiftKey: boolean;
+  } | null>(null);
+  useEffect(() => () => cancelAnimationFrame(previewFrame.current), []);
+  function stopPreview() {
+    cancelAnimationFrame(previewFrame.current);
+    previewFrame.current = 0;
+    pointer.current = null;
+    dragRef.current = null;
+  }
   const pageId = page.id;
   const isDraft =
     ctx.draft?.id === object.id && ctx.selection?.pageId === pageId;
@@ -194,6 +207,72 @@ function TextObject({
     isGraphic(value)
       ? Promise.resolve(ctx.commitGraphic(pageId, value)).then(() => {})
       : ctx.commit(pageId, value);
+  function projected({
+    clientX,
+    clientY,
+    shiftKey,
+  }: NonNullable<typeof pointer.current>): PageObject | null {
+    const begin = dragRef.current;
+    if (!begin) return null;
+    const dx = (clientX - begin.x) / scale;
+    const dy = (clientY - begin.y) / scale;
+    if (dx === 0 && dy === 0) return null;
+    const fixed = begin.endpoint || begin.resize;
+    const inverse = invertMatrix(
+      textVisibleMatrix(
+        fixed ? begin.object : { ...begin.object, matrix: [1, 0, 0, 1, 0, 0] },
+        edit,
+      ),
+    );
+    const origin = transformPoint(inverse, [0, 0]);
+    const point = transformPoint(inverse, [dx, dy]);
+    const x = point[0] - origin[0];
+    const y = point[1] - origin[1];
+    if (
+      begin.endpoint &&
+      isGraphic(begin.object) &&
+      begin.object.kind === 'shape'
+    ) {
+      const old = begin.object[begin.endpoint];
+      return { ...begin.object, [begin.endpoint]: [old[0] + x, old[1] + y] };
+    }
+    if (begin.resize) {
+      const width = Math.max(20, begin.object.width + x);
+      const locked =
+        shiftKey ||
+        (isGraphic(begin.object) &&
+          begin.object.kind === 'image' &&
+          begin.object.aspectLocked);
+      const height = locked
+        ? (width * begin.object.height) / begin.object.width
+        : Math.max(20, begin.object.height + y);
+      const line =
+        isGraphic(begin.object) &&
+        begin.object.kind === 'shape' &&
+        !['rectangle', 'ellipse'].includes(begin.object.shape)
+          ? begin.object
+          : null;
+      return {
+        ...begin.object,
+        width,
+        height,
+        ...(line
+          ? {
+              start: [
+                (line.start[0] * width) / line.width,
+                (line.start[1] * height) / line.height,
+              ] as const,
+              end: [
+                (line.end[0] * width) / line.width,
+                (line.end[1] * height) / line.height,
+              ] as const,
+            }
+          : {}),
+      };
+    }
+    const [a, b, c, d, tx, ty] = begin.object.matrix;
+    return { ...begin.object, matrix: [a, b, c, d, tx + x, ty + y] };
+  }
   return (
     <div
       className="text-object"
@@ -238,7 +317,7 @@ function TextObject({
         if (interactive && !isGraphic(object)) ctx.begin(pageId, object);
       }}
       onPointerDown={(event) => {
-        if (!interactive || event.button !== 0) return;
+        if (!interactive || event.button !== 0 || dragRef.current) return;
         event.preventDefault();
         event.stopPropagation();
         ctx.select({ pageId, objectId: object.id });
@@ -261,93 +340,28 @@ function TextObject({
         };
       }}
       onPointerMove={(event) => {
-        const begin = dragRef.current;
-        if (!begin) return;
-        const dx = (event.clientX - begin.x) / scale,
-          dy = (event.clientY - begin.y) / scale;
-        if (
-          begin.endpoint &&
-          isGraphic(begin.object) &&
-          begin.object.kind === 'shape'
-        ) {
-          const inverse = invertMatrix(textVisibleMatrix(begin.object, edit));
-          const origin = transformPoint(inverse, [0, 0]),
-            point = transformPoint(inverse, [dx, dy]);
-          const old = begin.object[begin.endpoint];
-          setDrag({
-            ...begin.object,
-            [begin.endpoint]: [
-              old[0] + point[0] - origin[0],
-              old[1] + point[1] - origin[1],
-            ],
-          });
-        } else if (begin.resize) {
-          const inverse = invertMatrix(textVisibleMatrix(begin.object, edit));
-          const origin = transformPoint(inverse, [0, 0]),
-            point = transformPoint(inverse, [dx, dy]);
-          const width = Math.max(20, begin.object.width + point[0] - origin[0]);
-          const locked =
-            event.shiftKey ||
-            (isGraphic(begin.object) &&
-              begin.object.kind === 'image' &&
-              begin.object.aspectLocked);
-          const height = locked
-            ? (width * begin.object.height) / begin.object.width
-            : Math.max(20, begin.object.height + point[1] - origin[1]);
-          const line =
-            isGraphic(begin.object) &&
-            begin.object.kind === 'shape' &&
-            !['rectangle', 'ellipse'].includes(begin.object.shape)
-              ? begin.object
-              : null;
-          setDrag({
-            ...begin.object,
-            width,
-            height,
-            ...(line
-              ? {
-                  start: [
-                    (line.start[0] * width) / line.width,
-                    (line.start[1] * height) / line.height,
-                  ] as const,
-                  end: [
-                    (line.end[0] * width) / line.width,
-                    (line.end[1] * height) / line.height,
-                  ] as const,
-                }
-              : {}),
-          });
-        } else {
-          const inverse = invertMatrix(
-            textVisibleMatrix(
-              { ...begin.object, matrix: [1, 0, 0, 1, 0, 0] },
-              edit,
-            ),
-          );
-          const origin = transformPoint(inverse, [0, 0]),
-            point = transformPoint(inverse, [dx, dy]);
-          const m = begin.object.matrix;
-          setDrag({
-            ...begin.object,
-            matrix: [
-              m[0],
-              m[1],
-              m[2],
-              m[3],
-              m[4] + point[0] - origin[0],
-              m[5] + point[1] - origin[1],
-            ],
-          });
-        }
+        if (dragRef.current?.pointerId !== event.pointerId) return;
+        const { clientX, clientY, shiftKey } = event;
+        pointer.current = { clientX, clientY, shiftKey };
+        if (previewFrame.current) return;
+        previewFrame.current = requestAnimationFrame(() => {
+          previewFrame.current = 0;
+          if (pointer.current) setDrag(projected(pointer.current));
+        });
       }}
       onPointerUp={(event) => {
-        if (!dragRef.current) return;
-        dragRef.current = null;
+        if (dragRef.current?.pointerId !== event.pointerId) return;
+        const next = projected(event);
+        stopPreview();
         event.currentTarget.releasePointerCapture(event.pointerId);
-        if (drag) void commit(pageId, drag).finally(() => setDrag(null));
+        if (next) {
+          setDrag(next);
+          void commit(pageId, next).finally(() => setDrag(null));
+        } else setDrag(null);
       }}
-      onPointerCancel={() => {
-        dragRef.current = null;
+      onLostPointerCapture={(event) => {
+        if (dragRef.current?.pointerId !== event.pointerId) return;
+        stopPreview();
         setDrag(null);
       }}
       onKeyDown={(event) => {
@@ -371,7 +385,7 @@ function TextObject({
         } else if (event.key === 'Escape') {
           event.preventDefault();
           const pointer = dragRef.current?.pointerId;
-          dragRef.current = null;
+          stopPreview();
           setDrag(null);
           if (
             pointer !== undefined &&

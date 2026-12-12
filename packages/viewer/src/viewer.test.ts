@@ -167,6 +167,21 @@ describe('navigation, zoom and layout', () => {
   });
 });
 describe('bounded scheduler', () => {
+  it('promotes a pending page without replacing its render ticket', async () => {
+    const scheduler = new RenderScheduler(1, 3);
+    const order: string[] = [];
+    const other = scheduler.schedule(1, async () => {
+      order.push('other');
+    });
+    const promoted = scheduler.schedule(2, async () => {
+      order.push('promoted');
+    });
+    promoted.reprioritize?.(0);
+    await Promise.all([other.promise, promoted.promise]);
+    expect(order).toEqual(['promoted', 'other']);
+    expect(scheduler.counts.peakActive).toBe(1);
+    expect(scheduler.counts.cancelled).toBe(0);
+  });
   it('starts visible work first when thumbnails are enqueued earlier in the same UI commit', async () => {
     const scheduler = new RenderScheduler(1, 4);
     const order: number[] = [];

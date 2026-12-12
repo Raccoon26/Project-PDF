@@ -3,6 +3,7 @@ import { messages, locales } from '@pdf/i18n';
 import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { viewerPolicy } from '@pdf/viewer';
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page) {
@@ -154,6 +155,20 @@ test('native selection of committed text, precise preview, keyboard move and sty
   await page.keyboard.press('Control+y');
   await expect(object).not.toHaveAttribute('style', before!);
   await button(page, 'Select PDF text').click();
+  const sheet = page.locator('.pdf-page[data-page="1"]');
+  await expect
+    .poll(() =>
+      sheet.evaluate((element, padding) => {
+        const viewport = element.closest('.pdf-viewport')!;
+        return Math.abs(
+          viewport.clientWidth -
+            2 * padding -
+            element.getBoundingClientRect().width,
+        );
+      }, viewerPolicy.viewportPadding),
+    )
+    .toBeLessThan(1);
+  await expect(sheet.locator('[data-text-state=ready]')).toBeVisible();
   const span = page
     .locator('.pdf-page[data-page="1"] .textLayer span')
     .filter({ hasText: 'Editable Latin' });

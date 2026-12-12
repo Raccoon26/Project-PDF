@@ -2,6 +2,7 @@ import { PdfError } from '@pdf/pdf-core';
 export interface ScheduledTask {
   readonly promise: Promise<void>;
   cancel(): void;
+  reprioritize?(priority: number): void;
 }
 interface Entry {
   id: number;
@@ -109,7 +110,20 @@ export class RenderScheduler {
         });
       }
     }
-    return { promise, cancel };
+    return {
+      promise,
+      cancel,
+      reprioritize: (next) => {
+        if (
+          entry.started ||
+          controller.signal.aborted ||
+          entry.priority === next
+        )
+          return;
+        entry.priority = next;
+        this.queue.sort((a, b) => a.priority - b.priority || a.id - b.id);
+      },
+    };
   }
   cancelAll(): void {
     const queued = this.queue.splice(0);
