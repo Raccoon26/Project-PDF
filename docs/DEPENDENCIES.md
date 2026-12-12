@@ -6,6 +6,8 @@ Form editing reuses the locked pdf-lib, fontkit and PDF.js dependencies
 and the existing Noto font asset. The parsing and JSON exchange paths add
 no packages. The latest npm high-severity gate reported six moderate and one
 low advisory. Track the existing RustSec warnings in the validation record.
+The DEV-13 recovery reuses the locked PDF object copier and existing
+validators. No package, license, or lockfile changes are required.
 
 ## DEV-12 offline CMS verification
 

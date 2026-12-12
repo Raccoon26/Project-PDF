@@ -16,6 +16,8 @@ export interface SourceLogicalPage {
   readonly kind: 'source';
   readonly id: string;
   readonly sourceIndex: number;
+  /** Pages cloned by one command share a new, independent form field group. */
+  readonly formReplica?: number;
   readonly rotation: number;
   readonly addedText?: readonly AddedText[];
   readonly graphics?: readonly AddedGraphic[];

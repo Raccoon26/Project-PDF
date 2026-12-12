@@ -8,6 +8,13 @@ edit. Clicking away also commits the edit as one undo step. The field
 list shows missing required values and helps locate input widgets. An
 unfinished form can be saved.
 
+Use page tools to reorder, duplicate or extract pages of a supported form.
+Save a copy to rebuild the form for the selected pages. Reopen it to edit
+newly independent fields on duplicated pages. The form list shows any
+names changed to avoid collisions after a merge or duplication. The save
+message also reports when an omitted page contained a selected radio
+option.
+
 Use **Design form** to choose and place an input. Click, drag or place it
 in the current page center. Select a field to edit its name, label,
 geometry, default, requirements and appearance. For choice fields, put

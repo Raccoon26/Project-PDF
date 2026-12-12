@@ -279,18 +279,21 @@ test('localized unsupported/password intake stays explicit and mixed supported i
         fixture('pages-1.pdf'),
       ]);
     await expect(button(page, t.composition.saveMerge)).toBeEnabled();
-    await expect(page.locator('.composition-sources li')).toHaveCount(1);
-    await expect(page.getByRole('alert')).toHaveCount(2);
-    await expect(
-      page.getByRole('alert').filter({ hasText: 'forms.pdf' }),
-    ).toContainText(t.viewer.management.capabilities['forms-complex']);
+    await expect(page.locator('.composition-sources li')).toHaveCount(2);
+    await expect(page.getByRole('alert')).toHaveCount(1);
     await expect(
       page.getByRole('alert').filter({ hasText: 'password.pdf' }),
     ).toContainText(t.viewer.management.errors.encrypted);
     await button(page, t.composition.saveMerge).focus();
     const download = page.waitForEvent('download');
     await page.keyboard.press('Enter');
-    expect((await download).suggestedFilename()).toBe('pages-1-merged.pdf');
+    const result = await download;
+    expect(result.suggestedFilename()).toBe('forms-merged.pdf');
+    const pdf = await PDFDocument.load(await readFile((await result.path())!));
+    expect(pdf.getPageCount()).toBe(2);
+    expect(
+      pdf.getForm().getTextField('synthetic').acroField.getWidgets(),
+    ).toHaveLength(1);
     await button(page, t.composition.clear).click();
     await expect(page.locator('canvas')).toHaveCount(0);
   }

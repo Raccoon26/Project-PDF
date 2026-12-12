@@ -154,6 +154,7 @@ export function samePageOrder(
       (p, i) =>
         p.kind === 'source' &&
         p.sourceIndex === i &&
+        p.formReplica === undefined &&
         (!p.rotation ||
           (allowPageObjects && [90, 180, 270].includes(p.rotation))) &&
         !p.edit &&

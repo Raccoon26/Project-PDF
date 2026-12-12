@@ -4,8 +4,9 @@
 
 Use `dev/dev-13-acroforms` from merged DEV-12B `a974f84` (PR #36). Review
 the index, working diff and [validation record](DEV_13_VALIDATION.md).
-Follow the scoped Windows setup. Run `pnpm exec vitest run tests/integration/forms.test.ts`
-for a narrow check, or build and run `pnpm exec playwright test forms.spec.ts`.
+`df501f8` preserves the original recovery input. Follow the scoped Windows
+setup. Run `pnpm exec vitest run tests/integration/forms.test.ts tests/integration/form-structure.test.ts`
+for a narrow check, or build and run `pnpm exec playwright test forms.spec.ts page-management.spec.ts composition.spec.ts`.
 Use `pnpm check:all` for the complete local gate. Native evidence belongs
 in `.dev/test-output/dev13-native`. The form compatibility matrix tracks
 product gates separately from external reader and device coverage.

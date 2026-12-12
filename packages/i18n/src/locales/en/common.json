@@ -489,7 +489,9 @@
       "linkPolicy": "Links to omitted pages will be removed. Links to duplicated pages go to the first copy.",
       "warnings": {
         "removed-destination": "Links to omitted pages were removed from the saved PDF.",
-        "merge-metadata": "The merged PDF uses the output filename as its title; source authors and document metadata are not combined."
+        "merge-metadata": "The merged PDF uses the output filename as its title; source authors and document metadata are not combined.",
+        "form-field-renamed": "Some form fields received a PDFNekoCopy or PDFNekoSource prefix to keep their values independent. Reopen the saved PDF and check the form field list for the resulting names.",
+        "form-selection-omitted": "A radio option selected as the current or default value was on an omitted page. The affected selection was cleared in the saved PDF."
       },
       "geometry": {
         "crop": "Crop",

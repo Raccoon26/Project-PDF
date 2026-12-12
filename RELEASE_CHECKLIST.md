@@ -2,9 +2,11 @@
 
 ## DEV-13 forms
 
-- [ ] Verify all required field modes, widget operations and structure preservation.
+- [x] Verify the core field modes and structural ownership using saved PDF bytes.
+- [x] Verify independent copied fields after reopen, the Chrome interchange and the normal-rate feedback target.
 - [x] Pass the local Foundation gate, scoped native build and native form workflow.
-- [ ] Complete cross-reader, native Windows, accessibility and control execution coverage.
+- [x] Record the Chrome and Windows workflows and the browser accessibility and control checks.
+- [ ] Expand physical-device and independent-reader coverage in a follow-up validation.
 - [ ] Confirm hosted gates and the repository's required review after local acceptance closes.
 - [ ] Record performance and storage evidence without changing the public Beta release.
 

@@ -210,31 +210,33 @@ test('structure preservation gates leave viewer available; password regression a
       expect(reopened.getPage(0).node.has(PDFName.of('Annots'))).toBe(true);
   }
   await page.locator('input[type=file]').setInputFiles(fixture('forms.pdf'));
-  await expect(
-    page.getByText(
-      'Page order and size are protected. Supported form fields and page rotation remain editable.',
-    ),
-  ).toBeVisible();
-  await expect(button(page, 'Save a copy')).toBeDisabled();
+  await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
   ).toBeVisible();
   await button(page, 'Page 1').click();
-  await expect(button(page, 'Delete')).toBeDisabled();
+  await expect(button(page, 'Duplicate')).toBeEnabled();
   await expect(button(page, 'Rotate right')).toBeEnabled();
   await button(page, 'Forms').click();
   const field = page.getByRole('textbox', { name: 'synthetic', exact: true });
-  await field.fill('Saved without page remapping');
-  const pending = page.waitForEvent('download');
-  await field.press('Control+s');
-  const output = await (await pending).path();
-  expect(output).toBeTruthy();
+  await field.fill('Saved through page remapping');
+  await field.press('Tab');
+  await button(page, 'Duplicate').click();
+  const { bytes } = await download(page, 'Save a copy');
   await expect(button(page, 'Save a copy')).toBeEnabled();
-  const form = await PDFDocument.load(await readFile(output!));
+  const form = await PDFDocument.load(bytes);
   expect(form.getForm().getTextField('synthetic').getText()).toBe(
-    'Saved without page remapping',
+    'Saved through page remapping',
   );
-  expect(form.getPageCount()).toBe(1);
+  expect(form.getPageCount()).toBe(2);
+  const copy = form
+    .getForm()
+    .getFields()
+    .find((item) => /^PDFNekoCopy\d+\.synthetic$/u.test(item.getName()));
+  expect(copy).toBeDefined();
+  expect(form.getForm().getTextField(copy!.getName()).getText()).toBe(
+    'Saved through page remapping',
+  );
   await button(page, 'Forms').click();
   await expect(
     page.getByRole('complementary', { name: 'Forms', exact: true }),

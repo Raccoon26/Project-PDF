@@ -1,5 +1,122 @@
 # DEV-13 performance and storage
 
+## Recovery rail performance
+
+Five independent runs per build used the unchanged DEV-12B interaction
+benchmark, 1366 × 768 and the same 100-page fixture in Chromium
+153.0.8010.12. The comparison Web bundle came from the DEV-12B delivery
+cache `3b6c33e4278d92aa` identified in `dev12b-delivery-check-all.log`.
+The host used its balanced power plan. Thermal measurements are unavailable.
+
+Values are median / p95 / population variance / maximum in ms (variance
+in ms²). First selected frame and fitted viewport have 60 samples per
+build and CPU setting. Legacy two-frame timing has 100.
+
+| Workload             | CPU throttle | DEV-12B rerun                     | DEV-13 recovery                 |
+| -------------------- | ------------ | --------------------------------- | ------------------------------- |
+| First selected frame | 1×           | 30.0 / 39.8 / 49.3 / 45.1         | 16.1 / 25.4 / 16.7 / 30.0       |
+| First selected frame | 4×           | 98.3 / 223.6 / 2958.8 / 341.9     | 63.7 / 83.4 / 182.6 / 104.9     |
+| Two-frame toggle     | 1×           | 33.3 / 49.9 / 125.1 / 97.6        | 33.2 / 34.4 / 25.7 / 39.2       |
+| Two-frame toggle     | 4×           | 96.4 / 224.4 / 4034.1 / 457.9     | 49.8 / 109.1 / 776.0 / 235.5    |
+| Fit completion       | 1×           | 128.3 / 149.5 / 364.7 / 176.2     | 92.6 / 121.6 / 164.0 / 136.3    |
+| Fit completion       | 4×           | 600.6 / 1010.7 / 40073.6 / 1379.0 | 246.9 / 401.1 / 10260.6 / 813.3 |
+
+Recovery first-selected-frame p95 per run was 30.0, 19.7, 27.7, 18.6
+and 17.3 ms normally, and 104.9, 88.9, 66.9, 83.3 and 76.1 ms at 4×.
+The normal result meets 50 ms. The remeasured DEV-12B baseline shows a
+slower tail than its historical 21.6 and 67.3 ms. Run order and host load
+remain sources of variation. The current 4× p95 still exceeds the 67.3 ms
+historical reference. Raw samples are in `.dev/test-output/dev13r-interaction-*`.
+
+## Recovery form performance
+
+The first repeated runs below cover production Web opens and saves.
+The disclosure p95 pools 36 samples for each document size and rate.
+Times are in ms. CPU is the browser process-time delta, and RAM is the
+combined process working set. Open, save, reopen, CPU and RAM are medians.
+
+| Pages / fields | Rate | Open / save / reopen  | Form disclosure p95 | CPU (s) | RAM (MiB) | Output bytes |
+| -------------- | ---- | --------------------- | ------------------- | ------- | --------- | ------------ |
+| 1 / 100        | 1×   | 922 / 751 / 405       | 39.4                | 3.1     | 416.3     | 44,102       |
+| 1 / 100        | 4×   | 1,270 / 1,254 / 1,723 | 30.2                | 7.5     | 436.2     | 44,102       |
+| 100 / 100      | 1×   | 935 / 599 / 931       | 39.4                | 3.1     | 459.7     | 45,382       |
+| 100 / 100      | 4×   | 1,503 / 850 / 1,329   | 55.2                | 7.1     | 471.1     | 45,382       |
+| 1,000 / 1,000  | 1×   | 1,516 / 1,794 / 1,475 | 45.0                | 5.7     | 530.1     | 428,024      |
+| 1,000 / 1,000  | 4×   | 2,462 / 2,107 / 2,693 | 42.6                | 10.6    | 544.9     | 428,024      |
+
+This form disclosure waits for editable inspection. The legacy rail test
+waits for visible canvas and thumbnail work before measuring. Disclosure
+uses the first frame with the expanded state, while inspector layout and
+visible inputs are measured as a separate completion. Many runs show more
+renderer CPU time at 4× despite shorter disclosure samples for a subset
+of documents. Frame phase and pending work affect the two results.
+
+Two successful structural runs cover a real 1,000-page, 1,000-field
+reorder with a pending CJK change. Median normal open, save and reopen
+were 1,809, 2,357 and 2,233 ms. At 4× these were 1,500, 2,698 and
+3,329 ms. Browser CPU and working set were 7.0 s and 474.2 MiB normally,
+and 12.2 s and 483.5 MiB at 4×. The output is 428,261 bytes. QPDF and
+byte-level inspection verified all field and page references. Workers
+and canvases returned to zero after close. A first 4× reopen exceeded
+the probe's default 5 s readiness wait. Its PDF output passed the independent
+checks. The recovery probe now explicitly closes the current document
+and uses the existing 40 s form readiness timeout during reopen.
+
+Two exact-source runs reversed the CPU order for ordinary form opens.
+The pooled normal-rate disclosure p95 at 1, 100 and 1,000 pages was
+30.2, 29.5 and 34.2 ms, with 24 samples per case. The 4× values were
+30.6, 22.6 and 22.8 ms. Canvas counts at the start of the reversed runs
+were 1, 3 and 3 at both rates. The separate dense-document phase probe
+waits for field layout between interactions. In that probe, event
+delivery, the DOM commit, the first selected frame and visible input
+layout p95 were 0.2, 1.1, 25.9 and 57.4 ms at 1×. At 4× they were
+0.7, 2.7, 111.0 and 277.5 ms. Each rate had 24 samples. The observer
+recorded zero and 15 long tasks respectively. Reversing the sample
+order retained the rapid-toggle inversion for two workloads. Waiting
+for the actual panel between toggles exposed the slower frame and
+layout work under throttling. DOM acknowledgement stayed fast at both
+rates. The legacy rail metric above uses its unchanged two-frame
+protocol. The diagnostic remains separate from that metric.
+
+Recovery reuses the validated field index while applying a pending form
+plan. It still validates widget ownership after editing and again after
+reparsing the output. In the two final structural runs, save and reopen
+medians were 1,990 and 908 ms at 1×, and 2,227 and 1,638 ms at 4×.
+Save p95 and maximum were 2,018 and 2,240 ms respectively, with save
+variance 792.9 and 157.0 ms². The initial structural open stays at 1×
+for both cases. Throttling applies to the edit, reorder, save and reopen.
+Browser CPU was 5.3 s and 9.6 s, and working set was 483.7 and
+483.3 MiB. Output stayed at 428,261 bytes. The ordinary 1,000-field
+1× save median was 1,592 ms, with 542.2 MiB working set and 4.3 s
+of browser CPU. Closed documents returned to zero workers and canvases.
+The ordinary form probe also returned to zero tracked Blob URLs.
+Raw evidence is in `.dev/test-output/dev13r-forms-final` and
+`.dev/test-output/dev13r-form-frames`.
+
+## Recovery storage
+
+Logical project storage started at 20,887,480,648 bytes. Before cleaning,
+the detailed inventory measured 21,220,414,087 logical bytes and
+18,046,752,378 unique logical bytes. The Turbo cleanup removed 161 old
+reproducible archives and 322 matching metadata files, totaling
+510,547,659 logical bytes. The scoped command measured an increase of
+865,533,952 free volume bytes while other test processes were active.
+This volume delta includes concurrent filesystem activity.
+The restored comparison bundle and its two expanded TAR scratch files
+accounted for an additional 166,803,474 removed bytes. The compact
+historical cache archive and comparison reports are retained. Combined
+recovery cleanup removed 677,351,133 logical bytes. Rebuilding the Web
+and Desktop frontends and running the Windows native build after cache
+cleanup succeeded.
+The end-of-validation inventory recorded 20,995,227,120 logical bytes
+and 17,821,565,411 bytes after internal hardlink deduplication. Development
+and test writes used the project-scoped E: paths. The previous policy
+block on legacy profile and build-folder cleanup still applies to those
+specific paths. Controllable project output stayed in the checkout, and
+the host retained its usual Windows-managed records.
+The earlier Cargo cleanup was retained, along with checked installers,
+the quarantined download, source and test evidence. VM storage remains zero.
+
 ## Windows storage
 
 The checkout started at 29,030,776,608 logical bytes with zero VM bytes.

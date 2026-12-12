@@ -84,8 +84,7 @@ export function PageTools({
   const [deleting, setDeleting] = useState(false);
   const [position, setPosition] = useState('1');
   const ready = management.phase === 'ready';
-  const pagesEditable =
-    ready && !management.annotationOnly && !edit.forms.length;
+  const pagesEditable = ready && !management.annotationOnly;
   const selected = edit.selected.size;
   const disabled = !pagesEditable || !selected;
   const rotationDisabled =

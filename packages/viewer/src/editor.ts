@@ -217,17 +217,11 @@ export class PageEditor {
   }
   canEditForms(): boolean {
     const { pages } = this.state;
-    if (
-      this.formSource?.status !== 'ready' ||
-      pages.length !== this.saved.length ||
-      pages.length !== this.geometries.length
-    )
-      return false;
+    if (this.formSource?.status !== 'ready') return false;
     const cached = this.formEditablePages.get(pages);
     if (cached !== undefined) return cached;
-    const valid = pages.every(
-      (page, index) =>
-        page.kind === 'source' && page.sourceIndex === index && !page.edit,
+    const valid = pages.some(
+      (page) => page.kind === 'source' && page.formReplica === undefined,
     );
     this.formEditablePages.set(pages, valid);
     return valid;
@@ -246,7 +240,7 @@ export class PageEditor {
     validateFormPlan(
       this.formSource?.fields ?? [],
       next,
-      this.state.pages.length,
+      this.geometries.length,
     );
     if (JSON.stringify(next) === JSON.stringify(this.state.forms)) return false;
     const { pages, selected, navigation, decorations, forms } = this.state;
@@ -739,9 +733,14 @@ export class PageEditor {
         const copies = new Set<string>();
         const copiedLinks = { ...navigation?.links };
         const copiedPages = new Map<string, string>();
+        const formReplica = this.serial + 1;
         next = pages.flatMap((page) => {
           if (!selected.has(page.id)) return [page];
-          const copy = { ...page, id: String(++this.serial) };
+          const copy = {
+            ...page,
+            id: String(++this.serial),
+            ...(page.kind === 'source' ? { formReplica } : {}),
+          };
           copies.add(copy.id);
           copiedPages.set(page.id, copy.id);
           const links = navigation?.links?.[page.id];

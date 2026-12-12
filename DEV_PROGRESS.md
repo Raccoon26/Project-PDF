@@ -1,5 +1,22 @@
 # Development progress
 
+## DEV-13 recovery — 2026-12-13 JST
+
+- Preserved the 52 original changes in `df501f8`. Confirmed the remote
+  Main remains at the merged DEV-12B baseline at the start of recovery.
+- Added a shared structural form projection. Output pages refer to their
+  own widgets, copies have independent field identities, and linked
+  fields keep surviving widgets. Read the [architecture](docs/DEV_13_ARCHITECTURE.md)
+  and [compatibility policy](docs/PDF_FORM_COMPATIBILITY.md).
+- Fixed a regression from the first recovery gate. Existing page export
+  clients can repeat a logical page identifier; the widget map now uses
+  the newly allocated output page reference. The rerun passed all 481
+  tests. The 474 earlier tests remain represented in the gate.
+- Confirmed real native page duplication, offline PDF/JSON Save As and
+  QPDF, Poppler and PDF.js validation. Chrome PDFium edits persisted and
+  were re-edited in PDFNeko. Follow the
+  [validation record](docs/DEV_13_VALIDATION.md) for remaining acceptance.
+
 ## DEV-13 — 2026-12-13 JST
 
 - Verified the DEV-12B Main checkpoint, created `dev/dev-13-acroforms` and

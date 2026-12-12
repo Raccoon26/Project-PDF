@@ -10,7 +10,8 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
-The DEV-13 branch adds **Forms** for standard AcroForm filling and design.
+The DEV-13 branch adds **Forms** for standard AcroForm filling and design,
+with page editing and composition for eligible existing forms.
 See the [forms guide](docs/PDF_ACROFORMS.md),
 [format compatibility](docs/PDF_FORM_COMPATIBILITY.md) and
 [validation status](docs/DEV_13_VALIDATION.md).

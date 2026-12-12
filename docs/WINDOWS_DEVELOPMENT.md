@@ -12,6 +12,12 @@ distribution, including `pdftotext`, `pdffonts` and `pdftoppm`, must be on the t
 Keep new tools and their writable data under `.dev`. If an installer requires a new component
 on C: or D:, stop that step and use a compliant environment.
 
+For form recovery evidence, keep native runs, PDF interchange samples and
+benchmark reports under `.dev/test-output`. A comparison Web bundle can
+be restored from the matching local Turbo build archive into a scoped
+temporary directory. Check the historical build log and archive contents
+and use the existing browser and toolchain for the comparison.
+
 ```powershell
 $projectRoot = git rev-parse --show-toplevel
 Set-Location -LiteralPath $projectRoot

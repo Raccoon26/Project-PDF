@@ -4,7 +4,9 @@
 
 See the [form capability matrix](PDF_FORM_COMPATIBILITY.md) and
 [validation record](DEV_13_VALIDATION.md) for read, write, configure and
-preservation evidence. Signed or certified PDF protection, local-only
+preservation evidence. [DEV-13 architecture](DEV_13_ARCHITECTURE.md)
+documents the shared page and widget remapping and its pre-export
+ownership checks. Signed or certified PDF protection, local-only
 processing, existing form-free page management and unaffected DEV-00–12B
 workflows remain requirements.
 

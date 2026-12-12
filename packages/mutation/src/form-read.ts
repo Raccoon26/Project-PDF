@@ -133,10 +133,11 @@ function valueOf(
   if (text === undefined) throw new MutationError('invalid-pdf');
   return text.replace(/\r\n?/gu, '\n');
 }
-interface FieldNode {
+export interface FieldNode {
   readonly field: PdfFormField;
   readonly ref: PDFRef;
   readonly dict: PDFDict;
+  readonly attributes: Attributes;
   readonly widgets: readonly {
     ref: PDFRef;
     dict: PDFDict;
@@ -477,7 +478,7 @@ export function readFormGraph(pdf: PDFDocument): FormGraph {
       } catch {
         field = { ...field, editable: false, configurable: false };
       }
-    fields.push({ field, ref: raw, dict, widgets });
+    fields.push({ field, ref: raw, dict, attributes, widgets });
   }
   top.asArray().forEach((entry) => walk(entry, '', {}, 0));
   return { status, fields };

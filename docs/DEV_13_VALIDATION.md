@@ -14,7 +14,7 @@ link. Browser workflows exercise an actual download, qpdf structure checks,
 Poppler rasterization or text extraction, PDF.js annotation inspection,
 JSON, shared history and the three locales.
 
-The final `pnpm check:all` passed with 319 TypeScript, 18 Rust and 137
+Before recovery, `pnpm check:all` passed with 319 TypeScript, 18 Rust and 137
 Browser E2E tests (474 total). It includes format, lint, type checks,
 production Web/Desktop UI builds and the Rust workspace gates. The frozen
 install succeeded. The local browser scenario verified the first form
@@ -46,12 +46,41 @@ and `.dev/test-output/dev13-extra-controls`. The supplemental script
 test server. The combined evidence does not cover every combination of
 language, input method, accessibility state and physical device.
 
-Preserve the page-rewrite guard for reorder, crop, resize, delete, clone
-and cross-document page composition of form graphs until the corresponding
-field and widget remapping is verified. Native page rotation is available
-where the form graph is eligible. Control state and device coverage and the
-normal-rate reaction target remain open gates. See
-[benchmark and storage evidence](DEV_13_BENCHMARK.md).
+## Structural recovery evidence
+
+The original safe-save path blocked structural edits because it never
+allocated a separate field tree for composed output pages. The recovery
+admits validated ordinary AcroForms. Seven byte-level tests cover shared
+widgets, inherited flags, duplication, selection projection, independent
+merge names, pending CJK changes with stable annotation slots, page geometry
+and invalid ownership, XFA and calculation guards. PDF.js checks rendered
+page text, navigation and form appearances. The first recovery Foundation
+run caught a restriction on repeated logical IDs in three existing tests.
+Using the new PDF page reference as widget ownership identity fixed all
+three. The rerun passed 326 TypeScript, 18 Rust and 137 browser tests
+(481 total). See `.dev/logs/dev13r-check-all.log`.
+
+The Windows 10 Pro x64 native flow duplicated a saved CJK form, undid
+and redid the duplicate, saved a new copy, checked separate field names
+and checked appearances with PDF.js. QPDF checked the structure and
+Poppler rendered both pages. WebView2 reopened the copy and released its
+workers and canvases when closed. The native test logged zero external
+requests and zero page errors.
+
+Chrome PDFium saved a synthetic edited CJK text value and checkbox.
+PDFNeko reopened and edited both; Chrome reopened the result and Poppler
+extracted the edited CJK text. A second Chrome fixture changed a radio
+selection, a keyboard-selected dropdown value and a multi-selection
+list, and retained a text default. PDFNeko reopened and edited these values. See
+`.dev/test-output/dev13r-external`. The typed-value check and renderer
+screenshots distinguish saved values from visual previews. Edge was used
+for earlier rendering and interaction evidence. Acrobat Reader, the
+reported original annotation PDF and physical-device cases remain open.
+
+See [the compatibility matrix](PDF_FORM_COMPATIBILITY.md) for the limits
+on pending edits of duplicated and newly inserted pages, special document
+graphs and clipped geometry. See [performance](DEV_13_BENCHMARK.md)
+for readiness and repeated measurements.
 
 ## Security
 

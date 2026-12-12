@@ -31,6 +31,7 @@ const output = join(
 await mkdir(output, { recursive: true });
 const input = join(output, 'form-test.pdf');
 const saved = join(output, 'form-saved.pdf');
+const structured = join(output, 'form-structured.pdf');
 const exported = join(output, 'form-values.json');
 const document = await PDFDocument.create();
 const first = document.addPage([440, 590]);
@@ -186,6 +187,45 @@ try {
   await control('forms.open').click();
   await expect(field).toHaveValue(value);
   await expect(control('forms.fill.checkbox')).toBeChecked();
+  await button('Page 1').click();
+  await control('pages.duplicate').click();
+  await expect(page.locator('.page-form')).toContainText('of 2');
+  await control('history.undo').click();
+  await expect(page.locator('.page-form')).toContainText('of 1');
+  await control('history.redo').click();
+  await expect(page.locator('.page-form')).toContainText('of 2');
+  await select(control('document.save'), structured);
+  await expect(control('document.save')).toBeEnabled({ timeout: 25_000 });
+  await exec('qpdf', ['--check', structured], { windowsHide: true });
+  await exec('pdftoppm', ['-png', structured, join(output, 'structured')], {
+    windowsHide: true,
+  });
+  const structuredPdf = getDocument({
+    data: Uint8Array.from(await readFile(structured)),
+    verbosity: 0,
+  });
+  try {
+    const pdf = await structuredPdf.promise;
+    assert.equal(pdf.numPages, 2);
+    const annotations = await (await pdf.getPage(2)).getAnnotations();
+    const duplicate = annotations.find((item) =>
+      /\.application\.name$/u.test(item.fieldName),
+    );
+    assert.match(duplicate?.fieldName ?? '', /^PDFNekoCopy\d+\./u);
+    assert.equal(duplicate.fieldValue, value);
+    assert.ok(duplicate.hasAppearance);
+    assert.equal(annotations.find((item) => item.checkBox).fieldValue, 'Yes');
+  } finally {
+    await structuredPdf.destroy();
+  }
+  await select(button('Choose a PDF'), structured);
+  await expect(page.locator('.document-name')).toContainText(
+    'form-structured.pdf',
+  );
+  await expect(page.locator('.page-form')).toContainText('of 2');
+  report.checks.push(
+    'native page duplication, undo and redo, distinct widget values, independent validation and reopen',
+  );
   await button('Close document').click();
   await expect(page.locator('.pdf-page canvas')).toHaveCount(0);
   await expect.poll(() => page.workers().length).toBe(0);

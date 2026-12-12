@@ -557,8 +557,8 @@ export async function applyFormEdits(
   pdf: PDFDocument,
   plan: FormPlan,
   provideFont?: FontProvider,
+  graph = readFormGraph(pdf),
 ): Promise<void> {
-  const graph = readFormGraph(pdf);
   if (graph.status !== 'ready') throw new MutationError('unsupported-feature');
   validateFormPlan(
     graph.fields.map(({ field }) => field),

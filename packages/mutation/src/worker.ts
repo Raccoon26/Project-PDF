@@ -12,10 +12,8 @@ import { exportPages } from './backend';
 import { loadLocalPdf } from './load-pdf';
 import { readAnnotations } from './annotation-pdf';
 import { annotationOnlyReason } from './annotation-save';
-import {
-  inspectCompatibility,
-  inspectNavigationCompatibility,
-} from './compatibility';
+import { inspectNavigationCompatibility } from './compatibility';
+import { inspectStructuralCompatibility } from './form-structure';
 import { readNavigation } from './navigation-pdf';
 import { countForeignWatermarks, readDecorationGraph } from './decoration-pdf';
 import { inspectDigitalSignatures } from './signature-inspection';
@@ -62,14 +60,13 @@ async function next(): Promise<void> {
     } else {
       const pdf = await loadLocalPdf(source);
       const signatures = await inspectDigitalSignatures(pdf, source);
-      const forms = inspectForms(pdf, signatures.status !== 'none');
       if (signatures.status !== 'none') {
         send({
           kind: 'inspection',
           pageCount: pdf.getPageCount(),
           fingerprint,
           signatures,
-          forms,
+          forms: inspectForms(pdf, true),
           editRestriction:
             signatures.status === 'certified'
               ? 'signature-certified'
@@ -79,14 +76,19 @@ async function next(): Promise<void> {
         });
         return;
       }
-      let capabilities;
+      let capabilities, forms: ReturnType<typeof inspectForms>;
       try {
-        const compatibility = inspectCompatibility(pdf);
+        const compatibility = inspectStructuralCompatibility(pdf);
+        forms = {
+          status: 'ready',
+          fields: compatibility.form?.fields.map(({ field }) => field) ?? [],
+        };
         capabilities = {
           compatibility: compatibility.summary,
           navigation: readNavigation(pdf, compatibility),
         };
       } catch (error) {
+        forms = inspectForms(pdf);
         const preservesForms =
           error instanceof CompatibilityError &&
           (error.reason === 'forms-simple' ||

@@ -102,9 +102,13 @@ export function FormInspector() {
   const staleImport =
     review?.baseline !== undefined && review.baseline !== fields;
   const field = fields.find((entry) => entry.id === selected?.field);
+  const visibleWidgets = (field: PdfFormField) =>
+    field.widgets.filter(
+      (widget) => forms.pageForSource(widget.pageIndex) !== undefined,
+    );
+  const widgets = field ? visibleWidgets(field) : [];
   const active =
-    field?.widgets.find((widget) => widget.id === selected?.widget) ??
-    field?.widgets[0];
+    widgets.find((widget) => widget.id === selected?.widget) ?? widgets[0];
   const missing = fields.filter(
     (field) => field.required && emptyValue(field.value),
   ).length;
@@ -114,7 +118,8 @@ export function FormInspector() {
       (!filterKind || filterKind === field.kind) &&
       (!scope ||
         field.widgets.some(
-          ({ pageIndex }) => pageIndex === forms.currentPage - 1,
+          ({ pageIndex }) =>
+            forms.pageForSource(pageIndex) === forms.currentPage - 1,
         )) &&
       (!missingOnly || (field.required && emptyValue(field.value))) &&
       (!search ||
@@ -205,7 +210,7 @@ export function FormInspector() {
           <button
             type="button"
             data-control="forms.add"
-            disabled={!interactive}
+            disabled={!interactive || !forms.canPlace}
             aria-pressed={!!forms.placing}
             onClick={() => forms.place(forms.placing ? null : { kind })}
           >
@@ -214,7 +219,7 @@ export function FormInspector() {
           <button
             type="button"
             data-control="forms.add.centered"
-            disabled={!interactive}
+            disabled={!interactive || !forms.canPlace}
             onClick={() => forms.insertCentered(kind)}
           >
             {text.addCentered}
@@ -300,11 +305,16 @@ export function FormInspector() {
         {matches.length === 0 && <p>{text.empty}</p>}
         <ul className="form-field-list">
           {matches.slice(0, limit).map((field) => {
+            const visible = visibleWidgets(field);
             const widget = scope
-              ? field.widgets.find(
-                  ({ pageIndex }) => pageIndex === forms.currentPage - 1,
+              ? visible.find(
+                  ({ pageIndex }) =>
+                    forms.pageForSource(pageIndex) === forms.currentPage - 1,
                 )
-              : field.widgets[0];
+              : visible[0];
+            const displayPage = widget
+              ? forms.pageForSource(widget.pageIndex)
+              : undefined;
             return (
               <li key={field.id}>
                 <button
@@ -326,7 +336,7 @@ export function FormInspector() {
                 >
                   <bdi>{field.label || field.name}</bdi> ·{' '}
                   {text.kinds[field.kind]}
-                  {widget ? ` · ${widget.pageIndex + 1}` : ''}
+                  {displayPage !== undefined ? ` · ${displayPage + 1}` : ''}
                   {field.required ? ' *' : ''}
                 </button>
               </li>
@@ -380,9 +390,10 @@ export function FormInspector() {
                   }
                 }}
               >
-                {field.widgets.map((widget, index) => (
+                {widgets.map((widget, index) => (
                   <option key={widget.id} value={widget.id}>
-                    {index + 1} · {text.page} {widget.pageIndex + 1}
+                    {index + 1} · {text.page}{' '}
+                    {forms.pageForSource(widget.pageIndex)! + 1}
                   </option>
                 ))}
               </select>
@@ -400,6 +411,7 @@ export function FormInspector() {
                 <button
                   type="button"
                   data-control="forms.radio.add"
+                  disabled={!forms.canPlace}
                   onClick={() => forms.place({ radio: field.id })}
                 >
                   {text.radioAdd}
@@ -580,7 +592,9 @@ export function FormInspector() {
                   (field) =>
                     field.configurable &&
                     field.widgets.every(
-                      (widget) => widget.pageIndex === forms.currentPage - 1,
+                      (widget) =>
+                        forms.pageForSource(widget.pageIndex) ===
+                        forms.currentPage - 1,
                     ),
                 )
               }
@@ -590,7 +604,9 @@ export function FormInspector() {
                     (field) =>
                       field.configurable &&
                       field.widgets.every(
-                        (widget) => widget.pageIndex === forms.currentPage - 1,
+                        (widget) =>
+                          forms.pageForSource(widget.pageIndex) ===
+                          forms.currentPage - 1,
                       ),
                   ),
                 )

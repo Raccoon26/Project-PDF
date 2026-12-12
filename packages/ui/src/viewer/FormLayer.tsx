@@ -71,6 +71,8 @@ export function FormLayer({
     forms?.open &&
     forms.mode === 'design' &&
     forms.interactive &&
+    page.kind === 'source' &&
+    page.formReplica === undefined &&
     forms.placing;
   if (!forms || (!entries?.length && !placing)) return null;
   const geometry = controller.editor.geometry(page);

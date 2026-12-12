@@ -1004,7 +1004,6 @@ export function Viewer({
             editable={
               management.phase === 'ready' &&
               !management.annotationOnly &&
-              !edit.forms.length &&
               !rasterBusy &&
               !draftActive
             }

@@ -489,7 +489,9 @@
       "linkPolicy": "제외한 페이지를 가리키는 링크는 삭제됩니다. 복제한 페이지의 링크는 첫 번째 사본을 가리킵니다.",
       "warnings": {
         "removed-destination": "제외한 페이지를 가리키는 링크를 저장한 PDF에서 삭제했습니다.",
-        "merge-metadata": "결합한 PDF의 제목은 출력 파일명입니다. 원본 작성자와 문서 메타데이터는 합치지 않습니다."
+        "merge-metadata": "결합한 PDF의 제목은 출력 파일명입니다. 원본 작성자와 문서 메타데이터는 합치지 않습니다.",
+        "form-field-renamed": "일부 양식 필드에 PDFNekoCopy 또는 PDFNekoSource 접두사를 붙여 각 값을 독립적으로 유지했습니다. 저장한 PDF를 다시 열면 양식 필드 목록에서 변경된 이름을 확인할 수 있습니다.",
+        "form-selection-omitted": "현재 값 또는 기본값으로 선택된 라디오 항목이 제외된 페이지에 있었습니다. 저장한 PDF에서 해당 선택을 해제했습니다."
       },
       "geometry": {
         "crop": "자르기",

@@ -370,10 +370,14 @@ function readLabelRules(pdf: PDFDocument): Compatibility['labelRules'] {
   });
 }
 
-export function inspectCompatibility(pdf: PDFDocument): Compatibility {
+export function inspectCompatibility(
+  pdf: PDFDocument,
+  inspectWidgets?: () => ReadonlySet<PDFRef>,
+): Compatibility {
   scanObjects(pdf);
   const form = pdf.catalog.lookupMaybe(key('AcroForm'), PDFDict);
-  if (form) {
+  const widgets = form && inspectWidgets ? inspectWidgets() : undefined;
+  if (form && !widgets) {
     if (form.has(key('XFA'))) throw new CompatibilityError('forms-xfa');
     const fields = form.lookupMaybe(key('Fields'), PDFArray);
     const simple =
@@ -412,6 +416,7 @@ export function inspectCompatibility(pdf: PDFDocument): Compatibility {
     'MarkInfo',
     'OpenAction',
   ]);
+  if (widgets) allowed.add('AcroForm');
   for (const field of pdf.catalog.keys()) {
     const name = field.decodeText();
     if (!allowed.has(name))
@@ -555,6 +560,8 @@ export function inspectCompatibility(pdf: PDFDocument): Compatibility {
       if (!(annotation instanceof PDFDict))
         throw new CompatibilityError('annotation-unsupported');
       const type = nameOf(annotation.get(key('Subtype')));
+      if (type === 'Widget' && value instanceof PDFRef && widgets?.has(value))
+        continue;
       if (
         !type ||
         ![

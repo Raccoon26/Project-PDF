@@ -78,6 +78,8 @@ test('measure local AcroForm virtual rendering, editing and saved output', async
       external.add(resource.origin);
   });
   const samples = [];
+  const cpuOrder =
+    process.env.PDFNEKO_BENCHMARK_FORM_CPU_ORDER === '4,1' ? [4, 1] : [1, 4];
   const processes = () => devtools.send('SystemInfo.getProcessInfo');
   const heap = async () => {
     const result = await cdp.send('Performance.getMetrics');
@@ -100,7 +102,7 @@ test('measure local AcroForm virtual rendering, editing and saved output', async
     [1000, 1000],
   ] as const) {
     const source = await fixture(pages, fields);
-    for (const rate of [1, 4]) {
+    for (const rate of cpuOrder) {
       await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
       await page.goto('/en/');
       await cdp.send('Emulation.setCPUThrottlingRate', { rate });
@@ -115,6 +117,9 @@ test('measure local AcroForm virtual rendering, editing and saved output', async
       const ready = performance.now();
       const feedback = await control('forms.open').evaluate(async (button) => {
         const element = button as HTMLButtonElement;
+        const renderedOnReady = document.querySelectorAll(
+          '.pdf-page [data-render-state=ready]',
+        ).length;
         const durations = [];
         for (let i = 0; i < 12; i++) {
           const expanded =
@@ -133,7 +138,7 @@ test('measure local AcroForm virtual rendering, editing and saved output', async
             throw new Error('Form disclosure did not respond.');
           durations.push(window.performance.now() - start);
         }
-        return durations;
+        return { durations, renderedOnReady };
       });
       await expect(page.locator('.form-tools')).toHaveCount(0);
       const formStart = performance.now();
@@ -199,11 +204,12 @@ test('measure local AcroForm virtual rendering, editing and saved output', async
         sourceBytes: source.length,
         outputBytes: bytes.length,
         openMs: ready - start,
+        renderedOnReady: feedback.renderedOnReady,
         formOpenMs: opened - formStart,
         inputActionMs: edited - editStart,
         saveMs: saved - edited,
         reopenMs: reopened - reopenStart,
-        feedbackMs: feedback,
+        feedbackMs: feedback.durations,
         mounted,
         canvases,
         documentHeightPx: area?.height,
@@ -229,6 +235,128 @@ test('measure local AcroForm virtual rendering, editing and saved output', async
   await writeFile(
     info.outputPath('acroforms.json'),
     JSON.stringify({ samples, externalRequests: external.size }, null, 2),
+  );
+});
+
+test('reorders and reparses a 1000-page form with a pending CJK edit', async ({
+  page,
+  browser,
+}, info) => {
+  const source = await fixture(1000, 1000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const cdp = await page.context().newCDPSession(page);
+  const devtools = await browser.newBrowserCDPSession();
+  const processes = () => devtools.send('SystemInfo.getProcessInfo');
+  const control = (id: string) => page.locator(`[data-control="${id}"]`);
+  const button = (name: string) =>
+    page.getByRole('button', { name, exact: true });
+  const samples = [];
+  for (const rate of [1, 4]) {
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate: 1 });
+    await page.goto('/en/');
+    const input = page.locator('.viewer input[type=file]').first();
+    const before = await processes();
+    const openStart = performance.now();
+    await input.setInputFiles({
+      name: 'structure.pdf',
+      mimeType: 'application/pdf',
+      buffer: source,
+    });
+    await expect(control('document.save')).toBeEnabled();
+    await expect(
+      page.locator('.pdf-page [data-render-state=ready]').first(),
+    ).toBeVisible();
+    const ready = performance.now();
+    await cdp.send('Emulation.setCPUThrottlingRate', { rate });
+    const formStart = performance.now();
+    await control('forms.open').click();
+    const firstField = page.getByRole('textbox', {
+      name: 'request.field1',
+      exact: true,
+    });
+    await expect(firstField).toBeVisible();
+    const filledMode = performance.now();
+    await firstField.fill('構造 변경');
+    await firstField.press('Enter');
+    const filled = performance.now();
+    await control('forms.mode.design').click();
+    const widget = page
+      .getByRole('button', { name: 'request.field1', exact: true })
+      .first();
+    await expect(widget).toBeVisible();
+    const designMode = performance.now();
+    await widget.click();
+    await expect(widget).toHaveAttribute('aria-pressed', 'true');
+    const selected = performance.now();
+    await control('forms.open').click();
+    await button('Page 1').click();
+    const more = page.locator('.page-more summary');
+    await more.click();
+    await control('pages.move-before-input').fill('1001');
+    const moveStart = performance.now();
+    await control('pages.move-before').click();
+    await expect(page.getByText('Pages moved.', { exact: true })).toBeVisible();
+    const moved = performance.now();
+    const pending = page.waitForEvent('download', { timeout: 45_000 });
+    await control('document.save').click();
+    const output = info.outputPath(`structure-${rate}.pdf`);
+    await (await pending).saveAs(output);
+    const saved = performance.now();
+    const after = await processes();
+    const bytes = await readFile(output);
+    execFileSync('qpdf', ['--check', output]);
+    const pdf = await PDFDocument.load(bytes);
+    const savedPage = pdf.getPage(999);
+    const nameField = pdf.getForm().getTextField('request.field1');
+    expect(nameField.getText()).toBe('構造 변경');
+    expect(nameField.acroField.getWidgets()[0]!.P()).toBe(savedPage.ref);
+    expect(pdf.getForm().getFields()).toHaveLength(1000);
+    await expect(control('document.save')).toBeEnabled({ timeout: 40_000 });
+    await button('Close document').click();
+    await expect.poll(() => page.workers().length).toBe(0);
+    const reopenStart = performance.now();
+    await input.setInputFiles({
+      name: 'structured-result.pdf',
+      mimeType: 'application/pdf',
+      buffer: bytes,
+    });
+    await expect(control('document.save')).toBeEnabled({ timeout: 40_000 });
+    await expect(
+      page.locator('.pdf-page [data-render-state=ready]').first(),
+    ).toBeVisible();
+    const reopened = performance.now();
+    await button('Close document').click();
+    await expect.poll(() => page.workers().length).toBe(0);
+    await expect(page.locator('.pdf-page canvas')).toHaveCount(0);
+    samples.push({
+      rate,
+      openMs: ready - openStart,
+      fillModeMs: filledMode - formStart,
+      editMs: filled - filledMode,
+      designModeMs: designMode - filled,
+      fieldSelectionMs: selected - designMode,
+      reorderMs: moved - moveStart,
+      saveMs: saved - moved,
+      reopenMs: reopened - reopenStart,
+      sourceBytes: source.length,
+      outputBytes: bytes.length,
+      workingSetBytes: workingSet(after.processInfo.map(({ id }) => id)),
+      browserCpuSeconds: after.processInfo.reduce(
+        (sum, proc) =>
+          sum +
+          Math.max(
+            0,
+            proc.cpuTime -
+              (before.processInfo.find(({ id }) => id === proc.id)?.cpuTime ??
+                0),
+          ),
+        0,
+      ),
+    });
+  }
+  await writeFile(
+    info.outputPath('form-structure.json'),
+    JSON.stringify({ browser: browser.version(), samples }, null, 2),
   );
 });
 

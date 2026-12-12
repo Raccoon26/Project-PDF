@@ -7,7 +7,7 @@ import {
   type CompatibilityWarning,
   type CompositionProgress,
 } from '@pdf/pdf-core';
-import { inspectCompatibility } from './compatibility';
+import { inspectStructuralCompatibility } from './form-structure';
 import { composePdf, type ParsedSource } from './composition-backend';
 import { loadLocalPdf } from './load-pdf';
 import { requireNoHistoricalSignature } from './signature-structure';
@@ -137,7 +137,7 @@ export class CompositionSession {
     if (descriptor.fingerprint && descriptor.fingerprint !== fingerprint)
       throw new MutationError('invalid-pdf');
     const pdf = await loadLocalPdf(this.buffer!);
-    const compatibility = inspectCompatibility(pdf);
+    const compatibility = inspectStructuralCompatibility(pdf);
     requireNoHistoricalSignature(this.buffer!);
     this.buffer = undefined;
     if (this.stopped) return;

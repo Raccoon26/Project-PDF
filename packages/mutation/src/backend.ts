@@ -1,5 +1,5 @@
 import type { FontProvider } from './text-layout';
-import { degrees, type PDFDocument } from 'pdf-lib';
+import { degrees, PDFArray, type PDFDocument, type PDFObject } from 'pdf-lib';
 import {
   isGraphic,
   orderedPageObjects,
@@ -13,7 +13,8 @@ import {
   type DecorationPlan,
   type FormPlan,
 } from '@pdf/pdf-core';
-import { inspectCompatibility, scanObjects } from './compatibility';
+import { inspectCompatibility, key, scanObjects } from './compatibility';
+import { inspectStructuralCompatibility } from './form-structure';
 import { applyFormEdits, verifyFormEdits } from './form-save';
 import { inspectForms } from './form-read';
 import { readPageGeometry } from './page-geometry';
@@ -54,10 +55,13 @@ export async function exportPages(
         return new DecorationOutput(pdf, decorations, provideFont);
       }
     : undefined;
+  const preservePageOrder = samePageOrder(pdf, pages, true);
   const rotateForms =
+    preservePageOrder &&
+    !forms?.length &&
     pages.some((page) => page.rotation) &&
     inspectForms(pdf).fields.some((field) => field.configurable);
-  if (forms?.length || rotateForms) {
+  if (preservePageOrder && (forms?.length || rotateForms)) {
     scanObjects(pdf);
     requireNoHistoricalSignature(bytes);
     validateTextPlan(pages);
@@ -105,13 +109,33 @@ export async function exportPages(
   }
   let compatibility;
   try {
-    compatibility = inspectCompatibility(pdf);
+    compatibility = inspectStructuralCompatibility(pdf);
   } catch (error) {
+    if (forms?.length) throw error;
     annotationOnlyReason(pdf, error);
     requireNoHistoricalSignature(bytes);
     return saveAnnotations(pdf, pages, progress, true, navigation, prepare);
   }
   requireNoHistoricalSignature(bytes);
+  let annotationSlots: readonly ReadonlyMap<PDFObject, number>[] | undefined;
+  if (forms?.length) {
+    annotationSlots = pdf.getPages().map(
+      (page) =>
+        new Map(
+          page.node
+            .lookupMaybe(key('Annots'), PDFArray)
+            ?.asArray()
+            .map((value, slot) => [value, slot]),
+        ),
+    );
+    // The object graph was validated above and is still unchanged.
+    await applyFormEdits(pdf, forms, provideFont, {
+      status: 'ready',
+      fields: compatibility.form?.fields ?? [],
+    });
+    await pdf.flush();
+    compatibility = inspectStructuralCompatibility(pdf);
+  }
   if (
     samePageOrder(pdf, pages) &&
     (navigation || decorations || pages.some((p) => p.annotations?.length))
@@ -119,7 +143,15 @@ export async function exportPages(
     return saveAnnotations(pdf, pages, progress, false, navigation, prepare);
   if (decorations) readDecorationGraph(pdf).strip();
   const result = await composePdf(
-    [{ id: 'document', name: '', pdf, compatibility }],
+    [
+      {
+        id: 'document',
+        name: '',
+        pdf,
+        compatibility,
+        ...(annotationSlots ? { annotationSlots } : {}),
+      },
+    ],
     pages.map((page) =>
       page.kind === 'source' ? { ...page, sourceId: 'document' } : page,
     ),

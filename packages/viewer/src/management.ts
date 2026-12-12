@@ -174,8 +174,7 @@ export class PageManagementController {
   apply(command: PageCommand): void {
     if (
       this.state.phase !== 'ready' ||
-      ((this.state.annotationOnly ||
-        this.viewer.editor.getSnapshot().forms.length) &&
+      (this.state.annotationOnly &&
         !(command.kind === 'rotate' && this.canRotateFormPages()))
     )
       return;
@@ -207,14 +206,13 @@ export class PageManagementController {
     if (this.state.phase !== 'ready' || !this.engine) return false;
     const snapshot = this.viewer.editor.getSnapshot();
     if (
-      (extract && snapshot.forms.length) ||
-      (this.state.annotationOnly &&
-        (extract ||
-          (!this.hasSaveableFormChanges() &&
-            !snapshot.navigation &&
-            !snapshot.decorations.length &&
-            !this.viewer.editor.originalDecorations().length &&
-            !snapshot.pages.some((p) => p.annotations?.length))))
+      this.state.annotationOnly &&
+      (extract ||
+        (!this.hasSaveableFormChanges() &&
+          !snapshot.navigation &&
+          !snapshot.decorations.length &&
+          !this.viewer.editor.originalDecorations().length &&
+          !snapshot.pages.some((p) => p.annotations?.length)))
     )
       return false;
     const pages = extract ? this.viewer.editor.selectedPages() : snapshot.pages;
