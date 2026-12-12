@@ -219,6 +219,12 @@ export function AnnotationProvider({
     setDraft(null);
     onDraft(false);
   }
+  function close() {
+    if (!panel || !protectDraft()) return;
+    setPanel(false);
+    setSelection(null);
+    setError('');
+  }
   const boundedPage = Math.min(
     listPage,
     Math.max(0, Math.ceil(list.length / listPageSize) - 1),
@@ -230,13 +236,8 @@ export function AnnotationProvider({
       aria-pressed={panel}
       disabled={!enabled && !panel}
       onClick={() => {
-        if (!protectDraft()) return;
-        if (!panel) selectMode('select');
-        else {
-          setPanel(false);
-          setSelection(null);
-          setError('');
-        }
+        if (panel) close();
+        else selectMode('select');
       }}
     >
       {text.open}
@@ -567,6 +568,7 @@ export function AnnotationProvider({
         add,
         move,
         selectMode,
+        close,
         clear: () => {
           if (protectDraft()) setSelection(null);
         },

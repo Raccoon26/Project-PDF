@@ -29,6 +29,7 @@ import {
   scanObjects,
 } from './compatibility';
 import { checkSavedNavigation, prepareNavigationSave } from './navigation-save';
+import type { DecorationOutput } from './decoration-output';
 
 /** A second, strictly page-order-preserving path for files whose document graph cannot be remapped. */
 export function annotationOnlyReason(
@@ -37,9 +38,13 @@ export function annotationOnlyReason(
 ): CapabilityReason {
   if (
     !(error instanceof CompatibilityError) ||
-    (!['annotation-unsupported', 'forms-simple', 'layered', 'tagged'].includes(
-      error.reason,
-    ) &&
+    (![
+      'annotation-unsupported',
+      'forms-simple',
+      'forms-complex',
+      'layered',
+      'tagged',
+    ].includes(error.reason) &&
       !(error.reason === 'catalog-unknown' && error.feature === 'Names') &&
       !(error.reason === 'annotation-relationship' && error.feature === 'IRT'))
   )
@@ -53,6 +58,17 @@ export function annotationOnlyReason(
   )
     throw error;
   const owned = new Set<PDFObject>();
+  const complexForm = error.reason === 'forms-complex';
+  if (complexForm) {
+    const form = pdf.catalog.lookupMaybe(key('AcroForm'), PDFDict);
+    if (
+      !form ||
+      form.get(key('NeedAppearances'))?.toString() === 'true' ||
+      form.has(key('CO'))
+    )
+      throw error;
+  }
+  let hasStableWidget = false;
   let count = 0;
   for (const page of pdf.getPages()) {
     if (page.node.has(key('AA'))) throw error;
@@ -73,6 +89,22 @@ export function annotationOnlyReason(
       )
         throw error;
       const subtype = nameOf(dict.lookup(key('Subtype')));
+      if (complexForm && subtype === 'Widget') {
+        const field = dict.has(key('Parent'))
+          ? dict.lookup(key('Parent'))
+          : dict;
+        const appearance = dict
+          .lookupMaybe(key('AP'), PDFDict)
+          ?.lookup(key('N'));
+        if (
+          !(field instanceof PDFDict) ||
+          !['Tx', 'Btn', 'Ch'].includes(nameOf(field.get(key('FT'))) ?? '') ||
+          !field.has(key('V')) ||
+          !(appearance instanceof PDFStream || appearance instanceof PDFDict)
+        )
+          throw error;
+        hasStableWidget = true;
+      }
       const neighbors =
         subtype === 'Popup' ? ['Parent', 'IRT', 'Popup'] : ['IRT', 'Popup'];
       if (
@@ -107,6 +139,7 @@ export function annotationOnlyReason(
       owned.add(dict);
     }
   }
+  if (complexForm && !hasStableWidget) throw error;
   return error.reason;
 }
 
@@ -157,10 +190,13 @@ export async function saveAnnotations(
   progress: (fraction: number) => void,
   restricted: boolean,
   navigation?: NavigationEdits,
+  prepareDecorations?: () => DecorationOutput,
 ): Promise<Uint8Array<ArrayBuffer>> {
   if (
     !samePageOrder(pdf, pages) ||
-    (!navigation && !pages.some((p) => p.annotations?.length))
+    (!navigation &&
+      !prepareDecorations &&
+      !pages.some((p) => p.annotations?.length))
   )
     throw new MutationError('invalid-operation');
   validateAnnotationPlan(pages);
@@ -224,6 +260,16 @@ export async function saveAnnotations(
     else target.node.delete(key('Annots'));
   }
   editNavigation?.();
+  const decorations = prepareDecorations?.();
+  if (decorations) {
+    for (const [i, page] of originals.entries()) {
+      await decorations.append(page, pages[i]!.id);
+      if (i % 32 === 0) {
+        progress(0.15 + (0.5 * i) / originals.length);
+        await new Promise<void>((resolve) => setTimeout(resolve, 0));
+      }
+    }
+  }
   progress(0.66);
   const bytes = await pdf.save({
     updateFieldAppearances: false,
@@ -245,6 +291,7 @@ export async function saveAnnotations(
       scanObjects(reloaded);
       if (navigation) checkSavedNavigation(reloaded);
     } else inspectCompatibility(reloaded);
+    await decorations?.verify(reloaded);
     for (const [ref, expected] of pdf.context.enumerateIndirectObjects()) {
       const actual = reloaded.context.lookup(ref);
       if (expected instanceof PDFRawStream) {

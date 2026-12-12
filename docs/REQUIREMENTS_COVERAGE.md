@@ -1,5 +1,18 @@
 # Historical requirements coverage
 
+## DEV-11 page decorations audit
+
+| Requirement                            | Implementation and evidence                                                                                                                                                                                                                                  |
+| -------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Text and image watermarks              | Shared licensed fonts and local PNG/JPEG/WebP intake, foreground/background, alpha, rotation, repeated forms. Native PNG, Web drop and PDF object counts verified. Existing image tests cover the format-specific intake.                                    |
+| Page scope, numbers and running fields | Physical ranges, selection, parity, exclusions, printed counters and labels, six running fields, explicit metadata values. Browser and byte-level checks cover range, CJK and independent rendering.                                                         |
+| Shared history and group management    | In-place draft preview, apply, edit, duplicate, remove and compare. Valid owned groups recover on reopen. Foreign watermark annotations and unknown content are preserved.                                                                                   |
+| Original PDF compatibility             | Stream bytes, nested form values, external artifacts and links checked. Page identity survives rotation, reorder and duplication. Merge/Split retains the printed marks. Existing navigation, annotation, geometry and viewer suites cover the shared paths. |
+| Local processing and performance       | No new service, Tauri capability, CSP allowance or dependency. Offline native run observed zero external requests. Benchmarks inspect real output and verify closure of Workers, canvases and Object URLs.                                                   |
+
+See [DEV-11 validation](DEV_11_VALIDATION.md) for executed checks and
+[measurements](DEV_11_BENCHMARK.md) for workload and resource limits.
+
 ## DEV-10 navigation audit
 
 | Requirement  | Current path                                                                                         |

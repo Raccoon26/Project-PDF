@@ -1,4 +1,5 @@
 import { GraphicOutput } from './graphic-output';
+import { DecorationOutput } from './decoration-output';
 import { TextOutput } from './text-output';
 import {
   checkedAnnotationChange,
@@ -43,6 +44,7 @@ import {
   type PdfPageGeometry,
   type PageGeometryEdit,
   type NavigationEdits,
+  type DecorationPlan,
   type NavigationTarget,
   type PageDestination,
 } from '@pdf/pdf-core';
@@ -113,6 +115,7 @@ export async function composePdf(
   provideFont?: FontProvider,
   navigation?: NavigationEdits,
   keepLogicalTargets = false,
+  decorations?: DecorationPlan,
 ): Promise<{
   bytes: Uint8Array<ArrayBuffer>;
   warnings: readonly CompatibilityWarning[];
@@ -154,6 +157,15 @@ export async function composePdf(
   const graphicsOutput = pages.some((p) => p.graphics?.length)
     ? new GraphicOutput(output)
     : undefined;
+  const decorationOutput = decorations
+    ? new DecorationOutput(
+        output,
+        decorations,
+        provideFont,
+        graphicsOutput,
+        textOutput,
+      )
+    : undefined;
   const appendObjects = async (
     page: PDFPage,
     logical: (typeof pages)[number],
@@ -163,6 +175,7 @@ export async function composePdf(
         await graphicsOutput!.append(page, object, logical.edit?.transform);
       else await textOutput!.append(page, [object], logical.edit?.transform);
     }
+    await decorationOutput?.append(page, logical.id);
   };
   const copiers = new Map(
     used.map((s) => [s.id, PDFObjectCopier.for(s.pdf.context, output.context)]),
@@ -643,6 +656,7 @@ export async function composePdf(
     if (reopened.getPageCount() !== pages.length) throw new Error();
     await textOutput?.verify(reopened);
     graphicsOutput?.verify(reopened);
+    await decorationOutput?.verify(reopened);
     inspectCompatibility(reopened); // catches stale annotation ownership, destinations and outline references
     for (let i = 0; i < pages.length; i++) {
       const actual = reopened.getPage(i);

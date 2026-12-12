@@ -90,6 +90,7 @@ export interface OcrEngine {
 export * from './viewer';
 export * from './mutation';
 export * from './navigation';
+export * from './decoration';
 export * from './composition';
 export * from './compatibility';
 

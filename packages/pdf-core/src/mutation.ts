@@ -7,6 +7,7 @@ import type { CapabilityReason, CompatibilitySummary } from './compatibility';
 import type { JobContext } from '@pdf/core';
 import type { PdfDocumentSource } from './viewer';
 import type { NavigationEdits, PdfNavigation } from './navigation';
+import type { Decoration, DecorationPlan } from './decoration';
 
 /** Stable logical instance, separate from the original zero-based source page. */
 export interface SourceLogicalPage {
@@ -61,6 +62,8 @@ export interface MutationInspection {
   readonly annotations?: readonly (readonly PdfAnnotation[])[];
   readonly annotationOnly?: CapabilityReason;
   readonly navigation?: PdfNavigation;
+  readonly decorations?: readonly Decoration[];
+  readonly foreignWatermarks?: number;
 }
 /** Adapter may reject unsupported structures before any editing; no password API. */
 export interface PdfMutationEngine {
@@ -75,6 +78,7 @@ export interface PdfMutationEngine {
     context: JobContext,
     progress: (fraction: number) => void,
     navigation?: NavigationEdits,
+    decorations?: DecorationPlan,
   ): Promise<Uint8Array<ArrayBuffer>>;
 }
 /** Platform owns destination choice, write/commit, cancellation and output release. */

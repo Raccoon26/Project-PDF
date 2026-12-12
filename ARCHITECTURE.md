@@ -1,5 +1,10 @@
 # Architecture
 
+DEV-11 uses stable page IDs for decoration scope. Mounted pages preview shared
+glyph layout and image geometry. The save Worker writes standard PDF forms and
+bounded managed artifacts through the existing page-graph-preserving path when
+eligible. See the [decoration architecture](docs/DEV_11_ARCHITECTURE.md).
+
 DEV-10 projects bounded navigation trees to stable logical page IDs. Its link, bookmark,
 named destination and page label edits use the shared page history. Order-preserving saves
 can keep the original page graph and streams, while structural edits use the existing

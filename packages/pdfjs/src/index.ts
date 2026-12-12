@@ -353,16 +353,37 @@ export class PdfJsEngine implements PdfViewerEngine {
       signal.addEventListener('abort', onAbort, { once: true });
       try {
         const suppressed = new Set(request.suppressedAnnotationIds);
+        const decorations = new Set(
+          request.suppressedDecorationIds?.map((id) => `PDFNekoD_${id}`),
+        );
         let skipAppearance = false;
+        let decorationDepth = 0;
         task = page.render({
           canvas: request.canvas,
           viewport,
           transform: [ratio, 0, 0, ratio, 0, 0],
           annotationMode: AnnotationMode.ENABLE,
-          ...(suppressed.size
+          ...(suppressed.size || decorations.size
             ? {
                 operationsFilter(index, list) {
                   const operation = list.fnArray[index];
+                  if (decorationDepth) {
+                    if (
+                      operation === OPS.beginMarkedContentProps ||
+                      operation === OPS.beginMarkedContent
+                    )
+                      decorationDepth++;
+                    else if (operation === OPS.endMarkedContent)
+                      decorationDepth--;
+                    return false;
+                  }
+                  if (
+                    operation === OPS.beginMarkedContentProps &&
+                    decorations.has(list.argsArray[index]?.[0])
+                  ) {
+                    decorationDepth = 1;
+                    return false;
+                  }
                   if (operation === OPS.beginAnnotation)
                     skipAppearance = suppressed.has(list.argsArray[index]?.[0]);
                   const show = !skipAppearance;

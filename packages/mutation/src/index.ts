@@ -9,6 +9,7 @@ import {
   type PdfDocumentSource,
   type PdfMutationEngine,
   type NavigationEdits,
+  type DecorationPlan,
 } from '@pdf/pdf-core';
 import type { WorkerInput, WorkerOutput } from './protocol';
 /** One short-lived local Worker per inspection/export. Abort/timeout forcibly releases parser memory. */
@@ -28,6 +29,10 @@ export class WorkerMutationEngine implements PdfMutationEngine {
         ...(result.geometries ? { geometries: result.geometries } : {}),
         ...(result.annotations ? { annotations: result.annotations } : {}),
         ...(result.navigation ? { navigation: result.navigation } : {}),
+        ...(result.decorations ? { decorations: result.decorations } : {}),
+        ...(result.foreignWatermarks
+          ? { foreignWatermarks: result.foreignWatermarks }
+          : {}),
         ...(result.annotationOnly
           ? { annotationOnly: result.annotationOnly }
           : {}),
@@ -43,17 +48,23 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     context: JobContext,
     progress: (value: number) => void,
     navigation?: NavigationEdits,
+    decorations?: DecorationPlan,
   ): Promise<Uint8Array<ArrayBuffer>> {
     this.warnings = [];
     if (!this.fingerprints.has(source))
       return Promise.reject(new MutationError('invalid-operation'));
-    return this.run(source, context, pages, progress, navigation).then(
-      (result) => {
-        if (result.kind !== 'result') throw new MutationError('invalid-output');
-        this.warnings = result.warnings ?? [];
-        return result.bytes;
-      },
-    );
+    return this.run(
+      source,
+      context,
+      pages,
+      progress,
+      navigation,
+      decorations,
+    ).then((result) => {
+      if (result.kind !== 'result') throw new MutationError('invalid-output');
+      this.warnings = result.warnings ?? [];
+      return result.bytes;
+    });
   }
   private run(
     source: PdfDocumentSource,
@@ -61,6 +72,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     pages: readonly LogicalPage[] | undefined,
     progress: (value: number) => void,
     navigation?: NavigationEdits,
+    decorations?: DecorationPlan,
   ): Promise<WorkerOutput> {
     if (context.signal.aborted)
       return Promise.reject(new MutationError('cancelled'));
@@ -140,6 +152,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
           ? { pages, fingerprint: this.fingerprints.get(source)! }
           : {}),
         ...(navigation ? { navigation } : {}),
+        ...(decorations ? { decorations } : {}),
       });
     });
   }

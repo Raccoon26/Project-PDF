@@ -534,6 +534,7 @@ export class ViewerController {
     kind: 'page' | 'thumbnail',
     priority: number,
     preview?: PageGeometryEdit,
+    decorationPreview = false,
   ): ScheduledTask {
     const session = this.session;
     const logical = this.logicalPages[pageIndex];
@@ -572,8 +573,10 @@ export class ViewerController {
           canvas.height = Math.max(1, Math.floor(height * scale * ratio));
           const drawing = canvas.getContext('2d');
           if (!drawing) throw new PdfError('render-failed');
-          drawing.fillStyle = '#ffffff';
-          drawing.fillRect(0, 0, canvas.width, canvas.height);
+          if (!decorationPreview) {
+            drawing.fillStyle = '#ffffff';
+            drawing.fillRect(0, 0, canvas.width, canvas.height);
+          }
           if (
             (logical.addedText?.length || logical.graphics?.length) &&
             (kind === 'thumbnail' || preview)
@@ -595,6 +598,16 @@ export class ViewerController {
           logical && kind === 'page' && !preview
             ? this.editor.suppressedAnnotationIds(logical)
             : [];
+        const sourcePage =
+          logical?.kind === 'source' ? String(logical.sourceIndex + 1) : '';
+        const suppressedDecorations =
+          decorationPreview && kind === 'page' && !preview
+            ? this.editor
+                .originalDecorations()
+                .flatMap((group) =>
+                  group.pageIds.includes(sourcePage) ? [group.id] : [],
+                )
+            : [];
         const render = session.pdf.renderPage(
           {
             pageIndex: logical?.sourceIndex ?? pageIndex,
@@ -607,6 +620,12 @@ export class ViewerController {
             canvas,
             ...(suppressed.length
               ? { suppressedAnnotationIds: suppressed }
+              : {}),
+            ...(decorationPreview
+              ? {
+                  transparent: true,
+                  suppressedDecorationIds: suppressedDecorations,
+                }
               : {}),
             scale,
             pixelRatio: Math.min(viewerPolicy.maxPixelRatio, pixelRatio),

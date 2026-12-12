@@ -18,6 +18,8 @@ import {
 } from '@pdf/viewer';
 import type { Messages } from '@pdf/i18n';
 import { CanvasPage } from './CanvasPage';
+import { DecorationPanel } from './DecorationPanel';
+import { DecorationPreview, useDecorationCanvas } from './DecorationPreview';
 export function DocumentView({
   controller,
   state,
@@ -39,6 +41,7 @@ export function DocumentView({
 }) {
   const viewport = useRef<HTMLDivElement>(null);
   const pageLabels = usePageLabels();
+  const decorationCanvas = useDecorationCanvas();
   const sidebar = useRef<HTMLDivElement>(null);
   const [size, setSize] = useState({ width: 800, height: 600 });
   const [top, setTop] = useState(0);
@@ -356,6 +359,13 @@ export function DocumentView({
                 ),
               }}
             >
+              {edit.pages[page.index] && (
+                <DecorationPreview
+                  page={edit.pages[page.index]!}
+                  scale={page.scale}
+                  layer="background"
+                />
+              )}
               <CanvasPage
                 controller={controller}
                 index={page.index}
@@ -363,6 +373,7 @@ export function DocumentView({
                 width={page.width}
                 height={page.height}
                 kind="page"
+                decorationPreview={decorationCanvas}
                 textRevision={
                   edit.pages[page.index] &&
                   controller.editor
@@ -376,6 +387,13 @@ export function DocumentView({
                 }
                 text={text}
               />
+              {edit.pages[page.index] && (
+                <DecorationPreview
+                  page={edit.pages[page.index]!}
+                  scale={page.scale}
+                  layer="foreground"
+                />
+              )}
               <TextObjects index={page.index} scale={page.scale} />
               <TextPage
                 key={JSON.stringify(edit.pages[page.index]?.addedText)}
@@ -401,6 +419,7 @@ export function DocumentView({
       <TextTools />
       <AnnotationInspector />
       <NavigationPanel />
+      <DecorationPanel />
     </div>
   );
 }

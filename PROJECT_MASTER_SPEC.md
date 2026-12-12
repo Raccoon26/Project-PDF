@@ -54,10 +54,16 @@ must be assessed before each implementation. No feature is promised as working u
 
 ## R04 — Maintainable architecture
 
+DEV-11 adds user-selected text and image watermarks, printed page numbers,
+and six header and footer fields on Web and Desktop. Decoration groups share
+Undo/Redo, support physical page scope and standard PDF output, and remain
+editable after reopen when their ownership records are valid. Preserve original
+content and keep PDF handling local. See [page decorations](docs/PDF_DOCUMENT_DECORATIONS.md).
+
 DEV-10 covers hyperlinks, nested outlines, named destinations and page labels in the local
 Web and Desktop editor. PDF objects must remain readable in external viewers. Logical
 page identities remain distinct from display labels. Changes share Undo/Redo and the
-existing Save As boundary. Printed page numbering remains a separate capability.
+existing Save As boundary. DEV-11 printed page numbers remain distinct from labels.
 See [PDF navigation](docs/PDF_NAVIGATION.md).
 
 DEV-09 covers local Highlight, Underline, StrikeOut, Ink and Text note editing on Web

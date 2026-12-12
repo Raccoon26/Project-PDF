@@ -9,6 +9,7 @@ import {
   type PDFDocument,
   type PDFFont,
   type PDFPage,
+  type PDFRef,
 } from 'pdf-lib';
 import {
   identityMatrix,
@@ -84,11 +85,67 @@ export class TextOutput {
     if (!objects.length) return;
     const context = this.pdf.context;
     const resources = page.node.Resources()?.clone(context) ?? context.obj({});
+    const commands = await this.commands(resources, objects, transform);
+    page.node.set(key('Resources'), resources);
+    const contents = page.node.get(key('Contents'));
+    const resolved = context.lookup(contents);
+    const original =
+      resolved instanceof PDFArray
+        ? resolved.asArray()
+        : contents
+          ? [contents]
+          : [];
+    page.node.set(
+      key('Contents'),
+      context.obj([
+        context.register(context.stream('q\n')),
+        ...original,
+        context.register(context.stream('\nQ\n' + commands)),
+      ]),
+    );
+  }
+  async decorationForm(
+    object: AddedText,
+    opacity: number,
+    rule: boolean,
+  ): Promise<{ ref: PDFRef; height: number }> {
+    const context = this.pdf.context;
+    const font = await this.fonts.get(object.style);
+    const layout = layoutText(font.font, object, false);
+    const height = Math.ceil(layout.height + (rule ? 3 : 0) + 0.5);
+    if (height > object.height) throw new MutationError('invalid-operation');
+    const resources = context.obj({
+      ExtGState: { Fade: { Type: 'ExtGState', ca: opacity, CA: opacity } },
+    });
+    const body = await this.commands(resources, [object], identityMatrix);
+    const line = rule
+      ? `0.5 w ${numbers([0, height - 1])} m ${numbers([object.width, height - 1])} l S\n`
+      : '';
+    const ref = context.register(
+      context.flateStream(`q\n/Fade gs\n${body}${line}Q\n`, {
+        Type: 'XObject',
+        Subtype: 'Form',
+        BBox: [
+          -object.style.size / 2,
+          -object.style.size / 4,
+          object.width + object.style.size / 2,
+          height + object.style.size / 4,
+        ],
+        Resources: resources,
+      }),
+    );
+    return { ref, height };
+  }
+  private async commands(
+    resources: PDFDict,
+    objects: readonly AddedText[],
+    transform: PageMatrix,
+  ): Promise<string> {
+    const context = this.pdf.context;
     const fonts =
       resources.lookupMaybe(key('Font'), PDFDict)?.clone(context) ??
       context.obj({});
     resources.set(key('Font'), fonts);
-    page.node.set(key('Resources'), resources);
     let commands = 'q\n';
     for (const object of objects) {
       validateAddedText(object);
@@ -138,22 +195,6 @@ export class TextOutput {
       commands += 'ET\nQ\n';
     }
     commands += 'Q\n';
-    const contents = page.node.get(key('Contents'));
-    const resolved = context.lookup(contents);
-    const original =
-      resolved instanceof PDFArray
-        ? resolved.asArray()
-        : contents
-          ? [contents]
-          : [];
-    // Copy the array too: copied source-page instances can share resources/content containers.
-    page.node.set(
-      key('Contents'),
-      context.obj([
-        context.register(context.stream('q\n')),
-        ...original,
-        context.register(context.stream('\nQ\n' + commands)),
-      ]),
-    );
+    return commands;
   }
 }

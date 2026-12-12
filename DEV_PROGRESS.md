@@ -1,5 +1,16 @@
 # Development progress
 
+## DEV-11 — 2026-12-12 JST
+
+- Verified DEV-10 Main and created the dedicated DEV-11 branch.
+- Connected decoration groups and the existing image and font engines with
+  shared history, on-page preview and local PDF Save As.
+- Passed the local gate with 306 TypeScript, 18 Rust and 111 E2E tests. Real
+  Windows Open and Save As passed with both synthetic and Cairo PDFs.
+- Recorded [independent-reader results](docs/DEV_11_VALIDATION.md) and
+  [1/100/1,000-page measurements](docs/DEV_11_BENCHMARK.md). The exact-head PR
+  and Main checks record GitHub delivery.
+
 ## DEV-10 — 2026-12-12 JST
 
 - Verified Main and started the dedicated branch from `d3c2f48`.

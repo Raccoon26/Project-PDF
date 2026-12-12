@@ -8,6 +8,8 @@ import type {
   PdfAnnotation,
   NavigationEdits,
   PdfNavigation,
+  Decoration,
+  DecorationPlan,
 } from '@pdf/pdf-core';
 export type WorkerInput =
   | {
@@ -16,6 +18,7 @@ export type WorkerInput =
       fingerprint?: string;
       pages?: readonly LogicalPage[];
       navigation?: NavigationEdits;
+      decorations?: DecorationPlan;
     }
   | { kind: 'chunk'; offset: number; bytes: Uint8Array<ArrayBuffer> };
 export type WorkerOutput =
@@ -30,6 +33,8 @@ export type WorkerOutput =
       annotations?: readonly (readonly PdfAnnotation[])[];
       annotationOnly?: CapabilityReason;
       navigation?: PdfNavigation;
+      decorations?: readonly Decoration[];
+      foreignWatermarks?: number;
     }
   | {
       kind: 'result';

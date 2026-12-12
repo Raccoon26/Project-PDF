@@ -1,5 +1,14 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-11 adds a page-order-preserving path for decorations in eligible passive
+documents, including hierarchical AcroForms. Page objects and content streams
+remain in the original graph alongside bounded standard decoration forms.
+Tagged and layered source documents can retain their original structures.
+Protected, encrypted, XFA or unsafe-action documents retain their existing
+restrictions. Structural operations still follow the composition policy below.
+See [managed and external marks](PDF_DOCUMENT_DECORATIONS.md) and
+[DEV-11 validation](DEV_11_VALIDATION.md).
+
 DEV-10 adds navigation editing and extends the order-preserving save route. It can retain
 eligible passive forms, tag/layer graphs and unrelated name trees while changing supported
 navigation objects. Structural edits still use the composition policy below. See

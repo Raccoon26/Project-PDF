@@ -17,6 +17,7 @@ export interface AnnotationEditing {
   readonly opacity: number;
   pick(pageId: string, id: string): void;
   clear(): void;
+  close(): void;
   move(pageId: string, x: number, y: number): void;
   add(pageId: string, value: PdfAnnotation): boolean;
   selectMode(mode: AnnotationMode): void;

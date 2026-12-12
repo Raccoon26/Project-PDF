@@ -110,7 +110,7 @@ interface NavigationView {
   report(message: string): void;
   follow(target: NavigationTarget | undefined): void;
 }
-const NavigationContext = createContext<NavigationView | null>(null);
+export const NavigationContext = createContext<NavigationView | null>(null);
 
 export function NavigationProvider({
   controller,

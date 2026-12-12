@@ -17,9 +17,11 @@ export function CanvasPage({
   text,
   preview,
   textRevision,
+  decorationPreview,
 }: {
   controller: ViewerController;
   textRevision?: unknown;
+  decorationPreview?: boolean;
   preview?: PageGeometryEdit;
   index: number;
   scale: number;
@@ -42,6 +44,7 @@ export function CanvasPage({
       height,
       preview,
       textRevision,
+      decorationPreview,
     }),
     [
       controller,
@@ -54,6 +57,7 @@ export function CanvasPage({
       height,
       preview,
       textRevision,
+      decorationPreview,
     ],
   );
   const [completed, setCompleted] = useState<{
@@ -78,6 +82,7 @@ export function CanvasPage({
       kind,
       priority,
       preview,
+      decorationPreview,
     );
     ticket.promise.then(
       () => {
@@ -110,6 +115,7 @@ export function CanvasPage({
     width,
     height,
     preview,
+    decorationPreview,
   ]);
   return (
     <div

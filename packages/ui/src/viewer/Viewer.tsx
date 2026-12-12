@@ -8,6 +8,7 @@ import {
 import { TextEditingProvider, TextModeButton } from './TextEditing';
 import { ObjectPropertiesButton, TextPlacementStatus } from './TextTools';
 import { ViewerDropZone } from './ViewerDropZone';
+import { DecorationToggle } from './DecorationPanel';
 import { ReadingTools } from './ReadingTools';
 import { PdfToImages } from '../conversion/PdfToImages';
 import type { ImageConversionEngine, PdfBatchSaveTarget } from '@pdf/pdf-core';
@@ -153,7 +154,12 @@ export function Viewer({
     number | null
   >(null);
   const navigationDraft = navigationDraftGeneration === state.generation;
-  const draftActive = objectDraft || annotationDraft || navigationDraft;
+  const [decorationDraftGeneration, setDecorationDraftGeneration] = useState<
+    number | null
+  >(null);
+  const decorationDraft = decorationDraftGeneration === state.generation;
+  const draftActive =
+    objectDraft || annotationDraft || navigationDraft || decorationDraft;
   const pendingRef = useRef<Pending | null>(null);
   const [pending, setPending] = useState<Pending | null>(null);
   const request = useCallback(
@@ -178,7 +184,9 @@ export function Viewer({
               ? '.annotation-panel textarea, .annotation-panel button[type="submit"]'
               : navigationDraft
                 ? '.navigation-form input, .navigation-tools button'
-                : '.text-inspector textarea',
+                : decorationDraft
+                  ? '.decoration-tools input, .decoration-tools button'
+                  : '.text-inspector textarea',
           )
           ?.focus();
         return;
@@ -199,6 +207,7 @@ export function Viewer({
       draftActive,
       annotationDraft,
       navigationDraft,
+      decorationDraft,
     ],
   );
   function resolvePending(proceed: boolean) {
@@ -369,6 +378,7 @@ export function Viewer({
         !rasterMode &&
         !annotationDraft &&
         !navigationDraft &&
+        !decorationDraft &&
         !!runtime.createTextEditor
       }
       text={text.textEditor}
@@ -380,7 +390,8 @@ export function Viewer({
           !rasterBusy &&
           !rasterMode &&
           !objectDraft &&
-          !navigationDraft,
+          !navigationDraft &&
+          !decorationDraft,
         onDraft: (value) =>
           setAnnotationDraftGeneration(value ? state.generation : null),
       }}
@@ -396,6 +407,7 @@ export function Viewer({
           management.phase === 'ready' &&
           !rasterBusy &&
           !annotationDraft &&
+          !decorationDraft &&
           !objectDraft,
         openUrl:
           runtime.openExternalLink ??
@@ -404,6 +416,20 @@ export function Viewer({
           }),
         onDraft: (value) =>
           setNavigationDraftGeneration(value ? state.generation : null),
+      }}
+      decorations={{
+        text: text.decorations,
+        current: state.currentPage,
+        foreign: management.foreignWatermarks ?? 0,
+        ready:
+          management.phase === 'ready' &&
+          !rasterMode &&
+          !rasterBusy &&
+          !objectDraft &&
+          !annotationDraft &&
+          !navigationDraft,
+        onDraft: (value) =>
+          setDecorationDraftGeneration(value ? state.generation : null),
       }}
     >
       <ViewerDropZone
@@ -670,6 +696,7 @@ export function Viewer({
                   {text.fitPage}
                 </button>
                 {!rasterMode && <NavigationToggle />}
+                {!rasterMode && <DecorationToggle />}
               </>
             )}
           </div>

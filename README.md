@@ -10,6 +10,11 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
+DEV-11 adds text and image watermarks, printed page numbers, and headers and
+footers. Choose **Page decorations** in the local Web or Desktop viewer. See the
+[workflow and support limits](docs/PDF_DOCUMENT_DECORATIONS.md) and
+[validation record](docs/DEV_11_VALIDATION.md).
+
 DEV-10 adds link editing, bookmarks, named destinations and page labels in the shared
 viewer. See the [navigation guide](docs/PDF_NAVIGATION.md) and
 [validation record](docs/DEV_10_VALIDATION.md).

@@ -1,6 +1,7 @@
 import {
   MutationError,
   effectiveLabelRules,
+  displayPageLabels,
   GeometryError,
   CompatibilityError,
   type CapabilityReason,
@@ -19,6 +20,7 @@ export interface ManagementState {
   readonly annotationOnly: CapabilityReason | null;
   readonly warnings: readonly CompatibilityWarning[];
   readonly internalLinks: boolean;
+  readonly foreignWatermarks?: number;
   readonly progress: number;
   readonly feedback:
     | 'none'
@@ -120,10 +122,13 @@ export class PageManagementController {
         this.viewer.editor.setAnnotationSources(inspected.annotations);
       if (inspected.navigation)
         this.viewer.editor.setNavigationSource(inspected.navigation);
+      if (inspected.decorations)
+        this.viewer.editor.setDecorationSource(inspected.decorations);
       this.set({
         phase: 'ready',
         annotationOnly: inspected.annotationOnly ?? null,
         internalLinks: (inspected.compatibility?.internalLinks ?? 0) > 0,
+        foreignWatermarks: inspected.foreignWatermarks ?? 0,
       });
     } catch (error) {
       if (!abort.signal.aborted && this.generation === generation)
@@ -167,6 +172,8 @@ export class PageManagementController {
       this.state.annotationOnly &&
       (extract ||
         (!snapshot.navigation &&
+          !snapshot.decorations.length &&
+          !this.viewer.editor.originalDecorations().length &&
           !snapshot.pages.some((p) => p.annotations?.length)))
     )
       return false;
@@ -177,7 +184,10 @@ export class PageManagementController {
           snapshot.selected.has(page.id) ? [index] : [],
         )
       : undefined;
-    const labelRules = extract ? this.viewer.editor.labelRules() : [];
+    const labelRules = this.viewer.editor.labelRules();
+    const decorate =
+      snapshot.decorations.length > 0 ||
+      this.viewer.editor.originalDecorations().length > 0;
     const name = exportFilename(this.viewer.getSnapshot().name, indices);
     const abort = new AbortController();
     this.abort = abort;
@@ -193,7 +203,12 @@ export class PageManagementController {
     });
     try {
       await this.viewer.runLocal(async (source, context) => {
-        const labels = effectiveLabelRules(snapshot.pages, labelRules);
+        const labels = extract
+          ? effectiveLabelRules(snapshot.pages, labelRules)
+          : [];
+        const logicalLabels = decorate
+          ? displayPageLabels(snapshot.pages, labelRules)
+          : [];
         const navigation =
           labels.length && indices
             ? {
@@ -210,12 +225,26 @@ export class PageManagementController {
               this.set({ progress: progress * 0.9 });
           },
           navigation,
+          decorate
+            ? {
+                groups: snapshot.decorations,
+                pages: snapshot.pages.map((page, index) => ({
+                  id: page.id,
+                  label: logicalLabels[index] ?? String(index + 1),
+                })),
+              }
+            : undefined,
         );
         if (context.signal.aborted) throw new MutationError('cancelled');
         await this.target.save(bytes, name, title, context);
       }, abort.signal);
       if (abort.signal.aborted || this.generation !== generation) return false;
-      if (!extract) this.viewer.editor.markSaved(pages, snapshot.navigation);
+      if (!extract)
+        this.viewer.editor.markSaved(
+          pages,
+          snapshot.navigation,
+          snapshot.decorations,
+        );
       this.set({
         phase: 'ready',
         progress: 1,
