@@ -11,6 +11,11 @@ captures the checkpoints. Run
 using the scoped Windows environment. Use `pnpm check:all` for Foundation,
 then review the exact branch and PR CI plus applicable review rules.
 
+The HiDPI preview follow-up uses `fix/dev-15-compression-preview-hidpi` from
+the DEV-15 merge `e27658b` (PR #39). The focused command is
+`pnpm exec playwright test compression.spec.ts --grep 'high DPI compression preview'`.
+Use `.dev/logs/dev15-hidpi-check-all.log` for the full local gate.
+
 ## DEV-14 advanced AcroForms
 
 Use `dev/dev-14-advanced-forms-compatibility` from DEV-13R Main `080484c`.

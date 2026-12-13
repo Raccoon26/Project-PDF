@@ -75,3 +75,22 @@ Physical low-memory hardware, a manual screen reader, standalone Acrobat
 Reader, and advanced image codecs remain compatibility areas. Signed
 or encrypted PDF rewriting remains unavailable. WebView2 tests used the
 installed runtime, without a new installer or public release.
+
+## Post-merge HiDPI recovery
+
+A 683 × 384 browser probe with 2× device scale, touch, forced colors and
+reduced motion exposed a compression preview whose visible size used the
+render bitmap dimensions. The preview now sizes the canvas from the page's
+CSS geometry at the requested zoom while PDF.js retains the scaled raster.
+The regression compares original and compressed preview geometry, measures
+the backing pixel density, zooms with touch and checks document overflow.
+The separate probe measured a 565.375 CSS-pixel canvas backed by 1,130
+raster pixels at 100% zoom. The Korean workspace stayed within the
+683 CSS-pixel window and made zero external requests.
+
+The follow-up passed `pnpm check:all` with 343 TypeScript, 18 Rust and 144
+Browser E2E tests. The native Windows build also passed the offline
+compression, Save As, reopen and form re-save workflow on the updated UI.
+The original DEV-15 merge passed both
+[Main Foundation](https://github.com/Raccoon26/Project-PDF/actions/runs/49131054052)
+and [Main Windows packaging](https://github.com/Raccoon26/Project-PDF/actions/runs/49131054018).

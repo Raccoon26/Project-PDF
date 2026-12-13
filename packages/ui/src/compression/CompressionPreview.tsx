@@ -81,6 +81,8 @@ export function CompressionPreview({
       const metrics = validateMetrics(await document.pageMetrics(index, job));
       if (abort.signal.aborted) return;
       const scale = Math.min(620 / metrics.width, 700 / metrics.height) * zoom;
+      target.style.width = `${metrics.width * scale}px`;
+      target.style.height = `${metrics.height * scale}px`;
       task = document.renderPage(
         {
           pageIndex: index,
