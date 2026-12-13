@@ -103,9 +103,7 @@ export function FormInspector() {
     review?.baseline !== undefined && review.baseline !== fields;
   const field = fields.find((entry) => entry.id === selected?.field);
   const visibleWidgets = (field: PdfFormField) =>
-    field.widgets.filter(
-      (widget) => forms.pageForSource(widget.pageIndex) !== undefined,
-    );
+    field.widgets.filter((widget) => forms.pageForWidget(widget) !== undefined);
   const widgets = field ? visibleWidgets(field) : [];
   const active =
     widgets.find((widget) => widget.id === selected?.widget) ?? widgets[0];
@@ -118,8 +116,7 @@ export function FormInspector() {
       (!filterKind || filterKind === field.kind) &&
       (!scope ||
         field.widgets.some(
-          ({ pageIndex }) =>
-            forms.pageForSource(pageIndex) === forms.currentPage - 1,
+          (widget) => forms.pageForWidget(widget) === forms.currentPage - 1,
         )) &&
       (!missingOnly || (field.required && emptyValue(field.value))) &&
       (!search ||
@@ -308,12 +305,12 @@ export function FormInspector() {
             const visible = visibleWidgets(field);
             const widget = scope
               ? visible.find(
-                  ({ pageIndex }) =>
-                    forms.pageForSource(pageIndex) === forms.currentPage - 1,
+                  (widget) =>
+                    forms.pageForWidget(widget) === forms.currentPage - 1,
                 )
               : visible[0];
             const displayPage = widget
-              ? forms.pageForSource(widget.pageIndex)
+              ? forms.pageForWidget(widget)
               : undefined;
             return (
               <li key={field.id}>
@@ -331,7 +328,7 @@ export function FormInspector() {
                       { field: field.id, widget: widget?.id ?? '' },
                       extend,
                     );
-                    if (widget && !extend) forms.jump(widget.pageIndex);
+                    if (widget && !extend) forms.jump(widget);
                   }}
                 >
                   <bdi>{field.label || field.name}</bdi> ·{' '}
@@ -386,14 +383,13 @@ export function FormInspector() {
                   );
                   if (widget) {
                     forms.select({ field: field.id, widget: widget.id });
-                    forms.jump(widget.pageIndex);
+                    forms.jump(widget);
                   }
                 }}
               >
                 {widgets.map((widget, index) => (
                   <option key={widget.id} value={widget.id}>
-                    {index + 1} · {text.page}{' '}
-                    {forms.pageForSource(widget.pageIndex)! + 1}
+                    {index + 1} · {text.page} {forms.pageForWidget(widget)! + 1}
                   </option>
                 ))}
               </select>
@@ -424,6 +420,16 @@ export function FormInspector() {
               >
                 {text.duplicate}
               </button>
+              {forms.canMoveWidget &&
+                forms.pageForWidget(active) !== forms.currentPage - 1 && (
+                  <button
+                    type="button"
+                    data-control="forms.widget.move.current"
+                    onClick={() => forms.moveWidget(field, active)}
+                  >
+                    {text.moveWidgetHere}
+                  </button>
+                )}
               {field.widgets.length > 1 && (
                 <button
                   type="button"
@@ -593,8 +599,7 @@ export function FormInspector() {
                     field.configurable &&
                     field.widgets.every(
                       (widget) =>
-                        forms.pageForSource(widget.pageIndex) ===
-                        forms.currentPage - 1,
+                        forms.pageForWidget(widget) === forms.currentPage - 1,
                     ),
                 )
               }
@@ -605,8 +610,7 @@ export function FormInspector() {
                       field.configurable &&
                       field.widgets.every(
                         (widget) =>
-                          forms.pageForSource(widget.pageIndex) ===
-                          forms.currentPage - 1,
+                          forms.pageForWidget(widget) === forms.currentPage - 1,
                       ),
                   ),
                 )
@@ -736,6 +740,7 @@ function FormProperties({
         : {}),
       multiple,
       custom: field.kind === 'combo' && on('custom'),
+      ...(field.kind === 'text' ? { comb: on('comb') } : {}),
       maxLength:
         variableText && read('maxLength') ? Number(read('maxLength')) : null,
       widgets: field.widgets.map((item) => {
@@ -827,6 +832,17 @@ function FormProperties({
             maxLength={formPolicy.optionLength}
             defaultValue={widget.exportValue}
           />
+        </label>
+      )}
+      {field.kind === 'text' && (
+        <label>
+          <input
+            type="checkbox"
+            name="comb"
+            data-control="forms.property.comb"
+            defaultChecked={field.comb}
+          />
+          {text.comb}
         </label>
       )}
       {choice && (

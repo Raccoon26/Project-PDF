@@ -33,6 +33,107 @@ async function fixture(existing = false) {
   return Buffer.from(await document.save());
 }
 
+test('edits a page copy and creates and moves a form on a new page before the first save', async ({
+  page,
+}, info) => {
+  await page.setViewportSize({ width: 1366, height: 768 });
+  await page.goto('/en/');
+  await input(page, await fixture(true));
+  const thumbnail = (number: number) =>
+    page.getByRole('button', { name: `Page ${number}`, exact: true });
+  const onPage = (number: number, id: string) =>
+    page.locator(`.pdf-page[data-page="${number}"] [data-control="${id}"]`);
+  await thumbnail(1).click();
+  await control(page, 'pages.duplicate').click();
+  await control(page, 'forms.open').click();
+  const copy = onPage(2, 'forms.fill.text');
+  await expect(copy).toHaveValue('Original');
+  await copy.fill('복제 Tokyo');
+  await copy.press('Enter');
+  await control(page, 'history.undo').click();
+  await expect(copy).toHaveValue('Original');
+  await control(page, 'history.redo').click();
+  await expect(copy).toHaveValue('복제 Tokyo');
+  await expect(onPage(1, 'forms.fill.text')).toHaveValue('Original');
+
+  await page
+    .getByRole('button', { name: 'Insert blank page', exact: true })
+    .click();
+  const dialog = page.getByRole('dialog');
+  await dialog
+    .getByRole('combobox', { name: 'Insert position', exact: true })
+    .selectOption('end');
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+  await thumbnail(3).click();
+  await control(page, 'forms.mode.design').click();
+  await control(page, 'forms.add').click();
+  await onPage(3, 'forms.widget.place').click({ position: { x: 110, y: 80 } });
+  await control(page, 'forms.property.name').fill('application.reference');
+  await control(page, 'forms.property.maximum').fill('10');
+  const comb = control(page, 'forms.property.comb');
+  await expect(comb).toHaveAccessibleName(
+    'One character per box (requires maximum length)',
+  );
+  await comb.click();
+  await expect(comb).toBeChecked();
+  await comb.press('Space');
+  await expect(comb).not.toBeChecked();
+  await comb.press('Space');
+  await expect(comb).toBeChecked();
+  await control(page, 'forms.property.apply').click();
+  await control(page, 'forms.mode.fill').click();
+  const blank = onPage(3, 'forms.fill.text');
+  await blank.fill('東京 서울');
+  await blank.press('Enter');
+
+  await control(page, 'forms.mode.design').click();
+  await control(page, 'forms.field.select')
+    .filter({ hasText: /PDFNekoCopy/ })
+    .click();
+  await thumbnail(3).click();
+  const move = control(page, 'forms.widget.move.current');
+  await expect(move).toHaveAccessibleName(
+    messages.en.viewer.forms.moveWidgetHere,
+  );
+  await move.press('Enter');
+  await expect(onPage(3, 'forms.widget.select')).toHaveCount(2);
+  await control(page, 'history.undo').click();
+  await expect(onPage(2, 'forms.widget.select')).toHaveCount(1);
+  await move.click();
+  await expect(onPage(3, 'forms.widget.select')).toHaveCount(2);
+  const download = page.waitForEvent('download');
+  await control(page, 'document.save').click();
+  const path = info.outputPath('editable-derived-pages.pdf');
+  await (await download).saveAs(path);
+  execFileSync('qpdf', ['--check', path]);
+  const pdf = getDocument({
+    data: Uint8Array.from(await readFile(path)),
+    verbosity: 0,
+  });
+  try {
+    const opened = await pdf.promise;
+    expect(await (await opened.getPage(2)).getAnnotations()).toHaveLength(0);
+    expect(await (await opened.getPage(3)).getAnnotations()).toEqual(
+      expect.arrayContaining([
+        expect.objectContaining({
+          fieldName: 'application.reference',
+          fieldValue: '東京 서울',
+          hasAppearance: true,
+        }),
+        expect.objectContaining({
+          fieldName: expect.stringMatching(
+            /^PDFNekoCopy\d+\.application\.name$/u,
+          ),
+          fieldValue: '복제 Tokyo',
+          hasAppearance: true,
+        }),
+      ]),
+    );
+  } finally {
+    await pdf.destroy();
+  }
+});
+
 test('designs, fills, saves and reopens a real form without outbound requests', async ({
   page,
 }, info) => {

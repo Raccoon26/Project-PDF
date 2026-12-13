@@ -4,6 +4,7 @@ import {
   isGraphic,
   orderedPageObjects,
   validateGraphicPlan,
+  validateFormPlan,
   validateTextPlan,
   MutationError,
   normalizePageRotation,
@@ -56,12 +57,24 @@ export async function exportPages(
       }
     : undefined;
   const preservePageOrder = samePageOrder(pdf, pages, true);
+  // Compose from the original graph whenever the plan targets logical pages.
+  // A copy can still use its source appearance after the original is edited or removed.
+  const outputForms = forms?.some(({ field }) =>
+    field?.widgets.some(({ pageId }) => pageId),
+  )
+    ? forms
+    : undefined;
+  const sourceForms = outputForms ? undefined : forms;
   const rotateForms =
     preservePageOrder &&
     !forms?.length &&
     pages.some((page) => page.rotation) &&
     inspectForms(pdf).fields.some((field) => field.configurable);
-  if (preservePageOrder && (forms?.length || rotateForms)) {
+  if (
+    preservePageOrder &&
+    !outputForms?.length &&
+    (forms?.length || rotateForms)
+  ) {
     scanObjects(pdf);
     requireNoHistoricalSignature(bytes);
     validateTextPlan(pages);
@@ -117,8 +130,14 @@ export async function exportPages(
     return saveAnnotations(pdf, pages, progress, true, navigation, prepare);
   }
   requireNoHistoricalSignature(bytes);
+  if (forms?.length)
+    validateFormPlan(
+      compatibility.form?.fields.map(({ field }) => field) ?? [],
+      forms,
+      pdf.getPageCount(),
+    );
   let annotationSlots: readonly ReadonlyMap<PDFObject, number>[] | undefined;
-  if (forms?.length) {
+  if (sourceForms?.length) {
     annotationSlots = pdf.getPages().map(
       (page) =>
         new Map(
@@ -129,7 +148,7 @@ export async function exportPages(
         ),
     );
     // The object graph was validated above and is still unchanged.
-    await applyFormEdits(pdf, forms, provideFont, {
+    await applyFormEdits(pdf, sourceForms, provideFont, {
       status: 'ready',
       fields: compatibility.form?.fields ?? [],
     });
@@ -137,6 +156,7 @@ export async function exportPages(
     compatibility = inspectStructuralCompatibility(pdf);
   }
   if (
+    !outputForms?.length &&
     samePageOrder(pdf, pages) &&
     (navigation || decorations || pages.some((p) => p.annotations?.length))
   )
@@ -152,15 +172,22 @@ export async function exportPages(
         ...(annotationSlots ? { annotationSlots } : {}),
       },
     ],
-    pages.map((page) =>
-      page.kind === 'source' ? { ...page, sourceId: 'document' } : page,
-    ),
+    pages.map((page) => {
+      if (page.kind !== 'source') return page;
+      const { ownFormWidgets, ...rest } = page;
+      return {
+        ...rest,
+        sourceId: 'document',
+        ...(forms && ownFormWidgets ? { ownFormWidgets } : {}),
+      };
+    }),
     '',
     progress,
     provideFont,
     navigation,
     keepLogicalTargets,
     decorations,
+    outputForms,
   );
   warnings(result.warnings);
   return result.bytes;

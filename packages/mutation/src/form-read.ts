@@ -54,6 +54,7 @@ const flag = {
   file: 1 << 20,
   multi: 1 << 21,
   rich: 1 << 25,
+  comb: 1 << 24,
 };
 export function readFormText(
   value: PDFObject | undefined,
@@ -145,6 +146,7 @@ export interface FieldNode {
   }[];
 }
 export interface FormGraph {
+  readonly calculationOrder?: readonly PDFRef[];
   readonly fields: readonly FieldNode[];
   readonly status: PdfForms['status'];
 }
@@ -237,9 +239,9 @@ export function readFormGraph(pdf: PDFDocument): FormGraph {
   const top = root.lookup(key('Fields'));
   if (!(top instanceof PDFArray) || top.size() > formPolicy.fields)
     return busy();
-  if (!top.size()) return { status: 'ready', fields: [] };
-  const status =
-    root.has(key('CO')) || root.has(key('AA')) ? 'actions' : 'ready';
+  if (!top.size() && !root.has(key('CO')))
+    return { status: 'ready', fields: [] };
+  const status = root.has(key('AA')) ? 'actions' : 'ready';
   const owners = new Map<PDFRef, number>();
   let annotationCount = 0;
   for (const [index, page] of pdf.getPages().entries()) {
@@ -463,6 +465,7 @@ export function readFormGraph(pdf: PDFDocument): FormGraph {
       configurable: mutable,
       multiple: kind === 'list' && !!(flags & flag.multi),
       custom: kind === 'combo' && !!(flags & flag.edit),
+      ...(kind === 'text' && flags & flag.comb ? { comb: true } : {}),
       maxLength:
         attributes.MaxLen instanceof PDFNumber &&
         (kind === 'text' || kind === 'multiline')
@@ -481,7 +484,20 @@ export function readFormGraph(pdf: PDFDocument): FormGraph {
     fields.push({ field, ref: raw, dict, attributes, widgets });
   }
   top.asArray().forEach((entry) => walk(entry, '', {}, 0));
-  return { status, fields };
+  const calculationOrder = root.lookup(key('CO'));
+  if (calculationOrder === undefined) return { status, fields };
+  if (
+    !(calculationOrder instanceof PDFArray) ||
+    calculationOrder.size() > fields.length
+  )
+    return busy();
+  const terminal = new Set(fields.map(({ ref }) => ref));
+  const order: PDFRef[] = [];
+  for (const ref of calculationOrder.asArray()) {
+    if (!(ref instanceof PDFRef) || !terminal.delete(ref)) return busy();
+    order.push(ref);
+  }
+  return { status, fields, calculationOrder: order };
 }
 
 export function inspectForms(

@@ -91,6 +91,133 @@ async function output(source: Uint8Array, pages: readonly LogicalPage[]) {
   return { pdf, form, fields: inspectForms(pdf).fields, bytes, warnings };
 }
 
+describe('DEV-14 session form ownership', () => {
+  it('edits a shared replica independently, reorders and saves onto the intended pages', async () => {
+    const source = await fixture();
+    const original = await PDFDocument.load(source);
+    const editor = new PageEditor();
+    editor.reset(2);
+    editor.setGeometries(original.getPages().map(readPageGeometry));
+    editor.setFormSource(inspectForms(original));
+    editor.selectAll();
+    editor.apply({ kind: 'duplicate' });
+    const replica = editor
+      .formFields()
+      .find((field) => /^PDFNekoCopy\d+\.Applicant\.name$/u.test(field.name))!;
+    expect(replica.widgets).toHaveLength(2);
+    expect(replica.widgets.every(({ pageId }) => pageId)).toBe(true);
+    editor.changeForms([
+      { id: replica.id, field: { ...replica, value: '新規 한국어' } },
+    ]);
+    editor.undo();
+    expect(editor.formFields().find(({ id }) => id === replica.id)?.value).toBe(
+      'Before',
+    );
+    editor.redo();
+    editor.apply({ kind: 'reorder', before: 0 });
+    const state = editor.getSnapshot();
+    const output = await exportPages(
+      source,
+      state.pages,
+      noop,
+      noop,
+      (name) => readFile(`assets/fonts/${name}`),
+      undefined,
+      true,
+      undefined,
+      state.forms,
+    );
+    const result = await PDFDocument.load(output);
+    const fields = inspectForms(result).fields;
+    const originals = fields.find((field) => field.name === 'Applicant.name')!;
+    const copied = fields.find((field) => field.name === replica.name)!;
+    expect(originals.value).toBe('Before');
+    expect(originals.widgets.map(({ pageIndex }) => pageIndex)).toEqual([2, 3]);
+    expect(copied.value).toBe('新規 한국어');
+    expect(copied.widgets.map(({ pageIndex }) => pageIndex)).toEqual([0, 1]);
+    for (const field of inspectStructuralCompatibility(result).form!.fields)
+      for (const widget of field.widgets)
+        expect(widget.dict.get(key('P'))).toBe(
+          result.getPage(widget.widget.pageIndex).ref,
+        );
+  });
+
+  it('authors a blank page and moves an existing widget before the first save', async () => {
+    const source = await fixture();
+    const original = await PDFDocument.load(source);
+    const editor = new PageEditor();
+    editor.reset(2);
+    editor.setGeometries(original.getPages().map(readPageGeometry));
+    editor.setFormSource(inspectForms(original));
+    editor.apply({
+      kind: 'insertBlank',
+      before: 0,
+      count: 1,
+      width: 400,
+      height: 500,
+    });
+    const pageId = editor.getSnapshot().pages[0]!.id;
+    const field = editor
+      .formFields()
+      .find(({ name }) => name === 'Applicant.name')!;
+    const [onFirst, onSecond] = field.widgets;
+    const moved = { ...onFirst!, pageId, box: [25, 90, 180, 120] as const };
+    const added = {
+      ...field,
+      id: 'new-1',
+      name: 'Blank.notes',
+      value: 'New page',
+      widgets: [{ ...moved, id: 'notes', box: [25, 35, 180, 60] as const }],
+    };
+    editor.changeForms([
+      { id: field.id, field: { ...field, widgets: [moved, onSecond!] } },
+      { id: added.id, field: added },
+    ]);
+    const state = editor.getSnapshot();
+    const changed = await exportPages(
+      source,
+      state.pages,
+      noop,
+      noop,
+      (name) => readFile(`assets/fonts/${name}`),
+      undefined,
+      true,
+      undefined,
+      state.forms,
+    );
+    const pdf = await PDFDocument.load(changed);
+    expect(
+      inspectForms(pdf)
+        .fields.find(({ name }) => name === 'Applicant.name')
+        ?.widgets.map(({ pageIndex }) => pageIndex),
+    ).toEqual([0, 2]);
+    expect(
+      inspectForms(pdf).fields.find(({ name }) => name === 'Blank.notes'),
+    ).toMatchObject({ value: 'New page', widgets: [{ pageIndex: 0 }] });
+    const extract = await exportPages(
+      source,
+      [state.pages[0]!],
+      noop,
+      noop,
+      (name) => readFile(`assets/fonts/${name}`),
+      undefined,
+      true,
+      undefined,
+      state.forms,
+    );
+    const extracted = inspectForms(await PDFDocument.load(extract));
+    expect(extracted.fields.map(({ name }) => name)).toEqual([
+      'Applicant.name',
+      'Blank.notes',
+    ]);
+    expect(
+      extracted.fields.flatMap(({ widgets }) =>
+        widgets.map(({ pageIndex }) => pageIndex),
+      ),
+    ).toEqual([0, 0]);
+  });
+});
+
 describe('DEV-13 AcroForm page structure', () => {
   it('reorders shared form widgets and preserves reader appearances, links and page labels', async () => {
     const result = await output(await fixture(), [
@@ -427,13 +554,7 @@ describe('DEV-13 AcroForm page structure', () => {
     ).rejects.toMatchObject({ reason: 'forms-complex' });
     const policy = await PDFDocument.load(source);
     const root = policy.catalog.lookup(key('AcroForm'), PDFDict);
-    root.set(
-      key('CO'),
-      policy.context.obj([
-        inspectStructuralCompatibility(await PDFDocument.load(source)).form!
-          .fields[0]!.ref,
-      ]),
-    );
+    root.set(key('CO'), policy.context.obj([policy.getPage(0).ref]));
     await expect(
       exportPages(
         await policy.save({ updateFieldAppearances: false }),
@@ -451,4 +572,33 @@ describe('DEV-13 AcroForm page structure', () => {
       ),
     ).rejects.toMatchObject({ reason: 'forms-xfa' });
   });
+});
+
+it('projects passive calculation order onto surviving fields in each output', async () => {
+  const doc = await PDFDocument.load(await fixture());
+  const fields = doc.getForm().getFields();
+  const first = fields.find((field) => field.getName() === 'Applicant.accept')!;
+  const shared = fields.find((field) => field.getName() === 'Applicant.name')!;
+  const root = doc.catalog.lookup(key('AcroForm'), PDFDict);
+  root.set(key('CO'), doc.context.obj([first.ref, shared.ref]));
+  const source = await doc.save({ updateFieldAppearances: false });
+  const extracted = await output(source, [sourcePage(1)]);
+  const field = extracted.pdf.getForm().getTextField('Applicant.name');
+  expect(extracted.form?.calculationOrder).toEqual([field.ref]);
+
+  const edited = await exportPages(
+    source,
+    [sourcePage(0), sourcePage(1)],
+    noop,
+    noop,
+    undefined,
+    undefined,
+    true,
+    undefined,
+    [{ id: first.ref.toString(), field: null }],
+  );
+  const reloaded = await PDFDocument.load(edited);
+  expect(
+    inspectStructuralCompatibility(reloaded).form?.calculationOrder,
+  ).toEqual([reloaded.getForm().getTextField('Applicant.name').ref]);
 });

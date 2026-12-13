@@ -29,6 +29,10 @@ export interface FormStyle {
 export interface FormWidget {
   readonly id: string;
   readonly pageIndex: number;
+  /** A session widget may target a page that has no original PDF object. */
+  readonly pageId?: string;
+  /** Original Widget used to initialize an independent session copy. */
+  readonly sourceAppearance?: string;
   readonly box: PageBox;
   readonly rotation?: number;
   readonly exportValue?: string;
@@ -50,6 +54,7 @@ export interface PdfFormField {
   readonly configurable: boolean;
   readonly multiple: boolean;
   readonly custom: boolean;
+  readonly comb?: boolean;
   readonly maxLength: number | null;
   readonly style?: FormStyle;
 }
@@ -61,6 +66,7 @@ export interface FormChange {
   readonly id: string;
   readonly field: PdfFormField | null;
   readonly flatten?: boolean;
+  readonly omittedSelection?: true;
 }
 export type FormPlan = readonly FormChange[];
 export const noFormChanges: FormPlan = Object.freeze([]);
@@ -178,6 +184,7 @@ export function validateFormField(
         field.maxLength < 1 ||
         field.maxLength > formPolicy.text)) ||
     (field.multiple && field.kind !== 'list') ||
+    (field.comb && (field.kind !== 'text' || field.maxLength === null)) ||
     (field.custom && field.kind !== 'combo')
   )
     throw new MutationError('invalid-operation');
@@ -202,6 +209,10 @@ export function validateFormField(
       !Number.isInteger(widget.pageIndex) ||
       widget.pageIndex < 0 ||
       widget.pageIndex >= pageCount ||
+      (widget.pageId !== undefined &&
+        !/^[1-9][0-9]{0,15}$/u.test(widget.pageId)) ||
+      (widget.sourceAppearance !== undefined &&
+        !/^[1-9][0-9]{0,15}R[0-9]{0,8}$/u.test(widget.sourceAppearance)) ||
       widget.box.some((n) => !Number.isFinite(n) || Math.abs(n) > 200_000) ||
       (widget.rotation !== undefined &&
         ![0, 90, 180, 270].includes(widget.rotation)) ||
@@ -248,6 +259,24 @@ export function validateFormField(
   validateFormValue(field, field.defaultValue);
 }
 
+/** Project the values of a field when only some of its widgets survive. */
+export function withFormWidgets(
+  field: PdfFormField,
+  widgets: readonly FormWidget[],
+): PdfFormField {
+  const choose = (value: FormValue) =>
+    (field.kind === 'radio' || field.kind === 'checkbox') &&
+    !widgets.some((widget) => widget.exportValue === value)
+      ? null
+      : value;
+  return {
+    ...field,
+    widgets,
+    value: choose(field.value),
+    defaultValue: choose(field.defaultValue),
+  };
+}
+
 export function applyFormPlan(
   source: readonly PdfFormField[],
   plan: FormPlan,
@@ -277,7 +306,9 @@ export function validateFormPlan(
     if (
       changes.has(id) ||
       (field && field.id !== id) ||
-      (!prior && (!field || !/^new-[1-9][0-9]*$/u.test(id))) ||
+      (!prior &&
+        (!field ||
+          !/^(?:new-[1-9][0-9]*|copy-[1-9][0-9]*-[1-9][0-9]*)$/u.test(id))) ||
       (prior && !prior.editable && !prior.configurable) ||
       (flatten && (!field || prior?.kind === 'signature'))
     )

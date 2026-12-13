@@ -433,3 +433,96 @@ test('import, reset and flatten 1000 fields as bounded transactions', async ({
     ),
   );
 });
+
+test('repeated copies are immediately editable in a 1000-page form', async ({
+  page,
+  browser,
+}, info) => {
+  const source = await fixture(1000, 1000);
+  await page.setViewportSize({ width: 1366, height: 768 });
+  const cdp = await browser.newBrowserCDPSession();
+  const before = await cdp.send('SystemInfo.getProcessInfo');
+  const control = (id: string) => page.locator(`[data-control="${id}"]`);
+  await page.goto('/en/');
+  await page.locator('.viewer input[type=file]').first().setInputFiles({
+    name: 'large-copy-source.pdf',
+    mimeType: 'application/pdf',
+    buffer: source,
+  });
+  await expect(control('document.save')).toBeEnabled({ timeout: 40_000 });
+  await control('forms.open').click();
+  const original = page.locator(
+    '.pdf-page[data-page="1"] [data-control="forms.fill.text"]',
+  );
+  const copy = page.locator(
+    '.pdf-page[data-page="2"] [data-control="forms.fill.text"]',
+  );
+  const values = ['複製 One', '복제 Two', 'Third 日本語'];
+  const copies = [];
+  for (const value of values) {
+    await page.getByRole('button', { name: 'Page 1', exact: true }).click();
+    const start = performance.now();
+    await control('pages.duplicate').click();
+    await expect(copy).toHaveValue('');
+    const visible = performance.now();
+    await copy.fill(value);
+    await copy.press('Enter');
+    const edited = performance.now();
+    await expect(original).toHaveValue('');
+    copies.push({ visibleMs: visible - start, editMs: edited - visible });
+  }
+  const start = performance.now();
+  const pending = page.waitForEvent('download', { timeout: 45_000 });
+  await control('document.save').click();
+  const output = info.outputPath('large-form-copies.pdf');
+  await (await pending).saveAs(output);
+  const saveMs = performance.now() - start;
+  const after = await cdp.send('SystemInfo.getProcessInfo');
+  const bytes = await readFile(output);
+  execFileSync('qpdf', ['--check', output]);
+  const document = await PDFDocument.load(bytes);
+  expect(document.getPageCount()).toBe(1003);
+  const fields = document.getForm().getFields();
+  expect(fields).toHaveLength(1003);
+  const cloned = fields.filter((field) =>
+    /^PDFNekoCopy\d+\.request\.field1$/u.test(field.getName()),
+  );
+  expect(
+    cloned
+      .map((field) =>
+        document.getForm().getTextField(field.getName()).getText(),
+      )
+      .sort(),
+  ).toEqual([...values].sort());
+  await page
+    .getByRole('button', { name: 'Close document', exact: true })
+    .click();
+  await expect.poll(() => page.workers().length).toBe(0);
+  await expect(page.locator('.pdf-page canvas')).toHaveCount(0);
+  await writeFile(
+    info.outputPath('form-copy-timings.json'),
+    JSON.stringify(
+      {
+        copies,
+        saveMs,
+        pages: 1003,
+        fields: 1003,
+        outputBytes: bytes.length,
+        workingSetBytes: workingSet(after.processInfo.map(({ id }) => id)),
+        browserCpuSeconds: after.processInfo.reduce(
+          (sum, proc) =>
+            sum +
+            Math.max(
+              0,
+              proc.cpuTime -
+                (before.processInfo.find(({ id }) => id === proc.id)?.cpuTime ??
+                  0),
+            ),
+          0,
+        ),
+      },
+      null,
+      2,
+    ),
+  );
+});
