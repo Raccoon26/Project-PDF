@@ -11,7 +11,9 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 **파일은 사용자의 기기에서만 처리됩니다.**
 
 **Forms** supports standard AcroForm filling and design with page editing
-and composition for eligible files. DEV-14 extends the editor to copied and
+and composition for eligible files. [PDF compression](docs/PDF_COMPRESSION.md)
+is available in the local Web and Desktop workspace, with lossless and optional
+lossy modes. DEV-14 extends the editor to copied and
 new pages during the same session.
 See the [forms guide](docs/PDF_ACROFORMS.md),
 [format compatibility](docs/PDF_FORM_COMPATIBILITY.md) and

@@ -1,0 +1,111 @@
+.compression-workspace {
+  display: grid;
+  grid-template-columns: minmax(235px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+}
+.compression-workspace > * {
+  min-inline-size: 0;
+}
+.compression-controls,
+.compression-document {
+  background: var(--panel);
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  padding: 14px;
+}
+.compression-controls h2 {
+  margin: 0 0 12px;
+}
+.compression-queue {
+  display: grid;
+  gap: 8px;
+  list-style: none;
+  margin-block: 12px;
+  max-height: min(33vh, 290px);
+  overflow: auto;
+  padding: 2px;
+}
+.compression-queue li,
+.compression-settings label,
+.compression-inputs {
+  display: grid;
+  gap: 5px;
+  min-inline-size: 0;
+}
+.compression-queue li > button:first-child {
+  overflow-wrap: anywhere;
+  text-align: start;
+}
+.compression-settings {
+  min-inline-size: 0;
+  margin-block: 10px;
+}
+.compression-hint {
+  color: var(--muted);
+  font-size: 0.9rem;
+}
+.compression-inputs {
+  margin-block-start: 8px;
+}
+.compression-inputs input[type='checkbox'] {
+  justify-self: start;
+}
+.compression-workspace summary {
+  cursor: pointer;
+  padding-block: 5px;
+}
+.compression-actions {
+  align-items: center;
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--control-gap);
+  margin-block: 8px;
+}
+.compression-metrics {
+  display: grid;
+  gap: 8px 16px;
+  grid-template-columns: repeat(auto-fit, minmax(min(140px, 100%), 1fr));
+  margin-block: 0 12px;
+}
+.compression-metrics dt {
+  color: var(--muted);
+}
+.compression-metrics dd {
+  font-variant-numeric: tabular-nums;
+  margin-inline-start: 0;
+}
+.compression-result {
+  border-block: 1px solid var(--line);
+  margin-block: 12px;
+  padding-block: 9px;
+}
+.compression-result > button + button {
+  margin-inline-start: 6px;
+}
+.compression-preview {
+  background: var(--canvas);
+  margin: 0;
+  overflow: auto;
+  padding: 12px;
+}
+.compression-preview > canvas {
+  display: block;
+  margin-inline: auto;
+}
+.compression-guide {
+  margin-inline: auto;
+  max-inline-size: 55rem;
+  padding: 16px;
+}
+@media (max-width: 740px) {
+  .compression-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell:has(.compression-workspace) .site-header > .tool-navigation {
+    display: none;
+  }
+  .app-shell:has(.compression-workspace) .site-header > .compact-workspace {
+    display: flex;
+  }
+}

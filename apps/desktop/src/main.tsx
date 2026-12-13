@@ -15,6 +15,8 @@ import {
 import { nativeSaveTarget, listenNativeClose } from './native-output';
 import { browserSignatureLibrary } from '@pdf/platform-browser';
 const runtime: ViewerRuntime = {
+  createCompressionEngine: async () =>
+    new (await import('@pdf/mutation')).WorkerCompressionEngine(),
   signatureLibrary: browserSignatureLibrary,
   conversion: {
     createEngine: async () =>

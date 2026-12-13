@@ -81,6 +81,7 @@ for (const locale of locales) {
       text.composition.split,
       text.conversion.imagesToPdf,
       text.conversion.pdfToImages,
+      text.compression.title,
     ]);
     await workspace.focus();
     await expect(workspace).toBeFocused();

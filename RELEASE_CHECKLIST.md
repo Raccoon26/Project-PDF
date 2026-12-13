@@ -1,5 +1,12 @@
 # Production release checklist
 
+## DEV-15 compression
+
+Track the local gate, source preservation, independent render and structure
+checks, native Windows execution, performance and hosted checks in the
+[validation record](docs/DEV_15_VALIDATION.md). Public release publication
+continues to require a separate release decision.
+
 ## DEV-14 advanced AcroForms
 
 - [x] Verify copied fields, new pages, widget movement and shared Undo/Redo on production Web.

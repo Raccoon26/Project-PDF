@@ -123,15 +123,22 @@ test('invalid, corrupted, oversized and embedded action fixtures fail safely', a
   page,
 }) => {
   await page.goto('/en/');
+  const choose = page.locator('[data-control="document.open"]');
   for (const name of [
     'invalid.pdf',
     'truncated.pdf',
     'corrupted.pdf',
     'dimensions.pdf',
   ]) {
-    await page.locator('input[type=file]').setInputFiles(fixture(name));
-    await expect(page.getByRole('alert')).toBeVisible();
-    await expect(page.locator('canvas')).toHaveCount(0);
+    await test.step(name, async () => {
+      const [picker] = await Promise.all([
+        page.waitForEvent('filechooser'),
+        choose.click(),
+      ]);
+      await picker.setFiles(fixture(name));
+      await expect(page.getByRole('alert')).toBeVisible();
+      await expect(page.locator('canvas')).toHaveCount(0);
+    });
   }
   let dialogs = 0;
   page.on('dialog', async (dialog) => {

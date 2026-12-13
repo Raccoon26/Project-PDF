@@ -68,7 +68,10 @@ const unsafeActions = new Set([
 const limit = 100_000;
 
 /** Bounded object walk before copying: never execute/decompress an action or trust circular links. */
-export function scanObjects(pdf: PDFDocument): void {
+export function scanObjects(
+  pdf: Pick<PDFDocument, 'context' | 'catalog'>,
+  options?: { retainAttachments: boolean },
+): void {
   const visited = new Set<PDFObject>();
   const indirect = pdf.context.enumerateIndirectObjects();
   if (indirect.length > limit) throw new CompatibilityError('structure-limit');
@@ -111,8 +114,9 @@ export function scanObjects(pdf: PDFDocument): void {
     if (action && unsafeActions.has(action))
       throw new CompatibilityError('action-unsafe', action);
     if (
-      object.has(key('EF')) ||
-      nameOf(object.get(key('Type'))) === 'EmbeddedFile'
+      !options?.retainAttachments &&
+      (object.has(key('EF')) ||
+        nameOf(object.get(key('Type'))) === 'EmbeddedFile')
     )
       throw new CompatibilityError('attachment');
     for (const [, value] of object.entries()) push(value);

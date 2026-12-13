@@ -26,6 +26,7 @@ import {
   type PDFObject,
 } from 'pdf-lib';
 import { key, nameOf } from './compatibility';
+import { widgetLayerVisibility } from './form-layers';
 
 const allowedKeys = [
   'FT',
@@ -270,6 +271,7 @@ export function readFormGraph(pdf: PDFDocument): FormGraph {
     named = new Set<string>(),
     seen = new Set<PDFDict>();
   const pages = pdf.getPages();
+  const layerVisible = widgetLayerVisibility(pdf);
   function widget(
     raw: PDFObject,
     dict: PDFDict,
@@ -309,6 +311,7 @@ export function readFormGraph(pdf: PDFDocument): FormGraph {
         id: `${raw.objectNumber}R${raw.generationNumber || ''}`,
         pageIndex: index,
         box,
+        ...(!layerVisible(dict) ? { layerHidden: true as const } : {}),
         ...(rotation ? { rotation } : {}),
         ...(state ? { onState: state, exportValue: radioValue ?? state } : {}),
       },

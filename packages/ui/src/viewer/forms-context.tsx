@@ -37,6 +37,10 @@ interface FormsState {
   interactive: boolean;
   mode: Mode;
   setMode(value: Mode): void;
+  hasHiddenWidgets: boolean;
+  showHiddenWidgets: boolean;
+  setShowHiddenWidgets(value: boolean): void;
+  widgetVisible(widget: FormWidget): boolean;
   selected: FormSelection | null;
   focus: FormSelection | null;
   clearFocus(): void;
@@ -95,15 +99,34 @@ export function FormsProvider({
   const source = controller.editor.formInspection();
   const interactive = ready && controller.editor.canEditForms();
   const [mode, setMode] = useState<Mode>('fill');
+  const [showHiddenWidgets, setShowHiddenWidgets] = useState(false);
   const [selection, setSelection] = useState<readonly FormSelection[]>([]);
   const [focus, setFocus] = useState<FormSelection | null>(null);
   const selected = selection.at(-1) ?? null;
   const [placing, place] = useState<FormPlacement | null>(null);
   const [error, setError] = useState(false);
   const serial = useRef(0);
-  const fields = useMemo(
+  const allFields = useMemo(
     () => applyFormPlan(source?.fields ?? [], edit.forms),
     [source, edit.forms],
+  );
+  const reveal = open && mode === 'design' && showHiddenWidgets;
+  const widgetVisible = useMemo(
+    () => (widget: FormWidget) => !widget.layerHidden || reveal,
+    [reveal],
+  );
+  const fields = useMemo(() => {
+    const visible = allFields.filter(
+      (field) => !field.widgets.length || field.widgets.some(widgetVisible),
+    );
+    return visible.length === allFields.length ? allFields : visible;
+  }, [allFields, widgetVisible]);
+  const hasHiddenWidgets = useMemo(
+    () =>
+      allFields.some((field) =>
+        field.widgets.some((widget) => widget.layerHidden),
+      ),
+    [allFields],
   );
   const pageForWidget = useMemo(() => {
     const sourcePages = new Map<number, number>();
@@ -124,6 +147,7 @@ export function FormsProvider({
     const changed = new Set(edit.forms.map(({ id }) => id));
     const add = (field: PdfFormField, flat: boolean) => {
       for (const widget of field.widgets) {
+        if (!widgetVisible(widget)) continue;
         const instance = pageForWidget(widget);
         if (instance === undefined) continue;
         const entry = { field, widget, flat };
@@ -144,7 +168,7 @@ export function FormsProvider({
           a.widget.box[0] - b.widget.box[0],
       );
     return index;
-  }, [edit.forms, fields, open, pageForWidget]);
+  }, [edit.forms, fields, open, pageForWidget, widgetVisible]);
   function change(changes: readonly FormChange[]): boolean {
     try {
       if (!interactive || controller.getSnapshot().generation !== generation)
@@ -448,7 +472,20 @@ export function FormsProvider({
         setMode: (value) => {
           setMode(value);
           place(null);
+          if (value === 'fill' && showHiddenWidgets) {
+            setShowHiddenWidgets(false);
+            setSelection([]);
+            setFocus(null);
+          }
         },
+        hasHiddenWidgets,
+        showHiddenWidgets,
+        setShowHiddenWidgets: (value) => {
+          setShowHiddenWidgets(value);
+          setSelection([]);
+          setFocus(null);
+        },
+        widgetVisible,
         selected,
         focus,
         clearFocus: () => setFocus(null),

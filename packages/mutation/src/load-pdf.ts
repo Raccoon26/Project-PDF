@@ -1,7 +1,6 @@
 import { EncryptedPDFError, PDFDocument } from 'pdf-lib';
 import { MutationError, mutationPolicy } from '@pdf/pdf-core';
-/** Passwords are never accepted by the editing adapter. Parsing runs only inside a disposable Worker. */
-export async function loadLocalPdf(bytes: Uint8Array): Promise<PDFDocument> {
+export function rejectEncryptedBytes(bytes: Uint8Array): void {
   if (!bytes.length) throw new MutationError('invalid-pdf');
   if (bytes.length > mutationPolicy.maxSourceBytes)
     throw new MutationError('memory-pressure');
@@ -16,6 +15,10 @@ export async function loadLocalPdf(bytes: Uint8Array): Promise<PDFDocument> {
     )
       throw new MutationError('encrypted');
   }
+}
+/** Passwords are never accepted by the editing adapter. Parsing runs only inside a disposable Worker. */
+export async function loadLocalPdf(bytes: Uint8Array): Promise<PDFDocument> {
+  rejectEncryptedBytes(bytes);
   try {
     const pdf = await PDFDocument.load(bytes, {
       updateMetadata: false,

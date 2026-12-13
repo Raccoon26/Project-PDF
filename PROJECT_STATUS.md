@@ -1,5 +1,16 @@
 # Project status
 
+## DEV-15 — PDF compression
+
+**READY_WITH_LIMITATIONS for local acceptance** on `dev/dev-15-pdf-compression`,
+based on merged DEV-14 `67cbeaf` (PR #38). The shared Web and Desktop
+workspace offers lossless optimization, optional image compression,
+target sizes, verified preview and file saves. All 504 local checks passed,
+including the existing regression suite. Real Windows and independent PDF
+checks are recorded in the [validation record](docs/DEV_15_VALIDATION.md).
+The delivery PR records hosted checks and the merge decision. See
+[resume commands](docs/RESUME.md).
+
 ## DEV-14 — Advanced AcroForms
 
 **READY_WITH_LIMITATIONS for local acceptance** on `dev/dev-14-advanced-forms-compatibility`,

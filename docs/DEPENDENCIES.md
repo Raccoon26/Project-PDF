@@ -1,5 +1,10 @@
 # Dependency decisions
 
+DEV-15 declares `pako` 1.0.11 directly in the mutation package. The same
+MIT-licensed version already serves PDF-lib. Compression uses Pako's
+incremental callback to cap output from Flate streams. It uses the pinned
+PDF and browser dependencies and no external PDF executable at runtime.
+
 DEV-14 uses the pinned PDF libraries and existing CJK font. It adds no
 dependency, font download, capability or execution policy change. Local
 and hosted audit evidence is tracked in [DEV-14 validation](DEV_14_VALIDATION.md).

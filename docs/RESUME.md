@@ -1,5 +1,16 @@
 # Interruption / resume protocol
 
+## DEV-15 PDF compression
+
+Use `dev/dev-15-pdf-compression` from merged DEV-14 `67cbeaf`.
+Inspect staged and unstaged changes and `.dev/logs/dev15-*.log` before
+repeating validation. The [validation record](DEV_15_VALIDATION.md)
+captures the checkpoints. Run
+`pnpm exec vitest run tests/integration/compression.test.ts` and
+`pnpm exec playwright test compression.spec.ts` after a production build
+using the scoped Windows environment. Use `pnpm check:all` for Foundation,
+then review the exact branch and PR CI plus applicable review rules.
+
 ## DEV-14 advanced AcroForms
 
 Use `dev/dev-14-advanced-forms-compatibility` from DEV-13R Main `080484c`.
