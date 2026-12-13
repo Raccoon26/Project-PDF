@@ -111,3 +111,4 @@ export * from './text-editor';
 
 export * from './graphic-editor';
 export * from './forms';
+export * from './compression';

@@ -1,5 +1,19 @@
 # Development progress
 
+## DEV-15 — 2026-12-14 JST
+
+- Started from clean local and remote Main `67cbeaf` and measured
+  21,366,347,337 logical project bytes. VM storage was zero.
+- Connected the common worker to the Web and Desktop. It retains PDF
+  objects during stream optimization and applies lossy compression to
+  supported images only. Inactive form widgets stay out of the fill overlay.
+  Form Design can include them by explicit request.
+- Confirmed local Windows offline compression, Save As and reopening.
+  See [evidence](docs/DEV_15_VALIDATION.md) and [benchmarks](docs/DEV_15_BENCHMARK.md).
+- Full local Foundation passed 343 TypeScript, 18 Rust and 143 Browser E2E
+  tests. Target and cancellation workflows, lossless rendering and independent
+  PDF checks passed. The delivery PR records the hosted checks.
+
 ## DEV-14 — 2026-12-13 JST
 
 - Confirmed local and remote Main at `080484c`, created the DEV-14 branch,

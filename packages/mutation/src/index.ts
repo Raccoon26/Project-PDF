@@ -13,6 +13,7 @@ import {
   type FormPlan,
 } from '@pdf/pdf-core';
 import type { WorkerInput, WorkerOutput } from './protocol';
+export { WorkerCompressionEngine } from './compression-engine';
 /** One short-lived local Worker per inspection/export. Abort/timeout forcibly releases parser memory. */
 export class WorkerMutationEngine implements PdfMutationEngine {
   warnings: readonly CompatibilityWarning[] = [];

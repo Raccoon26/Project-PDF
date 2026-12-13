@@ -1,5 +1,12 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-15 preserves the object graph when optimizing streams and shared image
+resources. Lossy resampling requires an identified color model, filter
+and physical placement. Outputs reopen before the user can save them.
+Encrypted, signed, certified and XFA documents have rewrite restrictions.
+[Compression support](PDF_COMPRESSION.md) describes eligible images and
+resource limits.
+
 DEV-14 adds verified in-place editing for tagged form fields and scoped
 composition for one standard optional-content source. See
 [advanced form compatibility](PDF_FORM_COMPATIBILITY.md) for the supported

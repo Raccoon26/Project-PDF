@@ -7,6 +7,8 @@ import {
 } from '@pdf/platform-browser';
 import type { Locale } from '@pdf/i18n';
 const runtime: ViewerRuntime = {
+  createCompressionEngine: async () =>
+    new (await import('@pdf/mutation')).WorkerCompressionEngine(),
   signatureLibrary: browserSignatureLibrary,
   conversion: {
     createEngine: async () =>
@@ -29,6 +31,19 @@ const runtime: ViewerRuntime = {
     return new PdfJsEngine(new URL('/pdf-assets/', window.location.href).href);
   },
 };
-export default function WebApp({ locale }: { locale: Locale }) {
-  return <AppShell platform="web" initialLocale={locale} runtime={runtime} />;
+export default function WebApp({
+  locale,
+  tool,
+}: {
+  locale: Locale;
+  tool?: 'compress';
+}) {
+  return (
+    <AppShell
+      platform="web"
+      initialLocale={locale}
+      {...(tool ? { initialTool: tool } : {})}
+      runtime={runtime}
+    />
+  );
 }

@@ -1,5 +1,14 @@
 # PDFNeko development on Windows
 
+## DEV-15 compression checks
+
+Use the same project-scoped environment and existing PDF validators for
+compression. The native workflow and benchmark writes belong under
+`.dev/test-output` and the logs under `.dev/logs`. Use the command and
+evidence paths in [DEV-15 validation](DEV_15_VALIDATION.md). Keep only
+the fixture and output needed to reproduce the measurements. Use the
+session cleaner's preview before deleting inactive data.
+
 Clone the repository to a local drive outside C: and D:. In PowerShell 7, start in the
 checkout and use the Git root as `PROJECT_ROOT`. The setup script validates the root and all
 writable paths before it creates directories. It rejects reparse points in those paths and

@@ -1,6 +1,8 @@
 import { ImagesToPdf } from './conversion/ImagesToPdf';
 import {
   useCallback,
+  lazy,
+  Suspense,
   useEffect,
   useRef,
   useState,
@@ -22,7 +24,12 @@ export interface AppShellProps {
   readonly platform: 'web' | 'desktop';
   readonly initialLocale?: Locale;
   readonly runtime?: ViewerRuntime;
+  readonly initialTool?: 'compress';
 }
+const CompressionWorkspace = lazy(async () => ({
+  default: (await import('./compression/CompressionWorkspace'))
+    .CompressionWorkspace,
+}));
 function browserStorage(): Storage | undefined {
   try {
     return window.localStorage;
@@ -37,6 +44,7 @@ export function AppShell({
   platform,
   initialLocale = 'en',
   runtime,
+  initialTool,
 }: AppShellProps) {
   const [locale, setLocale] = useState<Locale>(() =>
     platform === 'desktop' && typeof window !== 'undefined'
@@ -48,8 +56,10 @@ export function AppShell({
     document.title =
       platform === 'desktop'
         ? messages[locale].brand
-        : messages[locale].seoTitle;
-  }, [locale, platform]);
+        : initialTool === 'compress'
+          ? `${messages[locale].compression.title} · ${messages[locale].brand}`
+          : messages[locale].seoTitle;
+  }, [initialTool, locale, platform]);
   const interactive = useSyncExternalStore(
     subscribeHydration,
     clientReady,
@@ -57,8 +67,8 @@ export function AppShell({
   );
   const text = messages[locale];
   const [tool, setTool] = useState<
-    'viewer' | 'merge' | 'split' | 'images' | 'raster'
-  >('viewer');
+    'viewer' | 'merge' | 'split' | 'images' | 'raster' | 'compress'
+  >(initialTool ?? 'viewer');
   const tools = [
     { id: 'viewer', label: text.composition.viewer },
     { id: 'merge', label: text.composition.merge },
@@ -68,6 +78,9 @@ export function AppShell({
           { id: 'images', label: text.conversion.imagesToPdf },
           { id: 'raster', label: text.conversion.pdfToImages },
         ] as const)
+      : []),
+    ...(runtime?.createCompressionEngine
+      ? [{ id: 'compress' as const, label: text.compression.title }]
       : []),
   ] as const;
   const leave = useRef<LeaveGuard | null>(null);
@@ -90,12 +103,17 @@ export function AppShell({
   };
   function changeLocale(value: string) {
     if (!isLocale(value)) return;
-    saveLocale(browserStorage(), value);
     if (platform === 'web') {
-      const segments = window.location.pathname.split('/');
-      segments[1] = value;
-      window.location.assign(segments.join('/'));
+      const navigate = () => {
+        saveLocale(browserStorage(), value);
+        const segments = window.location.pathname.split('/');
+        segments[1] = value;
+        window.location.assign(segments.join('/'));
+      };
+      if (tool === 'compress' && leave.current) leave.current(navigate);
+      else navigate();
     } else {
+      saveLocale(browserStorage(), value);
       setLocale(value);
     }
   }
@@ -183,7 +201,19 @@ export function AppShell({
         </div>
         {runtime ? (
           <>
-            {tool === 'images' && runtime.conversion ? (
+            {tool === 'compress' && runtime.createCompressionEngine ? (
+              <Suspense
+                fallback={<p role="status">{text.compression.loading}</p>}
+              >
+                <CompressionWorkspace
+                  runtime={runtime}
+                  allText={text}
+                  locale={locale}
+                  interactive={interactive}
+                  registerGuard={registerGuard}
+                />
+              </Suspense>
+            ) : tool === 'images' && runtime.conversion ? (
               <ImagesToPdf
                 runtime={runtime}
                 text={text}

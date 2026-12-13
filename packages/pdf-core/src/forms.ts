@@ -27,6 +27,8 @@ export interface FormStyle {
   readonly alignment: 'left' | 'center' | 'right';
 }
 export interface FormWidget {
+  /** The source default layer configuration hides this widget or cannot be resolved safely. */
+  readonly layerHidden?: true;
   readonly id: string;
   readonly pageIndex: number;
   /** A session widget may target a page that has no original PDF object. */

@@ -1,5 +1,14 @@
 # Historical requirements coverage
 
+## DEV-15 PDF compression
+
+| Requirement                                                               | Evidence                                                                  |
+| ------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
+| Lossless and lossy optimization, presets and target sizes                 | Real PDF integration and production browser tests with output byte checks |
+| Existing forms, text, links, layer settings, digital-signature protection | Graph verification and PDF.js/QPDF/Poppler checks                         |
+| Offline Web and Desktop, cancellation, preview, bounded batch, Save As    | Browser tests and the Windows native bundled-assets workflow              |
+| File size and page scale, storage lifecycle, test and CI status           | [Benchmarks](DEV_15_BENCHMARK.md) and [validation](DEV_15_VALIDATION.md)  |
+
 ## DEV-14 advanced AcroForms
 
 In-session copy and blank-page authoring, widget ownership, display states

@@ -1,5 +1,10 @@
 # Architecture
 
+DEV-15 adds a shared compression worker and lazy Web/Desktop workspace.
+The processing path checks and serializes the PDF object graph, preserves
+source file access through bounded range reads, and verifies candidates
+before Save As. See [compression architecture](docs/DEV_15_ARCHITECTURE.md).
+
 DEV-14 binds in-session copied and new-page form widgets to logical pages before
 building the output PDF. See the [advanced AcroForm flow](docs/DEV_14_ARCHITECTURE.md).
 

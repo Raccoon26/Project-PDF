@@ -103,7 +103,11 @@ export function FormInspector() {
     review?.baseline !== undefined && review.baseline !== fields;
   const field = fields.find((entry) => entry.id === selected?.field);
   const visibleWidgets = (field: PdfFormField) =>
-    field.widgets.filter((widget) => forms.pageForWidget(widget) !== undefined);
+    field.widgets.filter(
+      (widget) =>
+        forms.widgetVisible(widget) &&
+        forms.pageForWidget(widget) !== undefined,
+    );
   const widgets = field ? visibleWidgets(field) : [];
   const active =
     widgets.find((widget) => widget.id === selected?.widget) ?? widgets[0];
@@ -115,7 +119,7 @@ export function FormInspector() {
     (field) =>
       (!filterKind || filterKind === field.kind) &&
       (!scope ||
-        field.widgets.some(
+        visibleWidgets(field).some(
           (widget) => forms.pageForWidget(widget) === forms.currentPage - 1,
         )) &&
       (!missingOnly || (field.required && emptyValue(field.value))) &&
@@ -188,6 +192,20 @@ export function FormInspector() {
       )}
       {mode === 'design' && (
         <div className="text-tool-actions">
+          {forms.hasHiddenWidgets && (
+            <label>
+              <input
+                type="checkbox"
+                data-control="forms.layers.show-hidden"
+                checked={forms.showHiddenWidgets}
+                onChange={(event) =>
+                  forms.setShowHiddenWidgets(event.currentTarget.checked)
+                }
+              />
+              {text.showHiddenLayers}
+            </label>
+          )}
+          {active?.layerHidden && <p role="status">{text.hiddenLayer}</p>}
           <label>
             {text.type}
             <select

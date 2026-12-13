@@ -22,6 +22,12 @@ merged sources must keep independent values. Signature and XFA
 protections continue to apply. Use the
 [form compatibility matrix](docs/PDF_FORM_COMPATIBILITY.md) for evidence.
 
+DEV-15 provides local PDF compression. Image degradation requires a lossy
+preset or custom settings. Preserve existing searchable content, annotations,
+forms, attachments and metadata. Respect protected documents, explicit Save As,
+limited batches and the user's quality floor.
+See [PDF compression](docs/PDF_COMPRESSION.md).
+
 DEV-14 requires independent copied fields and new-page form authoring before
 the first save. Existing appearances and field relationships must survive
 compatible edits. Advanced PDF structures use scoped compatibility rules

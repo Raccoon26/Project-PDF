@@ -15,6 +15,7 @@ import { PdfToImages } from '../conversion/PdfToImages';
 import type {
   ImageConversionEngine,
   PdfBatchSaveTarget,
+  PdfCompressionEngine,
   SignatureLibrary,
 } from '@pdf/pdf-core';
 import type { JobContext } from '@pdf/core';
@@ -113,6 +114,7 @@ function FormsToggle({
 }
 
 export interface ViewerRuntime {
+  createCompressionEngine?: () => Promise<PdfCompressionEngine>;
   signatureLibrary?: SignatureLibrary;
   composition?: CompositionRuntime;
   conversion?: {

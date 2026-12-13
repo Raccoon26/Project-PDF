@@ -1,5 +1,28 @@
 # DEV-12B control coverage
 
+## DEV-15 compression
+
+The shared workspace exposes the `workspace.compress` entry plus the
+existing compact workspace selector. Compression controls use these stable IDs.
+
+| Control IDs                                                                                                   | Execution evidence                                          |
+| ------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------- |
+| `compression.open`, `compression.file`                                                                        | Windows native picker and browser PDF intake                |
+| `compression.preset`, `compression.dpi`, `compression.quality`, `compression.target`, `compression.start`     | Preset and target workflows in `compression.spec.ts`        |
+| `compression.before`, `compression.after`, `compression.next`, `compression.zoom-in`, `compression.save`      | Comparison, page navigation and independent output evidence |
+| `compression.cancel`, `compression.retry`, `compression.select`, `compression.remove`, `compression.save-all` | Worker cancellation, error isolation and ZIP save           |
+| `forms.layers.show-hidden`                                                                                    | Hidden layer fill and explicit design inclusion regression  |
+
+The cancellation workflow exercises `compression.cancel-item` and confirms
+the discard action with `compression.leave`. The locale and window-size
+workflow opens `compression.advanced`, changes `compression.color`,
+`compression.jpeg`, `compression.optimize` and `compression.min-quality`,
+uses `compression.previous` and `compression.zoom-out`, and resets with
+`compression.reset`. The lossless workflow opens `compression.exclusions`.
+`compression.analysis`, `compression.result`, `compression.target-result`
+and `compression.preview` identify read-only outputs for assertions.
+See the [validation record](../DEV_15_VALIDATION.md) for the evidence.
+
 DEV-14 adds `forms.property.comb` and `forms.widget.move.current` in the
 existing form inspector. The derived-page Browser E2E sets the comb option
 with Space and moves an existing widget with Enter. It verifies the actual
