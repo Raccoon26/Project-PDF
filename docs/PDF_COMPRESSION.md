@@ -45,6 +45,9 @@ selected folder. Filenames are sanitized. Existing batch output is protected
 from collisions. Cancel an active item or the batch, then retry when needed.
 The original document is never overwritten automatically.
 
+The compression writer accepts supported PDF 1.x files. PDF 2.0 headers,
+unsupported structures and external streams stop a compression job with a
+compatibility error. The existing viewer remains available for reading.
 The common input ceiling is 64 MiB per file and 192 MiB per selection.
 The low-memory device tier can limit a single file to 32 MiB. A file's
 actual cost also depends on decoded streams, pixels, objects, and pages.

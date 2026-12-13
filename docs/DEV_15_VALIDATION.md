@@ -35,6 +35,15 @@ See the [development request](dev/DEV-15_REQUEST.md) and
   before Astro/React hydration and an exact workspace menu expectation that
   needed to include the new compression entry. The related tests retain
   their time and option-order assertions.
+- Push Foundation passed on the initial delivery commit. PR Foundation
+  showed a related intake race in the existing malformed-PDF viewer test.
+  Three controlled delayed-hydration runs confirmed that a programmatic file
+  entered into the disabled SSR input misses the React handler. The
+  malformed-PDF test now uses the enabled visible picker for every fixture.
+  It retains the same alert, empty canvas and embedded-action assertions.
+  The two focused viewer checks passed five times each without retries,
+  and the full local 504-test gate passed again after the change.
+  [Initial PR Foundation run](https://github.com/Raccoon26/Project-PDF/actions/runs/49128382139).
 - Real PDF inputs included a retained Office fixture, existing editable
   CJK forms, a linearized color PDF, and generated grayscale and 1-bit
   scans. The Adobe fixture had an encryption dictionary and existing
