@@ -1,5 +1,8 @@
 # Architecture
 
+DEV-14 binds in-session copied and new-page form widgets to logical pages before
+building the output PDF. See the [advanced AcroForm flow](docs/DEV_14_ARCHITECTURE.md).
+
 The [AcroForm architecture](docs/DEV_13_ARCHITECTURE.md) documents the
 worker's bounded field index, virtual-page controls, shared history and
 the preserving writer that serializes standard widget appearances. The

@@ -1,5 +1,10 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-14 adds verified in-place editing for tagged form fields and scoped
+composition for one standard optional-content source. See
+[advanced form compatibility](PDF_FORM_COMPATIBILITY.md) for the supported
+configurations and protected cases.
+
 DEV-13 adds an in-place AcroForm field and appearance writer for safe,
 supported widgets. Its structural composer remaps ordinary field trees
 through page selection, geometry and multi-source composition. Special

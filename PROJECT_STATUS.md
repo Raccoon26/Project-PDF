@@ -1,5 +1,16 @@
 # Project status
 
+## DEV-14 — Advanced AcroForms
+
+**READY_WITH_LIMITATIONS for local acceptance** on `dev/dev-14-advanced-forms-compatibility`,
+based on merged DEV-13 recovery `080484c` (PR #37). Page copies and new pages
+can be edited before saving. Widget moves, inherited field attributes and
+appearance preservation now use the same output graph. The 492-test local
+gate, real Windows WebView2 workflow and independent PDF checks passed.
+The delivery PR records the hosted checks and merge outcome. See the
+[validation record](docs/DEV_14_VALIDATION.md) and
+[resume commands](docs/RESUME.md) for the current evidence and delivery gates.
+
 ## DEV-13 — AcroForms
 
 **READY_WITH_LIMITATIONS for local acceptance** on `dev/dev-13-acroforms`, based on merged DEV-12B

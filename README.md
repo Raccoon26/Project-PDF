@@ -10,11 +10,12 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
-The DEV-13 branch adds **Forms** for standard AcroForm filling and design,
-with page editing and composition for eligible existing forms.
+**Forms** supports standard AcroForm filling and design with page editing
+and composition for eligible files. DEV-14 extends the editor to copied and
+new pages during the same session.
 See the [forms guide](docs/PDF_ACROFORMS.md),
 [format compatibility](docs/PDF_FORM_COMPATIBILITY.md) and
-[validation status](docs/DEV_13_VALIDATION.md).
+[validation status](docs/DEV_14_VALIDATION.md).
 
 DEV-12A groups the shared document tools, preserves the viewed point at
 different zoom levels and adds keyboard-accessible disclosures and resizable

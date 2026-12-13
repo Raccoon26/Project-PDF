@@ -1,5 +1,19 @@
 # Development progress
 
+## DEV-14 — 2026-12-13 JST
+
+- Confirmed local and remote Main at `080484c`, created the DEV-14 branch,
+  and measured 20,995,595,298 logical bytes with zero VM data.
+- Added in-session editing on duplicate and generated pages, widget moves,
+  inherited field hierarchy moves, standard comb text, passive calculation
+  order, and scoped optional-content preservation.
+- The 492-test Foundation gate, Windows bundled build and offline native
+  test passed. QPDF, Poppler, PDF.js, Chrome PDFium round-trip editing and
+  Edge rendering checked saved output. The normal first-frame p95 was 19.0
+  ms. A larger 4× legacy timing tail and remaining viewer and hardware
+  limits are tracked in the [validation record](docs/DEV_14_VALIDATION.md)
+  and [benchmarks](docs/DEV_14_BENCHMARK.md).
+
 ## DEV-13 recovery — 2026-12-13 JST
 
 - Preserved the 52 original changes in `df501f8`. Confirmed the remote

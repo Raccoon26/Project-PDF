@@ -1,5 +1,11 @@
 # DEV-12B control coverage
 
+DEV-14 adds `forms.property.comb` and `forms.widget.move.current` in the
+existing form inspector. The derived-page Browser E2E sets the comb option
+with Space and moves an existing widget with Enter. It verifies the actual
+saved values and page ownership via PDF.js with a QPDF structure check.
+See [DEV-14 validation](../DEV_14_VALIDATION.md) for platform coverage.
+
 DEV-13 extends the catalog with stable `forms.*` IDs. See
 [the DEV-13 validation record](../DEV_13_VALIDATION.md) for direct
 browser workflows and still-unverified controls. The historical baseline

@@ -1,5 +1,9 @@
 # Dependency decisions
 
+DEV-14 uses the pinned PDF libraries and existing CJK font. It adds no
+dependency, font download, capability or execution policy change. Local
+and hosted audit evidence is tracked in [DEV-14 validation](DEV_14_VALIDATION.md).
+
 ## DEV-13 AcroForms
 
 Form editing reuses the locked pdf-lib, fontkit and PDF.js dependencies
