@@ -11,6 +11,10 @@ checks are recorded in the [validation record](docs/DEV_15_VALIDATION.md).
 The delivery PR records hosted checks and the merge decision. See
 [resume commands](docs/RESUME.md).
 
+The post-merge HiDPI follow-up preserves the compression preview's visible
+page size at the selected zoom. Its 505-test local gate and Windows rerun
+passed. See the [follow-up evidence](docs/DEV_15_VALIDATION.md#post-merge-hidpi-recovery).
+
 ## DEV-14 — Advanced AcroForms
 
 **READY_WITH_LIMITATIONS for local acceptance** on `dev/dev-14-advanced-forms-compatibility`,

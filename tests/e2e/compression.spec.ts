@@ -371,3 +371,53 @@ test('checks compression controls across locales and window sizes before a keybo
   await control(page, 'compression.reset').click();
   await expect(control(page, 'compression.result')).toHaveCount(0);
 });
+
+test.describe('high DPI compression preview', () => {
+  test.use({
+    viewport: { width: 683, height: 384 },
+    deviceScaleFactor: 2,
+    hasTouch: true,
+    forcedColors: 'active',
+    reducedMotion: 'reduce',
+  });
+
+  test('keeps the same display size before and after compression and applies zoom in CSS pixels', async ({
+    page,
+  }, info) => {
+    await page.goto('/ko/pdf/compress/');
+    const fixture = Buffer.from(await compressionFixture(420, 330));
+    const [picker] = await Promise.all([
+      page.waitForEvent('filechooser'),
+      control(page, 'compression.open').tap(),
+    ]);
+    await picker.setFiles({
+      name: 'preview.pdf',
+      mimeType: 'application/pdf',
+      buffer: fixture,
+    });
+    const canvas = control(page, 'compression.preview').locator('canvas');
+    async function geometry() {
+      await expect(canvas).toHaveAttribute('data-render-state', 'ready');
+      return canvas.evaluate((element: HTMLCanvasElement) => ({
+        css: element.getBoundingClientRect().width,
+        pixels: element.width,
+      }));
+    }
+    const before = await geometry();
+    await control(page, 'compression.start').press('Enter');
+    await control(page, 'compression.after').tap();
+    const after = await geometry();
+    expect(after.css).toBeCloseTo(before.css, 1);
+    expect(after.pixels / after.css).toBeCloseTo(2, 1);
+    await control(page, 'compression.zoom-in').tap();
+    const zoomed = await geometry();
+    expect(zoomed.css / after.css).toBeCloseTo(1.25, 2);
+    expect(zoomed.pixels / zoomed.css).toBeCloseTo(2, 1);
+    expect(
+      await page.locator('html').evaluate((element) => element.scrollWidth),
+    ).toBeLessThanOrEqual(683);
+    await page.screenshot({
+      path: info.outputPath('compression-highdpi-ko.png'),
+    });
+  });
+});
