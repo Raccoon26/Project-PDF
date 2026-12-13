@@ -541,6 +541,7 @@ export function Viewer({
         currentPage: state.currentPage,
         generation: state.generation,
         ready: management.phase === 'ready' && !rasterBusy && !rasterMode,
+        canMoveWidget: !management.annotationOnly,
         text: text.forms,
         saveTarget: runtime.saveTarget,
       }}

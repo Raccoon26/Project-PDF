@@ -19,6 +19,7 @@ import {
   type LabelStyle,
   type PageLabelRule,
 } from '@pdf/pdf-core';
+import { inspectOptionalContent } from './optional-content';
 
 export const key = PDFName.of;
 export const nameOf = (object: PDFObject | undefined): string | undefined =>
@@ -47,6 +48,7 @@ export interface Compatibility {
   readonly outlines: readonly Outline[];
   readonly labels: readonly string[] | undefined;
   readonly labelRules: readonly (PageLabelRule & { index: number })[];
+  readonly optionalContent?: PDFObject;
   destination(object: PDFObject | undefined): Destination;
 }
 const unsafeActions = new Set([
@@ -372,11 +374,16 @@ function readLabelRules(pdf: PDFDocument): Compatibility['labelRules'] {
 
 export function inspectCompatibility(
   pdf: PDFDocument,
-  inspectWidgets?: () => ReadonlySet<PDFRef>,
+  inspectWidgets?: (layered: boolean) => ReadonlySet<PDFRef>,
 ): Compatibility {
   scanObjects(pdf);
+  const optionalContent =
+    inspectWidgets && pdf.catalog.has(key('OCProperties'))
+      ? inspectOptionalContent(pdf)
+      : undefined;
   const form = pdf.catalog.lookupMaybe(key('AcroForm'), PDFDict);
-  const widgets = form && inspectWidgets ? inspectWidgets() : undefined;
+  const widgets =
+    form && inspectWidgets ? inspectWidgets(!!optionalContent) : undefined;
   if (form && !widgets) {
     if (form.has(key('XFA'))) throw new CompatibilityError('forms-xfa');
     const fields = form.lookupMaybe(key('Fields'), PDFArray);
@@ -417,6 +424,7 @@ export function inspectCompatibility(
     'OpenAction',
   ]);
   if (widgets) allowed.add('AcroForm');
+  if (optionalContent) allowed.add('OCProperties');
   for (const field of pdf.catalog.keys()) {
     const name = field.decodeText();
     if (!allowed.has(name))
@@ -580,7 +588,7 @@ export function inspectCompatibility(
           type ?? 'unknown',
         );
       for (const field of ['AA', 'IRT', 'OC', 'AF'])
-        if (annotation.has(key(field)))
+        if (annotation.has(key(field)) && (field !== 'OC' || !optionalContent))
           throw new CompatibilityError('annotation-relationship', field);
       const owner = annotation.get(key('P'));
       if (owner && owner.toString() !== page.ref.toString())
@@ -609,6 +617,7 @@ export function inspectCompatibility(
     items.reduce((n, item) => n + 1 + count(item.children), 0);
   return {
     ...navigation,
+    ...(optionalContent ? { optionalContent } : {}),
     summary: {
       annotations,
       internalLinks,

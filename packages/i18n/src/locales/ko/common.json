@@ -52,6 +52,8 @@
       "defaultValue": "기본값",
       "limited": "이 필드는 PDF에 보존되며 여기에서는 편집할 수 없습니다.",
       "widget": "입력란 위치",
+      "moveWidgetHere": "이 입력란을 현재 페이지로 이동",
+      "comb": "한 칸에 한 글자 (최대 글자 수 필요)",
       "page": "페이지",
       "radioAdd": "라디오 선택 항목 배치",
       "duplicate": "필드 복제",

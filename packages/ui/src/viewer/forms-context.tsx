@@ -51,14 +51,16 @@ interface FormsState {
   currentPage: number;
   pageCount: number;
   canPlace: boolean;
-  pageForSource(page: number): number | undefined;
+  canMoveWidget: boolean;
+  pageForWidget(widget: FormWidget): number | undefined;
   error: boolean;
-  jump(page: number): void;
+  jump(widget: FormWidget): void;
   saveData(bytes: Uint8Array<ArrayBuffer>): Promise<void>;
   change(changes: readonly FormChange[]): boolean;
   setField(field: PdfFormField): boolean;
   setValue(id: string, value: FormValue): boolean;
   duplicate(field: PdfFormField): void;
+  moveWidget(field: PdfFormField, widget: FormWidget): void;
   insert(page: number, box: PageBox): void;
   insertCentered(kind: EditableFormKind): void;
   align(action: Alignment): void;
@@ -72,6 +74,7 @@ export function FormsProvider({
   edit,
   open,
   ready,
+  canMoveWidget,
   currentPage,
   generation,
   text,
@@ -82,6 +85,7 @@ export function FormsProvider({
   edit: EditorState;
   open: boolean;
   ready: boolean;
+  canMoveWidget: boolean;
   currentPage: number;
   generation: number;
   text: FormsText;
@@ -101,18 +105,18 @@ export function FormsProvider({
     () => applyFormPlan(source?.fields ?? [], edit.forms),
     [source, edit.forms],
   );
-  const { sourcePages, pageInstances } = useMemo(() => {
+  const pageForWidget = useMemo(() => {
     const sourcePages = new Map<number, number>();
-    const pageInstances = new Map<number, number[]>();
+    const logicalPages = new Map<string, number>();
     edit.pages.forEach((page, index) => {
-      if (page.kind !== 'source') return;
-      if (page.formReplica === undefined)
+      logicalPages.set(page.id, index);
+      if (page.kind === 'source' && page.formReplica === undefined)
         sourcePages.set(page.sourceIndex, index);
-      const instances = pageInstances.get(page.sourceIndex) ?? [];
-      instances.push(index);
-      pageInstances.set(page.sourceIndex, instances);
     });
-    return { sourcePages, pageInstances };
+    return (widget: FormWidget) =>
+      widget.pageId
+        ? logicalPages.get(widget.pageId)
+        : sourcePages.get(widget.pageIndex);
   }, [edit.pages]);
   const canPlace = edit.pages[currentPage - 1];
   const byPage = useMemo(() => {
@@ -120,14 +124,12 @@ export function FormsProvider({
     const changed = new Set(edit.forms.map(({ id }) => id));
     const add = (field: PdfFormField, flat: boolean) => {
       for (const widget of field.widgets) {
-        for (const instance of pageInstances.get(widget.pageIndex) ?? []) {
-          const replica = sourcePages.get(widget.pageIndex) !== instance;
-          if (replica && !changed.has(field.id)) continue;
-          const entry = { field, widget, flat: flat || replica };
-          const page = index.get(instance);
-          if (page) page.push(entry);
-          else index.set(instance, [entry]);
-        }
+        const instance = pageForWidget(widget);
+        if (instance === undefined) continue;
+        const entry = { field, widget, flat };
+        const page = index.get(instance);
+        if (page) page.push(entry);
+        else index.set(instance, [entry]);
       }
     };
     for (const field of fields) {
@@ -142,7 +144,7 @@ export function FormsProvider({
           a.widget.box[0] - b.widget.box[0],
       );
     return index;
-  }, [edit.forms, fields, open, pageInstances, sourcePages]);
+  }, [edit.forms, fields, open, pageForWidget]);
   function change(changes: readonly FormChange[]): boolean {
     try {
       if (!interactive || controller.getSnapshot().generation !== generation)
@@ -211,7 +213,14 @@ export function FormsProvider({
   function insert(pageIndex: number, box: PageBox, target = placing) {
     if (!target) return;
     const page = edit.pages[pageIndex];
-    if (page?.kind !== 'source' || page.formReplica !== undefined) return;
+    if (!page) return;
+    const location =
+      page.kind === 'source' && page.formReplica === undefined
+        ? { pageIndex: page.sourceIndex }
+        : {
+            pageIndex: page.kind === 'source' ? page.sourceIndex : 0,
+            pageId: page.id,
+          };
     const { geometry, transform } = controller.editor.geometry(page);
     const added = Math.round(
       (Math.atan2(transform[1], transform[0]) * 180) / Math.PI,
@@ -228,7 +237,7 @@ export function FormsProvider({
         number++;
       const widget = {
         id,
-        pageIndex: page.sourceIndex,
+        ...location,
         box,
         rotation,
         exportValue: `Option${number}`,
@@ -242,7 +251,7 @@ export function FormsProvider({
         kind === 'checkbox' ? 'Yes' : kind === 'radio' ? 'Option1' : undefined;
       const widget: FormWidget = {
         id,
-        pageIndex: page.sourceIndex,
+        ...location,
         box,
         rotation,
         ...(exportValue ? { exportValue } : {}),
@@ -293,15 +302,62 @@ export function FormsProvider({
       { kind },
     );
   }
-  const alignmentSource =
+  function moveWidget(field: PdfFormField, widget: FormWidget) {
+    const sourceIndex = pageForWidget(widget);
+    const previous =
+      sourceIndex === undefined ? undefined : edit.pages[sourceIndex];
+    const target = edit.pages[currentPage - 1];
+    if (
+      !canMoveWidget ||
+      !previous ||
+      !target ||
+      previous === target ||
+      !field.configurable
+    )
+      return;
+    const from = controller.editor.geometry(previous);
+    const to = controller.editor.geometry(target);
+    const [left, top, right, bottom] = transformBox(
+      multiplyMatrices(pdfToVisible(from.geometry), from.transform),
+      widget.box,
+    );
+    const [width, height] = visibleSize(to.geometry);
+    const widgetWidth = right - left;
+    const widgetHeight = bottom - top;
+    if (widgetWidth > width || widgetHeight > height) {
+      setError(true);
+      return;
+    }
+    const angle = (edit: typeof to) =>
+      Math.round(
+        (Math.atan2(edit.transform[1], edit.transform[0]) * 180) / Math.PI,
+      ) - edit.geometry.rotation;
+    const rotation =
+      ((((widget.rotation ?? 0) + angle(from) - angle(to)) % 360) + 360) % 360;
+    const matrix = multiplyMatrices(pdfToVisible(to.geometry), to.transform);
+    const box = transformBox(invertMatrix(matrix), [
+      (width - widgetWidth) / 2,
+      (height - widgetHeight) / 2,
+      (width + widgetWidth) / 2,
+      (height + widgetHeight) / 2,
+    ]);
+    setField({
+      ...field,
+      widgets: field.widgets.map((item) =>
+        item.id === widget.id
+          ? { ...item, pageId: target.id, box, rotation }
+          : item,
+      ),
+    });
+  }
+  const alignmentWidget =
     selected &&
     fields
       .find((field) => field.id === selected.field)
-      ?.widgets.find((w) => w.id === selected.widget)?.pageIndex;
-  const alignmentPage =
-    typeof alignmentSource === 'number'
-      ? sourcePages.get(alignmentSource)
-      : undefined;
+      ?.widgets.find((w) => w.id === selected.widget);
+  const alignmentPage = alignmentWidget
+    ? pageForWidget(alignmentWidget)
+    : undefined;
   const aligned =
     alignmentPage === null || alignmentPage === undefined
       ? []
@@ -374,14 +430,13 @@ export function FormsProvider({
     const next =
       index < 0
         ? (targets.find(
-            ({ widget }) =>
-              (sourcePages.get(widget.pageIndex) ?? -1) >= currentPage - 1,
+            ({ widget }) => (pageForWidget(widget) ?? -1) >= currentPage - 1,
           ) ?? targets[0]!)
         : targets[(index + 1) % targets.length]!;
     const selection = { field: next.field.id, widget: next.widget.id };
     select(selection);
     setFocus(selection);
-    controller.navigate(sourcePages.get(next.widget.pageIndex)! + 1);
+    controller.navigate(pageForWidget(next.widget)! + 1);
   }
   return (
     <FormsContext.Provider
@@ -407,12 +462,12 @@ export function FormsProvider({
         currentPage,
         error,
         pageCount: edit.pages.length,
-        canPlace:
-          canPlace?.kind === 'source' && canPlace.formReplica === undefined,
-        pageForSource: (page) => sourcePages.get(page),
+        canPlace: !!canPlace,
+        canMoveWidget,
+        pageForWidget,
         status: source?.status ?? 'invalid',
-        jump: (page) => {
-          const index = sourcePages.get(page);
+        jump: (widget) => {
+          const index = pageForWidget(widget);
           if (index !== undefined) controller.navigate(index + 1);
         },
         saveData: (bytes) =>
@@ -437,6 +492,7 @@ export function FormsProvider({
           );
         },
         duplicate,
+        moveWidget,
         insert,
         insertCentered,
         align,

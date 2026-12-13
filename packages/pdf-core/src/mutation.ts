@@ -18,6 +18,8 @@ export interface SourceLogicalPage {
   readonly sourceIndex: number;
   /** Pages cloned by one command share a new, independent form field group. */
   readonly formReplica?: number;
+  /** The editor projects this page's form widgets explicitly in its form plan. */
+  readonly ownFormWidgets?: true;
   readonly rotation: number;
   readonly addedText?: readonly AddedText[];
   readonly graphics?: readonly AddedGraphic[];

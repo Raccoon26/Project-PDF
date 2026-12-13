@@ -47,6 +47,7 @@ import {
   type DecorationPlan,
   type NavigationTarget,
   type PageDestination,
+  type FormPlan,
 } from '@pdf/pdf-core';
 import {
   actionDestination,
@@ -58,6 +59,9 @@ import {
   type Outline,
 } from './compatibility';
 import { FormRemapper } from './form-remap';
+import { readFormGraph } from './form-read';
+import { applyFormEdits, verifyFormEdits } from './form-save';
+import { bindOutputForms } from './output-form-plan';
 import {
   inspectStructuralCompatibility,
   type StructuralCompatibility,
@@ -119,6 +123,7 @@ export async function composePdf(
   navigation?: NavigationEdits,
   keepLogicalTargets = false,
   decorations?: DecorationPlan,
+  outputForms?: FormPlan,
 ): Promise<{
   bytes: Uint8Array<ArrayBuffer>;
   warnings: readonly CompatibilityWarning[];
@@ -274,7 +279,9 @@ export async function composePdf(
       await new Promise<void>((resolve) => setTimeout(resolve, 0));
     }
   }
-  forms.build(warnings);
+  if (outputForms?.length && sources.length !== 1)
+    throw new MutationError('invalid-operation');
+  forms.build(warnings, pages, outputForms);
   function mapped(
     source: ParsedSource,
     destination: Destination,
@@ -415,7 +422,11 @@ export async function composePdf(
       if (logical.annotations?.some((change) => change.slot !== undefined))
         throw new MutationError('invalid-operation');
       if (replacements.size) throw new MutationError('invalid-operation');
-      const refs = [...newAnnotations(), ...newLinks()];
+      const refs = [
+        ...forms.sessionPageWidgets(page.ref),
+        ...newAnnotations(),
+        ...newLinks(),
+      ];
       if (refs.length) page.node.set(key('Annots'), output.context.obj(refs));
       continue;
     }
@@ -452,7 +463,13 @@ export async function composePdf(
       )
     )
       throw new MutationError('invalid-operation');
-    if (!originals.length && !logical.annotations?.length && !links?.length)
+    const sessionWidgets = forms.sessionPageWidgets(page.ref);
+    if (
+      !originals.length &&
+      !logical.annotations?.length &&
+      !links?.length &&
+      !sessionWidgets.length
+    )
       continue;
     const related = changes.size
       ? relatedAnnotations(source.pdf, originals)
@@ -469,7 +486,7 @@ export async function composePdf(
       if (nameOf(original.get(key('Subtype'))) === 'Widget') {
         if (!(value instanceof PDFRef) || change || replacement)
           throw new MutationError('invalid-operation');
-        refs.push(forms.widget(page.ref, value));
+        if (!logical.ownFormWidgets) refs.push(forms.widget(page.ref, value));
         continue;
       }
       if (isLink && links && !replacement) continue;
@@ -538,12 +555,23 @@ export async function composePdf(
           throw new CompatibilityError('annotation-relationship', field);
         copy.dict.set(key(field), related.ref);
       }
-    refs.push(...newAnnotations(), ...newLinks());
+    refs.push(...sessionWidgets, ...newAnnotations(), ...newLinks());
     if (refs.length) page.node.set(key('Annots'), output.context.obj(refs));
   }
 
   const first = used[0]!,
     firstCopier = copiers.get(first.id)!;
+  const layered = used.filter((source) => source.compatibility.optionalContent);
+  if (layered.length > 1)
+    throw new CompatibilityError('catalog-conflict', 'OCProperties');
+  const layeredSource = layered[0];
+  if (layeredSource)
+    output.catalog.set(
+      key('OCProperties'),
+      copiers
+        .get(layeredSource.id)!
+        .copy(layeredSource.compatibility.optionalContent!),
+    );
   if (used.length === 1) {
     if (first.pdf.context.trailerInfo.Info)
       output.context.trailerInfo.Info = firstCopier.copy(
@@ -667,6 +695,34 @@ export async function composePdf(
       });
   writeOutlines(output, outlineItems);
 
+  let boundForms: FormPlan | undefined;
+  if (outputForms?.length) {
+    const graph = readFormGraph(output);
+    boundForms = bindOutputForms(
+      output,
+      pages,
+      outputForms,
+      graph,
+      forms,
+      warnings,
+    );
+    if (boundForms.length) {
+      await applyFormEdits(output, boundForms, provideFont, graph);
+      const flattenedPages = new Set(
+        boundForms.flatMap(({ field, flatten }) =>
+          field && flatten
+            ? field.widgets.map(({ pageIndex }) => pageIndex)
+            : [],
+        ),
+      );
+      for (const index of flattenedPages)
+        expectedDigests[index] = await contentDigest(
+          output,
+          output.getPage(index),
+        );
+    }
+  }
+
   const annotationSignatures = output
     .getPages()
     .map((page) => annotationSignature(output, page));
@@ -687,7 +743,8 @@ export async function composePdf(
     graphicsOutput?.verify(reopened);
     await decorationOutput?.verify(reopened);
     const { form } = inspectStructuralCompatibility(reopened);
-    forms.verify(reopened, form);
+    forms.verify(reopened, form, new Set(boundForms?.map(({ id }) => id)));
+    if (boundForms?.length) verifyFormEdits(reopened, boundForms);
     for (let i = 0; i < pages.length; i++) {
       const actual = reopened.getPage(i);
       if (

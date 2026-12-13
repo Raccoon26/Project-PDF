@@ -52,6 +52,8 @@
       "defaultValue": "Default value",
       "limited": "This field is preserved and cannot be edited here.",
       "widget": "Widget location",
+      "moveWidgetHere": "Move this widget to the current page",
+      "comb": "One character per box (requires maximum length)",
       "page": "Page",
       "radioAdd": "Place another radio option",
       "duplicate": "Duplicate field",

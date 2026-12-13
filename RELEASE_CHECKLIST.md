@@ -1,5 +1,14 @@
 # Production release checklist
 
+## DEV-14 advanced AcroForms
+
+- [x] Verify copied fields, new pages, widget movement and shared Undo/Redo on production Web.
+- [x] Verify the full Foundation gate, Windows Save As and independent interoperability.
+- [x] Record matched performance, scoped storage cleanup and security audit results.
+- [ ] Verify hosted Foundation and Packaging checks and all applicable review rules.
+
+See [DEV-14 validation](docs/DEV_14_VALIDATION.md).
+
 ## DEV-13 forms
 
 - [x] Verify the core field modes and structural ownership using saved PDF bytes.

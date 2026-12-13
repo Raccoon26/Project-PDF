@@ -25,7 +25,7 @@ for (const path of [development, exe, profile]) {
 const output = join(
   development,
   'test-output',
-  'dev13-native',
+  'windows-forms',
   String(Date.now()),
 );
 await mkdir(output, { recursive: true });
@@ -194,6 +194,36 @@ try {
   await expect(page.locator('.page-form')).toContainText('of 1');
   await control('history.redo').click();
   await expect(page.locator('.page-form')).toContainText('of 2');
+  const copyField = page.locator(
+    '.pdf-page[data-page="2"] [data-control="forms.fill.text"]',
+  );
+  const copyValue = 'Saved copy 東京 복제';
+  await expect(copyField).toHaveValue(value);
+  await copyField.fill(copyValue);
+  await copyField.press('Enter');
+  await expect(copyField).toHaveValue(copyValue);
+  await expect(
+    page.locator('.pdf-page[data-page="1"] [data-control="forms.fill.text"]'),
+  ).toHaveValue(value);
+  await button('Insert blank page').click();
+  const dialog = page.getByRole('dialog');
+  await dialog
+    .getByRole('combobox', { name: 'Insert position', exact: true })
+    .selectOption('end');
+  await dialog.getByRole('button', { name: 'Apply', exact: true }).click();
+  await button('Page 3').click();
+  await control('forms.mode.design').click();
+  await control('forms.kind').selectOption('text');
+  await control('forms.add.centered').click();
+  await control('forms.property.name').fill('application.newpage');
+  await control('forms.property.apply').click();
+  await control('forms.mode.fill').click();
+  const blankValue = 'Blank page 서울';
+  const blankField = page.locator(
+    '.pdf-page[data-page="3"] [data-control="forms.fill.text"]',
+  );
+  await blankField.fill(blankValue);
+  await blankField.press('Enter');
   await select(control('document.save'), structured);
   await expect(control('document.save')).toBeEnabled({ timeout: 25_000 });
   await exec('qpdf', ['--check', structured], { windowsHide: true });
@@ -206,15 +236,20 @@ try {
   });
   try {
     const pdf = await structuredPdf.promise;
-    assert.equal(pdf.numPages, 2);
+    assert.equal(pdf.numPages, 3);
     const annotations = await (await pdf.getPage(2)).getAnnotations();
     const duplicate = annotations.find((item) =>
       /\.application\.name$/u.test(item.fieldName),
     );
     assert.match(duplicate?.fieldName ?? '', /^PDFNekoCopy\d+\./u);
-    assert.equal(duplicate.fieldValue, value);
+    assert.equal(duplicate.fieldValue, copyValue);
     assert.ok(duplicate.hasAppearance);
     assert.equal(annotations.find((item) => item.checkBox).fieldValue, 'Yes');
+    const blankAnnotation = (
+      await (await pdf.getPage(3)).getAnnotations()
+    ).find((item) => item.fieldName === 'application.newpage');
+    assert.equal(blankAnnotation?.fieldValue, blankValue);
+    assert.ok(blankAnnotation.hasAppearance);
   } finally {
     await structuredPdf.destroy();
   }
@@ -222,9 +257,9 @@ try {
   await expect(page.locator('.document-name')).toContainText(
     'form-structured.pdf',
   );
-  await expect(page.locator('.page-form')).toContainText('of 2');
+  await expect(page.locator('.page-form')).toContainText('of 3');
   report.checks.push(
-    'native page duplication, undo and redo, distinct widget values, independent validation and reopen',
+    'native page duplication, undo and redo, immediate independent values, field on new page, independent validation and reopen',
   );
   await button('Close document').click();
   await expect(page.locator('.pdf-page canvas')).toHaveCount(0);

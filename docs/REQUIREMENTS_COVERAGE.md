@@ -1,5 +1,13 @@
 # Historical requirements coverage
 
+## DEV-14 advanced AcroForms
+
+In-session copy and blank-page authoring, widget ownership, display states
+and layered and tagged fixtures are tracked in the
+[DEV-14 validation record](DEV_14_VALIDATION.md). The
+[compatibility matrix](PDF_FORM_COMPATIBILITY.md) distinguishes supported
+page edits, passive references and retained structural restrictions.
+
 ## DEV-13 forms
 
 See the [form capability matrix](PDF_FORM_COMPATIBILITY.md) and

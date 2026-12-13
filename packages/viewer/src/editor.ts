@@ -50,6 +50,7 @@ import {
   type PageGeometryEdit,
   type PageMargins,
 } from '@pdf/pdf-core';
+import { copyPageFields, removePageFields } from './form-pages';
 const ownedAssets = new WeakMap<ImageAsset, ImageAsset>();
 function ownAsset(value: ImageAsset): ImageAsset {
   let owned = ownedAssets.get(value);
@@ -125,10 +126,7 @@ export class PageEditor {
   private sourceDecorations: readonly Decoration[] = noDecorations;
   private formSource: PdfForms | undefined;
   private sourceWidgets = new Map<string, PdfFormField['widgets']>();
-  private readonly formEditablePages = new WeakMap<
-    EditorState['pages'],
-    boolean
-  >();
+  private originalFormWidgets = new Map<number, string[]>();
   private suppressedFormPages = new WeakMap<
     FormPlan,
     ReadonlyMap<number, readonly string[]>
@@ -184,6 +182,7 @@ export class PageEditor {
     this.sourceDecorations = noDecorations;
     this.formSource = undefined;
     this.sourceWidgets.clear();
+    this.originalFormWidgets.clear();
     this.savedForms = noFormChanges;
     this.past = [];
     this.future = [];
@@ -208,6 +207,15 @@ export class PageEditor {
     this.sourceWidgets = new Map(
       forms.fields.map((field) => [field.id, field.widgets]),
     );
+    this.originalFormWidgets.clear();
+    for (const field of forms.fields) {
+      if (!field.configurable) continue;
+      for (const widget of field.widgets) {
+        const ids = this.originalFormWidgets.get(widget.pageIndex) ?? [];
+        ids.push(widget.id);
+        this.originalFormWidgets.set(widget.pageIndex, ids);
+      }
+    }
   }
   formInspection(): PdfForms | undefined {
     return this.formSource;
@@ -216,25 +224,30 @@ export class PageEditor {
     return applyFormPlan(this.formSource?.fields ?? [], this.state.forms);
   }
   canEditForms(): boolean {
-    const { pages } = this.state;
-    if (this.formSource?.status !== 'ready') return false;
-    const cached = this.formEditablePages.get(pages);
-    if (cached !== undefined) return cached;
-    const valid = pages.some(
-      (page) => page.kind === 'source' && page.formReplica === undefined,
-    );
-    this.formEditablePages.set(pages, valid);
-    return valid;
+    return this.formSource?.status === 'ready' && this.state.pages.length > 0;
   }
   changeForms(changes: readonly FormChange[]): boolean {
     if (!this.canEditForms()) throw new MutationError('unsupported-feature');
     const merged = new Map(
       this.state.forms.map((change) => [change.id, change]),
     );
+    const pageIds = new Set(this.state.pages.map(({ id }) => id));
     for (const change of changes) {
+      if (
+        change.field?.widgets.some(
+          ({ pageId }) => pageId && !pageIds.has(pageId),
+        )
+      )
+        throw new MutationError('invalid-operation');
       if (!change.field && !this.sourceWidgets.has(change.id))
         merged.delete(change.id);
-      else merged.set(change.id, change);
+      else
+        merged.set(change.id, {
+          ...(merged.get(change.id)?.omittedSelection
+            ? { omittedSelection: true as const }
+            : {}),
+          ...change,
+        });
     }
     const next = [...merged.values()];
     validateFormPlan(
@@ -447,7 +460,12 @@ export class PageEditor {
   }
   suppressedAnnotationIds(page: LogicalPage): readonly string[] {
     if (page.kind !== 'source') return [];
-    if (!this.state.forms.length && !page.annotations?.length) return [];
+    if (
+      !page.ownFormWidgets &&
+      !this.state.forms.length &&
+      !page.annotations?.length
+    )
+      return [];
     let forms = this.suppressedFormPages.get(this.state.forms);
     if (!forms) {
       const byPage = new Map<number, string[]>();
@@ -468,7 +486,9 @@ export class PageEditor {
           ? [a.source.renderId]
           : [],
       ),
-      ...(forms.get(page.sourceIndex) ?? []),
+      ...((page.ownFormWidgets ? this.originalFormWidgets : forms).get(
+        page.sourceIndex,
+      ) ?? []),
     ];
   }
   geometry(page: LogicalPage): PageGeometryEdit {
@@ -583,6 +603,7 @@ export class PageEditor {
     let selection = selected;
     let nextNavigation = navigation;
     let nextDecorations = this.state.decorations;
+    let nextForms = this.state.forms;
     switch (command.kind) {
       case 'crop':
       case 'resize':
@@ -697,6 +718,7 @@ export class PageEditor {
       case 'delete':
         if (selected.size >= pages.length) throw new MutationError('last-page');
         next = pages.filter((page) => !selected.has(page.id));
+        nextForms = removePageFields(nextForms, selected);
         nextDecorations = nextDecorations.flatMap((group) => {
           const pageIds = group.pageIds.filter((id) => !selected.has(id));
           return pageIds.length === group.pageIds.length
@@ -734,12 +756,18 @@ export class PageEditor {
         const copiedLinks = { ...navigation?.links };
         const copiedPages = new Map<string, string>();
         const formReplica = this.serial + 1;
+        const ownFormWidgets = this.canEditForms();
         next = pages.flatMap((page) => {
           if (!selected.has(page.id)) return [page];
           const copy = {
             ...page,
             id: String(++this.serial),
-            ...(page.kind === 'source' ? { formReplica } : {}),
+            ...(page.kind === 'source'
+              ? {
+                  formReplica,
+                  ...(ownFormWidgets ? { ownFormWidgets: true as const } : {}),
+                }
+              : {}),
           };
           copies.add(copy.id);
           copiedPages.set(page.id, copy.id);
@@ -748,6 +776,15 @@ export class PageEditor {
           return [page, copy];
         });
         selection = copies;
+        if (ownFormWidgets) {
+          const snapshots = copyPageFields(
+            this.formFields(),
+            pages,
+            copiedPages,
+            formReplica,
+          );
+          if (snapshots.length) nextForms = [...nextForms, ...snapshots];
+        }
         nextDecorations = nextDecorations.map((group) => {
           const duplicates = group.pageIds.flatMap((id) => {
             const copy = copiedPages.get(id);
@@ -791,6 +828,12 @@ export class PageEditor {
     validateAnnotationPlan(next);
     if (nextNavigation) validateNavigation(nextNavigation);
     validateDecorations(nextDecorations);
+    if (nextForms !== this.state.forms)
+      validateFormPlan(
+        this.formSource?.fields ?? [],
+        nextForms,
+        this.geometries.length,
+      );
     this.past.push({
       pages,
       selected,
@@ -800,7 +843,7 @@ export class PageEditor {
     });
     this.future = [];
     this.trimHistory();
-    this.publish(next, selection, nextNavigation, nextDecorations);
+    this.publish(next, selection, nextNavigation, nextDecorations, nextForms);
     return true;
   }
   /** One committed object transaction shares page Undo/Redo; drafts never enter history. */

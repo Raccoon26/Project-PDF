@@ -1,5 +1,17 @@
 # Interruption / resume protocol
 
+## DEV-14 advanced AcroForms
+
+Use `dev/dev-14-advanced-forms-compatibility` from DEV-13R Main `080484c`.
+Inspect staged and unstaged diffs and check `.dev/logs/dev14-*.log` before
+repeating a build. Use the scoped [Windows development](WINDOWS_DEVELOPMENT.md)
+setup with the installed QPDF and Poppler executables. Run
+`pnpm exec vitest run tests/integration/forms.test.ts tests/integration/form-structure.test.ts`
+for PDF-byte tests and `pnpm exec playwright test forms.spec.ts page-management.spec.ts`
+after a production build. The tracked acceptance commands and remaining
+gates are in [DEV-14 validation](DEV_14_VALIDATION.md). Preserve PR #37, the
+Beta releases and the previous DEV's storage evidence.
+
 ## DEV-13 AcroForms
 
 Use `dev/dev-13-acroforms` from merged DEV-12B `a974f84` (PR #36). Review

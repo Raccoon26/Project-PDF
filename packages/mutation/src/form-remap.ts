@@ -5,6 +5,8 @@ import {
   validFormName,
   type CompatibilityWarning,
   type CompositionPage,
+  type FormPlan,
+  type LogicalPage,
 } from '@pdf/pdf-core';
 import {
   PDFArray,
@@ -27,7 +29,7 @@ import {
 import { transformWidget } from './geometry-output';
 
 interface Placement {
-  readonly logical: CompositionPage;
+  readonly logical: LogicalPage;
   readonly page: PDFPage;
   readonly replica: number;
   readonly widgets: Map<PDFRef, PDFRef>;
@@ -54,6 +56,9 @@ export class FormRemapper {
   private readonly sources = new Map<string, Source>();
   private readonly pages = new Map<PDFRef, Placement>();
   private readonly fields = new Map<PDFRef, string>();
+  private readonly originals = new Map<string, PDFRef>();
+  private readonly copyWidgets = new Map<string, PDFRef>();
+  private readonly copyPages = new Map<PDFRef, PDFRef[]>();
   private readonly branches = new Map<string, TreeNode>();
   private readonly names = new Set<string>();
   private readonly resources: PDFDict;
@@ -82,6 +87,7 @@ export class FormRemapper {
   }
 
   addPage(logical: CompositionPage, page: PDFPage) {
+    if (logical.ownFormWidgets) return;
     const source = this.sources.get(logical.sourceId);
     if (!source) return;
     const placements = source.placements.get(logical.sourceIndex) ?? [];
@@ -107,8 +113,43 @@ export class FormRemapper {
     return ref;
   }
 
-  build(warnings: Set<CompatibilityWarning>) {
+  originalField(id: string): string | undefined {
+    return this.originals.get(id)?.toString();
+  }
+
+  pageWidgets(page: PDFRef): Iterable<readonly [PDFRef, PDFRef]> {
+    return this.pages.get(page)?.widgets ?? [];
+  }
+
+  sessionWidget(id: string): PDFRef | undefined {
+    return this.copyWidgets.get(id);
+  }
+
+  sessionPageWidgets(page: PDFRef): readonly PDFRef[] {
+    return this.copyPages.get(page) ?? [];
+  }
+
+  build(
+    warnings: Set<CompatibilityWarning>,
+    pages: readonly LogicalPage[],
+    changes?: FormPlan,
+  ) {
     let needAppearances = false;
+    const calculationOrder: PDFRef[] = [];
+    const copies =
+      changes?.filter(
+        ({ id, field }) =>
+          id.startsWith('copy-') &&
+          field?.widgets.some(({ sourceAppearance }) => sourceAppearance),
+      ) ?? [];
+    const logicalPages = new Map(
+      copies.length
+        ? pages.map((page, index) => [
+            page.id,
+            { logical: page, page: this.output.getPage(index) },
+          ])
+        : [],
+    );
     for (const source of this.sources.values()) {
       const groups = source.form.fields.flatMap((field) => {
         const replicas = new Map<number, WidgetCopy[]>();
@@ -129,8 +170,44 @@ export class FormRemapper {
           widgets,
         }));
       });
-      if (!groups.length) continue;
+      const originals = new Map(
+        copies.length
+          ? source.form.fields.flatMap((field) =>
+              field.widgets.map(
+                (original, index) =>
+                  [original.widget.id, { field, original, index }] as const,
+              ),
+            )
+          : [],
+      );
+      const explicit = copies.flatMap(({ id, field }) => {
+        if (!field) return [];
+        const replica = Number(id.split('-')[1]);
+        const seeds = field.widgets.flatMap((widget) => {
+          const before = widget.sourceAppearance
+            ? originals.get(widget.sourceAppearance)
+            : undefined;
+          const destination = widget.pageId
+            ? logicalPages.get(widget.pageId)
+            : undefined;
+          if (!before || !destination || before.field.field.kind !== field.kind)
+            return [];
+          const placement = {
+            ...destination,
+            replica,
+            widgets: new Map<PDFRef, PDFRef>(),
+          };
+          return [{ ...before, placement, id: widget.id }];
+        });
+        const first = seeds[0]?.field;
+        return first && seeds.every((seed) => seed.field === first)
+          ? [{ field, first, seeds, replica }]
+          : [];
+      });
+      if (!groups.length && !explicit.length) continue;
       const fontNames = this.copyResources(source);
+      const calculated = source.form.calculationOrder;
+      const byReplica = new Map<number, Map<PDFRef, PDFRef>>();
       needAppearances ||=
         source.form.root.lookup(key('NeedAppearances')) === PDFBool.True;
       // Allocate the original names before allocating names for replicas.
@@ -143,30 +220,93 @@ export class FormRemapper {
           throw new CompatibilityError('structure-limit', 'form-fields');
         const name = this.allocateName(field.field.name, replica, source.index);
         if (name !== field.field.name) warnings.add('form-field-renamed');
-        this.writeField(source, field, name, widgets, fontNames, warnings);
+        const ref = this.writeField(
+          source,
+          field,
+          name,
+          widgets,
+          fontNames,
+          warnings,
+        );
+        if (replica === 0) this.originals.set(field.field.id, ref);
+        if (calculated?.length) {
+          const targets = byReplica.get(replica) ?? new Map<PDFRef, PDFRef>();
+          targets.set(field.ref, ref);
+          byReplica.set(replica, targets);
+        }
       }
+      for (const { field, first, seeds, replica } of explicit) {
+        if (
+          !this.available(field.name) ||
+          this.fields.size >= formPolicy.fields
+        )
+          throw new CompatibilityError('forms-complex', 'form-name');
+        this.names.add(field.name);
+        this.widgetCount += seeds.length;
+        if (this.widgetCount > formPolicy.widgets)
+          throw new CompatibilityError('structure-limit', 'form-widgets');
+        const ref = this.writeField(
+          source,
+          first,
+          field.name,
+          seeds,
+          fontNames,
+          warnings,
+        );
+        this.originals.set(field.id, ref);
+        for (const seed of seeds) {
+          const page = seed.placement.page.ref;
+          const mapped = seed.placement.widgets.get(seed.original.ref)!;
+          this.copyWidgets.set(seed.id, mapped);
+          const refs = this.copyPages.get(page) ?? [];
+          refs.push(mapped);
+          this.copyPages.set(page, refs);
+        }
+        if (calculated?.length) {
+          const targets = byReplica.get(replica) ?? new Map<PDFRef, PDFRef>();
+          targets.set(first.ref, ref);
+          byReplica.set(replica, targets);
+        }
+      }
+      if (calculated)
+        for (const targets of byReplica.values())
+          for (const original of calculated) {
+            const target = targets.get(original);
+            if (target) calculationOrder.push(target);
+          }
     }
     if (!this.roots.size()) return;
     const form = this.output.context.obj({ Fields: this.roots });
     if (this.resources.keys().length) form.set(key('DR'), this.resources);
     if (needAppearances) form.set(key('NeedAppearances'), PDFBool.True);
+    if (calculationOrder.length)
+      form.set(key('CO'), this.output.context.obj(calculationOrder));
     this.output.catalog.set(
       key('AcroForm'),
       this.output.context.register(form),
     );
   }
 
-  verify(reopened: PDFDocument, form: FormStructure | undefined) {
+  verify(
+    reopened: PDFDocument,
+    form: FormStructure | undefined,
+    changed: ReadonlySet<string>,
+  ) {
     if (
-      (form?.fields.length ?? 0) !== this.fields.size ||
-      (form?.widgets.size ?? 0) !== this.widgetCount
+      !changed.size &&
+      ((form?.fields.length ?? 0) !== this.fields.size ||
+        (form?.widgets.size ?? 0) !== this.widgetCount)
     )
       throw new MutationError('invalid-output');
-    for (const { ref, field } of form?.fields ?? []) {
-      const before = this.output.context.lookup(ref);
+    const reopenedNames = new Map(
+      (form?.fields ?? []).map(({ ref, field }) => [ref, field.name]),
+    );
+    for (const [ref, name] of this.fields) {
+      if (changed.has(ref.toString())) continue;
       if (
-        this.fields.get(ref) !== field.name ||
-        before?.toString() !== reopened.context.lookup(ref)?.toString()
+        reopenedNames.get(ref) !== name ||
+        this.output.context.lookup(ref)?.toString() !==
+          reopened.context.lookup(ref)?.toString()
       )
         throw new MutationError('invalid-output');
     }
@@ -325,6 +465,7 @@ export class FormRemapper {
       kids.push(widgetRef);
       placement.widgets.set(original.ref, widgetRef);
     }
+    return ref;
   }
 
   private renameFonts(dict: PDFDict, fonts: ReadonlyMap<string, string>) {

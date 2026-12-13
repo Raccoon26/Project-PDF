@@ -22,6 +22,11 @@ merged sources must keep independent values. Signature and XFA
 protections continue to apply. Use the
 [form compatibility matrix](docs/PDF_FORM_COMPATIBILITY.md) for evidence.
 
+DEV-14 requires independent copied fields and new-page form authoring before
+the first save. Existing appearances and field relationships must survive
+compatible edits. Advanced PDF structures use scoped compatibility rules
+that retain the existing local and signature protection policies.
+
 ## R01 — Product promise
 
 One brand, two products: Web App and Desktop App. All core PDF features are free, without

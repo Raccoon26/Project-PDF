@@ -51,13 +51,22 @@ export const widgetProperties = new Set([
   'Lang',
   'DA',
   'Q',
+  'OC',
 ]);
-const formProperties = new Set(['Fields', 'DR', 'DA', 'Q', 'NeedAppearances']);
+const formProperties = new Set([
+  'Fields',
+  'DR',
+  'DA',
+  'Q',
+  'NeedAppearances',
+  'CO',
+]);
 
 export interface FormStructure {
   readonly root: PDFDict;
   readonly fields: FormGraph['fields'];
   readonly widgets: ReadonlySet<PDFRef>;
+  readonly calculationOrder?: readonly PDFRef[];
 }
 export type StructuralCompatibility = Compatibility & {
   readonly form?: FormStructure;
@@ -66,7 +75,10 @@ const reject = (detail: string): never => {
   throw new CompatibilityError('forms-complex', detail);
 };
 
-export function readFormStructure(pdf: PDFDocument): FormStructure {
+export function readFormStructure(
+  pdf: PDFDocument,
+  layered = false,
+): FormStructure {
   const root = pdf.catalog.lookupMaybe(key('AcroForm'), PDFDict);
   if (!root) return reject('form-root');
   if (root.has(key('XFA'))) throw new CompatibilityError('forms-xfa');
@@ -109,6 +121,7 @@ export function readFormStructure(pdf: PDFDocument): FormStructure {
       return reject('field-path');
     for (const [name, value] of dict.entries()) {
       const attribute = name.decodeText();
+      if (attribute === 'OC' && !layered) return reject('widget-layer');
       if (
         attribute === 'Parent' ||
         (isField && attribute === 'Kids') ||
@@ -187,7 +200,7 @@ export function readFormStructure(pdf: PDFDocument): FormStructure {
     }
   }
   for (const [name, value] of root.entries())
-    if (name !== key('Fields')) detached.push(value);
+    if (name !== key('Fields') && name !== key('CO')) detached.push(value);
   // Copied field resources must not retain a page tree, annotation, field or action
   // reference outside the explicitly remapped graph.
   const seen = new Set<PDFObject>();
@@ -216,15 +229,22 @@ export function readFormStructure(pdf: PDFDocument): FormStructure {
       for (const [, value] of next.entries()) detached.push(value);
     }
   }
-  return { root, fields: graph.fields, widgets };
+  return {
+    root,
+    fields: graph.fields,
+    widgets,
+    ...(graph.calculationOrder
+      ? { calculationOrder: graph.calculationOrder }
+      : {}),
+  };
 }
 
 export function inspectStructuralCompatibility(
   pdf: PDFDocument,
 ): StructuralCompatibility {
   let form: FormStructure | undefined;
-  const compatibility = inspectCompatibility(pdf, () => {
-    form = readFormStructure(pdf);
+  const compatibility = inspectCompatibility(pdf, (layered) => {
+    form = readFormStructure(pdf, layered);
     return form.widgets;
   });
   return form ? { ...compatibility, form } : compatibility;
