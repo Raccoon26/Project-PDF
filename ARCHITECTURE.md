@@ -338,3 +338,5 @@ suppresses only the replaced original appearances. An annotation-only save keeps
 original document graph and verifies reopened objects. The composer handles supported
 page remapping, annotation appearance transforms and new logical pages. See
 [annotation architecture and usage](docs/PDF_ANNOTATIONS.md).
+The [DEV-16 security architecture](docs/DEV_16_ARCHITECTURE.md) adds a scoped
+Worker for authenticated PDF rewrites, document metadata and output verification.

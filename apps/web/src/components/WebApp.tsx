@@ -7,6 +7,8 @@ import {
 } from '@pdf/platform-browser';
 import type { Locale } from '@pdf/i18n';
 const runtime: ViewerRuntime = {
+  createDocumentSecurityEngine: async () =>
+    new (await import('@pdf/mutation')).WorkerDocumentSecurityEngine(),
   createCompressionEngine: async () =>
     new (await import('@pdf/mutation')).WorkerCompressionEngine(),
   signatureLibrary: browserSignatureLibrary,

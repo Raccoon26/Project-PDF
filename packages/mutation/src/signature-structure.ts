@@ -40,7 +40,7 @@ export function requireNoHistoricalSignature(bytes: Uint8Array): void {
     throw new CompatibilityError('signature-signed');
 }
 
-export function signatureGraph(pdf: PDFDocument) {
+export function signatureGraph(pdf: Pick<PDFDocument, 'context' | 'catalog'>) {
   const objects = pdf.context.enumerateIndirectObjects();
   const visited = new Set<PDFObject>();
   const signatures = new Set<PDFDict>();

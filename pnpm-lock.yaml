@@ -68,6 +68,9 @@ importers:
       '@types/react-dom':
         specifier: 19.3.0
         version: 19.3.0(@types/react@19.3.0)
+      '@wasm-zoo/qpdf':
+        specifier: 0.1.2
+        version: 0.1.2
       eslint:
         specifier: 10.12.0
         version: 10.12.0
@@ -219,6 +222,9 @@ importers:
       pkijs:
         specifier: 4.0.1
         version: 4.0.1(asn1js@4.1.0)
+      saxes:
+        specifier: 6.0.0
+        version: 6.0.0
 
   packages/network: {}
 
@@ -1805,6 +1811,9 @@ packages:
 
   '@vscode/l10n@0.0.18':
     resolution: {integrity: sha512-KYSIHVmslkaCDyw013pphY+d7x1qV8IZupYfeIfzNA+nsaWHbn5uPuQRvdRFsa9zFzGeudPuoGoZ1Op4jrJXIQ==}
+
+  '@wasm-zoo/qpdf@0.1.2':
+    resolution: {integrity: sha512-Jbl2dfNd8To4lSidJ61afrRebFLMesZP/Ril1gR1JzW2hJzNdVZMREtDLsTxvU5yA7sdSIINhiLAzln8M+aNfw==}
 
   acorn-jsx@5.3.2:
     resolution: {integrity: sha512-rq9s+JNhf0IChjtDXxllJ7g41oZk5SlXtp0LHwyA5cejwn7vKmKp4pPri6YEePv2PU65sAsegbXtIinmDFDXgQ==}
@@ -4612,6 +4621,8 @@ snapshots:
       vscode-uri: 3.2.0
 
   '@vscode/l10n@0.0.18': {}
+
+  '@wasm-zoo/qpdf@0.1.2': {}
 
   acorn-jsx@5.3.2(acorn@8.18.0):
     dependencies:

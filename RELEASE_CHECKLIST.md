@@ -282,3 +282,12 @@ a pre-merge blocker. No DEV-08, source-text rewrite, installer or updater develo
 - [ ] Bounded resource/matched performance and security/dependency/historical audits.
 - [ ] Final frozen/format/lint/types/boundaries/TS/Rust/E2E/build/native/offline gates.
 - [ ] Final Push+PR logs without retries/flakes, conditional Merge Commit/main CI, branch retained.
+
+## DEV-16 security evidence
+
+- [x] Verify revision 6, distinct user and owner credentials, and actual PDF permission bits.
+- [x] Reopen a protected metadata save and confirm AES and permissions persist.
+- [x] Check Info/XMP removal, reachable PDF structures and existing signature protection.
+- [x] Complete offline native Save As and independent PDF reader checks.
+- [x] Record the dependency audit and resource limits.
+- [ ] Confirm the applicable exact-head GitHub checks and final Main results on the delivery PR.

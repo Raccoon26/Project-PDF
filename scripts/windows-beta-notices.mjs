@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import { readFile, readdir, writeFile } from 'node:fs/promises';
+import { createRequire } from 'node:module';
 import { dirname, join } from 'node:path';
 
 const [npmPath, cargoPath, destination] = process.argv.slice(2);
@@ -8,6 +9,13 @@ const readJson = async (path) =>
 const npm = await readJson(npmPath);
 const cargo = await readJson(cargoPath);
 const sources = [];
+const require = createRequire(import.meta.url);
+sources.push({
+  name: 'npm @wasm-zoo/qpdf 0.1.2 (QPDF 12.4.3)',
+  license: 'Apache-2.0 and accompanying notices',
+  source: 'https://www.npmjs.com/package/@wasm-zoo/qpdf/v/0.1.2',
+  path: dirname(require.resolve('@wasm-zoo/qpdf/qpdf-core.wasm')),
+});
 for (const report of Object.values(npm).flat()) {
   for (const path of report.paths) {
     const pkg = await readJson(join(path, 'package.json'));

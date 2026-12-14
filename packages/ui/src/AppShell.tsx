@@ -30,6 +30,10 @@ const CompressionWorkspace = lazy(async () => ({
   default: (await import('./compression/CompressionWorkspace'))
     .CompressionWorkspace,
 }));
+const SecurityWorkspace = lazy(async () => ({
+  default: (await import('./document-security/SecurityWorkspace'))
+    .SecurityWorkspace,
+}));
 function browserStorage(): Storage | undefined {
   try {
     return window.localStorage;
@@ -67,7 +71,7 @@ export function AppShell({
   );
   const text = messages[locale];
   const [tool, setTool] = useState<
-    'viewer' | 'merge' | 'split' | 'images' | 'raster' | 'compress'
+    'viewer' | 'merge' | 'split' | 'images' | 'raster' | 'compress' | 'security'
   >(initialTool ?? 'viewer');
   const tools = [
     { id: 'viewer', label: text.composition.viewer },
@@ -81,6 +85,9 @@ export function AppShell({
       : []),
     ...(runtime?.createCompressionEngine
       ? [{ id: 'compress' as const, label: text.compression.title }]
+      : []),
+    ...(runtime?.createDocumentSecurityEngine
+      ? [{ id: 'security' as const, label: text.security.title }]
       : []),
   ] as const;
   const leave = useRef<LeaveGuard | null>(null);
@@ -110,7 +117,8 @@ export function AppShell({
         segments[1] = value;
         window.location.assign(segments.join('/'));
       };
-      if (tool === 'compress' && leave.current) leave.current(navigate);
+      if ((tool === 'compress' || tool === 'security') && leave.current)
+        leave.current(navigate);
       else navigate();
     } else {
       saveLocale(browserStorage(), value);
@@ -201,7 +209,17 @@ export function AppShell({
         </div>
         {runtime ? (
           <>
-            {tool === 'compress' && runtime.createCompressionEngine ? (
+            {tool === 'security' && runtime.createDocumentSecurityEngine ? (
+              <Suspense fallback={<p role="status">{text.security.working}</p>}>
+                <SecurityWorkspace
+                  runtime={runtime}
+                  allText={text}
+                  locale={locale}
+                  interactive={interactive}
+                  registerGuard={registerGuard}
+                />
+              </Suspense>
+            ) : tool === 'compress' && runtime.createCompressionEngine ? (
               <Suspense
                 fallback={<p role="status">{text.compression.loading}</p>}
               >

@@ -1,5 +1,15 @@
 # Project status
 
+## DEV-16 — PDF security and metadata
+
+**READY_WITH_LIMITATIONS for local acceptance** on
+`dev/dev-16-encryption-permissions-metadata` from DEV-15 Main `056d8eb`.
+The shared security workspace implements local AES-256, owner-authorized
+protection changes and document Info/XMP editing. All 518 local tests passed.
+The [validation record](docs/DEV_16_VALIDATION.md) captures Windows, independent
+reader and performance results. The delivery PR records the hosted checks
+and merge decision. See [resume commands](docs/RESUME.md).
+
 ## DEV-15 — PDF compression
 
 **READY_WITH_LIMITATIONS for local acceptance** on `dev/dev-15-pdf-compression`,

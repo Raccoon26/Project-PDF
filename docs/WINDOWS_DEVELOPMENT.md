@@ -1,5 +1,13 @@
 # PDFNeko development on Windows
 
+## DEV-16 PDF security checks
+
+Start from the scoped environment below and use
+`tests/native/windows_security.mjs`. Keep the diagnostic profile, synthetic
+PDFs and validator output under `.dev`. The test build embeds the production
+WebView assets and exercises the native dialogs with a local-only proxy.
+Keep representative evidence and review completed profiles for cleanup.
+
 ## DEV-15 compression checks
 
 Use the same project-scoped environment and existing PDF validators for
