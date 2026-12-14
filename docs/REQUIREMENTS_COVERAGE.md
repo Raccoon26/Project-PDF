@@ -1,5 +1,13 @@
 # Historical requirements coverage
 
+## DEV-17 permanent redaction and sanitization
+
+The [redaction guide](PDF_REDACTION.md) describes the selectable text,
+region and batch search workflows. The [sanitization policy](PDF_SANITIZATION.md)
+lists recognized metadata, forms, comments, attachments, thumbnail and
+action data. The [validation record](DEV_17_VALIDATION.md) maps recorded
+independent evidence to the supported PDF scope.
+
 ## DEV-15 PDF compression
 
 | Requirement                                                               | Evidence                                                                  |

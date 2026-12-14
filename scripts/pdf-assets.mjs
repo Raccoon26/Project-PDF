@@ -55,3 +55,29 @@ for (const file of [
 ]) {
   await cp(resolve(qpdf, file), resolve(security, file), { recursive: true });
 }
+
+const mutationRequire = createRequire(
+  new URL('../packages/mutation/package.json', import.meta.url),
+);
+const pdfiumBinary = mutationRequire.resolve(
+  '@embedpdf/engine-runtime-wasm32/embedpdf.wasm',
+);
+const pdfium = resolve(dirname(pdfiumBinary), '..');
+const redaction = resolve(destination, 'redaction');
+await mkdir(redaction, { recursive: true });
+const redactionBinary = await readFile(pdfiumBinary);
+if (
+  createHash('sha256').update(redactionBinary).digest('hex') !==
+  'dde08fd23e7852d8b83748feffb10c806106eb2f4be883733789a996f12dd01c'
+) {
+  throw new Error('Unexpected PDF redaction runtime asset');
+}
+for (const file of ['LICENSE', 'NOTICE.md']) {
+  await cp(resolve(pdfium, file), resolve(redaction, file));
+}
+await cp(
+  fileURLToPath(
+    new URL('../assets/licenses/PDFIUM_EMBEDPDF_LICENSE.txt', import.meta.url),
+  ),
+  resolve(redaction, 'PDFIUM_EMBEDPDF_LICENSE.txt'),
+);

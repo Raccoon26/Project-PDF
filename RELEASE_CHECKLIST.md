@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-17 permanent redaction
+
+- [x] Confirm permanent text, image and vector removal using independent PDF tools.
+- [x] Confirm selective sanitization, earlier revision cleanup and protected-document handling.
+- [x] Pass the local Foundation gate, packaged Windows offline Save As and benchmark.
+- [x] Review the scoped storage evidence, dependencies and remaining limitations.
+- [ ] Confirm the exact source and Main checks and the applicable GitHub rules.
+
+See the [validation record](docs/DEV_17_VALIDATION.md).
+
 ## DEV-15 compression
 
 Track the local gate, source preservation, independent render and structure

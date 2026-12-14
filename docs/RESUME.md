@@ -1,5 +1,20 @@
 # Interruption / resume protocol
 
+## DEV-17 permanent redaction
+
+Use `dev/dev-17-redaction-sanitization` from Main `08f6739`. Inspect the
+current diff and `.dev/logs/dev17-*.log` before repeating previous work.
+Build both frontends in scoped Windows development, then run
+`pnpm exec playwright test redaction.spec.ts` and
+`pnpm exec vitest run tests/integration/redaction.test.ts`. Reuse the
+existing QPDF and Poppler tools. The packaged-assets Windows test uses
+`node tests/native/windows_redaction.mjs` with `PDFNEKO_NATIVE_EXE`.
+The local aggregate passed 537 tests. Its record is
+`.dev/logs/dev17-acceptance-gate.log`. Use the exact DEV head for hosted
+Push Foundation, PR Foundation and PR Windows Packaging. Check applicable
+review rules and both Main workflows after the merge. See the
+[validation record](DEV_17_VALIDATION.md).
+
 ## DEV-16 PDF security
 
 Use `dev/dev-16-encryption-permissions-metadata` from Main `056d8eb`. Inspect

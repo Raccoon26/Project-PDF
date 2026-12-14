@@ -105,6 +105,19 @@ for (const [name, file, source] of [
     ]),
   });
 }
+packageList.set('PDFium and EmbedPDF runtime', {
+  license: 'BSD-3-Clause and Apache-2.0',
+  source:
+    'https://github.com/embedpdf/runtime/blob/4e1acb1cf86b755e852b53fe590a7241fb3484ca/LICENSE',
+  files: new Set([
+    await addText(
+      new URL(
+        '../assets/licenses/PDFIUM_EMBEDPDF_LICENSE.txt',
+        import.meta.url,
+      ),
+    ),
+  ]),
+});
 
 const lines = [
   'PDFNeko Windows Beta third-party notices',

@@ -1,5 +1,11 @@
 # Dependency decisions
 
+DEV-17 pins the Apache-2.0 EmbedPDF runtime and Wasm package at 3.6.0.
+The build verifies the Wasm binary and appends the PDFium and EmbedPDF
+license text to the browser and Windows distribution. The worker uses the
+packaged binary for genuine page-content removal. QPDF retains its
+verified existing version. See the [DEV-17 security review](DEV_17_SECURITY.md).
+
 DEV-16 pins `@wasm-zoo/qpdf` 0.1.2 as a build input and bundles QPDF 12.4.3
 under Apache-2.0 with accompanying notices. `saxes` 6.0.0 (ISC) provides the
 local namespace-aware XML parser and brings in `xmlchars` 2.2.0 (MIT). The

@@ -176,3 +176,4 @@ export { imageConversionEngine } from './image-session';
 
 export { LocalTextEditor } from './text-session';
 export { WorkerDocumentSecurityEngine } from './document-security-engine';
+export { WorkerRedactionEngine } from './redaction-engine';

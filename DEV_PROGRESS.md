@@ -1,5 +1,21 @@
 # Development progress
 
+## DEV-17 — 2026-12-14–15 JST
+
+- Started from matching local and remote Main `08f6739` with a clean tree.
+- Added local region and text redaction, bounded search and privacy-pattern
+  candidates, draft history, selective sanitization and verified output.
+- Confirmed actual glyph and invisible OCR removal, overwritten extracted
+  image samples, unchanged shared image uses and rewritten vector paths.
+- Passed `pnpm check:all` with 353 TypeScript, 18 Rust and 166 Browser E2E
+  tests. Verified offline Windows Save As and native reopening, with
+  independent QPDF, Poppler and PDF.js checks. Chrome and Edge opened the
+  native saved copy.
+- Matched the DEV-16 interaction protocol. Normal first-frame p95 was
+  21.53 ms. The 1,000-page case applied and verified in 26.06 seconds.
+- Recorded [storage](docs/DEV_17_BENCHMARK.md), [safety](docs/DEV_17_SECURITY.md)
+  and [acceptance evidence](docs/DEV_17_VALIDATION.md).
+
 ## DEV-16 — 2026-12-14 JST
 
 The current development branch is `dev/dev-16-encryption-permissions-metadata`

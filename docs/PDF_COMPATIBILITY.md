@@ -106,3 +106,9 @@ objects, and opaque annotation dictionaries. It limits mutation to the approved
 annotation objects and verifies reopened dictionaries and stream bytes. The old
 composition gate still applies to page remapping.
 [Supported annotation structures and editing limits](PDF_ANNOTATIONS.md)
+
+## DEV-17 redaction and sanitization
+
+See the [redaction support matrix](PDF_REDACTION.md) and the
+[hidden-data cleanup policy](PDF_SANITIZATION.md) for supported formats,
+document protection and unavailable operations.

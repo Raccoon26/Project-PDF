@@ -114,3 +114,20 @@ On a new computer, clone the checked-in sources, inspect the required tools, app
 script and use the lockfiles. Move a known project cache on the same volume only after the old
 tools stop using it and the destination is checked. Carry a verified release candidate by
 its checksum. Resume from [the project handoff](RESUME.md).
+
+## DEV-17 verification
+
+Run the packaged-assets workflow with
+`node tests/native/windows_redaction.mjs` using the process-scoped E-drive
+environment and the existing QPDF and Poppler installations. The renderer's
+WebView2 profile, logs, samples, native target and test results stay in the
+checkout's `.dev` tree. See the [storage review](DEV_17_BENCHMARK.md) for the
+safe cleanup inventory and retained artifacts.
+
+On an I/O-constrained E drive, set process-scoped `VITEST_MAX_WORKERS=1`
+and `TURBO_CONCURRENCY=1` for the validation gate. If Vitest times out
+starting a fork, set `PDFNEKO_VITEST_POOL=threads` for the current
+PowerShell session. This selects Vitest's thread pool for the same
+isolated tests. The project's default pool remains forks.
+[Vitest worker configuration](https://vitest.dev/config/maxworkers) ·
+[Turborepo environment settings](https://turborepo.dev/docs/reference/system-environment-variables)

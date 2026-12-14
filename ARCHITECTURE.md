@@ -340,3 +340,10 @@ page remapping, annotation appearance transforms and new logical pages. See
 [annotation architecture and usage](docs/PDF_ANNOTATIONS.md).
 The [DEV-16 security architecture](docs/DEV_16_ARCHITECTURE.md) adds a scoped
 Worker for authenticated PDF rewrites, document metadata and output verification.
+
+## DEV-17 redaction
+
+The shared workspace runs permanent content removal in a disposable,
+local PDFium Wasm Worker. A reachable-object rewrite and the existing
+QPDF Wasm adapter produce a fresh copy for independent PDF.js reopening.
+See [DEV-17 architecture](docs/DEV_17_ARCHITECTURE.md).

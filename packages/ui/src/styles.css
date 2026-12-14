@@ -1,6 +1,7 @@
 @import url('./tokens.css');
 @import url('./compression.css');
 @import url('./document-security/security.css');
+@import url('./redaction/redaction.css');
 * {
   box-sizing: border-box;
 }
@@ -854,6 +855,9 @@ button {
 .security-workspace button,
 .security-workspace input:not([type='checkbox']),
 .security-workspace select,
+.redaction-workspace button,
+.redaction-workspace input:not([type='checkbox'], [type='color']),
+.redaction-workspace select,
 .conversion-workspace button {
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -866,6 +870,7 @@ button {
 .composition-workspace .primary-action,
 .compression-workspace .primary-action,
 .security-workspace .primary-action,
+.redaction-workspace .primary-action,
 .conversion-workspace .primary-action {
   background: var(--accent);
   color: #fff;
@@ -875,12 +880,14 @@ button {
 .composition-workspace button:disabled,
 .compression-workspace button:disabled,
 .security-workspace button:disabled,
+.redaction-workspace button:disabled,
 .conversion-workspace button:disabled {
   opacity: 0.5;
 }
 .tool-navigation button[aria-pressed='true'],
 .compression-workspace button[aria-pressed='true'],
 .security-workspace button[aria-pressed='true'],
+.redaction-workspace button[aria-pressed='true'],
 .image-list button[aria-pressed='true'] {
   background: var(--accent-soft);
   color: var(--accent);
@@ -2211,7 +2218,9 @@ button {
     scrollbar-gutter: auto;
   }
 }
-@media (max-width: 460px), (max-width: 740px) and (max-height: 540px) {
+@media (max-width: 460px),
+  (max-width: 740px) and (max-height: 540px),
+  (min-width: 741px) and (max-width: 1100px) {
   .app-shell:has(.viewer .document-layout) .site-header > .tool-navigation {
     display: none;
   }
@@ -2230,7 +2239,8 @@ button {
     min-height: var(--toolbar-size);
   }
 }
-@media (min-width: 461px) and (max-width: 740px) and (max-height: 540px) {
+@media (min-width: 461px) and (max-width: 740px) and (max-height: 540px),
+  (min-width: 741px) and (max-width: 1100px) {
   .app-shell:has(.viewer .document-layout) .site-header {
     grid-template-columns: auto minmax(0, 1fr) auto;
   }

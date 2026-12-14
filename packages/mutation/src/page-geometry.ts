@@ -3,6 +3,7 @@ import {
   PDFDict,
   PDFName,
   PDFNumber,
+  type PDFContext,
   type PDFPage,
   type PDFObject,
 } from 'pdf-lib';
@@ -17,10 +18,16 @@ import {
 const key = PDFName.of;
 /** ISO 32000 inheritance is limited to MediaBox/CropBox/Rotate here. UserUnit and other boxes are local. */
 export function readPageGeometry(page: PDFPage): PdfPageGeometry {
-  const context = page.doc.context;
+  return readPageDictionaryGeometry(page.node, page.doc.context);
+}
+
+export function readPageDictionaryGeometry(
+  page: PDFDict,
+  context: PDFContext,
+): PdfPageGeometry {
   function inherited(name: string): PDFObject | undefined {
     const seen = new Set<PDFDict>();
-    let node: PDFDict = page.node;
+    let node = page;
     for (let depth = 0; depth < geometryPolicy.maxParentDepth; depth++) {
       if (seen.has(node)) throw new GeometryError('invalid-box');
       seen.add(node);
@@ -55,13 +62,13 @@ export function readPageGeometry(page: PDFPage): PdfPageGeometry {
   return validateGeometry({
     mediaBox,
     cropBox,
-    bleedBox: box(context.lookup(page.node.get(key('BleedBox'))), cropBox),
-    trimBox: box(context.lookup(page.node.get(key('TrimBox'))), cropBox),
-    artBox: box(context.lookup(page.node.get(key('ArtBox'))), cropBox),
+    bleedBox: box(context.lookup(page.get(key('BleedBox'))), cropBox),
+    trimBox: box(context.lookup(page.get(key('TrimBox'))), cropBox),
+    artBox: box(context.lookup(page.get(key('ArtBox'))), cropBox),
     rotation: normalizePageRotation(number(inherited('Rotate'), 0)),
-    userUnit: number(context.lookup(page.node.get(key('UserUnit'))), 1),
+    userUnit: number(context.lookup(page.get(key('UserUnit'))), 1),
     explicitBoxes: (['bleedBox', 'trimBox', 'artBox'] as const).filter(
-      (field) => page.node.has(key(field[0]!.toUpperCase() + field.slice(1))),
+      (field) => page.has(key(field[0]!.toUpperCase() + field.slice(1))),
     ),
   });
 }
