@@ -27,3 +27,9 @@ the same information. The privacy scope for permanent content redaction is a
 separate milestone. Selective changes on malformed or unrecognized XMP stop
 with an error. Full removal can still proceed when the original packet is not
 shared through another reachable object.
+
+## DEV-17 hidden-information cleanup
+
+For a fresh copy without recognized metadata, use the explicit document
+metadata option in [Redact PDF](PDF_SANITIZATION.md). The new PDF undergoes
+reachable-object and revision checks before Save As.

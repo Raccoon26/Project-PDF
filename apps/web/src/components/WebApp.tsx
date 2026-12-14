@@ -7,6 +7,8 @@ import {
 } from '@pdf/platform-browser';
 import type { Locale } from '@pdf/i18n';
 const runtime: ViewerRuntime = {
+  createRedactionEngine: async () =>
+    new (await import('@pdf/mutation')).WorkerRedactionEngine(),
   createDocumentSecurityEngine: async () =>
     new (await import('@pdf/mutation')).WorkerDocumentSecurityEngine(),
   createCompressionEngine: async () =>

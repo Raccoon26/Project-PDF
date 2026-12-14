@@ -34,6 +34,9 @@ const SecurityWorkspace = lazy(async () => ({
   default: (await import('./document-security/SecurityWorkspace'))
     .SecurityWorkspace,
 }));
+const RedactionWorkspace = lazy(async () => ({
+  default: (await import('./redaction/RedactionWorkspace')).RedactionWorkspace,
+}));
 function browserStorage(): Storage | undefined {
   try {
     return window.localStorage;
@@ -71,7 +74,14 @@ export function AppShell({
   );
   const text = messages[locale];
   const [tool, setTool] = useState<
-    'viewer' | 'merge' | 'split' | 'images' | 'raster' | 'compress' | 'security'
+    | 'viewer'
+    | 'merge'
+    | 'split'
+    | 'images'
+    | 'raster'
+    | 'compress'
+    | 'security'
+    | 'redact'
   >(initialTool ?? 'viewer');
   const tools = [
     { id: 'viewer', label: text.composition.viewer },
@@ -88,6 +98,9 @@ export function AppShell({
       : []),
     ...(runtime?.createDocumentSecurityEngine
       ? [{ id: 'security' as const, label: text.security.title }]
+      : []),
+    ...(runtime?.createRedactionEngine
+      ? [{ id: 'redact' as const, label: text.redaction.title }]
       : []),
   ] as const;
   const leave = useRef<LeaveGuard | null>(null);
@@ -117,7 +130,10 @@ export function AppShell({
         segments[1] = value;
         window.location.assign(segments.join('/'));
       };
-      if ((tool === 'compress' || tool === 'security') && leave.current)
+      if (
+        (tool === 'compress' || tool === 'security' || tool === 'redact') &&
+        leave.current
+      )
         leave.current(navigate);
       else navigate();
     } else {
@@ -209,7 +225,18 @@ export function AppShell({
         </div>
         {runtime ? (
           <>
-            {tool === 'security' && runtime.createDocumentSecurityEngine ? (
+            {tool === 'redact' && runtime.createRedactionEngine ? (
+              <Suspense
+                fallback={<p role="status">{text.redaction.loading}</p>}
+              >
+                <RedactionWorkspace
+                  runtime={runtime}
+                  text={text.redaction}
+                  interactive={interactive}
+                  registerGuard={registerGuard}
+                />
+              </Suspense>
+            ) : tool === 'security' && runtime.createDocumentSecurityEngine ? (
               <Suspense fallback={<p role="status">{text.security.working}</p>}>
                 <SecurityWorkspace
                   runtime={runtime}

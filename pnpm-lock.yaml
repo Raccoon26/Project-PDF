@@ -201,6 +201,12 @@ importers:
 
   packages/mutation:
     dependencies:
+      '@embedpdf/engine-runtime':
+        specifier: 3.6.0
+        version: 3.6.0
+      '@embedpdf/engine-runtime-wasm32':
+        specifier: 3.6.0
+        version: 3.6.0
       '@pdf-lib/fontkit':
         specifier: 1.1.1
         version: 1.1.1
@@ -675,6 +681,56 @@ packages:
   '@csstools/css-tokenizer@4.0.2':
     resolution: {integrity: sha512-OoKoR0f76dCY666JlcbhmVTs2drYj1GUXZTYTcbUgJjh9Nv41aFfZ21bPQTERm5+L5cBDo466NltB2lplS5GBw==}
     engines: {node: '>=20.19.0'}
+
+  '@embedpdf/engine-runtime-darwin-arm64@3.6.0':
+    resolution: {integrity: sha512-xQwzejKGrMxXPjsI8BAkwVNyP/wvAe7nv8JVSyj7dS4emv+kyt2QPmVXIo6tERB+YhwZBwS3Bnstk5ghzl0e0w==}
+    cpu: [arm64]
+    os: [darwin]
+
+  '@embedpdf/engine-runtime-darwin-x64@3.6.0':
+    resolution: {integrity: sha512-9I0GbgcBaFiz/4npEQXKt2BrxMjIDILy2KHzOQTd9huw+VKVBjZcullPqzTvsl0+fVIaMJuDQevuYlLtc2Tg4A==}
+    cpu: [x64]
+    os: [darwin]
+
+  '@embedpdf/engine-runtime-linux-arm64@3.6.0':
+    resolution: {integrity: sha512-jjqE7tEz4H/nBRwScv7+lAtqLNPN6ybiQDnPnpZ/T9AcKx1opbIDwjqjSZPgo/IGcNt+TawqvWPV0oc6Um5r7A==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [glibc]
+
+  '@embedpdf/engine-runtime-linux-x64@3.6.0':
+    resolution: {integrity: sha512-2xPLoi1lmXSntUjEH4urPJ/ogmKaXXMT0B6dK7Cqz6IohMPoYVwxxty9+mHUtCLW6o8aihzJ8t/VJiaXhM5DIg==}
+    cpu: [x64]
+    os: [linux]
+    libc: [glibc]
+
+  '@embedpdf/engine-runtime-linuxmusl-arm64@3.6.0':
+    resolution: {integrity: sha512-rFk8nB4bIQauJra3QUOxxF7LLNb0T49jg4bzlxvF00dp5V4ngz9+KYCf7xTU7RpYeLkrFhDVwrKUmdNDRzWrvQ==}
+    cpu: [arm64]
+    os: [linux]
+    libc: [musl]
+
+  '@embedpdf/engine-runtime-linuxmusl-x64@3.6.0':
+    resolution: {integrity: sha512-bZZtZuKF9AUQgnznSbQlTh4I5QfY3MQyf0PnZK/EVCp89CiqqAVcf+2unwOB+QYReaP7ySGRJHzMeRB7cmnRaQ==}
+    cpu: [x64]
+    os: [linux]
+    libc: [musl]
+
+  '@embedpdf/engine-runtime-wasm32@3.6.0':
+    resolution: {integrity: sha512-6+odcgwc3VOPOqI4nmFZSA2VlvvoLnmbP6ppcXQ9aNUJsCl/kr6Tsbk+M/w2i4cv06czPLzgweVUNVc0+09NYA==}
+
+  '@embedpdf/engine-runtime-win32-arm64@3.6.0':
+    resolution: {integrity: sha512-4pauSlvXqV2ohdlmVi7c6WbjvVksz0dYSdq2N7oh8L+FoJ0IdOTMG5iBdP/8FRcmku9RmY5bNsj7o9JdA97Fhg==}
+    cpu: [arm64]
+    os: [win32]
+
+  '@embedpdf/engine-runtime-win32-x64@3.6.0':
+    resolution: {integrity: sha512-kRPb+pE25UcyyILUUpg67zYbE1IhuksG5C19ev/w+6q7DZ+kiJKxBCTnwFzMsLfy5D6PGYwno5M8YEsayHh9uw==}
+    cpu: [x64]
+    os: [win32]
+
+  '@embedpdf/engine-runtime@3.6.0':
+    resolution: {integrity: sha512-PcqnHCTPDJKpiX2TWkdhKHUU8c4HFA3bYL94oNOu+lpPqPm/mebHKFYukEWcaEVr6sURKg09duR9Q5fp4mU8XQ==}
 
   '@emmetio/abbreviation@2.3.3':
     resolution: {integrity: sha512-mgv58UrU3rh4YgbE/TzgLQwJ3pFsHHhCLqY20aJq+9comytTXUDNGG/SMtSeMJdkpxgXSXunBGLD8Boka3JyVA==}
@@ -3757,6 +3813,46 @@ snapshots:
       css-tree: 3.2.1
 
   '@csstools/css-tokenizer@4.0.2': {}
+
+  '@embedpdf/engine-runtime-darwin-arm64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime-darwin-x64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime-linux-arm64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime-linux-x64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime-linuxmusl-arm64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime-linuxmusl-x64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime-wasm32@3.6.0': {}
+
+  '@embedpdf/engine-runtime-win32-arm64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime-win32-x64@3.6.0':
+    optional: true
+
+  '@embedpdf/engine-runtime@3.6.0':
+    dependencies:
+      detect-libc: 2.1.2
+    optionalDependencies:
+      '@embedpdf/engine-runtime-darwin-arm64': 3.6.0
+      '@embedpdf/engine-runtime-darwin-x64': 3.6.0
+      '@embedpdf/engine-runtime-linux-arm64': 3.6.0
+      '@embedpdf/engine-runtime-linux-x64': 3.6.0
+      '@embedpdf/engine-runtime-linuxmusl-arm64': 3.6.0
+      '@embedpdf/engine-runtime-linuxmusl-x64': 3.6.0
+      '@embedpdf/engine-runtime-wasm32': 3.6.0
+      '@embedpdf/engine-runtime-win32-arm64': 3.6.0
+      '@embedpdf/engine-runtime-win32-x64': 3.6.0
 
   '@emmetio/abbreviation@2.3.3':
     dependencies:

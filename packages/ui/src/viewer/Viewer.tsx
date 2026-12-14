@@ -15,6 +15,7 @@ import { PdfToImages } from '../conversion/PdfToImages';
 import type {
   ImageConversionEngine,
   DocumentSecurityEngine,
+  RedactionEngine,
   PdfBatchSaveTarget,
   PdfCompressionEngine,
   SignatureLibrary,
@@ -117,6 +118,7 @@ function FormsToggle({
 export interface ViewerRuntime {
   createCompressionEngine?: () => Promise<PdfCompressionEngine>;
   createDocumentSecurityEngine?: () => Promise<DocumentSecurityEngine>;
+  createRedactionEngine?: () => Promise<RedactionEngine>;
   signatureLibrary?: SignatureLibrary;
   composition?: CompositionRuntime;
   conversion?: {

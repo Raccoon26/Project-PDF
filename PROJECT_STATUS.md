@@ -1,5 +1,16 @@
 # Project status
 
+## DEV-17 — Permanent redaction and sanitization
+
+**READY_WITH_LIMITATIONS for local acceptance** on
+`dev/dev-17-redaction-sanitization` from DEV-16 Main `08f6739`.
+The shared workspace removes marked page content, offers selective cleanup
+of hidden data and verifies the fresh PDF before Save As. The local
+Foundation gate passed all 537 tests. Bundled Windows WebView2 and
+independent PDF checks passed in their documented scope. See the
+[validation record](docs/DEV_17_VALIDATION.md) for evidence, limitations
+and the hosted delivery gates.
+
 ## DEV-16 — PDF security and metadata
 
 **READY_WITH_LIMITATIONS for local acceptance** on

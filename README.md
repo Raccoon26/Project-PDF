@@ -10,6 +10,11 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
+[Permanent redaction](docs/PDF_REDACTION.md) provides an on-device workflow
+for marking and removing supported text, image and vector content. Review
+the verified copy and any selected [hidden-data cleanup](docs/PDF_SANITIZATION.md)
+before saving it separately.
+
 **Forms** supports standard AcroForm filling and design with page editing
 and composition for eligible files. [PDF compression](docs/PDF_COMPRESSION.md)
 is available in the local Web and Desktop workspace, with lossless and optional

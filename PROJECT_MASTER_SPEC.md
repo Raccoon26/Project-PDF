@@ -13,6 +13,11 @@ the existing privacy and PDF preservation policies.
 DEV-12B adds a narrow-window workspace selector and records control outcomes by
 stable identity, including localized display, input, feedback and cancellation.
 
+DEV-17 requires permanent page-content redaction, selectable hidden-data
+cleanup and local verification before a separate Save As. Content preserved
+outside approved changes, protected-document policy and earlier-revision
+removal are part of acceptance. See the [request](docs/dev/DEV-17_REQUEST.md).
+
 DEV-13 requires standard AcroForm authoring and filling, shared edit history,
 local form data exchange and optional flattening. Supported fields must
 retain standard values and visible appearances in the saved PDF. Page

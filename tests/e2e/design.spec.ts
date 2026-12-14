@@ -83,6 +83,7 @@ for (const locale of locales) {
       text.conversion.pdfToImages,
       text.compression.title,
       text.security.title,
+      text.redaction.title,
     ]);
     await workspace.focus();
     await expect(workspace).toBeFocused();

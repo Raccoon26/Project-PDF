@@ -1,6 +1,7 @@
 import { defineConfig } from 'vitest/config';
 export default defineConfig({
   test: {
+    pool: process.env.PDFNEKO_VITEST_POOL === 'threads' ? 'threads' : 'forks',
     maxWorkers: 2,
     include: [
       'packages/**/*.test.{ts,tsx}',

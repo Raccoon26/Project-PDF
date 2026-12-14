@@ -95,3 +95,15 @@ scoped workflows and label-matched conditional actions independently. Workflow
 evidence can exercise an optional control outside the 27 captured scenes.
 The source report has 52 direct display associations and 171 scoped
 conditional-label matches. Those counts overlap.
+
+## DEV-17 redaction controls
+
+The new workspace exposes 55 control identities, including its launcher,
+file input and preview surface. The production redaction suite connects
+them to file selection, area drawing, text selection, literal and pattern
+search, candidate paging, mark history, coordinate and range edits,
+sanitization choices, annotation consent, processing cancellation, output
+review and confirmed Save As. The native workflow verifies the file
+dialogs and reopened saved copy. See the
+[DEV-17 validation record](../DEV_17_VALIDATION.md) for locale,
+device and assistive-technology scope.
