@@ -1,5 +1,9 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-16 evaluates local authenticated document metadata rewrites separately
+from page and content mutations. Review [security format support](PDF_ENCRYPTION.md)
+and [document metadata](PDF_METADATA.md) for the specific formats and operations.
+
 DEV-15 preserves the object graph when optimizing streams and shared image
 resources. Lossy resampling requires an identified color model, filter
 and physical placement. Outputs reopen before the user can save them.

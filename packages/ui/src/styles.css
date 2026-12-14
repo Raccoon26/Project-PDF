@@ -1,5 +1,6 @@
 @import url('./tokens.css');
 @import url('./compression.css');
+@import url('./document-security/security.css');
 * {
   box-sizing: border-box;
 }
@@ -850,6 +851,9 @@ button {
 .compression-workspace button,
 .compression-workspace input:not([type='checkbox']),
 .compression-workspace select,
+.security-workspace button,
+.security-workspace input:not([type='checkbox']),
+.security-workspace select,
 .conversion-workspace button {
   border: 1px solid var(--line);
   border-radius: var(--radius-control);
@@ -861,6 +865,7 @@ button {
 .viewer .primary-action,
 .composition-workspace .primary-action,
 .compression-workspace .primary-action,
+.security-workspace .primary-action,
 .conversion-workspace .primary-action {
   background: var(--accent);
   color: #fff;
@@ -869,11 +874,13 @@ button {
 .viewer button:disabled,
 .composition-workspace button:disabled,
 .compression-workspace button:disabled,
+.security-workspace button:disabled,
 .conversion-workspace button:disabled {
   opacity: 0.5;
 }
 .tool-navigation button[aria-pressed='true'],
 .compression-workspace button[aria-pressed='true'],
+.security-workspace button[aria-pressed='true'],
 .image-list button[aria-pressed='true'] {
   background: var(--accent-soft);
   color: var(--accent);

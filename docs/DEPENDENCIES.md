@@ -1,5 +1,11 @@
 # Dependency decisions
 
+DEV-16 pins `@wasm-zoo/qpdf` 0.1.2 as a build input and bundles QPDF 12.4.3
+under Apache-2.0 with accompanying notices. `saxes` 6.0.0 (ISC) provides the
+local namespace-aware XML parser and brings in `xmlchars` 2.2.0 (MIT). The
+[security review](DEV_16_SECURITY.md) records the build provenance, use of
+the bundled cryptography, advisories, and containment measures.
+
 DEV-15 declares `pako` 1.0.11 directly in the mutation package. The same
 MIT-licensed version already serves PDF-lib. Compression uses Pako's
 incremental callback to cap output from Flate streams. It uses the pinned

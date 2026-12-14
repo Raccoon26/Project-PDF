@@ -448,3 +448,13 @@ This documentation checkpoint changes no product behavior. Final documentation-h
 must complete before the authorized Merge Commit; verify main/two parents/post-merge CI and retain
 DEV branch. Current merge SHA/state is authoritative in [PR #20](https://github.com/Raccoon26/Project-PDF/pull/20)
 and Git, rather than a predicted hash. No next DEV/installer/updater/release is started.
+
+## DEV-16 security coverage
+
+| Requirement                                       | Evidence location                                                                     |
+| ------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| Standard AES-256 and permission round trip        | `tests/e2e/document-security.spec.ts` and [DEV-16 validation](DEV_16_VALIDATION.md)   |
+| Authenticated metadata editing and scoped removal | `tests/integration/document-security.test.ts` and [metadata support](PDF_METADATA.md) |
+| Signed and special-document protection            | [Compatibility scope](PDF_ENCRYPTION.md) and [security review](DEV_16_SECURITY.md)    |
+| Actual native open and Save As                    | `tests/native/windows_security.mjs`                                                   |
+| Browser resources, cancellation and scale         | [DEV-16 benchmark](DEV_16_BENCHMARK.md)                                               |

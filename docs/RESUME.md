@@ -1,5 +1,15 @@
 # Interruption / resume protocol
 
+## DEV-16 PDF security
+
+Use `dev/dev-16-encryption-permissions-metadata` from Main `056d8eb`. Inspect
+the current diff and `.dev/logs/dev16-*.log` before rerunning a build. Run
+`pnpm exec vitest run tests/integration/document-security.test.ts` and
+`pnpm exec playwright test document-security.spec.ts` after the production build.
+Use `node tests/native/windows_security.mjs` in the scoped Windows environment
+with `PDFNEKO_NATIVE_EXE` set to the packaged-assets debug build. See the
+[validation record](DEV_16_VALIDATION.md) and [benchmark](DEV_16_BENCHMARK.md).
+
 ## DEV-15 PDF compression
 
 Use `dev/dev-15-pdf-compression` from merged DEV-14 `67cbeaf`.

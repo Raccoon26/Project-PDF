@@ -1,0 +1,78 @@
+.security-workspace {
+  display: grid;
+  grid-template-columns: minmax(220px, 300px) minmax(0, 1fr);
+  align-items: start;
+  gap: 16px;
+  min-inline-size: 0;
+}
+.security-panel {
+  min-inline-size: 0;
+  border: 1px solid var(--line);
+  border-radius: var(--radius-panel);
+  background: var(--panel);
+  padding: 14px;
+}
+.security-panel h2 {
+  margin-block: 0 12px;
+}
+.security-panel p,
+.security-properties dd {
+  overflow-wrap: anywhere;
+}
+.security-panel fieldset {
+  border: 0;
+  padding: 0;
+  margin: 0;
+  min-inline-size: 0;
+}
+.security-inputs,
+.security-properties {
+  display: grid;
+  gap: 8px 12px;
+}
+.security-inputs {
+  grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+}
+.security-label {
+  display: grid;
+  min-inline-size: 0;
+  gap: 4px;
+}
+.security-label input {
+  width: 100%;
+}
+.security-option {
+  display: flex;
+  min-block-size: var(--control-size);
+  align-items: center;
+  gap: 8px;
+  overflow-wrap: anywhere;
+}
+.security-actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: end;
+  gap: var(--control-gap);
+  margin-block: 8px;
+}
+.security-properties dt {
+  color: var(--muted);
+}
+.security-properties dd {
+  margin: 0;
+}
+.security-panel summary {
+  cursor: pointer;
+  padding-block: 6px;
+}
+@media (max-width: 740px) {
+  .security-workspace {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .app-shell:has(.security-workspace) .site-header > .tool-navigation {
+    display: none;
+  }
+  .app-shell:has(.security-workspace) .site-header > .compact-workspace {
+    display: flex;
+  }
+}

@@ -296,3 +296,6 @@ Text selection/copy, local search/highlight, advanced navigation, precision zoom
 Print Size are now the current requested scope; see [DEV-06 request](docs/dev/DEV-06_REQUEST.md).
 Earlier future-text/print-size entries are superseded only for these viewer features, not OCR, PDF/UA,
 printing management, installers or auto-updates. Historical inventory and local-only principles remain.
+The [DEV-16 request](docs/dev/DEV-16_REQUEST.md) defines PDF encryption,
+document permissions, Info/XMP editing, and the corresponding local safety
+and compatibility criteria.

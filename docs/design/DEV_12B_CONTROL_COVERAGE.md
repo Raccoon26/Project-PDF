@@ -1,5 +1,20 @@
 # DEV-12B control coverage
 
+## DEV-16 PDF security
+
+The workspace adds 37 stable control IDs, including its navigation entry.
+The test and native commands are recorded in [DEV-16 validation](../DEV_16_VALIDATION.md).
+
+| Control IDs                                                                                                                                                                                                                                                          | Execution evidence                                                                |
+| -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | --------------------------------------------------------------------------------- |
+| `workspace.security`, `security.open`, `security.file`, `security.cancel`                                                                                                                                                                                            | Browser intake, native picker, cancellation and reopen                            |
+| `security.current`, `security.authenticate`, `security.reveal`                                                                                                                                                                                                       | Incorrect credential, authorized roles, reveal and hide via the keyboard          |
+| `security.passwords`, `security.metadata`, `security.user`, `security.repeat-user`, `security.owner`, `security.repeat-owner`, `security.empty-user`                                                                                                                 | Mode changes, CJK password and confirmation, and intentional passwordless opening |
+| `security.permissions`, `security.permission-print`, `security.permission-extract`, `security.permission-annotate`, `security.permission-form`, `security.permission-assemble`, `security.permission-modifyOther`, `security.clear-xmp`                              | QPDF permission bits and cleartext XMP in the generated PDF                       |
+| `security.encrypt`, `security.decrypt`, `security.confirm-cancel`, `security.confirm-apply`                                                                                                                                                                          | Save As, rotation, explicit removal and focus restoration                         |
+| `security.metadata-title`, `security.metadata-author`, `security.metadata-subject`, `security.metadata-keywords`, `security.metadata-creator`, `security.metadata-producer`, `security.metadata-created`, `security.metadata-modified`, `security.metadata-language` | Edited Info and XMP values, CJK round trip and reopen                             |
+| `security.clear-custom`, `security.save-metadata`, `security.reset`, `security.clear-all`, `security.advanced`, `security.current-permissions`                                                                                                                       | Selective removal, draft reset, property inspection and actual saved output       |
+
 ## DEV-15 compression
 
 The shared workspace exposes the `workspace.compress` entry plus the

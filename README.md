@@ -213,3 +213,5 @@ For geometry throughput/cleanup, build first, generate fixtures and run
 `pnpm exec playwright test --config playwright.benchmark.config.ts geometry.benchmark.ts`.
 Actual offline Linux Save As tests and prerequisites are in [Native testing](docs/NATIVE_TESTING.md).
 Windows/macOS GUI results are not implied by shared frontend or Linux tests.
+See [PDF encryption](docs/PDF_ENCRYPTION.md), [permissions](docs/PDF_PERMISSIONS.md)
+and [document metadata](docs/PDF_METADATA.md) for the PDF security workspace.

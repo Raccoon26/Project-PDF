@@ -1,5 +1,15 @@
 # Development progress
 
+## DEV-16 — 2026-12-14 JST
+
+The current development branch is `dev/dev-16-encryption-permissions-metadata`
+from DEV-15 Main `056d8eb`. Local password authentication, AES-256 output,
+metadata synchronization and graph verification are implemented. The final
+local gate passed 348 TypeScript, 18 Rust and 152 Browser E2E tests. Windows
+WebView2, QPDF, Poppler, PDF.js, Chrome and Edge verified the output within
+their tested scope. The ordinary first-frame p95 was 26.7 ms. See
+[DEV-16 validation](docs/DEV_16_VALIDATION.md) for tool-specific results.
+
 ## DEV-15 — 2026-12-14 JST
 
 - Started from clean local and remote Main `67cbeaf` and measured

@@ -175,3 +175,4 @@ export { WorkerCompositionEngine } from './composition-engine';
 export { imageConversionEngine } from './image-session';
 
 export { LocalTextEditor } from './text-session';
+export { WorkerDocumentSecurityEngine } from './document-security-engine';
