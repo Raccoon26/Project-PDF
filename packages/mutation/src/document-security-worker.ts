@@ -107,6 +107,7 @@ async function execute(request: SecurityRequest): Promise<SecurityResponse> {
       throw new DocumentSecurityError('unsupported-feature');
     let result: Uint8Array<ArrayBuffer>;
     let outputAuth = auth;
+    let userAuth = '';
     let expectedMetadata:
       Awaited<ReturnType<typeof rewriteMetadata>>['expected'] | undefined;
     if (change.kind === 'encrypt') {
@@ -115,6 +116,7 @@ async function execute(request: SecurityRequest): Promise<SecurityResponse> {
       if (!owner || owner === user || (!user && !change.allowEmptyUser))
         throw new DocumentSecurityError('invalid-password');
       outputAuth = owner;
+      userAuth = user;
       result = engine.rewrite('/source.pdf', {
         password: auth,
         encrypt: encryptOptions(
@@ -124,24 +126,6 @@ async function execute(request: SecurityRequest): Promise<SecurityResponse> {
           change.encryptMetadata,
         ),
       });
-      engine.input('/edited.pdf', result);
-      const ownerResult = readEncryption(engine, '/edited.pdf', owner);
-      const userResult = readEncryption(engine, '/edited.pdf', user);
-      if (
-        ownerResult?.authorization !== 'owner' ||
-        userResult?.authorization !== 'user' ||
-        ownerResult.revision !== 6 ||
-        ownerResult.algorithm !== 'aes256' ||
-        ownerResult.encryptMetadata !== change.encryptMetadata ||
-        Object.keys(ownerResult.permissions).some((key) => {
-          const permission = key as keyof typeof ownerResult.permissions;
-          return (
-            ownerResult.permissions[permission] !==
-            (permission === 'accessibility' || change.permissions[permission])
-          );
-        })
-      )
-        throw invalidOutput();
     } else if (change.kind === 'decrypt') {
       if (!encryption) throw new DocumentSecurityError('unsupported-feature');
       outputAuth = '';
@@ -173,6 +157,24 @@ async function execute(request: SecurityRequest): Promise<SecurityResponse> {
       '/edited.pdf',
       outputAuth,
     );
+    if (change.kind === 'encrypt') {
+      const userResult = readEncryption(engine, '/edited.pdf', userAuth);
+      if (
+        verifiedEncryption?.authorization !== 'owner' ||
+        userResult?.authorization !== 'user' ||
+        verifiedEncryption.revision !== 6 ||
+        verifiedEncryption.algorithm !== 'aes256' ||
+        verifiedEncryption.encryptMetadata !== change.encryptMetadata ||
+        Object.keys(verifiedEncryption.permissions).some((key) => {
+          const permission = key as keyof typeof verifiedEncryption.permissions;
+          return (
+            verifiedEncryption.permissions[permission] !==
+            (permission === 'accessibility' || change.permissions[permission])
+          );
+        })
+      )
+        throw invalidOutput();
+    }
     if (
       change.kind === 'metadata'
         ? encryption

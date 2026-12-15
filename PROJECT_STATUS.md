@@ -1,5 +1,18 @@
 # Project status
 
+## DEV-18 — Performance and resource optimization
+
+**READY_WITH_LIMITATIONS for local acceptance** on
+`dev/dev-18-perf-01` from DEV-17 Main `1126683`. The shared product
+batches eligible large Redaction edits, limits scroll and progress
+updates and reduces redundant security and image work. All 540
+Foundation tests and the native Windows offline workflows passed. The
+1,000-page Redaction median was 24.79 → 5.51 seconds. CPU-throttled
+UI challenge targets and hardware coverage are documented in
+[validation](docs/DEV_18_VALIDATION.md) and the
+[matched benchmarks](docs/DEV_18_BENCHMARK.md). The delivery PR records
+the GitHub and merge results.
+
 ## DEV-17 — Permanent redaction and sanitization
 
 **READY_WITH_LIMITATIONS for local acceptance** on

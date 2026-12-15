@@ -89,12 +89,58 @@ export function needsImageEncoding(
   );
 }
 
+export interface CompressionImageCache {
+  readonly bitmaps: Map<PDFRawStream, ImageBitmap>;
+  remainingBytes: number;
+}
+
+async function decodeImage(
+  stream: PDFRawStream,
+  format: NonNullable<ReturnType<typeof imageFormat>>,
+) {
+  if (format.jpeg) {
+    const header = inspectImage(
+      stream.contents,
+      compressionPolicy.maxImagePixels,
+      true,
+    );
+    if (
+      header.width !== format.width ||
+      header.height !== format.height ||
+      header.orientation !== 1 ||
+      jpegColorProfile(stream.contents)
+    )
+      return;
+    const image = await createImageBitmap(
+      new Blob([new Uint8Array(stream.contents)], { type: 'image/jpeg' }),
+      { colorSpaceConversion: 'none', imageOrientation: 'none' },
+    );
+    if (image.width === format.width && image.height === format.height)
+      return image;
+    image.close();
+    return;
+  }
+  const channels = format.rgb ? 3 : 1;
+  const sampleBytes = format.width * format.height * channels;
+  const raw = readPlainStream(stream, sampleBytes);
+  if (!raw || raw.length !== sampleBytes) return;
+  const rgba = new Uint8ClampedArray(format.width * format.height * 4);
+  for (let i = 0, j = 0; i < raw.length; i += channels, j += 4) {
+    rgba[j] = raw[i]!;
+    rgba[j + 1] = raw[i + (format.rgb ? 1 : 0)]!;
+    rgba[j + 2] = raw[i + (format.rgb ? 2 : 0)]!;
+    rgba[j + 3] = 255;
+  }
+  return createImageBitmap(new ImageData(rgba, format.width, format.height));
+}
+
 export async function optimizeImage(
   context: PDFContext,
   stream: PDFRawStream,
   format: NonNullable<ReturnType<typeof imageFormat>>,
   size: readonly [number, number],
   options: CompressionOptions,
+  cache: CompressionImageCache,
 ): Promise<PDFRawStream | undefined> {
   const [width, height] = size;
   const gray = options.color === 'gray' || !format.rgb;
@@ -106,50 +152,18 @@ export async function optimizeImage(
   if (!draw) return;
   draw.imageSmoothingQuality = 'high';
   try {
-    if (format.jpeg) {
-      const header = inspectImage(
-        stream.contents,
-        compressionPolicy.maxImagePixels,
-        true,
-      );
-      if (
-        header.width !== format.width ||
-        header.height !== format.height ||
-        header.orientation !== 1 ||
-        jpegColorProfile(stream.contents)
-      )
-        return;
-      const image = await createImageBitmap(
-        new Blob([new Uint8Array(stream.contents)], { type: 'image/jpeg' }),
-        { colorSpaceConversion: 'none', imageOrientation: 'none' },
-      );
-      try {
-        if (image.width !== format.width || image.height !== format.height)
-          return;
-        draw.drawImage(image, 0, 0, width, height);
-      } finally {
-        image.close();
-      }
-    } else {
-      const channels = format.rgb ? 3 : 1;
-      const sampleBytes = format.width * format.height * channels;
-      const raw = readPlainStream(stream, sampleBytes);
-      if (!raw || raw.length !== sampleBytes) return;
-      const rgba = new Uint8ClampedArray(format.width * format.height * 4);
-      for (let i = 0, j = 0; i < raw.length; i += channels, j += 4) {
-        rgba[j] = raw[i]!;
-        rgba[j + 1] = raw[i + (format.rgb ? 1 : 0)]!;
-        rgba[j + 2] = raw[i + (format.rgb ? 2 : 0)]!;
-        rgba[j + 3] = 255;
-      }
-      const image = await createImageBitmap(
-        new ImageData(rgba, format.width, format.height),
-      );
-      try {
-        draw.drawImage(image, 0, 0, width, height);
-      } finally {
-        image.close();
-      }
+    const cached = cache.bitmaps.get(stream);
+    const image = cached ?? (await decodeImage(stream, format));
+    if (!image) return;
+    const bytes = image.width * image.height * 4;
+    if (!cached && bytes <= cache.remainingBytes) {
+      cache.bitmaps.set(stream, image);
+      cache.remainingBytes -= bytes;
+    }
+    try {
+      draw.drawImage(image, 0, 0, width, height);
+    } finally {
+      if (!cache.bitmaps.has(stream)) image.close();
     }
     const dict = stream.dict.clone();
     dict.set(name('Width'), PDFNumber.of(width));

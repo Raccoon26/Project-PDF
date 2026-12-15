@@ -19,6 +19,12 @@ import { rejectEncryptedBytes } from './load-pdf';
 import { readPageDictionaryGeometry } from './page-geometry';
 import { checkImageSamples } from './redaction-pixels';
 import {
+  canBatchRedaction,
+  redactionBatchSize,
+  replaceBatchContents,
+  writeRedactionBatch,
+} from './redaction-batch';
+import {
   intersects,
   PdfiumRedaction,
   type RedactionGlyph,
@@ -297,52 +303,90 @@ function pdfiumApply(
   }
 }
 
-async function verifyPages(
-  before: CompressionPdf,
-  after: CompressionPdf,
+type AppliedPages = Omit<ReturnType<typeof pdfiumApply>, 'bytes'>;
+
+async function pdfiumApplyBatches(
+  runtime: PdfiumRedaction,
+  staged: CompressionPdf,
   pages: ReadonlyMap<number, readonly RedactionMark[]>,
-) {
-  if (before.pages.length !== after.pages.length)
-    throw new RedactionError('residue');
-  const digests = new Map<PDFRawStream, string>();
+  color: string,
+  memoryBytes: number,
+  progress: Progress,
+): Promise<AppliedPages> {
+  const indexes = [...pages.keys()];
+  const expected = new Map<number, string>();
+  let removedAnnotations = 0;
+  let textRegionsChecked = 0;
+  for (let start = 0; start < indexes.length; start += redactionBatchSize) {
+    const part = indexes.slice(start, start + redactionBatchSize);
+    const marks = new Map(
+      part.map((index, page) => [
+        page,
+        pages.get(index)!.map((mark) => ({ ...mark, page })),
+      ]),
+    );
+    const input = await writeRedactionBatch(staged, part);
+    try {
+      const result = pdfiumApply(runtime, input, marks, color, (completed) =>
+        progress(start + completed, pages.size + 2),
+      );
+      try {
+        const output = await readSource(result.bytes, memoryBytes);
+        replaceBatchContents(staged, output, part);
+        for (const [local, text] of result.expected)
+          expected.set(part[local]!, text);
+        removedAnnotations += result.removedAnnotations;
+        textRegionsChecked += result.textRegionsChecked;
+      } finally {
+        result.bytes.fill(0);
+      }
+    } finally {
+      input.fill(0);
+    }
+  }
+  return { expected, removedAnnotations, textRegionsChecked };
+}
+
+function pageProofReader() {
+  const digests = new WeakMap<PDFRawStream, string>();
   let inspected = 0;
-  async function fingerprint(pdf: CompressionPdf, page: PDFDict) {
-    const streams = contents(pdf, page);
-    return Promise.all(
-      streams.map(async (stream) => {
-        const cached = digests.get(stream);
-        if (cached) return cached;
+  return async (pdf: CompressionPdf, page: PDFDict) => {
+    const hashes = [];
+    for (const stream of contents(pdf, page)) {
+      let digest = digests.get(stream);
+      if (!digest) {
         const decoded = readPlainStream(stream, 8 * 1024 * 1024);
         if (!decoded) throw new RedactionError('unsupported');
-        inspected += decoded.byteLength;
-        if (inspected > 48 * 1024 * 1024)
-          throw new RedactionError('resource-limit');
-        const digest = Array.from(
-          new Uint8Array(
-            await crypto.subtle.digest('SHA-256', Uint8Array.from(decoded)),
-          ),
-        )
-          .map((byte) => byte.toString(16).padStart(2, '0'))
-          .join('');
-        digests.set(stream, digest);
-        return digest;
-      }),
-    );
-  }
-  for (const [index, page] of before.pages.entries()) {
-    const output = after.pages[index]!;
-    if (
-      JSON.stringify(readPageDictionaryGeometry(page, before.context)) !==
-      JSON.stringify(readPageDictionaryGeometry(output, after.context))
-    )
-      throw new RedactionError('residue');
-    const oldContent = (await fingerprint(before, page)).join('|');
-    const newContent = (await fingerprint(after, output)).join('|');
-    if (
-      pages.has(index) ? oldContent === newContent : oldContent !== newContent
-    )
-      throw new RedactionError('residue');
-  }
+        const view =
+          decoded.buffer instanceof ArrayBuffer
+            ? new Uint8Array(
+                decoded.buffer,
+                decoded.byteOffset,
+                decoded.byteLength,
+              )
+            : Uint8Array.from(decoded);
+        try {
+          inspected += view.byteLength;
+          if (inspected > 48 * 1024 * 1024)
+            throw new RedactionError('resource-limit');
+          digest = Array.from(
+            new Uint8Array(await crypto.subtle.digest('SHA-256', view)),
+          )
+            .map((byte) => byte.toString(16).padStart(2, '0'))
+            .join('');
+          digests.set(stream, digest);
+        } finally {
+          if (view.buffer !== decoded.buffer) view.fill(0);
+          if (decoded !== stream.contents) decoded.fill(0);
+        }
+      }
+      hashes.push(digest);
+    }
+    return {
+      geometry: JSON.stringify(readPageDictionaryGeometry(page, pdf.context)),
+      content: hashes.join('|'),
+    };
+  };
 }
 
 export async function applyRedaction(
@@ -366,35 +410,55 @@ export async function applyRedaction(
     );
   const pages = scopeMarks(original, plan);
   guardContent(original, pages, plan.allowIntersectingAnnotations);
+  const proof = pageProofReader();
+  const before = [];
+  for (const page of original.pages) before.push(await proof(original, page));
   const terms = [...new Set(plan.verify.map(foldText).filter(Boolean))];
   const selected = new Set(plan.sanitize);
   let runtime: PdfiumRedaction | undefined;
   const scratch: Uint8Array[] = [];
   try {
-    const stage = pages.size
-      ? pdfiumApply(
-          (runtime = await PdfiumRedaction.open()),
+    let stage: AppliedPages | undefined;
+    let staged = original;
+    if (pages.size) {
+      runtime = await PdfiumRedaction.open();
+      if (canBatchRedaction(original, [...pages.keys()])) {
+        stage = await pdfiumApplyBatches(
+          runtime,
+          staged,
+          pages,
+          plan.color,
+          memoryBytes,
+          progress,
+        );
+      } else {
+        const edited = pdfiumApply(
+          runtime,
           source,
           pages,
           plan.color,
           progress,
-        )
-      : undefined;
-    if (stage) scratch.push(stage.bytes);
-    const staged = stage
-      ? await readSource(stage.bytes, memoryBytes)
-      : await readSource(source, memoryBytes);
+        );
+        scratch.push(edited.bytes);
+        staged = await readSource(edited.bytes, memoryBytes);
+        stage = edited;
+      }
+    }
     sanitize(staged, selected);
     const stripped = await serializeSanitized(staged);
     scratch.push(stripped);
     if (inspectProtection(staged, stripped).protection)
       throw new RedactionError('unsupported');
     const qpdf = await openSecurityRuntime();
-    qpdf.input('/source.pdf', stripped);
+    qpdf.input('/source.pdf', stripped, { canOwn: true });
     let result: Uint8Array<ArrayBuffer>;
     try {
       result = qpdf.rewrite('/source.pdf', {
         removeUnreferencedResources: 'yes',
+        // Keep the direct-object path for small files and pre-1.5 viewers.
+        ...(stripped.length >= 32 * 1024 && Number(original.version.at(-1)) >= 5
+          ? { objectStreams: 'generate' }
+          : {}),
       });
     } finally {
       qpdf.remove('/source.pdf');
@@ -406,7 +470,19 @@ export async function applyRedaction(
       )
         throw new RedactionError('residue');
       const verified = await parseCompressionPdf(result, false, memoryBytes);
-      await verifyPages(original, verified, pages);
+      if (before.length !== verified.pages.length)
+        throw new RedactionError('residue');
+      for (const [index, page] of verified.pages.entries()) {
+        const after = await proof(verified, page);
+        const initial = before[index]!;
+        if (
+          initial.geometry !== after.geometry ||
+          (pages.has(index)
+            ? initial.content === after.content
+            : initial.content !== after.content)
+        )
+          throw new RedactionError('residue');
+      }
       if (inspectProtection(verified, result).protection)
         throw new RedactionError('residue');
       progress(pages.size + 1, pages.size + 2);

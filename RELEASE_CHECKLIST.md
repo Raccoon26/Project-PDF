@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-18 performance and resources
+
+- [x] Measure the existing production build and profile real PDF processing.
+- [x] Verify the batch structure, extracted text and unchanged source in focused checks.
+- [x] Compare matched final builds, repeated resource counts and storage cleanup.
+- [x] Pass the full local gate, bundled Windows checks and independent output checks.
+- [ ] Verify the exact source and Main workflows and the applicable GitHub rules.
+
+See the [validation record](docs/DEV_18_VALIDATION.md).
+
 ## DEV-17 permanent redaction
 
 - [x] Confirm permanent text, image and vector removal using independent PDF tools.

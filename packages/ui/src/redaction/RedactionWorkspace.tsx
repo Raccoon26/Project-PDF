@@ -136,7 +136,7 @@ export function RedactionWorkspace({
     action: () => void;
   }>();
   const [busy, setBusy] = useState(false);
-  const [progress, setProgress] = useState<number>();
+  const progress = useRef<HTMLProgressElement>(null);
   const [error, setError] = useState<keyof Text['errors']>();
   const owned = useRef<PdfDocumentSource | undefined>(undefined);
   const resultBytes = useRef<Uint8Array<ArrayBuffer> | undefined>(undefined);
@@ -221,7 +221,6 @@ export function RedactionWorkspace({
     const controller = new AbortController();
     currentJob.current = controller;
     setBusy(true);
-    setProgress(undefined);
     setError(undefined);
     try {
       const value = await operation(
@@ -240,7 +239,7 @@ export function RedactionWorkspace({
               total &&
               total > 0
             )
-              setProgress(completed / total);
+              if (progress.current) progress.current.value = completed / total;
           },
         },
       );
@@ -454,7 +453,7 @@ export function RedactionWorkspace({
         {busy && (
           <>
             <span role="status">{text.stage}</span>
-            <progress aria-label={text.stage} value={progress} max={1} />
+            <progress ref={progress} aria-label={text.stage} max={1} />
             <button
               type="button"
               data-control="redaction.cancel-job"

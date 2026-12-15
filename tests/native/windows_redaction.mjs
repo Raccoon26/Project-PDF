@@ -7,6 +7,7 @@ import { performance } from 'node:perf_hooks';
 import { setTimeout as delay } from 'node:timers/promises';
 import { promisify } from 'node:util';
 import { chromium, expect } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import {
   privateTitle,
@@ -170,6 +171,35 @@ try {
   report.checks.push(
     'QPDF and Poppler, independent PDF.js metadata inspection, source unchanged, and saved copy reopened natively',
   );
+
+  const cancellation = await PDFDocument.create();
+  for (let index = 0; index < 250; index++) {
+    cancellation.addPage([440, 400]).drawText('PRIVATE', { x: 40, y: 260 });
+  }
+  const cancellationPath = join(traces, 'synthetic-cancel.pdf');
+  await writeFile(cancellationPath, await cancellation.save());
+  await picker(redact('open'), cancellationPath);
+  await expect(page.locator('.redaction-name')).toHaveText(
+    basename(cancellationPath),
+  );
+  await expect(redact('surface')).toHaveAttribute('data-render-state', 'ready');
+  if (!(await redact('search-query').isVisible()))
+    await page.getByText('Find redaction targets', { exact: true }).click();
+  await redact('search-query').fill('PRIVATE');
+  await redact('search-run').click();
+  await redact('search-add-all').click();
+  await expect(redact('mark-select').locator('option')).toHaveCount(250);
+  await redact('apply').click();
+  await redact('confirm').click();
+  await redact('cancel-job').click();
+  await expect(page.getByRole('alert')).toHaveText('Redaction cancelled.');
+  await expect(redact('save')).toHaveCount(0);
+  await expect(redact('apply')).toBeEnabled();
+  await expect(redact('mark-select').locator('option')).toHaveCount(250);
+  report.checks.push(
+    'active Windows redaction cancelled without a save candidate or lost marks',
+  );
+
   assert.deepEqual(report.errors, []);
   assert.deepEqual(report.externalRequests, []);
   report.passed = true;

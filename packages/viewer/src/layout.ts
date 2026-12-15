@@ -54,15 +54,17 @@ export function indexAtOffset(
   }
   return low;
 }
-export function visibleRange(
+export function pageWindow(
   layout: DocumentLayout,
   scrollTop: number,
   height: number,
   overscan: number = viewerPolicy.pageOverscan,
-): readonly PageLayout[] {
-  if (!layout.pages.length) return [];
+) {
+  if (!layout.pages.length)
+    return { start: 0, end: 0, visibleStart: 0, visibleEnd: 0 };
   const first = indexAtOffset(layout.pages, scrollTop);
-  const last = indexAtOffset(layout.pages, scrollTop + height);
+  const bottom = scrollTop + height;
+  const last = indexAtOffset(layout.pages, bottom);
   const start = Math.max(0, first - Math.max(0, Math.min(2, overscan)));
   const end = Math.min(
     layout.pages.length,
@@ -70,10 +72,23 @@ export function visibleRange(
   );
   // Prefer viewport pages if unusually tiny pages fill more than the bounded window.
   const boundedStart = end - start > viewerPolicy.maxPageViews ? first : start;
-  return layout.pages.slice(
-    boundedStart,
-    Math.min(end, boundedStart + viewerPolicy.maxPageViews),
-  );
+  const firstPage = layout.pages[first]!;
+  return {
+    start: boundedStart,
+    end: Math.min(end, boundedStart + viewerPolicy.maxPageViews),
+    visibleStart: first + Number(firstPage.top + firstPage.height < scrollTop),
+    visibleEnd: last + Number(layout.pages[last]!.top < bottom),
+  };
+}
+
+export function visibleRange(
+  layout: DocumentLayout,
+  scrollTop: number,
+  height: number,
+  overscan: number = viewerPolicy.pageOverscan,
+): readonly PageLayout[] {
+  const { start, end } = pageWindow(layout, scrollTop, height, overscan);
+  return layout.pages.slice(start, end);
 }
 /** Largest visible page area, retaining current page on near-ties to avoid indicator jitter. */
 export function currentVisiblePage(

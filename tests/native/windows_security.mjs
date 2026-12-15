@@ -102,6 +102,11 @@ try {
   await page.locator('.locale-picker select').selectOption('en');
   const control = (id) => page.locator(`[data-control="${id}"]`);
   const security = (id) => control(`security.${id}`);
+  async function workspace(id) {
+    const button = control(`workspace.${id}`);
+    if (await button.isVisible()) await button.click();
+    else await control('workspace.switch').selectOption(id);
+  }
   async function picker(locator, file) {
     await locator.click();
     const { stdout } = await exec(
@@ -145,7 +150,7 @@ try {
     await security('authenticate').click();
     await expect(security('decrypt')).toBeVisible({ timeout: 15_000 });
   }
-  await control('workspace.security').click();
+  await workspace('security');
   await open(plain);
   await fill(user, owner);
   await security('permissions').click();
@@ -234,7 +239,7 @@ try {
     (await exec('pdftotext', [decrypted, '-'], { windowsHide: true })).stdout,
     (await exec('pdftotext', [plain, '-'], { windowsHide: true })).stdout,
   );
-  await control('workspace.viewer').click();
+  await workspace('viewer');
   await picker(
     page.getByRole('button', { name: 'Choose a PDF', exact: true }),
     decrypted,
@@ -242,7 +247,7 @@ try {
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
   ).toBeVisible();
-  await control('workspace.security').click();
+  await workspace('security');
   await open(join(root, 'tests/fixtures/source/signatures/certified.pdf'));
   await expect(
     page.getByRole('region', { name: 'PDF security' }),

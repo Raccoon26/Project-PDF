@@ -24,6 +24,7 @@ import {
   imageSize,
   needsImageEncoding,
   optimizeImage,
+  type CompressionImageCache,
 } from './compression-images';
 
 function equalBytes(left: Uint8Array, right: Uint8Array) {
@@ -194,6 +195,13 @@ export async function compressOpened(
   let storedStreams = 0;
   let decodedBudget = Math.min(compressionPolicy.maxDecodedBytes, memoryBytes);
   const imageBufferLimit = Math.floor(memoryBytes / 4);
+  const imageCache: CompressionImageCache = {
+    bitmaps: new Map(),
+    remainingBytes:
+      options.targetBytes && options.preset !== 'lossless'
+        ? Math.min(8 * 1024 * 1024, Math.floor(memoryBytes / 24))
+        : 0,
+  };
   const sharedSizes = new Map<PDFRef, readonly [number, number] | undefined>();
   if (options.lossless)
     for (const [duplicate, original] of duplicates) {
@@ -358,6 +366,7 @@ export async function compressOpened(
               format,
               size,
               settings,
+              imageCache,
             );
           } catch {
             skipped.format++;
@@ -421,6 +430,7 @@ export async function compressOpened(
         : {}),
     };
   } finally {
+    for (const bitmap of imageCache.bitmaps.values()) bitmap.close();
     for (const [ref, original] of changes) pdf.context.assign(ref, original);
     for (const { table, key, original } of rewired) table.set(key, original);
   }

@@ -1,5 +1,15 @@
 # PDFNeko development on Windows
 
+## DEV-18 matched performance runs
+
+Keep a single copy of each built baseline frontend with its source SHA
+under `.dev/build`. Reuse the installed browser and the existing Cargo
+and package caches. Use separate scoped PowerShell sessions for baseline
+and optimized Playwright runs so one run's output setup cannot replace
+the other run's evidence. Run browser benchmarks without a concurrent
+build. See [measurement commands](DEV_18_BENCHMARK.md) and the
+[cleanup and storage record](DEV_18_STORAGE.md).
+
 ## DEV-16 PDF security checks
 
 Start from the scoped environment below and use

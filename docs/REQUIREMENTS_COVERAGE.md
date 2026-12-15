@@ -1,5 +1,14 @@
 # Historical requirements coverage
 
+## DEV-18 performance and resource optimization
+
+| Requirement                                                                 | Evidence                                                                                |
+| --------------------------------------------------------------------------- | --------------------------------------------------------------------------------------- |
+| Same-machine performance, throttled UI and extended use                     | Original interaction protocol and [matched measurements](DEV_18_BENCHMARK.md).          |
+| Real redaction with preserved surroundings, protected inputs and no residue | Standard-font batch integration, production E2E, QPDF, Poppler and PDF.js.              |
+| Unchanged resource admission and local job ownership                        | [Engine audit](DEV_18_PERFORMANCE_AUDIT.md) and [architecture](DEV_18_ARCHITECTURE.md). |
+| Windows, output and storage records                                         | [Acceptance](DEV_18_VALIDATION.md) and [storage](DEV_18_STORAGE.md).                    |
+
 ## DEV-17 permanent redaction and sanitization
 
 The [redaction guide](PDF_REDACTION.md) describes the selectable text,
