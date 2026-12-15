@@ -2,6 +2,8 @@ param(
     [Parameter(Mandatory)][string]$PackageDirectory,
     [Parameter(Mandatory)][string]$ScratchDirectory,
     [switch]$CheckShortcuts,
+    [switch]$CheckCancellation,
+    [switch]$CheckInvalidDestination,
     [switch]$KeepInstalled,
     [string]$DocumentToPreserve
 )
@@ -43,6 +45,7 @@ if ((Test-Path -LiteralPath $install) -or (Test-Path -LiteralPath $registration)
 $manifest = Get-Content -LiteralPath (Join-Path $package 'windows-beta.json') -Raw | ConvertFrom-Json
 $label = switch ($manifest.installMode) {
     'online' { 'online-' }
+    'prerequisite' { 'prerequisite-' }
     { !$_ -or $_ -eq 'offline' } { '' }
     default { throw 'Unexpected installer mode.' }
 }
@@ -53,6 +56,16 @@ if ($manifest.file -cnotmatch $pattern) {
 $installer = Get-Item -LiteralPath (Join-Path $package $manifest.file)
 if ((Get-FileHash -LiteralPath $installer.FullName).Hash -ne $manifest.sha256 -or $installer.Length -ne $manifest.bytes) {
     throw 'The test installer does not match the package manifest.'
+}
+$sbomPath = Join-Path $package 'SBOM.cdx.json'
+$expectedAppSha256 = if (Test-Path -LiteralPath $sbomPath) {
+    $sbom = Get-Content -LiteralPath $sbomPath -Raw | ConvertFrom-Json
+    $entry = @($sbom.components | Where-Object 'bom-ref' -eq 'file:desktop')
+    $digests = @($entry.hashes | Where-Object alg -eq 'SHA-256')
+    if ($entry.Count -ne 1 -or $digests.Count -ne 1 -or $digests[0].content -cnotmatch '^[a-f0-9]{64}$') {
+        throw 'The installer SBOM has no unique desktop executable checksum.'
+    }
+    $digests[0].content
 }
 New-Item -ItemType Directory -Path $scratch -Force | Out-Null
 if (!$DocumentToPreserve) {
@@ -81,6 +94,49 @@ function Get-UserIntegration {
 }
 $integrationBefore = @(Get-UserIntegration) -join [Environment]::NewLine
 
+if ($CheckCancellation) {
+    # The test uses the visible setup dialog and cancels before installing.
+    $setup = Start-Process -FilePath $installer.FullName -ArgumentList "/NS /D=$install" -PassThru
+    try {
+        & (Join-Path $PSScriptRoot 'windows_picker.ps1') -AppPid $setup.Id -Cancel | Out-Null
+        if (!$setup.WaitForExit(12000)) { throw 'Cancelled setup did not exit.' }
+        if ((Test-Path -LiteralPath $install) -or (Test-Path -LiteralPath $registration) -or
+            (Test-Path -LiteralPath $shortcut) -or (Test-Path -LiteralPath $desktopShortcut)) {
+            throw 'Cancelled setup left program files or user integration.'
+        }
+        if ((Get-FileHash -LiteralPath $document).Hash -ne $originalHash) {
+            throw 'Cancelled setup modified a document outside the installation directory.'
+        }
+    } finally {
+        if (!$setup.HasExited) { $setup.Kill() }
+    }
+}
+
+$verifyInvalidDestination = $CheckCancellation -or $CheckInvalidDestination
+if ($verifyInvalidDestination) {
+    # A path below a regular file can never become an installation directory.
+    $obstruction = Join-Path $scratch 'blocked-destination.txt'
+    [IO.File]::WriteAllText($obstruction, 'PDFNeko synthetic setup obstruction')
+    $obstructionHash = (Get-FileHash -LiteralPath $obstruction).Hash
+    $blockedInstall = Join-Path $obstruction 'installed'
+    $failed = Start-Process -FilePath $installer.FullName -ArgumentList "/S /NS /D=$blockedInstall" -WindowStyle Hidden -PassThru
+    try {
+        if (!$failed.WaitForExit(15000)) {
+            throw 'Silent setup did not exit after receiving an invalid destination.'
+        }
+        if ($failed.ExitCode -ne 2) {
+            throw "Setup returned $($failed.ExitCode) for an invalid destination. Expected 2."
+        }
+        if ((Test-Path -LiteralPath $registration) -or
+            (Get-FileHash -LiteralPath $obstruction).Hash -ne $obstructionHash -or
+            (Get-FileHash -LiteralPath $document).Hash -ne $originalHash) {
+            throw 'A failed setup registered an incomplete app or changed an existing file.'
+        }
+    } finally {
+        if (!$failed.HasExited) { $failed.Kill() }
+    }
+}
+
 function Install-Beta {
     $options = if ($CheckShortcuts) { '/S' } else { '/S /NS' }
     $process = Start-Process -FilePath $installer.FullName -ArgumentList "$options /D=$install" -WindowStyle Hidden -Wait -PassThru
@@ -91,6 +147,9 @@ function Install-Beta {
         $app.VersionInfo.ProductVersion -cne $manifest.version -or
         $entry.DisplayVersion -cne $manifest.version -or $entry.InstallLocation.Trim('"') -ne $install) {
         throw 'Installed program or uninstall registration has unexpected identity.'
+    }
+    if ($expectedAppSha256 -and (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash -ne $expectedAppSha256) {
+        throw 'The installed app does not match the installer SBOM.'
     }
     if (!(Test-Path -LiteralPath (Join-Path $install 'THIRD-PARTY-NOTICES.txt')) -or
         !(Test-Path -LiteralPath (Join-Path $install 'vcruntime140.dll'))) {
@@ -107,6 +166,9 @@ function Install-Beta {
         $shell = New-Object -ComObject WScript.Shell
         if ($shell.CreateShortcut($shortcut).TargetPath -ne $binary) {
             throw 'The Start menu shortcut has an unexpected target.'
+        }
+        if (!(Test-Path -LiteralPath $desktopShortcut) -or $shell.CreateShortcut($desktopShortcut).TargetPath -ne $binary) {
+            throw 'The silent installer did not create the expected desktop shortcut.'
         }
     }
 }
@@ -135,6 +197,9 @@ if (!$KeepInstalled) { Uninstall-Beta }
     windows = [Environment]::OSVersion.VersionString
     installedBytes = $installedBytes
     startMenuVerified = [bool]$CheckShortcuts
+    silentDesktopShortcutVerified = [bool]$CheckShortcuts
+    installationCancellationVerified = [bool]$CheckCancellation
+    invalidDestinationRecoveryVerified = $verifyInvalidDestination
     startupAndPdfAssociationsPreserved = $true
     uninstallPreservedDocument = $true
     reinstallVerified = $true

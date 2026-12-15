@@ -1,5 +1,12 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-19 exercised the installed viewer with local Word, Excel and PowerPoint
+2021 exports, scanned pages, international text, navigation and forms,
+passive layers, hybrid XFA and one ordinary PDF with a 2.0 header. The
+viewer reports protection on operations that could change tagged structure.
+The [installed compatibility record](DEV_19_VALIDATION.md) gives the read,
+guard and round-trip evidence for each tested structure.
+
 DEV-18 uses batch editing for eligible standard Type 1 font pages and
 keeps document-wide editing for complex Redaction inputs. The output
 preserves the page tree and uses compact QPDF object streams for larger

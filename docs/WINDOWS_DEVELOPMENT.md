@@ -1,5 +1,19 @@
 # PDFNeko development on Windows
 
+## DEV-19 installed verification
+
+Scope the environment first and build with `scripts/build-windows-beta.ps1`
+into a new `.dev/artifacts` directory. Keep Setup, SHA256SUMS, the manifest,
+notices and SBOM together. Compare the manifest binary digest to the one
+used by `tests/native/windows_beta_install.ps1`. The host check keeps an
+existing installation intact and avoids installing a missing WebView2
+runtime on the system drive. Set `PDFNEKO_NATIVE_EXE` to the actual test
+installation before using the installed-app scenarios. The ordinary
+package path uses the embedded offline runtime; `-Mode prerequisite` and
+`-Mode online` produce separate experimental packages. See the
+[acceptance record](DEV_19_VALIDATION.md), [measurements](DEV_19_BENCHMARK.md)
+and [storage record](DEV_19_STORAGE.md).
+
 ## DEV-18 matched performance runs
 
 Keep a single copy of each built baseline frontend with its source SHA

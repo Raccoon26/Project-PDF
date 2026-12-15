@@ -1,5 +1,25 @@
 # Development progress
 
+## DEV-19 — 2026-12-16 JST
+
+- Verified matching local and remote DEV-18 Main and started the dedicated
+  Beta 3 branch. Preserved the published Beta 2 package and its checksum.
+- Fixed Windows staging files surviving a terminated process. A real
+  process termination test confirmed cleanup of temporary names and
+  preservation of a published output hard link. Ordinary cancellation,
+  errors and collision tests still pass.
+- Exported synthetic Word, Excel and PowerPoint 2021 documents using the
+  existing Office applications. QPDF and Poppler verified the outputs.
+  The [acceptance record](docs/DEV_19_VALIDATION.md) tracks installed
+  product validation, packaging variants and remaining checks.
+- Source checkpoint `52ce7a5` produced the exact offline candidate. Its
+  installed regression, Beta 2 upgrade, invalid-path recovery, independent
+  PDF checks and Defender scan passed. A byte comparison identified
+  Tauri's bundle marker in the installed application and verified the
+  corrected SBOM. The second installed soak uses the same setup digest.
+  Its progress is in `.dev/logs/dev19-exact-native-soak.log`. The delivery
+  gates follow the final same-package workload and storage review.
+
 ## DEV-18 — 2026-12-15 JST
 
 - Verified the DEV-17 base and reproduced the 1,000-page timing using

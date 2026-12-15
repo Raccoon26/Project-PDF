@@ -1,5 +1,17 @@
 # Project status
 
+## DEV-19 — Beta 3 preparation and stabilization
+
+**READY_WITH_LIMITATIONS for local acceptance** on
+`dev/dev-19-beta-03-release-preparation` from Main `f517643`. The local
+gate passed 541 tests. The exact Beta 3 Windows setup passed the offline
+product suites, Beta 2 upgrade, setup recovery, Defender scan and digest
+verification. The candidate scope is Windows 10 Pro x64 with an existing
+WebView2 runtime. Publication requires separate approval. The delivery
+PR records the repeated same-package soak, final storage and hosted
+checks. See [acceptance](docs/DEV_19_VALIDATION.md) and the
+[installation guide draft](docs/WINDOWS_BETA_03.md).
+
 ## DEV-18 — Performance and resource optimization
 
 **READY_WITH_LIMITATIONS for local acceptance** on

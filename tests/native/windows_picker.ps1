@@ -1,6 +1,8 @@
+[CmdletBinding(DefaultParameterSetName = 'Choose')]
 param(
     [Parameter(Mandatory)][uint32]$AppPid,
-    [Parameter(Mandatory)][string]$FilePath
+    [Parameter(Mandatory, ParameterSetName = 'Choose')][string]$FilePath,
+    [Parameter(Mandatory, ParameterSetName = 'Cancel')][switch]$Cancel
 )
 
 $ErrorActionPreference = 'Stop'
@@ -43,10 +45,31 @@ public static class PdfNekoTestPicker {
                 dialog = window;
                 return false;
             }, IntPtr.Zero);
-            if (dialog != IntPtr.Zero && TryChoose(dialog, path)) return;
+            if (dialog != IntPtr.Zero && (String.IsNullOrEmpty(path) ? TryCancel(dialog) : TryChoose(dialog, path))) return;
             Thread.Sleep(100);
         }
-        throw new InvalidOperationException("File dialog controls were unavailable for the test app.");
+        var controls = new StringBuilder();
+        EnumWindows((window, _) => {
+            GetWindowThreadProcessId(window, out uint owner);
+            if (owner != processId || !IsWindowVisible(window)) return true;
+            controls.Append(ClassName(window)).Append(':');
+            EnumChildWindows(window, (child, _) => {
+                if (IsWindowVisible(child)) controls.Append(' ').Append(ClassName(child)).Append('/').Append(GetDlgCtrlID(child));
+                return true;
+            }, IntPtr.Zero);
+            return true;
+        }, IntPtr.Zero);
+        throw new InvalidOperationException("File dialog controls were unavailable for the test app. " + controls);
+    }
+
+    static bool TryCancel(IntPtr dialog) {
+        IntPtr cancel = IntPtr.Zero;
+        EnumChildWindows(dialog, (child, _) => {
+            if (ClassName(child) != "Button" || GetDlgCtrlID(child) != 2) return true;
+            cancel = child;
+            return false;
+        }, IntPtr.Zero);
+        return cancel != IntPtr.Zero && PostMessage(cancel, 0x00F5, IntPtr.Zero, IntPtr.Zero);
     }
 
     static bool TryChoose(IntPtr dialog, string path) {
@@ -57,7 +80,7 @@ public static class PdfNekoTestPicker {
             var control = GetDlgCtrlID(child);
             if (kind == "Button" && control == 1) confirm = child;
             if (kind != "Edit") return true;
-            if (control == 1001 && IsWindowVisible(child)) edit = child;
+            if ((control == 1001 || control == 1152) && IsWindowVisible(child)) edit = child;
             for (var parent = GetParent(child); parent != IntPtr.Zero && parent != dialog;
                  parent = GetParent(parent)) {
                 if (GetDlgCtrlID(parent) == 1148) {
@@ -80,5 +103,10 @@ public static class PdfNekoTestPicker {
 }
 "@
 
-[PdfNekoTestPicker]::Choose($AppPid, $FilePath)
-Write-Output 'Windows file dialog selected the synthetic test path.'
+if ($Cancel) {
+    [PdfNekoTestPicker]::Choose($AppPid, $null)
+    Write-Output 'Windows file dialog cancelled.'
+} else {
+    [PdfNekoTestPicker]::Choose($AppPid, $FilePath)
+    Write-Output 'Windows file dialog selected the synthetic test path.'
+}

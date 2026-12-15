@@ -779,7 +779,7 @@
         "signature-signed": "This PDF is digitally signed. Editing would invalidate its signature.",
         "signature-certified": "This PDF is certified. Editing is disabled to protect its certification.",
         "signature-field": "This PDF contains signature fields. Signature preservation is not yet supported.",
-        "tagged": "Tagged PDF structures cannot yet be preserved safely during editing.",
+        "tagged": "Edits that could change this PDF's tag structure are restricted.",
         "attachment": "Embedded attachments cannot yet be preserved safely during editing.",
         "layered": "PDF layers cannot yet be preserved safely during editing.",
         "destination-invalid": "This PDF contains an invalid or unsupported link destination.",

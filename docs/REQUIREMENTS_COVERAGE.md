@@ -1,5 +1,15 @@
 # Historical requirements coverage
 
+## DEV-19 Beta 3 preparation
+
+The [acceptance record](DEV_19_VALIDATION.md) maps the installed Windows
+workflows, immutable installer digest, document preservation, offline
+operation and device coverage to the [request](dev/DEV-19_REQUEST.md).
+The [security record](DEV_19_SECURITY.md) tracks the dependency advisories
+and distinguishes the Microsoft runtime signature from the unsigned app.
+The [matched performance](DEV_19_BENCHMARK.md) and [storage record](DEV_19_STORAGE.md)
+cover resource limits, retained evidence and unverified environments.
+
 ## DEV-18 performance and resource optimization
 
 | Requirement                                                                 | Evidence                                                                                |

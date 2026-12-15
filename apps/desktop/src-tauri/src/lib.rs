@@ -2,6 +2,7 @@ mod batch;
 mod files;
 mod formats;
 mod output;
+mod staged;
 mod web_link;
 use tauri::Manager;
 pub fn run() {

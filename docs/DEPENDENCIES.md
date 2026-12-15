@@ -1,5 +1,10 @@
 # Dependency decisions
 
+DEV-19 keeps the existing dependency pins. Windows packaging writes a
+CycloneDX 1.6 inventory and separate license notices. The Windows graph,
+packaged asset hashes, Microsoft payload signature and advisory reachability
+are recorded in the [DEV-19 security review](DEV_19_SECURITY.md).
+
 DEV-18 reuses the pinned browser engines and installed validation tools.
 The registry reports EmbedPDF runtime 3.7.0 and QPDF wrapper 0.1.2. The
 new runtime requires its own pixel, graph and rendering review. The
