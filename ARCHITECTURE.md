@@ -1,5 +1,11 @@
 # Architecture
 
+DEV-18 separates continuous scroll offsets from the virtual page window,
+and applies large eligible redaction plans in isolated PDFium batches.
+The output gate still compares the independently parsed full candidate.
+QPDF and image buffers have job-scoped ownership. See the
+[resource architecture](docs/DEV_18_ARCHITECTURE.md).
+
 DEV-15 adds a shared compression worker and lazy Web/Desktop workspace.
 The processing path checks and serializes the PDF object graph, preserves
 source file access through bounded range reads, and verifies candidates

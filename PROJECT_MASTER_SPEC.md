@@ -6,6 +6,11 @@ production origins are configured through environment settings, never hardcoded.
 Implementation evidence lives in `PROJECT_STATUS.md`; a requirement here is not a shipped feature.
 Changes require explicit user agreement when they remove features or weaken guarantees.
 
+DEV-18 evaluates CPU, memory, user feedback and resource lifetime on matched
+builds. Optimizations preserve document content, rendering quality and
+the independent PDF checks before Save As. See the
+[performance audit](docs/DEV_18_PERFORMANCE_AUDIT.md).
+
 The [PDFNeko design system](docs/design/PDFNEKO_DESIGN_SYSTEM.md) defines the
 shared interface for Web and Desktop. DEV-12A establishes common controls,
 task groups, stable document navigation and local interaction feedback under

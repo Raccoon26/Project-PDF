@@ -1,5 +1,21 @@
 # Interruption / resume protocol
 
+## DEV-18 performance
+
+Use `dev/dev-18-perf-01` from Main `1126683`. Inspect the current Git diff
+and `.dev/logs/dev18-*.log`. The DEV-17 baseline frontend copies are in
+`.dev/build/dev18-dev17-baseline`. Reuse the five-run comparison and keep
+each Playwright run in its own scoped Windows session. The focused check
+is `pnpm exec playwright test redaction.spec.ts document-security.spec.ts
+compression.spec.ts interaction.spec.ts lifecycle.spec.ts` after building
+both frontends. Use the [validation record](DEV_18_VALIDATION.md) for the
+full local and hosted gates. The last local Foundation run passed 540
+tests. The actual Windows workflows completed with independent PDF
+evidence under `.dev/logs/dev18-native-*.log`. The final repeated
+interaction statistics and storage snapshot are under `.dev/logs`.
+Find the delivery PR from the exact branch HEAD before repeating GitHub
+checks or undertaking another milestone.
+
 ## DEV-17 permanent redaction
 
 Use `dev/dev-17-redaction-sanitization` from Main `08f6739`. Inspect the

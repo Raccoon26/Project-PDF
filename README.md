@@ -10,6 +10,11 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
+The [DEV-18 performance record](docs/DEV_18_BENCHMARK.md) tracks local
+startup, rendering, repeated document use and output processing. Large
+standard-font redaction plans use bounded batches with full-save
+verification. See the [operation limits](docs/DEV_18_PERFORMANCE_AUDIT.md).
+
 [Permanent redaction](docs/PDF_REDACTION.md) provides an on-device workflow
 for marking and removing supported text, image and vector content. Review
 the verified copy and any selected [hidden-data cleanup](docs/PDF_SANITIZATION.md)

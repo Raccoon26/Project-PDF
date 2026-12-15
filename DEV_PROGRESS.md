@@ -1,5 +1,26 @@
 # Development progress
 
+## DEV-18 — 2026-12-15 JST
+
+- Verified the DEV-17 base and reproduced the 1,000-page timing using
+  five matched browser repetitions.
+- Measured most of the baseline time inside successive PDFium page edits.
+  Isolated eligible standard-font pages in bounded batches and kept full
+  candidate verification. Added progress coalescing and compact QPDF
+  output when the source version supports object streams.
+- Reduced repeated scroll renders, encrypted output copies and target-size
+  image decoding. The full Foundation gate passed 540 tests. The
+  [validation record](docs/DEV_18_VALIDATION.md) tracks final acceptance.
+- Native Windows 10 Pro x64 WebView2, QPDF, Poppler, PDF.js, Chrome and
+  Edge validated the documented offline workflows. The repeat check kept
+  the ordinary UI selection p95 at 19.78 ms, lowered 1,000-page Redaction
+  median time to 5.51 seconds and ended the 100 open/close and 100
+  replacement sequences with no live tracked resources.
+- Cleanup removed 1,937,259,814 logical bytes. The closeout inventory
+  accounts for development builds, hardlinks and retained quarantine.
+  Local acceptance is READY_WITH_LIMITATIONS. The delivery PR records
+  hosted checks and the merge decision.
+
 ## DEV-17 — 2026-12-14–15 JST
 
 - Started from matching local and remote Main `08f6739` with a clean tree.

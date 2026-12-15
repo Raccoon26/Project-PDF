@@ -1,5 +1,24 @@
 # Dependency decisions
 
+DEV-18 reuses the pinned browser engines and installed validation tools.
+The registry reports EmbedPDF runtime 3.7.0 and QPDF wrapper 0.1.2. The
+new runtime requires its own pixel, graph and rendering review. The
+QPDF Wasm wrapper still ships the verified 12.4.3 build. Track parser
+fixes in upstream 12.4.4, under the existing bounds and Worker isolation.
+[EmbedPDF runtime revisions](https://github.com/embedpdf/embed-pdf-viewer/releases) ·
+[QPDF release notes](https://qpdf.readthedocs.io/en/latest/release-notes.html)
+
+The DEV-18 npm audit recorded six moderate advisories and one low advisory.
+The Astro findings involve dynamic tag names and the Node image endpoint.
+PDFNeko uses fixed templates and static output. The CSS parser findings
+reach this repository through the Astro build's SVGO dependency, and the
+minimatch findings concern globs in the development tool graph. PDF data
+stays on the existing engine path. The matched benchmark keeps the same
+dependency pins. RustSec found no vulnerability errors and reported the
+seven previously tracked warnings. Raw audit records are under `.dev/logs`.
+[Node image endpoint advisory](https://github.com/advisories/GHSA-r3h5-4585-7x3w) ·
+[Dynamic tag advisory](https://github.com/advisories/GHSA-mh32-jxcr-mh9f)
+
 DEV-17 pins the Apache-2.0 EmbedPDF runtime and Wasm package at 3.6.0.
 The build verifies the Wasm binary and appends the PDFium and EmbedPDF
 license text to the browser and Windows distribution. The worker uses the

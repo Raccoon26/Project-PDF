@@ -1,5 +1,13 @@
 # DEV-12B control coverage
 
+## DEV-18 performance regression scope
+
+Existing workspace, progress and Thumbnails control identities are reused.
+The matched benchmark measures selected feedback, two animation frames,
+Fit Width geometry and scroll intervals. Browser checks exercise keyboard
+and narrow layouts, and the redaction suite verifies placement, progress,
+cancellation, recovery and Save As. See [DEV-18 validation](../DEV_18_VALIDATION.md).
+
 ## DEV-16 PDF security
 
 The workspace adds 37 stable control IDs, including its navigation entry.

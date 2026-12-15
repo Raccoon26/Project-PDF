@@ -1,5 +1,12 @@
 # PDF compatibility — DEV-03 Phase 1 / DEV-04 geometry
 
+DEV-18 uses batch editing for eligible standard Type 1 font pages and
+keeps document-wide editing for complex Redaction inputs. The output
+preserves the page tree and uses compact QPDF object streams for larger
+files where the source PDF version supports them. All output checks
+remain in force.
+[Compatibility and resource bounds](DEV_18_PERFORMANCE_AUDIT.md)
+
 DEV-16 evaluates local authenticated document metadata rewrites separately
 from page and content mutations. Review [security format support](PDF_ENCRYPTION.md)
 and [document metadata](PDF_METADATA.md) for the specific formats and operations.
