@@ -93,6 +93,37 @@ The corpus represents synthetic business documents and synthetic fixtures.
 The final candidate digests, matched performance and hosted results are
 recorded separately during acceptance.
 
+## Exact offline installer acceptance
+
+Setup `6c6d86c19be1af110b1b20b081938985711849adf90a868e46b9a12ffb622a5a`
+passed the native suites above. It installed 38,810,610 bytes and matched
+the executable checksum in its corrected SBOM. Setup cancelled cleanly,
+rejected the invalid silent destination with exit code 2, and installed
+and reinstalled afterward. Upgrade from the exact published Beta 2
+retained the Japanese setting and the synthetic user PDF. Japanese,
+Korean and English worked on the upgraded app. The relaunch kept the
+selected language. The publisher remained unsigned.
+
+The 19-case final document corpus produced 11 validated round trips,
+five protected renderable cases and three safe rejections. It adds
+synthetic financial, insurance and administrative documents and tests
+real marked content inside an optional content group. The original
+files retained their hashes. QPDF, Poppler, PDF.js, Chrome PDFium and the
+Edge PDF viewer all passed their recorded structural, text or reading
+checks. The individual report is in `.dev/logs/dev19-exact-native-status.json`.
+
+The physical installed WebView2 reported Direct3D 11 through ANGLE on an
+NVIDIA GeForce RTX 2060. Rasterization, Canvas and GPU compositing were
+enabled. The native driver checked that the owned WebView2 profile
+processes exited. This evidence covers the tested Windows 10 machine.
+
+Clean-runtime and Windows 11 setup, Windows Arm64, physical 4/8 GiB RAM,
+manual screen-reader and physical touch/stylus validation remain open.
+The Windows runner checks Start menu and silent desktop shortcut behavior.
+The physical E-drive run used the no-shortcut flag. The disk-full error
+mapping and output abort tests passed. Exhausting a physical disk, sudden
+power loss and an Adobe PDFMaker source were outside the executed cases.
+
 No user documents belong in fixture storage or on GitHub. The public
 Beta 2 asset remains the upgrade reference. See
 [the draft guide](WINDOWS_BETA_03.md) and [security review](DEV_19_SECURITY.md).

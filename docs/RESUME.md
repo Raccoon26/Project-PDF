@@ -10,6 +10,14 @@ build entry point is `scripts/build-windows-beta.ps1`. Preserve the exact
 locally installed candidate digest and confirm its scope before a PR.
 Public release, tag and website publication require separate approval.
 
+The clean package source checkpoint is `52ce7a5`. Read
+`.dev/logs/dev19-exact-native-status.json` for installed workflows and
+`.dev/logs/dev19-exact-native-soak.log` for the same-package resource run.
+The soak runner writes `dev19-exact-native-final-status.json` after
+removing its scoped test installation. Keep the checksum already passed by
+the installed suite. A package metadata or documentation change can be
+verified without regenerating the unchanged Setup payload.
+
 ## DEV-18 performance
 
 Use `dev/dev-18-perf-01` from Main `1126683`. Inspect the current Git diff

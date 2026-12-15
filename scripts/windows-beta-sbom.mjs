@@ -69,12 +69,23 @@ async function fingerprint(path) {
   return sha256(hash.digest('hex'));
 }
 
-const file = await fingerprint(binary);
+const application = await readFile(binary);
+const buildMarker = Buffer.from('__TAURI_BUNDLE_TYPE_VAR_UNK');
+const installedMarker = Buffer.from('__TAURI_BUNDLE_TYPE_VAR_NSS\0');
+const marker = application.includes(buildMarker)
+  ? buildMarker
+  : installedMarker;
+const start = application.indexOf(marker);
+if (start === -1 || application.indexOf(marker, start + 1) !== -1)
+  throw new Error('Unexpected Tauri bundle type marker in the desktop build.');
+// The pinned Tauri bundler tags the embedded NSIS application as NSS. Its
+// build output can still say UNK. Hash the installed payload without editing the file.
+application.write('NSS', start + buildMarker.length - 3, 3, 'ascii');
 components.set('file:desktop', {
   'bom-ref': 'file:desktop',
   type: 'file',
   name: basename(binary),
-  hashes: file,
+  hashes: sha256(createHash('sha256').update(application).digest('hex')),
 });
 const assetDirectory = join(frontend, 'pdf-assets');
 for (const name of await readdir(assetDirectory, { recursive: true })) {

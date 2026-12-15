@@ -42,5 +42,22 @@ the Windows runtime dependencies. Its composition status is unknown
 because the inventory combines input packages and selected file hashes.
 It does not claim exhaustive binary dependency extraction or attestation.
 
+For offline setup `6c6d86c19be1af110b1b20b081938985711849adf90a868e46b9a12ffb622a5a`,
+all four entries in `SHA256SUMS.txt` independently matched their files.
+The 278-component SBOM passed validation against CycloneDX 1.6. Windows
+Defender engine `1.1.26110.10` with definitions `1.467.6.0` reported no
+threats in that setup. Real-time protection remained enabled. The SHA-256
+of the separate signed Microsoft runtime payload is
+`00e9d4b9a1fc262393234092f4aa5ec565479caed2801d2df01634a7429674eb`.
+
+The installed `PDFNeko.exe` is unsigned. Its SHA-256 is
+`b8e0f6314a30062898ca7bf0fa374cf60133c8b09eed5f7a5d59fbe017f593d8`.
+The SBOM records the checksum of the installed NSIS payload. Tauri sets
+the bundle type to `NSS` in that payload and can leave `UNK` in the loose
+build output. The acceptance comparison found only those three bytes
+different. The SBOM generator accounts for the pinned marker in memory,
+and Windows packaging tests compare the declared digest to the executable
+installed by Setup.
+
 [Microsoft WebView2 distribution](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution) ·
 [CycloneDX 1.6 reference](https://cyclonedx.org/docs/1.6/json/)

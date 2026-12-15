@@ -33,6 +33,21 @@ need evidence before receiving a support claim. The offline installer
 contains Microsoft's standalone x64 runtime installer. Treat Windows
 operating-system security servicing and PDFNeko compatibility separately.
 
+## Package in acceptance
+
+The clean product and packaging revision is
+`52ce7a554fe332ceb748726d10b6d457b96e7537`. The offline NSIS installer is
+`.dev/artifacts/beta03/offline/PDFNeko_0.1.0-beta.3_x64-setup.exe`.
+It is 330,500,541 bytes. Its SHA-256 is
+`6c6d86c19be1af110b1b20b081938985711849adf90a868e46b9a12ffb622a5a`.
+Keep the included `SHA256SUMS.txt`, `windows-beta.json`,
+`THIRD-PARTY-NOTICES.txt` and `SBOM.cdx.json` with that exact setup file.
+The offline candidate is 57,713 bytes smaller than the 330,558,254-byte
+reference in the request. Its signed Microsoft runtime installer is
+295,406,344 bytes before NSIS packaging. The setup itself is unsigned.
+
+## Lighter package experiments
+
 The experimental prerequisite package depends on an already available
 WebView2 Runtime. The experimental online package carries Microsoft's
 bootstrapper. Both have their own digests and validation scope. Portable
@@ -44,10 +59,13 @@ would need separate runtime, profile location and cleanup verification.
 | `PDFNeko_0.1.0-beta.3_x64-online-setup.exe`       |     33,094,570 | Microsoft-signed 1,993,952-byte bootstrapper. | `23e2992b0024e5e3977111d135d9a6e246b861d8092e4b85b56a8c13fc1a9c2d` |
 
 These packages are comparison artifacts. Their build manifests capture a
-development worktree. A missing runtime, the online download path and its
-network-failure recovery require separate testing. A Portable package would
-also need verified Visual C++ and WebView2 dependencies and a supported,
-writable profile policy for removable and read-only locations.
+development worktree. Both installed 38,810,610 bytes on the host with an
+existing runtime and passed local native editing and reopen, uninstall,
+and reinstall. The two downloads are 90.6% and 90.0% smaller than the
+offline candidate, respectively. A missing runtime, the online download
+path and its network-failure recovery require separate testing. A Portable
+package would also need verified Visual C++ and WebView2 dependencies and
+a supported, writable profile policy for removable and read-only locations.
 
 OCR, Office conversion and certificate-based signing are future scope.
 Existing PDF signatures can be inspected and protected against incompatible

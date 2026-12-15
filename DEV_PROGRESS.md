@@ -12,6 +12,13 @@
   existing Office applications. QPDF and Poppler verified the outputs.
   The [acceptance record](docs/DEV_19_VALIDATION.md) tracks installed
   product validation, packaging variants and remaining checks.
+- Source checkpoint `52ce7a5` produced the exact offline candidate. Its
+  installed regression, Beta 2 upgrade, invalid-path recovery, independent
+  PDF checks and Defender scan passed. A byte comparison identified
+  Tauri's bundle marker in the installed application and verified the
+  corrected SBOM. The second installed soak uses the same setup digest.
+  Its progress is in `.dev/logs/dev19-exact-native-soak.log`. The delivery
+  gates follow the final same-package workload and storage review.
 
 ## DEV-18 — 2026-12-15 JST
 

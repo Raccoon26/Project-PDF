@@ -57,6 +57,16 @@ $installer = Get-Item -LiteralPath (Join-Path $package $manifest.file)
 if ((Get-FileHash -LiteralPath $installer.FullName).Hash -ne $manifest.sha256 -or $installer.Length -ne $manifest.bytes) {
     throw 'The test installer does not match the package manifest.'
 }
+$sbomPath = Join-Path $package 'SBOM.cdx.json'
+$expectedAppSha256 = if (Test-Path -LiteralPath $sbomPath) {
+    $sbom = Get-Content -LiteralPath $sbomPath -Raw | ConvertFrom-Json
+    $entry = @($sbom.components | Where-Object 'bom-ref' -eq 'file:desktop')
+    $digests = @($entry.hashes | Where-Object alg -eq 'SHA-256')
+    if ($entry.Count -ne 1 -or $digests.Count -ne 1 -or $digests[0].content -cnotmatch '^[a-f0-9]{64}$') {
+        throw 'The installer SBOM has no unique desktop executable checksum.'
+    }
+    $digests[0].content
+}
 New-Item -ItemType Directory -Path $scratch -Force | Out-Null
 if (!$DocumentToPreserve) {
     $DocumentToPreserve = Join-Path $scratch 'keep.pdf'
@@ -137,6 +147,9 @@ function Install-Beta {
         $app.VersionInfo.ProductVersion -cne $manifest.version -or
         $entry.DisplayVersion -cne $manifest.version -or $entry.InstallLocation.Trim('"') -ne $install) {
         throw 'Installed program or uninstall registration has unexpected identity.'
+    }
+    if ($expectedAppSha256 -and (Get-FileHash -LiteralPath $binary -Algorithm SHA256).Hash -ne $expectedAppSha256) {
+        throw 'The installed app does not match the installer SBOM.'
     }
     if (!(Test-Path -LiteralPath (Join-Path $install 'THIRD-PARTY-NOTICES.txt')) -or
         !(Test-Path -LiteralPath (Join-Path $install 'vcruntime140.dll'))) {
