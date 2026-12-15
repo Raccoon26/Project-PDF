@@ -3,6 +3,11 @@ import { readFile } from 'node:fs/promises';
 import { PDFDict, PDFDocument, PDFName, PDFRef, PDFString } from 'pdf-lib';
 import { describe, expect, it } from 'vitest';
 import { PdfiumRedaction } from '../../packages/mutation/src/redaction-runtime';
+import {
+  canBatchRedaction,
+  redactionBatchSize,
+  writeRedactionBatch,
+} from '../../packages/mutation/src/redaction-batch';
 import { searchRedactionPage } from '../../packages/mutation/src/redaction-search';
 import { parseCompressionPdf } from '../../packages/mutation/src/compression-parser';
 import {
@@ -21,6 +26,30 @@ const require = createRequire(
 );
 
 describe('permanent PDF redaction', () => {
+  it('isolates only eligible standard-font pages in the requested order', async () => {
+    const input = await PDFDocument.create();
+    const indexes = Array.from(
+      { length: redactionBatchSize + 1 },
+      (_, index) => index,
+    );
+    for (const index of indexes)
+      input.addPage([450, 500 + index]).drawText(`Sample ${index}`);
+    const source = await parseCompressionPdf(await input.save());
+    expect(canBatchRedaction(source, indexes)).toBe(true);
+    expect(
+      canBatchRedaction(source, indexes.slice(0, redactionBatchSize)),
+    ).toBe(false);
+    const reordered = [indexes.length - 1, 0, 5];
+    const batch = await PDFDocument.load(
+      await writeRedactionBatch(source, reordered),
+    );
+    expect(batch.getPages().map((page) => page.getHeight())).toEqual(
+      reordered.map((index) => 500 + index),
+    );
+    source.pages[0]!.set(PDFName.of('Thumb'), source.context.obj({}));
+    expect(canBatchRedaction(source, indexes)).toBe(false);
+  });
+
   it('removes selected text from actual content and retains the other glyphs', async () => {
     const fixture = await PDFDocument.create();
     const first = fixture.addPage([440, 400]);

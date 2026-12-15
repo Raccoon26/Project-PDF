@@ -19,6 +19,7 @@ import {
   isLargeDocument,
   validateMetrics,
   layoutPages,
+  pageWindow,
   visibleRange,
   thumbnailRange,
   currentVisiblePage,
@@ -157,6 +158,22 @@ describe('navigation, zoom and layout', () => {
     expect(thumbnailRange(800 * 156, 900, 1000).length).toBeLessThanOrEqual(
       viewerPolicy.maxThumbnailViews,
     );
+  });
+  it('keeps stable scroll windows and updates priority at the exact page edge', () => {
+    const layout = layoutPages(
+      [page, page, page],
+      { kind: 'manual', scale: 1 },
+      1000,
+      600,
+    );
+    const second = layout.pages[1]!;
+    expect(pageWindow(layout, 100, 600)).toEqual(pageWindow(layout, 200, 600));
+    expect(pageWindow(layout, second.top - 600, 600).visibleEnd).toBe(1);
+    expect(pageWindow(layout, second.top - 599, 600).visibleEnd).toBe(2);
+    expect(pageWindow(layout, second.top - 10, 5)).toMatchObject({
+      visibleStart: 1,
+      visibleEnd: 1,
+    });
   });
   it('warns without blocking heavy documents', () => {
     expect(isLargeDocument(1, 1000, { platform: 'web' })).toBe(true);

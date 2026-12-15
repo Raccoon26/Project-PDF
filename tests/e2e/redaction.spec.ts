@@ -128,6 +128,52 @@ test('literal search removes actual text, preserves neighboring content and stri
   expect(external).toEqual([]);
 });
 
+test('checks real output across redaction batches and preserves unmarked pages', async ({
+  page,
+}, info) => {
+  const source = await PDFDocument.create();
+  source.setTitle('Synthetic batch fixture');
+  for (let index = 1; index <= 56; index++) {
+    const sheet = source.addPage([440, 400 + index]);
+    sheet.drawText(`RETAINED_${String(index).padStart(2, '0')}`, {
+      x: 40,
+      y: 290,
+      size: 14,
+    });
+    if (index !== 17 && index !== 54)
+      sheet.drawText('PRIVATE', { x: 40, y: 330, size: 12 });
+  }
+  const input = info.outputPath('batch-input.pdf');
+  const destination = info.outputPath('batch-output.pdf');
+  const original = await source.save();
+  await writeFile(input, original);
+  await open(page, input);
+  await page.getByText(text.search, { exact: true }).click();
+  await control(page, 'search-query').fill('PRIVATE');
+  await control(page, 'search-run').click();
+  await control(page, 'search-add-all').click();
+  await expect(control(page, 'mark-select').locator('option')).toHaveCount(54);
+  await control(page, 'verify-terms').check();
+  await apply(page);
+  await download(page, destination);
+  expect(qpdf(['--check', destination])).toContain('No syntax');
+  expect(qpdf(['--show-xref', destination])).toMatch(/compressed; stream/u);
+  const pages = extract(destination).split('\f').slice(0, 56);
+  expect(pages).toHaveLength(56);
+  for (const [index, content] of pages.entries()) {
+    expect(content).toContain(`RETAINED_${String(index + 1).padStart(2, '0')}`);
+    expect(content).not.toContain('PRIVATE');
+  }
+  const result = await PDFDocument.load(await readFile(destination), {
+    updateMetadata: false,
+  });
+  expect(result.getTitle()).toBe(source.getTitle());
+  expect(result.getPages().map((pdfPage) => pdfPage.getSize())).toEqual(
+    source.getPages().map((pdfPage) => pdfPage.getSize()),
+  );
+  expect(await readFile(input)).toEqual(Buffer.from(original));
+});
+
 test('a drawn area removes invisible OCR and covered raster samples from the saved copy', async ({
   page,
 }, info) => {

@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react';
+import { memo, useEffect, useMemo, useRef, useState } from 'react';
 import {
   pdfErrorCode,
   type PageGeometryEdit,
@@ -6,7 +6,7 @@ import {
 } from '@pdf/pdf-core';
 import type { ViewerController } from '@pdf/viewer';
 import type { Messages } from '@pdf/i18n';
-export function CanvasPage({
+export const CanvasPage = memo(function CanvasPage({
   controller,
   index,
   scale,
@@ -201,4 +201,4 @@ export function CanvasPage({
       )}
     </div>
   );
-}
+});

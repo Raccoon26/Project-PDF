@@ -15,12 +15,18 @@ async function execute({
   source,
   memoryBytes,
 }: RedactionRequest): Promise<RedactionResponse> {
-  const progress = (completed: number, total: number) =>
+  let published = -Infinity;
+  const progress = (completed: number, total: number) => {
+    const now = performance.now();
+    // Bound main-thread notifications between the initial and final phases.
+    if (completed > 1 && completed < total - 2 && now - published < 50) return;
+    published = now;
     self.postMessage({
       kind: 'progress',
       completed,
       total,
     } satisfies RedactionResponse);
+  };
   switch (operation.kind) {
     case 'inspect':
       return {

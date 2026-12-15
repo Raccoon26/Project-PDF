@@ -18,7 +18,7 @@ interface CoreOptions {
 }
 interface Core {
   readonly FS: {
-    writeFile(path: string, data: Uint8Array): void;
+    writeFile(path: string, data: Uint8Array, options?: { canOwn: true }): void;
     readFile(path: string): Uint8Array;
     write(
       stream: Stream,
@@ -125,8 +125,10 @@ export async function openSecurityRuntime() {
     }
   }
   return {
-    input(path: Slot, bytes: Uint8Array) {
-      core.FS.writeFile(path, bytes);
+    input(path: Slot, bytes: Uint8Array, options?: { canOwn: true }) {
+      // Wipe the old slot before MEMFS replaces its backing storage.
+      unlink(path);
+      core.FS.writeFile(path, bytes, options);
     },
     remove: unlink,
     run,

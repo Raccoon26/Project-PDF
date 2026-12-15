@@ -18,9 +18,9 @@ import {
   clampZoom,
   indexAtOffset,
   layoutPages,
+  pageWindow,
   thumbnailRange,
   viewerPolicy,
-  visibleRange,
   type ViewerController,
   type ViewerState,
   type EditorState,
@@ -79,6 +79,7 @@ export const DocumentView = memo(function DocumentView({
   const [thumbnailWidth, setThumbnailWidth] = useState(thumbnailMin);
   const [inspectorWidth, setInspectorWidth] = useState(300);
   const [top, setTop] = useState(0);
+  const renderedTop = useRef(0);
   const [thumbTop, setThumbTop] = useState(0);
   const fitHeight = state.zoom.kind === 'page' ? size.height : 0;
   const layout = useMemo(
@@ -199,6 +200,7 @@ export const DocumentView = memo(function DocumentView({
       zoomAt.current = null;
       scrollPosition.current = target.scrollTop;
       horizontalPosition.current = target.scrollLeft;
+      renderedTop.current = target.scrollTop;
       setTop(target.scrollTop);
       if (keepEnd) {
         controller.observePage(
@@ -282,6 +284,7 @@ export const DocumentView = memo(function DocumentView({
       }
       scrollPosition.current = target.scrollTop;
       horizontalPosition.current = target.scrollLeft;
+      renderedTop.current = target.scrollTop;
       setTop(target.scrollTop);
     }
   }, [state.navigation, state.navigationPoint, controller]);
@@ -353,6 +356,12 @@ export const DocumentView = memo(function DocumentView({
       thumbIndices.pop();
     thumbIndices.push(dragIndex);
   }
+  const pages = pageWindow(
+    layout,
+    top,
+    size.height,
+    controller.resources.prefetch,
+  );
   return (
     <div
       className="document-layout"
@@ -531,7 +540,29 @@ export const DocumentView = memo(function DocumentView({
             if (!target) return;
             scrollPosition.current = target.scrollTop;
             horizontalPosition.current = target.scrollLeft;
-            setTop(target.scrollTop);
+            const height = previousSize.current.height;
+            const prefetch = controller.resources.prefetch;
+            const before = pageWindow(
+              previous.current,
+              renderedTop.current,
+              height,
+              prefetch,
+            );
+            const after = pageWindow(
+              previous.current,
+              target.scrollTop,
+              height,
+              prefetch,
+            );
+            if (
+              before.start !== after.start ||
+              before.end !== after.end ||
+              before.visibleStart !== after.visibleStart ||
+              before.visibleEnd !== after.visibleEnd
+            ) {
+              renderedTop.current = target.scrollTop;
+              setTop(target.scrollTop);
+            }
             controller.observePage(
               currentVisiblePage(
                 previous.current,
@@ -547,12 +578,7 @@ export const DocumentView = memo(function DocumentView({
           className="page-spacer"
           style={{ height: layout.height, width: layout.width }}
         >
-          {visibleRange(
-            layout,
-            top,
-            size.height,
-            controller.resources.prefetch,
-          ).map((page) => {
+          {layout.pages.slice(pages.start, pages.end).map((page) => {
             const logical = edit.pages[page.index];
             return (
               <PageSurface
@@ -572,7 +598,8 @@ export const DocumentView = memo(function DocumentView({
                     : ''
                 }
                 visible={
-                  page.top + page.height >= top && page.top < top + size.height
+                  page.index >= pages.visibleStart &&
+                  page.index < pages.visibleEnd
                 }
                 text={text}
               />
