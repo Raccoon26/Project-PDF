@@ -10,6 +10,10 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
+The [Beta 3 Windows preparation guide](docs/WINDOWS_BETA_03.md) documents
+installation, upgrades and the verified compatibility scope. The public
+release remains Beta 2 until publication is approved.
+
 The [DEV-18 performance record](docs/DEV_18_BENCHMARK.md) tracks local
 startup, rendering, repeated document use and output processing. Large
 standard-font redaction plans use bounded batches with full-save

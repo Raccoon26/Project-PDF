@@ -3,7 +3,7 @@
 //! already published validated files are retained, never deleted through a racy path rollback.
 use std::{
     collections::{HashMap, HashSet},
-    fs::{File, OpenOptions},
+    fs::File,
     io::Write,
     path::PathBuf,
     sync::{
@@ -58,11 +58,17 @@ struct Batch {
     names: Vec<String>,
     completed: usize,
     active: Option<Active>,
+    // The existing name limit bounds these Windows handles until publish or abort.
+    #[cfg(windows)]
+    staged_files: Vec<File>,
     total: u64,
 }
 impl Drop for Batch {
     fn drop(&mut self) {
         self.active = None;
+        #[cfg(windows)]
+        self.staged_files.clear();
+        #[cfg(not(windows))]
         for name in &self.names {
             let _ = std::fs::remove_file(self.stage.join(name));
         }
@@ -93,15 +99,8 @@ impl Batch {
             if self.total + size > MAX_BYTES {
                 return Err("memory-pressure");
             }
-            let mut options = OpenOptions::new();
-            options.write(true).create_new(true);
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::OpenOptionsExt;
-                options.mode(0o600);
-            }
             self.active = Some(Active {
-                file: options.open(self.stage.join(name)).map_err(io_error)?,
+                file: crate::staged::open(&self.stage.join(name)).map_err(io_error)?,
                 size,
                 written: 0,
             });
@@ -120,7 +119,14 @@ impl Batch {
         active.written += bytes.len() as u64;
         if active.written == active.size {
             active.file.sync_all().map_err(io_error)?;
-            self.active = None;
+            #[cfg(windows)]
+            if let Some(finished) = self.active.take() {
+                self.staged_files.push(finished.file);
+            }
+            #[cfg(not(windows))]
+            {
+                self.active = None;
+            }
             self.completed += 1;
         }
         Ok(())
@@ -193,6 +199,8 @@ impl Batches {
                             names,
                             completed: 0,
                             active: None,
+                            #[cfg(windows)]
+                            staged_files: Vec::new(),
                             total: 0,
                         },
                     );

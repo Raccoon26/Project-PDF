@@ -1,7 +1,7 @@
 param(
     [Parameter(Mandatory)][string]$OutputDirectory,
     [string]$ExpectedTag,
-    [ValidateSet('offline', 'online')][string]$Mode = 'offline'
+    [ValidateSet('offline', 'prerequisite', 'online')][string]$Mode = 'offline'
 )
 
 $ErrorActionPreference = 'Stop'
@@ -39,15 +39,20 @@ if ($env:PDFNEKO_DEV_ROOT) {
 $env:CARGO_TARGET_DIR = $target
 $architecture = 'x86_64-pc-windows-msvc'
 $modeName = $Mode.ToLowerInvariant()
-$online = $modeName -eq 'online'
-$installerSuffix = if ($online) { 'online-setup' } else { 'setup' }
+$nsisMode = switch ($modeName) {
+    'offline' { 'offlineInstaller' }
+    'online' { 'embedBootstrapper' }
+    'prerequisite' { 'skip' }
+}
+$installerSuffix = if ($modeName -eq 'offline') { 'setup' } else { "$modeName-setup" }
 $name = "$($config.productName)_$($config.version)_x64-$installerSuffix.exe"
 $builtName = "$($config.productName)_$($config.version)_x64-setup.exe"
 $destination = Join-Path $output $name
 $checksums = Join-Path $output 'SHA256SUMS.txt'
 $manifest = Join-Path $output 'windows-beta.json'
 $noticeDestination = Join-Path $output 'THIRD-PARTY-NOTICES.txt'
-foreach ($file in $destination, $checksums, $manifest, $noticeDestination) {
+$sbom = Join-Path $output 'SBOM.cdx.json'
+foreach ($file in $destination, $checksums, $manifest, $noticeDestination, $sbom) {
     if (Test-Path -LiteralPath $file) {
         throw "Choose a new output directory to preserve the existing file: $file"
     }
@@ -71,9 +76,12 @@ try {
     Pop-Location
 }
 $bundle = @{resources = @{$notices = 'THIRD-PARTY-NOTICES.txt'}}
-if ($online) {
+if ($modeName -eq 'online') {
     # Let Microsoft's signed bootstrapper display download and network errors.
-    $bundle.windows = @{webviewInstallMode = @{type = 'embedBootstrapper'; silent = $false}}
+    $bundle.windows = @{webviewInstallMode = @{type = $nsisMode; silent = $false}}
+} elseif ($modeName -eq 'prerequisite') {
+    # Tauri uses a merge patch. Remove the offline mode's silent option, which skip does not accept.
+    $bundle.windows = @{webviewInstallMode = @{type = $nsisMode; silent = $null}}
 }
 @{bundle = $bundle} | ConvertTo-Json -Depth 6 | Set-Content -LiteralPath $bundleConfig -Encoding utf8
 
@@ -92,20 +100,32 @@ if ($env:PDFNEKO_DEV_ROOT) {
     $null = Assert-PdfNekoWindowsPath -Root $root -Path $built.FullName
 }
 $installerScript = Get-Content -LiteralPath (Join-Path $release 'nsis\x64\installer.nsi') -Raw
-$nsisMode = if ($online) { 'embedBootstrapper' } else { 'offlineInstaller' }
-$runtimeDefine = if ($online) { 'WEBVIEW2BOOTSTRAPPERPATH' } else { 'WEBVIEW2INSTALLERPATH' }
-$expectedMode = '(?m)^!define INSTALLWEBVIEW2MODE "' + $nsisMode + '"'
-$runtimePath = [regex]::Match($installerScript, ('(?m)^!define ' + $runtimeDefine + ' "([^"]+)"')).Groups[1].Value
-if ($installerScript -notmatch $expectedMode -or !$runtimePath) {
+$expectedMode = if ($modeName -eq 'prerequisite') { '' } else { $nsisMode }
+$modePattern = '(?m)^!define INSTALLWEBVIEW2MODE "' + $expectedMode + '"\s*$'
+if ($installerScript -notmatch $modePattern) {
     throw "The NSIS script does not identify the expected WebView2 package for $modeName setup."
 }
-$runtime = Get-Item -LiteralPath $runtimePath
-if ($env:PDFNEKO_DEV_ROOT) {
-    $null = Assert-PdfNekoWindowsPath -Root $root -Path $runtime.FullName
+if ($modeName -eq 'prerequisite' -and $installerScript -match '(?m)^!define WEBVIEW2(?:BOOTSTRAPPER|INSTALLER)PATH "[^\"]+') {
+    throw 'The runtime-prerequisite package unexpectedly includes a bundled WebView2 installer.'
 }
-$runtimeSignature = Get-AuthenticodeSignature -LiteralPath $runtime.FullName
-if ($runtimeSignature.Status -ne 'Valid' -or $runtimeSignature.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') {
-    throw 'The packaged Microsoft WebView2 runtime installer lacks a valid Microsoft signature.'
+$runtimeHash = $null
+$runtimeStatus = $null
+$runtimeBytes = 0
+if ($modeName -ne 'prerequisite') {
+    $runtimeDefine = if ($modeName -eq 'online') { 'WEBVIEW2BOOTSTRAPPERPATH' } else { 'WEBVIEW2INSTALLERPATH' }
+    $runtimePath = [regex]::Match($installerScript, ('(?m)^!define ' + $runtimeDefine + ' "([^"]+)"')).Groups[1].Value
+    if (!$runtimePath) { throw 'The expected WebView2 installer path is absent.' }
+    $runtime = Get-Item -LiteralPath $runtimePath
+    if ($env:PDFNEKO_DEV_ROOT) {
+        $null = Assert-PdfNekoWindowsPath -Root $root -Path $runtime.FullName
+    }
+    $runtimeSignature = Get-AuthenticodeSignature -LiteralPath $runtime.FullName
+    if ($runtimeSignature.Status -ne 'Valid' -or $runtimeSignature.SignerCertificate.Subject -notmatch '(^|, )O=Microsoft Corporation(,|$)') {
+        throw 'The packaged Microsoft WebView2 runtime installer lacks a valid Microsoft signature.'
+    }
+    $runtimeHash = (Get-FileHash -LiteralPath $runtime.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
+    $runtimeStatus = [string]$runtimeSignature.Status
+    $runtimeBytes = $runtime.Length
 }
 New-Item -ItemType Directory -Path $output -Force | Out-Null
 Move-Item -LiteralPath $built.FullName -Destination $destination
@@ -113,7 +133,6 @@ $installer = Get-Item -LiteralPath $destination
 Copy-Item -LiteralPath $notices -Destination $noticeDestination
 $hash = (Get-FileHash -LiteralPath $destination -Algorithm SHA256).Hash.ToLowerInvariant()
 $signature = Get-AuthenticodeSignature -LiteralPath $destination
-"$hash  $name" | Set-Content -LiteralPath $checksums -Encoding ascii
 [ordered]@{
     version = $config.version
     tag = $tag
@@ -123,10 +142,17 @@ $signature = Get-AuthenticodeSignature -LiteralPath $destination
     bytes = $installer.Length
     sha256 = $hash
     authenticode = [string]$signature.Status
-    webview2InstallerSha256 = (Get-FileHash -LiteralPath $runtime.FullName -Algorithm SHA256).Hash.ToLowerInvariant()
-    webview2InstallerSignature = [string]$runtimeSignature.Status
-    webview2InstallerBytes = $runtime.Length
+    webview2InstallerSha256 = $runtimeHash
+    webview2InstallerSignature = $runtimeStatus
+    webview2InstallerBytes = $runtimeBytes
     commit = $commit
     sourceTreeClean = $sourceTreeClean
 } | ConvertTo-Json | Set-Content -LiteralPath $manifest -Encoding utf8
+node (Join-Path $PSScriptRoot 'windows-beta-sbom.mjs') $npmLicenses $cargoMetadata $manifest (Join-Path $desktop 'dist') (Join-Path $release 'PDFNeko.exe') $sbom
+if ($LASTEXITCODE -ne 0) { throw 'Could not generate the candidate SBOM.' }
+$sumEntries = foreach ($path in $destination, $manifest, $noticeDestination, $sbom) {
+    $checksum = (Get-FileHash -LiteralPath $path -Algorithm SHA256).Hash.ToLowerInvariant()
+    "$checksum  $(Split-Path -Leaf $path)"
+}
+$sumEntries | Set-Content -LiteralPath $checksums -Encoding ascii
 Get-Content -LiteralPath $manifest

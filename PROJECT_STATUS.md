@@ -1,5 +1,14 @@
 # Project status
 
+## DEV-19 — Beta 3 preparation and stabilization
+
+Candidate verification is in progress on
+`dev/dev-19-beta-03-release-preparation` from Main `f517643`. The Windows
+candidate uses `0.1.0-beta.3` with the existing product identity and
+per-user install scope. Validation and publication are separate decisions.
+See [the acceptance record](docs/DEV_19_VALIDATION.md) and
+[the draft installation guide](docs/WINDOWS_BETA_03.md).
+
 ## DEV-18 — Performance and resource optimization
 
 **READY_WITH_LIMITATIONS for local acceptance** on

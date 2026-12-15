@@ -144,6 +144,13 @@ supports commit/abort. Sources do not expose an entire-document read. Native rea
 caller-owned bounded buffer. Future source adapters must validate offsets, integer overflows,
 short reads, source lifetime and resource budgets. Handles close deterministically.
 
+Windows Save As and batch outputs hold same-volume staging files with
+delete-on-close handles. Publication links a fully written and synced file
+at the user-selected new name. A concurrent destination prevents replacement.
+Windows removes each temporary file name when its handle closes, including
+on process termination. A published name survives. A forced batch exit can
+leave an empty staging directory or an already published prefix.
+
 Every long operation receives cancellation and memory/concurrency/queue limits. Current
 validation rejects nonpositive, noninteger, unsafe or infinite budgets. DEV-01 enforces scheduler, source range, page dimensions and canvas budgets; parser internals may
 still allocate document-sized buffers. Later engines must constrain internal allocation/decompression,

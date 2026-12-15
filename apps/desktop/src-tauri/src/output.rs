@@ -2,7 +2,7 @@
 use std::{
     borrow::Cow,
     collections::HashMap,
-    fs::{File, OpenOptions},
+    fs::File,
     io::Write,
     path::PathBuf,
     sync::{
@@ -55,6 +55,7 @@ struct Grant {
     expected: u64,
     written: u64,
 }
+#[cfg(not(windows))]
 impl Drop for Grant {
     fn drop(&mut self) {
         let _ = std::fs::remove_file(&self.temporary);
@@ -87,14 +88,7 @@ impl Outputs {
             let counter = self.next.fetch_add(1, Ordering::Relaxed);
             let id = format!("{}-{counter}", std::process::id());
             let temporary = parent.join(format!(".pdfneko-{id}.tmp"));
-            let mut options = OpenOptions::new();
-            options.write(true).create_new(true);
-            #[cfg(unix)]
-            {
-                use std::os::unix::fs::OpenOptionsExt;
-                options.mode(0o600);
-            }
-            match options.open(&temporary) {
+            match crate::staged::open(&temporary) {
                 Ok(file) => {
                     grants.insert(
                         id.clone(),

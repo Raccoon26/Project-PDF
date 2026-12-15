@@ -1,5 +1,15 @@
 # Interruption / resume protocol
 
+## DEV-19 Beta 3 preparation
+
+Use `dev/dev-19-beta-03-release-preparation` from Main `f517643`. Reuse
+the checkout-local package caches and the verified Beta 2 installer at
+`.dev/artifacts/beta02/offline`. Read `.dev/logs/dev19-*.log` and the
+[acceptance record](DEV_19_VALIDATION.md) before rebuilding. The scoped
+build entry point is `scripts/build-windows-beta.ps1`. Preserve the exact
+locally installed candidate digest and confirm its scope before a PR.
+Public release, tag and website publication require separate approval.
+
 ## DEV-18 performance
 
 Use `dev/dev-18-perf-01` from Main `1126683`. Inspect the current Git diff

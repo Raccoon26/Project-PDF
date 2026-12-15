@@ -17,6 +17,7 @@ on:
       - 'scripts/windows-dev-paths.ps1'
       - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
+      - 'scripts/windows-beta-sbom.mjs'
       - 'tests/native/windows_beta_install.ps1'
       - 'tests/e2e/document-workspace.spec.ts'
   pull_request:
@@ -35,6 +36,7 @@ on:
       - 'scripts/windows-dev-paths.ps1'
       - 'scripts/windows-dev-storage.ps1'
       - 'scripts/windows-beta-notices.mjs'
+      - 'scripts/windows-beta-sbom.mjs'
       - 'tests/native/windows_beta_install.ps1'
       - 'tests/e2e/document-workspace.spec.ts'
 
@@ -68,9 +70,9 @@ jobs:
         run: |
           $tag = if ($env:GITHUB_REF_TYPE -eq 'tag') { $env:GITHUB_REF_NAME } else { '' }
           ./scripts/build-windows-beta.ps1 -OutputDirectory ./target/beta-delivery -ExpectedTag $tag
-      - name: Verify setup, Start menu registration, uninstall and reinstall
+      - name: Verify setup, invalid destination recovery, shortcuts and reinstall
         run: |
-          ./tests/native/windows_beta_install.ps1 -PackageDirectory ./target/beta-delivery -ScratchDirectory "$env:RUNNER_TEMP\PDFNeko-Beta" -CheckShortcuts
+          ./tests/native/windows_beta_install.ps1 -PackageDirectory ./target/beta-delivery -ScratchDirectory "$env:RUNNER_TEMP\PDFNeko-Beta" -CheckShortcuts -CheckInvalidDestination
       - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: PDFNeko-Windows-x64-Beta

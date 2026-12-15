@@ -1,5 +1,15 @@
 # DEV-12B control coverage
 
+## DEV-19 installed control regression
+
+The product preserves existing control IDs. Installed Windows scenarios
+assert rendered state, persistent PDF results, selection and cancellation
+after using `document.open`, `workspace.language`, and the existing page,
+navigation, decoration, signature and output controls. The viewer, forms,
+conversion, security and redaction actions use their established IDs.
+Keyboard and accessibility timing evidence stays in the existing browser
+coverage. See [DEV-19 acceptance](../DEV_19_VALIDATION.md).
+
 ## DEV-18 performance regression scope
 
 Existing workspace, progress and Thumbnails control identities are reused.

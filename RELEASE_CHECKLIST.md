@@ -1,5 +1,18 @@
 # Production release checklist
 
+## DEV-19 Beta 3 candidate
+
+- [x] Confirm the DEV-18 base and preserve the existing Beta 2 installer and tag.
+- [ ] Verify exact offline NSIS digest, Microsoft payload signature, notices and SBOM.
+- [ ] Verify clean install, Beta 2 upgrade, preferences, uninstall and reinstall.
+- [ ] Verify installed offline PDF workflows, error recovery and independent PDF checks.
+- [ ] Record performance, dependency audit, language coverage and retained storage.
+- [ ] Verify the required exact-head GitHub workflows and applicable review rules.
+- [ ] Verify Main Foundation and Windows packaging after any accepted merge.
+
+The [release guide](docs/WINDOWS_BETA_03.md) documents local verification
+and the separate authorization for publication.
+
 ## DEV-18 performance and resources
 
 - [x] Measure the existing production build and profile real PDF processing.
