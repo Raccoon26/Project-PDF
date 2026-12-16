@@ -10,9 +10,10 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
-The [Beta 3 Windows preparation guide](docs/WINDOWS_BETA_03.md) documents
-installation, upgrades and the verified compatibility scope. The public
-release remains Beta 2 until publication is approved.
+PDFNeko 0.1.0-beta.3 is available as a limited Windows x64 prerelease.
+The verified environment is Windows 10 Pro 22H2 x64 with WebView2 Evergreen
+already installed. [GitHub prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.3) ·
+[Installation and upgrade guide](docs/WINDOWS_BETA_03.md)
 
 The [DEV-18 performance record](docs/DEV_18_BENCHMARK.md) tracks local
 startup, rendering, repeated document use and output processing. Large

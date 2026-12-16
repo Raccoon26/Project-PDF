@@ -6,11 +6,12 @@
 `dev/dev-19-beta-03-release-preparation` from Main `f517643`. The local
 gate passed 541 tests. The exact Beta 3 Windows setup passed the offline
 product suites, Beta 2 upgrade, setup recovery, Defender scan and digest
-verification. The candidate scope is Windows 10 Pro x64 with an existing
-WebView2 runtime. Publication requires separate approval. The delivery
-PR records the repeated same-package soak, final storage and hosted
-checks. See [acceptance](docs/DEV_19_VALIDATION.md) and the
-[installation guide draft](docs/WINDOWS_BETA_03.md).
+verification. The verified scope is Windows 10 Pro 22H2 x64 with WebView2
+Evergreen already installed. The approved offline installer is available
+in the limited public Beta 3 prerelease. The delivery PR records the
+same-package soak, final storage and hosted checks. [GitHub prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.3) ·
+[Delivery PR](https://github.com/Raccoon26/Project-PDF/pull/45) ·
+[Installation guide](docs/WINDOWS_BETA_03.md)
 
 ## DEV-18 — Performance and resource optimization
 

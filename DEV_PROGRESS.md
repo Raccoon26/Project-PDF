@@ -16,9 +16,15 @@
   installed regression, Beta 2 upgrade, invalid-path recovery, independent
   PDF checks and Defender scan passed. A byte comparison identified
   Tauri's bundle marker in the installed application and verified the
-  corrected SBOM. The second installed soak uses the same setup digest.
-  Its progress is in `.dev/logs/dev19-exact-native-soak.log`. The delivery
-  gates follow the final same-package workload and storage review.
+  corrected SBOM. The same-package 30-minute run completed 700 open/close
+  cycles and 664 replacements. The development PR was merged and both Main
+  workflows passed. [Delivery PR](https://github.com/Raccoon26/Project-PDF/pull/45)
+- Published the approved Windows x64 offline installer as a limited
+  prerelease. GitHub reported matching sizes and SHA-256 digests for all
+  five attachments, and the public download URLs returned matching bytes.
+  The tag identifies Main `98882fe` and the manifest identifies the installer
+  build at `52ce7a5`. [Beta 3 prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.3) ·
+  [Release record](docs/WINDOWS_BETA_03.md)
 
 ## DEV-18 — 2026-12-15 JST
 
