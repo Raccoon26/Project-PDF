@@ -1,5 +1,31 @@
 # Dependency decisions
 
+DEV-20 pins Tesseract.js and Tesseract.js-core 7.0.0 as build
+dependencies. The distributable uses only the reviewed classic Worker,
+scalar LSTM JavaScript loader, WebAssembly binary and the English
+`tessdata_fast` 4.1.0 model. The OpenCollective install hook stays
+disabled. The build verifies every distributed runtime input by SHA-256.
+The license notices cover the browser code and native code compiled into
+WebAssembly, with source commit URLs. The Windows SBOM fingerprints the
+OCR worker, loader, WebAssembly and model. OCRAD is isolated test tooling
+and has no production dependency entry.
+
+| OCR input           | Upstream revision                          | SHA-256                                                            |
+| ------------------- | ------------------------------------------ | ------------------------------------------------------------------ |
+| Tesseract Worker    | `42eae669e4b3a66429d8516f078912cc747a89df` | `576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d` |
+| Scalar LSTM loader  | `acffef2b66eb44a31df297e11d905f4b39001068` | `6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85` |
+| Scalar LSTM WASM    | `acffef2b66eb44a31df297e11d905f4b39001068` | `66b17df6e20c5329a17ffa9c202a47eaa3e32500b253d4c7f38e7f2bc01457c3` |
+| English traineddata | `65727574dfcd264acbb0c3e07860e4e9e9b22185` | `7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2` |
+
+The audit high gate passed with eight moderate and one low report.
+The advisories were for Astro, minimatch, css-what and semver. See
+[third-party notices](../assets/ocr/THIRD-PARTY.txt) and
+[candidate results](DEV_20_BENCHMARK.md).
+The English model also matches upstream Git blob
+`bbef4675053b5b468cdb477053e28b1c698ba08e`.
+RustSec audited the unchanged Rust lockfile and reported the seven
+warnings already tracked in the [Beta 3 security review](DEV_19_SECURITY.md).
+
 DEV-19 keeps the existing dependency pins. Windows packaging writes a
 CycloneDX 1.6 inventory and separate license notices. The Windows graph,
 packaged asset hashes, Microsoft payload signature and advisory reachability

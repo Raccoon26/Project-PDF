@@ -81,3 +81,52 @@ await cp(
   ),
   resolve(redaction, 'PDFIUM_EMBEDPDF_LICENSE.txt'),
 );
+
+// The worker, WebAssembly and the installed model must be on the application origin.
+const tess = dirname(require.resolve('tesseract.js/package.json'));
+const tessCore = dirname(require.resolve('tesseract.js-core/package.json'));
+const model = fileURLToPath(new URL('../assets/ocr/', import.meta.url));
+const ocr = resolve(destination, 'ocr/tesseract-7.0.0-eng-4.1.0');
+await mkdir(ocr, { recursive: true });
+for (const [sourceFile, name, sha256] of [
+  [
+    resolve(tess, 'dist/worker.min.js'),
+    'worker.min.js',
+    '576b7df7e3393e137e51849357c9adb53fe7ac1bb69bfa06cf3d61520f182c6d',
+  ],
+  [
+    resolve(tess, 'dist/worker.min.js.LICENSE.txt'),
+    'worker.min.js.LICENSE.txt',
+    '45f54171aeaa1d10c0c1a66f374b7bba1f02472b1487fbe892eec04f840002ac',
+  ],
+  [
+    resolve(tessCore, 'tesseract-core-lstm.js'),
+    'tesseract-core-lstm.js',
+    '6510efc4e8b45c5465df30679b9911ffe0071cd2ee982fa064e6f5136ef2de85',
+  ],
+  [
+    resolve(tessCore, 'tesseract-core-lstm.wasm'),
+    'tesseract-core-lstm.wasm',
+    '66b17df6e20c5329a17ffa9c202a47eaa3e32500b253d4c7f38e7f2bc01457c3',
+  ],
+  [
+    resolve(model, 'eng.traineddata'),
+    'eng.traineddata',
+    '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2',
+  ],
+  [
+    resolve(model, 'LICENSE'),
+    'LICENSE',
+    'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30',
+  ],
+  [
+    resolve(model, 'THIRD-PARTY.txt'),
+    'THIRD-PARTY.txt',
+    '2951be884a73cc5f87d4a95b2b720a52ecf3bdb250639b2ad31ccb80f3ac9d9c',
+  ],
+]) {
+  const bytes = await readFile(sourceFile);
+  if (createHash('sha256').update(bytes).digest('hex') !== sha256)
+    throw new Error(`Unexpected OCR runtime asset ${name}`);
+  await writeFile(resolve(ocr, name), bytes);
+}

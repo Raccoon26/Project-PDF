@@ -27,6 +27,7 @@ import {
   type DocumentId,
   type LocalDocumentSource,
   type PdfCanvasRequest,
+  type PageMatrix,
 } from '@pdf/pdf-core';
 import type { JobContext } from '@pdf/core';
 import { mapPdfJsError } from './errors';
@@ -396,6 +397,18 @@ export class PdfJsEngine implements PdfViewerEngine {
         });
         await task.promise;
         throwIfCancelled(signal);
+        if (request.onRasterTransform) {
+          const [a, b, c, d, e, f] = viewport.transform;
+          const matrix: PageMatrix = request.edit
+            ? multiplyMatrices(
+                [request.scale, 0, 0, request.scale, 0, 0],
+                pdfToVisible(request.edit.geometry),
+              )
+            : [a!, b!, c!, d!, e!, f!];
+          request.onRasterTransform(
+            multiplyMatrices([ratio, 0, 0, ratio, 0, 0], matrix),
+          );
+        }
       } finally {
         signal.removeEventListener('abort', onAbort);
         drawing.restore();

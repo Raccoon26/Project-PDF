@@ -340,7 +340,10 @@ test('scanned/no-text input is honest, supports no-match and leaves source clean
     .locator('input[type=file]')
     .setInputFiles(resolve('tests/fixtures/generated/reading-no-text.pdf'));
   await expect(
-    page.getByText('No selectable text on this page. OCR is not available.'),
+    page.getByText('No selectable text on this page.'),
+  ).toBeVisible();
+  await expect(
+    page.getByRole('button', { name: 'Recognize text (OCR)' }),
   ).toBeVisible();
   await page
     .getByRole('button', { name: 'Search document', exact: true })

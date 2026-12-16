@@ -1400,6 +1400,101 @@ button {
   height: auto;
   min-height: 0;
 }
+.ocr-panel {
+  flex: none;
+  max-height: min(38dvh, 22rem);
+  overflow: auto;
+  padding: 0.5rem;
+  border-block: 1px solid var(--line);
+}
+.document-and-ocr {
+  display: contents;
+}
+.document-and-ocr[data-ocr-open='true'] {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+.document-and-ocr > .document-layout {
+  min-width: 0;
+}
+.document-and-ocr > .ocr-panel {
+  max-height: min(32dvh, 12rem);
+}
+@media (min-width: 900px) {
+  .document-and-ocr[data-ocr-open='true'] {
+    flex-direction: row;
+  }
+  .document-and-ocr > .ocr-panel {
+    flex: 0 0 clamp(16rem, 28%, 22rem);
+    min-width: 0;
+    max-height: none;
+    border-block: 0;
+    border-inline-start: 1px solid var(--line);
+  }
+}
+.ocr-controls {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.35rem 0.65rem;
+}
+.ocr-controls h3 {
+  margin: 0;
+  margin-inline-end: auto;
+}
+.ocr-controls label {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.3rem;
+}
+.ocr-controls input[inputmode='numeric'] {
+  width: 4em;
+}
+.ocr-panel :is(p, .ocr-controls) {
+  margin-block: 0.25rem;
+}
+.ocr-panel progress,
+.ocr-panel textarea {
+  display: block;
+  width: 100%;
+}
+.ocr-panel textarea {
+  resize: vertical;
+}
+.ocr-image-preview {
+  position: relative;
+  display: inline-block;
+  max-width: 100%;
+}
+.ocr-image-preview img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+}
+.ocr-overlay {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  pointer-events: none;
+}
+.ocr-overlay rect {
+  fill: transparent;
+  stroke: var(--accent);
+  stroke-width: 1.5px;
+}
+.ocr-overlay .ocr-region-low {
+  stroke-dasharray: 4 2;
+}
+@media (forced-colors: active) {
+  .ocr-overlay rect {
+    stroke: Highlight;
+  }
+}
 .document-layout {
   display: grid;
   grid-template-columns: auto minmax(0, 1fr) auto;

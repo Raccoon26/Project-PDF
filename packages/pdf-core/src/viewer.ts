@@ -1,5 +1,5 @@
 import type { PdfTextPage, PdfTextRequest } from './text';
-import type { PageGeometryEdit } from './geometry';
+import type { PageGeometryEdit, PageMatrix } from './geometry';
 import type { JobContext } from '@pdf/core';
 import type { LocalDocumentSource, PdfDocument, PdfEngine } from './index';
 
@@ -38,6 +38,8 @@ export interface PdfCanvasRequest {
   readonly pageIndex: number;
   /** Explicit image export; reject oversize rather than silently downsample. */
   readonly exactSize?: { readonly width: number; readonly height: number };
+  /** The exact logical PDF coordinate to output pixel transform after rendering. */
+  readonly onRasterTransform?: (matrix: PageMatrix) => void;
   readonly transparent?: boolean;
   /** Source appearances replaced by this logical page's live annotation edits. */
   readonly suppressedAnnotationIds?: readonly string[];

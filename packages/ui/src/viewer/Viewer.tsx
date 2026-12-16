@@ -21,6 +21,9 @@ import type {
   SignatureLibrary,
 } from '@pdf/pdf-core';
 import type { JobContext } from '@pdf/core';
+import type { OcrRecognitionEngine } from '@pdf/pdf-core';
+import { OcrPanel } from './OcrPanel';
+import type { OcrPageResult } from './ocr-raster';
 import type { RegisterGuard, CompositionRuntime } from '../composition/runtime';
 import {
   startTransition,
@@ -116,6 +119,7 @@ function FormsToggle({
 }
 
 export interface ViewerRuntime {
+  createOcrEngine?: () => OcrRecognitionEngine;
   createCompressionEngine?: () => Promise<PdfCompressionEngine>;
   createDocumentSecurityEngine?: () => Promise<DocumentSecurityEngine>;
   createRedactionEngine?: () => Promise<RedactionEngine>;
@@ -223,6 +227,19 @@ export function Viewer({
     manager.getSnapshot,
   );
   const [rasterBusy, setRasterBusy] = useState(false);
+  const [ocrGeneration, setOcrGeneration] = useState<number | null>(null);
+  const [ocrOverlay, setOcrOverlay] = useState<OcrPageResult>();
+  const ocrButton = useRef<HTMLButtonElement>(null);
+  const ocrOpen = ocrGeneration === state.generation && !rasterMode;
+  const ocrAvailable =
+    runtime.createOcrEngine &&
+    !rasterMode &&
+    (state.phase === 'idle' || state.phase === 'ready');
+  function closeOcr() {
+    setOcrGeneration(null);
+    setOcrOverlay(undefined);
+    ocrButton.current?.focus();
+  }
   const [formGeneration, setFormGeneration] = useState<number | null>(null);
   const formsOpen = formGeneration === state.generation && !rasterMode;
   type Pending = { action: () => void; cancel: () => void };
@@ -466,6 +483,21 @@ export function Viewer({
   function zoom(factor: number) {
     controller.setZoom({ kind: 'manual', scale: scale * factor });
   }
+  const ocrPanel = ocrAvailable && ocrOpen && runtime.createOcrEngine && (
+    <OcrPanel
+      key={`ocr:${state.generation}`}
+      text={text.ocr}
+      controller={controller}
+      pages={edit.pages}
+      currentPage={state.currentPage}
+      createEngine={runtime.createOcrEngine}
+      {...(runtime.chooseObjectImages
+        ? { chooseImage: runtime.chooseObjectImages }
+        : {})}
+      onOverlay={setOcrOverlay}
+      onClose={closeOcr}
+    />
+  );
   return (
     <TextEditingProvider
       key={state.generation}
@@ -749,6 +781,19 @@ export function Viewer({
                   text={text.management}
                 />
               )}
+              {ocrAvailable && (
+                <ToolButton
+                  icon="ocr"
+                  ref={ocrButton}
+                  label={text.ocr.title}
+                  aria-expanded={ocrOpen}
+                  data-control="ocr.open"
+                  onClick={() => {
+                    if (ocrOpen) closeOcr();
+                    else setOcrGeneration(state.generation);
+                  }}
+                />
+              )}
             </div>
             {state.phase === 'ready' && (
               <>
@@ -980,6 +1025,7 @@ export function Viewer({
           <TextPlacementStatus />
           <NavigationStatus />
         </div>
+        {state.phase !== 'ready' && ocrPanel}
         {state.phase === 'idle' && (
           <div className="file-welcome">
             <p>{text.drop}</p>
@@ -1003,29 +1049,33 @@ export function Viewer({
           </p>
         )}
         {state.phase === 'ready' && (
-          <DocumentView
-            key={state.generation}
-            controller={controller}
-            edit={edit}
-            manager={manager}
-            editable={
-              management.phase === 'ready' &&
-              !management.annotationOnly &&
-              !rasterBusy &&
-              !draftActive
-            }
-            selectable={
-              management.phase === 'ready' &&
-              (!management.annotationOnly || manager.canRotateFormPages()) &&
-              !rasterBusy &&
-              !draftActive
-            }
-            state={state}
-            text={text}
-            thumbnails={rail.visible}
-            thumbnailMount={rail.mounted}
-            onSize={setViewportSize}
-          />
+          <div className="document-and-ocr" data-ocr-open={ocrOpen}>
+            <DocumentView
+              key={state.generation}
+              controller={controller}
+              edit={edit}
+              manager={manager}
+              editable={
+                management.phase === 'ready' &&
+                !management.annotationOnly &&
+                !rasterBusy &&
+                !draftActive
+              }
+              selectable={
+                management.phase === 'ready' &&
+                (!management.annotationOnly || manager.canRotateFormPages()) &&
+                !rasterBusy &&
+                !draftActive
+              }
+              state={state}
+              text={text}
+              thumbnails={rail.visible}
+              thumbnailMount={rail.mounted}
+              ocrOverlay={ocrOpen ? ocrOverlay : undefined}
+              onSize={setViewportSize}
+            />
+            {ocrPanel}
+          </div>
         )}
         <dialog
           ref={dialog}

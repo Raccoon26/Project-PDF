@@ -1,5 +1,15 @@
 # Interruption / resume protocol
 
+## DEV-20 local OCR
+
+Inspect `dev/dev-20-local-ocr`, the working tree, `.dev/logs/dev20-*.log`
+and [DEV-20 validation](DEV_20_VALIDATION.md) before rebuilding. The
+production Browser E2E subset is `pnpm exec playwright test tests/e2e/ocr.spec.ts`
+after both frontends are built. Synthetic files and measurements are in
+`.dev/benchmarks/dev20-ocr`. The local QA setup belongs under
+`.dev/artifacts/dev20-ocr`. Preserve the previously published Beta 3 and
+its verified artifacts.
+
 ## DEV-19 Beta 3 prerelease
 
 DEV-19 used `dev/dev-19-beta-03-release-preparation` from Main `f517643`.

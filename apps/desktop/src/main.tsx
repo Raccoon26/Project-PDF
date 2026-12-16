@@ -13,8 +13,12 @@ import {
   listenNativeManyDrops,
 } from './native-source';
 import { nativeSaveTarget, listenNativeClose } from './native-output';
-import { browserSignatureLibrary } from '@pdf/platform-browser';
+import {
+  BrowserOcrEngine,
+  browserSignatureLibrary,
+} from '@pdf/platform-browser';
 const runtime: ViewerRuntime = {
+  createOcrEngine: () => new BrowserOcrEngine(),
   createRedactionEngine: async () =>
     new (await import('@pdf/mutation')).WorkerRedactionEngine(),
   createDocumentSecurityEngine: async () =>

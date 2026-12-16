@@ -1,5 +1,14 @@
 # Historical requirements coverage
 
+## DEV-20 local OCR
+
+The [user-facing scope](DEV_20_OCR.md) records English recognition
+from PDF and local image inputs, structured regions, low-confidence
+feedback, supported page coordinates and the read-only processing model.
+The [validation ledger](DEV_20_VALIDATION.md) and
+[engine comparison](DEV_20_BENCHMARK.md) record actual security,
+accuracy, performance and platform evidence.
+
 ## DEV-19 Beta 3 preparation
 
 The [acceptance record](DEV_19_VALIDATION.md) maps the installed Windows

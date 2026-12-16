@@ -1,5 +1,19 @@
 # DEV-12B control coverage
 
+## DEV-20 local OCR controls
+
+| Control IDs                                                  | Execution coverage                                                                      |
+| ------------------------------------------------------------ | --------------------------------------------------------------------------------------- |
+| `ocr.open`, `ocr.close`, `ocr.language`                      | Keyboard activation and Escape focus restore, JA/EN/KO labels, installed English option |
+| `ocr.scope`, `ocr.range-start`, `ocr.range-end`, `ocr.start` | Current page, invalid range, positive range and completed recognition                   |
+| `ocr.image`                                                  | Local images, error recovery, narrow HiDPI layout and native picker                     |
+| `ocr.cancel`, `ocr.retry`                                    | Cancel while loading assets, worker teardown and successful retry                       |
+| `ocr.result`, `ocr.go-to-page`, `ocr.regions`                | Result on a second page, page navigation, box visibility and zoom                       |
+| `ocr.preview`, `ocr.copy`                                    | Actual recognized output and clipboard read on Chromium                                 |
+
+Physical touch, manual screen reader and locale-specific IME exercise
+remain outside the demonstrated OCR browser evidence.
+
 ## DEV-19 installed control regression
 
 The product preserves existing control IDs. Installed Windows scenarios

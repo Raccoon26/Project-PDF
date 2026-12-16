@@ -1,5 +1,14 @@
 # Production release checklist
 
+## DEV-20 OCR acceptance
+
+- Verify the pinned OCR engine and English model hashes, license notices
+  and the installed WebView2 package with external requests blocked.
+- Exercise current-page and range recognition, page geometry, local
+  images, copying, cancellation, retry, document replacement and cleanup.
+- Record regression checks, OCR accuracy, performance and remaining
+  language and device coverage in [validation](docs/DEV_20_VALIDATION.md).
+
 ## DEV-19 Beta 3 candidate
 
 - [x] Confirm the DEV-18 base and preserve the existing Beta 2 installer and tag.

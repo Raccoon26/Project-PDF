@@ -1,5 +1,17 @@
 # Development progress
 
+## DEV-20 — Local OCR foundation
+
+- Verified the published Beta 3 and the clean local and remote Main
+  baseline. Continued on `dev/dev-20-local-ocr`.
+- Implemented shared Tesseract.js recognition from bounded PDF and image
+  rasters, with installed English model, page-space regions and cancellation.
+- Compared real Tesseract fast and best models with OCRAD and recorded
+  measured accuracy and resource costs. Passed the 552-test foundation
+  gate and verified the final offline Windows setup on Windows 10 Pro
+  x64. Rechecked the localized scan notice with 20 focused E2E scenarios.
+  See [DEV-20 validation](docs/DEV_20_VALIDATION.md).
+
 ## DEV-19 — 2026-12-16 JST
 
 - Verified matching local and remote DEV-18 Main and started the dedicated

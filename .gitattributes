@@ -13,3 +13,7 @@
 *.zip binary
 *.icc binary
 *.wasm binary
+*.traineddata binary
+assets/ocr/LICENSE -text
+# Preserve the original text layout and the verified notice file digest.
+assets/ocr/THIRD-PARTY.txt -text -whitespace

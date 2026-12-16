@@ -33,6 +33,8 @@ import { DockDivider } from './DockDivider';
 import { DecorationPanel } from './DecorationPanel';
 import { FormInspector } from './FormInspector';
 import { FormLayer } from './FormLayer';
+import { OcrOverlay } from './OcrOverlay';
+import type { OcrPageResult } from './ocr-raster';
 import {
   DecorationPreview,
   SignaturePlacement,
@@ -59,12 +61,14 @@ export const DocumentView = memo(function DocumentView({
   manager,
   editable,
   selectable,
+  ocrOverlay,
 }: {
   controller: ViewerController;
   edit: EditorState;
   manager: PageManagementController;
   editable: boolean;
   selectable: boolean;
+  ocrOverlay: OcrPageResult | undefined;
   state: ViewerState;
   text: Messages['viewer'];
   thumbnails: boolean;
@@ -586,6 +590,11 @@ export const DocumentView = memo(function DocumentView({
                 controller={controller}
                 page={page}
                 logical={logical}
+                ocrOverlay={
+                  logical && logical === ocrOverlay?.page
+                    ? ocrOverlay
+                    : undefined
+                }
                 left={pageLeft(layout.width, page.width)}
                 current={page.index + 1 === state.currentPage}
                 zoom={state.zoom}
@@ -620,6 +629,7 @@ const PageSurface = memo(function PageSurface({
   controller,
   page,
   logical,
+  ocrOverlay,
   left,
   current,
   zoom,
@@ -631,6 +641,7 @@ const PageSurface = memo(function PageSurface({
   controller: ViewerController;
   page: PageLayout;
   logical: EditorState['pages'][number] | undefined;
+  ocrOverlay: OcrPageResult | undefined;
   left: number;
   current: boolean;
   zoom: ViewerState['zoom'];
@@ -678,6 +689,7 @@ const PageSurface = memo(function PageSurface({
         </>
       )}
       <TextObjects index={page.index} scale={page.scale} />
+      {ocrOverlay && <OcrOverlay result={ocrOverlay} />}
       <TextPage
         key={JSON.stringify(logical?.addedText)}
         controller={controller}

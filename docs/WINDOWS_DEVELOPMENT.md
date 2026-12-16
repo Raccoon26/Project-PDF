@@ -1,5 +1,20 @@
 # PDFNeko development on Windows
 
+## DEV-20 OCR verification
+
+Use the scoped development environment before running the OCR engine
+comparison, browser acceptance or Windows setup. The build verifies
+the pinned English traineddata and copies only one scalar runtime into
+the frontend. Keep candidate engine downloads under
+`.dev/downloads/dev20-ocr` and synthetic OCR files under
+`.dev/benchmarks/dev20-ocr`. The installed-app check uses
+`tests/native/windows_ocr.mjs` with `PDFNEKO_NATIVE_EXE` pointing to the
+isolated QA installation inside the checkout and the scoped
+`WEBVIEW2_USER_DATA_FOLDER`. It blocks outbound network access during
+the recognition flow and verifies profile processes exit. The
+[DEV-20 validation record](DEV_20_VALIDATION.md) names the retained
+package and evidence.
+
 ## DEV-19 installed verification
 
 Scope the environment first and build with `scripts/build-windows-beta.ps1`
