@@ -31,6 +31,17 @@ the package size reference. The OCR installer is for local QA.
   output. The Windows rerun verifies the notice alongside the displayed
   OCR result.
 
+The initial GitHub Push and PR Foundation runs measured a 347 px document
+viewport at 1280×720, below the existing 360 px workspace gate. The OCR
+button used a full text label in the open-document toolbar and forced a
+wrap. The recovery preserves the labeled opening action in the empty
+workspace and uses an icon, accessible name and tooltip after a PDF opens.
+OCR activation follows the existing hydration guard. The workspace
+height assertion is unchanged. All 35 focused workspace, OCR, reading
+and viewer scenarios passed locally after this adjustment.
+[Initial Push CI](https://github.com/Raccoon26/Project-PDF/actions/runs/49835011015) ·
+[Initial PR CI](https://github.com/Raccoon26/Project-PDF/actions/runs/49835091775)
+
 ## Native installed workflow
 
 Windows 10 Pro 22H2 x64 (build 19045) ran the offline NSIS setup with
@@ -45,10 +56,10 @@ profile after application exit. Uninstall and reinstall preserved the
 test PDF and existing startup and file association settings.
 
 The local QA installer is
-`.dev/artifacts/dev20-ocr/offline-accepted/PDFNeko_0.1.0-beta.3_x64-setup.exe`.
+`.dev/artifacts/dev20-ocr/offline-delivery/PDFNeko_0.1.0-beta.3_x64-setup.exe`.
 Its SHA-256 is
-`baf9035f1707ef784d15f7c87e9940f9accca5c52d027e6dcf83b738e4586395`.
-It is 333,365,756 bytes, an increase of 2,865,215 bytes over the
+`5c7b2d590a80dde58fc99c27a47c4604424328c0fb77917ea7990f35910030f7`.
+It is 333,372,447 bytes, an increase of 2,871,906 bytes over the
 published Beta 3 offline setup. The bundled OCR assets total 7,246,267
 bytes before installer compression. The four OCR runtime entries in
 the package SBOM and the installer, notices, manifest and SBOM
@@ -56,13 +67,13 @@ checksums were verified. Windows verifies the signature of the
 bundled Microsoft runtime. The PDFNeko QA installer is unsigned.
 
 The evidence logs for the final package are
-`.dev/logs/dev20-delivery-windows-build.log`,
-`.dev/logs/dev20-delivery-windows-installed.log` and
-`.dev/logs/dev20-delivery-package-integrity.json`. The build records
+`.dev/logs/dev20-toolbar-windows-build.log`,
+`.dev/logs/dev20-toolbar-windows-installed.log` and
+`.dev/logs/dev20-toolbar-package-integrity.json`. The build records
 the base commit and the dirty-tree flag. The separate product-input
 hash list ties the tested binary to the final source files.
-The final installed screen images and report are stored in
-`.dev/test-output/windows-ocr/1797435045176`. Validation of the
+The installed screen images and report are stored under
+`.dev/test-output/windows-ocr/1797436221853`. Validation of the
 previously reported PDF-opening issue requires the original document.
 
 ## Local workspace and evidence
@@ -79,8 +90,8 @@ are accounted for separately. The prior quarantine is retained.
 | Highest observed checkpoint        | 25,664,069,649 |          23,945,795,021 |
 | After local cleanup, before commit | 25,008,989,809 |          23,290,715,181 |
 
-Cleanup removed three superseded QA installers and two checksum-verified
-copies of the English model, for 1,008,301,155 logical bytes. The final
+Cleanup removed four superseded QA installers and two checksum-verified
+copies of the English model, for 1,341,666,911 logical bytes. The final
 QA installer, prior public releases, caches used by the checks, and
 synthetic evidence were preserved. Automatic command review blocked
 recursive cleanup of three completed DEV-20 WebView2 profile directories

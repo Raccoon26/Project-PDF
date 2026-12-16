@@ -786,6 +786,8 @@ export function Viewer({
                   icon="ocr"
                   ref={ocrButton}
                   label={text.ocr.title}
+                  iconOnly={state.phase === 'ready'}
+                  disabled={!interactive}
                   aria-expanded={ocrOpen}
                   data-control="ocr.open"
                   onClick={() => {

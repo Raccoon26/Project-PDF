@@ -45,6 +45,16 @@ test('OCR reads a rotated scanned PDF under production CSP without an outbound r
   await page.goto('/en/');
   await openPdf(page, 2, true);
   const viewportBefore = await page.locator('.pdf-viewport').boundingBox();
+  await expect(control(page, 'open')).toHaveAccessibleName(
+    'Recognize text (OCR)',
+  );
+  await expect(control(page, 'open')).toHaveAttribute(
+    'title',
+    'Recognize text (OCR)',
+  );
+  expect(
+    (await control(page, 'open').boundingBox())!.width,
+  ).toBeLessThanOrEqual(44);
   await control(page, 'open').focus();
   await control(page, 'open').press('Enter');
   await expect(control(page, 'close')).toBeFocused();

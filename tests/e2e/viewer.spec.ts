@@ -267,6 +267,11 @@ test('file opening, language and keyboard tools stay disabled until hydration co
       exact: true,
     });
     await expect(tool).toBeDisabled();
+    const ocr = page.getByRole('button', {
+      name: 'Recognize text (OCR)',
+      exact: true,
+    });
+    await expect(ocr).toBeDisabled();
     await expect(
       page.getByRole('combobox', { name: 'Language' }),
     ).toBeDisabled();
@@ -280,6 +285,7 @@ test('file opening, language and keyboard tools stay disabled until hydration co
     ).toBeEnabled();
     await expect(page.locator('input[type=file]')).toBeEnabled();
     await expect(tool).toBeEnabled();
+    await expect(ocr).toBeEnabled();
     await tool.focus();
     await expect(tool).toBeFocused();
     await page.keyboard.press('Enter');

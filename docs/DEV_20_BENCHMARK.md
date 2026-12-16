@@ -83,22 +83,26 @@ These are synthetic scheduling and resource measurements.
 
 | Document / pages recognized | First page | OCR wall time | Browser CPU | Sampled peak working set | After document close |
 | --------------------------- | ---------: | ------------: | ----------: | -----------------------: | -------------------: |
-| 1 / 1                       |     423 ms |        1.42 s |  1.48 CPU s |                328.0 MiB |            306.2 MiB |
-| 10 / 10                     |     437 ms |        6.65 s |  7.84 CPU s |                451.9 MiB |            329.2 MiB |
-| 100 / 100                   |     431 ms |       58.24 s | 65.33 CPU s |                508.7 MiB |            344.4 MiB |
-| 1,000 / 10                  |     965 ms |        6.63 s |  7.62 CPU s |                475.1 MiB |            336.3 MiB |
+| 1 / 1                       |     299 ms |        1.43 s |  1.63 CPU s |                326.4 MiB |            304.7 MiB |
+| 10 / 10                     |     312 ms |        6.10 s |  7.35 CPU s |                462.2 MiB |            323.4 MiB |
+| 100 / 100                   |     439 ms |       57.63 s | 65.19 CPU s |                507.6 MiB |            340.8 MiB |
+| 1,000 / 10                  |     950 ms |        6.61 s |  7.42 CPU s |                468.9 MiB |            339.5 MiB |
 
-For the 100-page case, the initial working set was 363.4 MiB and there
-were 35 resource samples. Sampled working set sums the browser processes
+For the 100-page case, the initial working set was 363.6 MiB and there
+were 34 resource samples. Sampled working set sums the browser processes
 and includes platform overhead. Each case reached zero OCR Workers after
 recognition and zero PDF Workers and page canvases after document close.
 The resource measurements cover the recorded sessions.
 
-The first selection frame of the thumbnail toggle measured 11.4 ms p95
-at idle and 12.2 ms p95 during recognition, from 14 samples per state.
-The same two-frame boundary was 33.3 ms and 29.7 ms respectively. OCR
-start feedback ranged from 11.6 to 15.2 ms across the four jobs. The
-10-page cancellation stopped and released the Worker after 48.4 ms in
+The first selection frame of the thumbnail toggle measured 12.3 ms p95
+at idle and 12.7 ms p95 during recognition, from 14 samples per state.
+The same two-frame boundary was 33.2 ms and 32.2 ms respectively. OCR
+start feedback ranged from 10.8 to 14.7 ms across the four jobs. The
+10-page cancellation stopped and released the Worker after 47.4 ms in
 one measurement. The clean-image line boxes overlapped four independently
 calculated rendered text bounds by 96.6–99.1% intersection over union.
 The measured application recorded zero external requests.
+
+The pre-compact-toolbar run remains available as
+`app-performance-pre-compact.json`. It measured 58.24 s and 508.7 MiB
+for 100 pages, with 12.2 ms p95 first-selection feedback while OCR ran.
