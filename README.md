@@ -6,6 +6,10 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **Your files never leave your device.**
 
+The [OCR foundation](docs/DEV_20_OCR.md) recognizes English text in
+scanned PDF pages and local PNG, JPEG and WebP images. The viewer
+shows the recognized regions and lets you copy text to the clipboard.
+
 **ファイルは端末から外に出ません。**
 
 **파일은 사용자의 기기에서만 처리됩니다.**

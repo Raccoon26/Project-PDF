@@ -118,6 +118,24 @@ packageList.set('PDFium and EmbedPDF runtime', {
     ),
   ]),
 });
+packageList.set(
+  'Tesseract.js 7.0.0 OCR and tessdata_fast 4.1.0 English model',
+  {
+    license: 'Apache-2.0 and bundled component notices',
+    source:
+      'https://github.com/naptha/tesseract.js/tree/v7.0.0 and https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0',
+    files: new Set([
+      await addText(new URL('../assets/ocr/LICENSE', import.meta.url)),
+      await addText(new URL('../assets/ocr/THIRD-PARTY.txt', import.meta.url)),
+      await addText(
+        new URL(
+          '../node_modules/tesseract.js/dist/worker.min.js.LICENSE.txt',
+          import.meta.url,
+        ),
+      ),
+    ]),
+  },
+);
 
 const lines = [
   'PDFNeko Windows Beta third-party notices',

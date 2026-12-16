@@ -1,5 +1,15 @@
 # Project status
 
+## DEV-20 — Local OCR foundation
+
+Local acceptance passed on `dev/dev-20-local-ocr` from Main `a9fb32c`.
+The shared viewer recognizes English text in scanned PDF pages and supported
+local images, shows page regions and copies the result. All 552 foundation
+tests passed. A focused rerun verified the corrected scan notices and the
+final Windows installer completed the offline OCR workflow. See
+[scope](docs/DEV_20_OCR.md), [validation](docs/DEV_20_VALIDATION.md) and
+[benchmarks](docs/DEV_20_BENCHMARK.md) for the delivery status.
+
 ## DEV-19 — Beta 3 preparation and stabilization
 
 **READY_WITH_LIMITATIONS for local acceptance** on

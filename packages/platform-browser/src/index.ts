@@ -47,3 +47,4 @@ export { browserSaveTarget } from './save';
 
 export { browserBatchSaveTarget } from './batch-save';
 export { browserSignatureLibrary } from './signature-library';
+export { BrowserOcrEngine } from './ocr-engine';

@@ -1,5 +1,10 @@
 # Architecture
 
+DEV-20 uses a shared OCR engine contract, a Tesseract WebAssembly Worker
+and the authenticated PDF.js page raster path. Results preserve logical
+page identity and PDF user-space geometry. See the
+[local OCR architecture](docs/DEV_20_OCR.md).
+
 DEV-18 separates continuous scroll offsets from the virtual page window,
 and applies large eligible redaction plans in isolated PDFium batches.
 The output gate still compares the independently parsed full candidate.

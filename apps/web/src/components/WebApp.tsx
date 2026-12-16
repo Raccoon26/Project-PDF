@@ -1,12 +1,14 @@
 import { AppShell, type ViewerRuntime } from '@pdf/ui';
 import {
   BrowserFileSource,
+  BrowserOcrEngine,
   browserSaveTarget,
   browserBatchSaveTarget,
   browserSignatureLibrary,
 } from '@pdf/platform-browser';
 import type { Locale } from '@pdf/i18n';
 const runtime: ViewerRuntime = {
+  createOcrEngine: () => new BrowserOcrEngine(),
   createRedactionEngine: async () =>
     new (await import('@pdf/mutation')).WorkerRedactionEngine(),
   createDocumentSecurityEngine: async () =>

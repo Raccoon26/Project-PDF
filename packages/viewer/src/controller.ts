@@ -10,11 +10,15 @@ import { performancePolicy, type JobContext } from '@pdf/core';
 import {
   PdfError,
   exportPixels,
+  identityMatrix,
+  pdfToVisible,
+  multiplyMatrices,
   visibleSize,
   pdfErrorCode,
   throwIfCancelled,
   type PdfDocumentSource,
   type PageGeometryEdit,
+  type PageMatrix,
   type PagePoint,
   type PdfErrorCode,
   type PdfLoadTask,
@@ -681,6 +685,7 @@ export class ViewerController {
     maxPixels: number,
     transparent: boolean,
     context: JobContext,
+    onRasterTransform?: (matrix: PageMatrix) => void,
   ): Promise<void> {
     const session = this.session,
       logical = this.logicalPages[pageIndex],
@@ -704,6 +709,17 @@ export class ViewerController {
         drawing.fillStyle = '#ffffff';
         drawing.fillRect(0, 0, canvas.width, canvas.height);
       }
+      if (onRasterTransform) {
+        const scale = dpi / 72;
+        onRasterTransform(
+          multiplyMatrices(
+            [scale, 0, 0, scale, 0, 0],
+            logical.edit
+              ? pdfToVisible(this.editor.geometry(logical).geometry)
+              : identityMatrix,
+          ),
+        );
+      }
     } else {
       await abortable(
         session.pdf.renderPage(
@@ -717,6 +733,7 @@ export class ViewerController {
             maxPixels,
             exactSize,
             transparent,
+            ...(onRasterTransform ? { onRasterTransform } : {}),
           },
           { ...context, signal },
         ).promise,

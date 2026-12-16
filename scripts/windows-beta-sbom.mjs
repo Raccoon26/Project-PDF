@@ -89,13 +89,18 @@ components.set('file:desktop', {
 });
 const assetDirectory = join(frontend, 'pdf-assets');
 for (const name of await readdir(assetDirectory, { recursive: true })) {
-  if (!/\.(?:wasm|ttf|otf|woff2|mjs)$/iu.test(name)) continue;
   const path = name.replaceAll('\\', '/');
+  const ocrAsset =
+    /^ocr\/[^/]+\/(?:worker\.min\.js|tesseract-core-lstm\.js|eng\.traineddata)$/u.test(
+      path,
+    );
+  if (!ocrAsset && !/\.(?:wasm|ttf|otf|woff2|mjs)$/iu.test(name)) continue;
   components.set(`asset:${path}`, {
     'bom-ref': `asset:${path}`,
     type: 'file',
     name: `pdf-assets/${path}`,
     hashes: await fingerprint(join(assetDirectory, name)),
+    ...(path.startsWith('ocr/') ? { licenses: licenses('Apache-2.0') } : {}),
   });
 }
 components.set('runtime:webview2', {
