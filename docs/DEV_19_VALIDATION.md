@@ -126,4 +126,4 @@ power loss and an Adobe PDFMaker source were outside the executed cases.
 
 No user documents belong in fixture storage or on GitHub. The public
 Beta 2 asset remains the upgrade reference. See
-[the draft guide](WINDOWS_BETA_03.md) and [security review](DEV_19_SECURITY.md).
+[the installation guide and release record](WINDOWS_BETA_03.md) and [security review](DEV_19_SECURITY.md).
