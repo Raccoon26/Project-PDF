@@ -3,12 +3,12 @@ import type { JobContext } from '@pdf/core';
 import type { Messages } from '@pdf/i18n';
 import {
   OcrError,
-  ocrLanguages,
+  ocrHorizontalLanguages,
   ocrPolicy,
   type LogicalPage,
   type OcrRecognitionEngine,
   type OcrErrorCode,
-  type OcrLanguage,
+  type OcrHorizontalLanguage,
 } from '@pdf/pdf-core';
 import type { ViewerController } from '@pdf/viewer';
 import { OcrOverlay } from './OcrOverlay';
@@ -29,6 +29,8 @@ const regionCount = (result: OcrPageResult) =>
   result.words.length +
   result.lines.length +
   result.sentences.reduce((sum, sentence) => sum + sentence.boxes.length, 0);
+const characterCount = ({ rawText, text }: OcrPageResult) =>
+  Math.max(rawText.length, text.length);
 const budget = {
   maxConcurrency: 1,
   maxQueuedJobs: 1,
@@ -96,9 +98,15 @@ export function OcrPanel({
   const fileInput = useRef<HTMLInputElement>(null);
   const textPreview = useRef<HTMLTextAreaElement>(null);
   const owner = useRef<AbortController | null>(null);
+  const activePages = useRef<ReadonlySet<LogicalPage> | undefined>(undefined);
   const alive = useRef(true);
   const [mode, setMode] = useState<'current' | 'range'>('current');
-  const [language, setLanguage] = useState<OcrLanguage>(ocrLanguages[0]);
+  const [horizontalLanguage, setHorizontalLanguage] =
+    useState<OcrHorizontalLanguage>('eng');
+  const [writing, setWriting] = useState<'horizontal' | 'vertical'>(
+    'horizontal',
+  );
+  const language = writing === 'vertical' ? 'jpn_vert' : horizontalLanguage;
   const [first, setFirst] = useState(String(currentPage));
   const [last, setLast] = useState(String(currentPage));
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
@@ -148,11 +156,50 @@ export function OcrPanel({
     onOverlay(overlay);
     return () => onOverlay(undefined);
   }, [onOverlay, overlay]);
+  useEffect(() => {
+    const editor = controller.editor;
+    let previous = editor.getSnapshot();
+    return editor.subscribe(() => {
+      const current = editor.getSnapshot();
+      const sharedContentChanged =
+        current.forms !== previous.forms ||
+        current.decorations !== previous.decorations;
+      const pagesChanged = current.pages !== previous.pages;
+      previous = current;
+      if (!pagesChanged && !sharedContentChanged) return;
+      const remaining = new Set(current.pages);
+      const validPage = (page: LogicalPage) =>
+        !sharedContentChanged && remaining.has(page);
+      if (
+        activePages.current &&
+        [...activePages.current].some((page) => !validPage(page))
+      )
+        owner.current?.abort();
+      setOutcomes((old) => {
+        const next = old.filter(
+          ({ input }) => 'image' in input || validPage(input.page),
+        );
+        return next.length === old.length ? old : next;
+      });
+    });
+  }, [controller]);
+
+  function clearResults() {
+    setOutcomes([]);
+    setSelected(undefined);
+    setImagePreview(undefined);
+    setError(undefined);
+    setCopy(undefined);
+    setStage(undefined);
+  }
 
   async function run(inputs: readonly Input[], retry = false) {
     if (owner.current || !inputs.length) return;
     const abort = new AbortController();
     owner.current = abort;
+    activePages.current = new Set(
+      inputs.flatMap((input) => ('page' in input ? [input.page] : [])),
+    );
     const signal = abort.signal;
     const context: JobContext = { signal, budget };
     setError(undefined);
@@ -171,7 +218,7 @@ export function OcrPanel({
       for (const item of valid) {
         if (!('result' in item)) continue;
         retainedRegions += regionCount(item.result);
-        retainedCharacters += item.result.text.length;
+        retainedCharacters += characterCount(item.result);
       }
     }
     try {
@@ -218,12 +265,12 @@ export function OcrPanel({
           const regions = regionCount(result);
           if (
             retainedRegions + regions > ocrPolicy.maxBatchRegions ||
-            retainedCharacters + result.text.length >
+            retainedCharacters + characterCount(result) >
               ocrPolicy.maxBatchCharacters
           )
             throw new OcrError('limit');
           retainedRegions += regions;
-          retainedCharacters += result.text.length;
+          retainedCharacters += characterCount(result);
           if ('image' in input) setImagePreview(raster.pixels);
           outcome = { input, result };
         } catch (reason) {
@@ -245,7 +292,10 @@ export function OcrPanel({
       if (alive.current) {
         if (signal.aborted) {
           setOutcomes((previous) => {
-            const remaining = inputs.slice(index);
+            const pages = new Set(controller.editor.getSnapshot().pages);
+            const remaining = inputs
+              .slice(index)
+              .filter((input) => 'image' in input || pages.has(input.page));
             const ids = new Set(remaining.map(inputId));
             return [
               ...previous.filter((item) => !ids.has(inputId(item.input))),
@@ -265,6 +315,7 @@ export function OcrPanel({
       }
     } finally {
       engine?.dispose();
+      activePages.current = undefined;
       if (owner.current === abort) owner.current = null;
     }
   }
@@ -345,26 +396,58 @@ export function OcrPanel({
         </button>
       </div>
       <div className="ocr-controls">
-        <label>
-          {text.language}
+        <label className="ocr-setting">
+          {text.writingDirection}
           <select
-            data-control="ocr.language"
-            value={language}
-            onChange={(event) => {
-              const selectedLanguage = ocrLanguages.find(
-                (model) => model === event.currentTarget.value,
-              );
-              if (selectedLanguage) setLanguage(selectedLanguage);
-            }}
+            data-control="ocr.writing-direction"
+            value={writing}
             disabled={busy || picking}
+            onChange={(event) => {
+              setWriting(
+                event.currentTarget.value === 'vertical'
+                  ? 'vertical'
+                  : 'horizontal',
+              );
+              clearResults();
+            }}
           >
-            {ocrLanguages.map((model) => (
-              <option key={model} value={model}>
-                {text.english}
-              </option>
-            ))}
+            <option value="horizontal">{text.horizontal}</option>
+            <option value="vertical">{text.verticalJapanese}</option>
           </select>
         </label>
+        {writing === 'horizontal' && (
+          <label className="ocr-setting">
+            {text.language}
+            <select
+              data-control="ocr.language"
+              value={horizontalLanguage}
+              onChange={(event) => {
+                const selectedLanguage = ocrHorizontalLanguages.find(
+                  (model) => model === event.currentTarget.value,
+                );
+                if (
+                  selectedLanguage &&
+                  selectedLanguage !== horizontalLanguage
+                ) {
+                  setHorizontalLanguage(selectedLanguage);
+                  clearResults();
+                }
+              }}
+              disabled={busy || picking}
+            >
+              <option value="eng">{text.english}</option>
+              <option value="jpn">{text.japanese}</option>
+              <option value="kor">{text.korean}</option>
+              <optgroup label={text.mixedLanguages}>
+                <option value="jpn+eng">{text.japaneseEnglish}</option>
+                <option value="kor+eng">{text.koreanEnglish}</option>
+                <option value="jpn+kor+eng">
+                  {text.japaneseKoreanEnglish}
+                </option>
+              </optgroup>
+            </select>
+          </label>
+        )}
         {pages.length > 0 && (
           <>
             <label>

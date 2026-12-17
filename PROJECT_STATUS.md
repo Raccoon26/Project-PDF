@@ -1,5 +1,16 @@
 # Project status
 
+## DEV-21 — Multilingual and vertical OCR
+
+**READY_WITH_LIMITATIONS** on `dev/dev-21-multilingual-ocr` from `286fbe5`.
+The implementation includes pinned Fast models, horizontal presets,
+vertical Japanese and result invalidation. The Fast/Best comparison,
+559-test foundation gate, installed Windows offline run and package
+integrity check completed. The 42-batch performance matrix met the normal
+UI gate. Difficult Japanese print, mixed writing directions and ruby
+remain recognition limits. Hosted checks and repository rules apply
+before merge. See [DEV-21 OCR](docs/DEV_21_OCR.md).
+
 ## DEV-20 — Local OCR foundation
 
 Local acceptance passed on `dev/dev-20-local-ocr` from Main `a9fb32c`.

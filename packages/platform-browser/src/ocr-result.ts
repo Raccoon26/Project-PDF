@@ -2,6 +2,7 @@ import {
   OcrError,
   ocrPolicy,
   type OcrRecognition,
+  type OcrLanguage,
   type OcrRegion,
   type OcrSentence,
 } from '@pdf/pdf-core';
@@ -9,21 +10,47 @@ import {
 export const confidence = (score: number) =>
   Number.isFinite(score) ? Math.min(100, Math.max(0, score)) : 0;
 
+const japaneseStart =
+  /^[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}、。！？「」・ー]/u;
+const japaneseEnd =
+  /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}、。！？「」・ー]$/u;
+
+function regionText(words: readonly OcrRegion[], japanese: boolean) {
+  let text = '';
+  const ends: number[] = [];
+  for (const [index, word] of words.entries()) {
+    const previous = words[index - 1];
+    if (
+      previous &&
+      !(
+        japanese &&
+        japaneseEnd.test(previous.text) &&
+        japaneseStart.test(word.text)
+      )
+    )
+      text += ' ';
+    text += word.text;
+    ends.push(text.length);
+  }
+  return { text, ends };
+}
+
 function sentencesFromWords(
   words: readonly OcrRegion[],
   wordLines: readonly number[],
+  locale: 'ja' | 'ko' | 'en',
 ): OcrSentence[] {
-  const engineText = words.map((word) => word.text).join(' ');
+  const { text, ends } = regionText(words, locale === 'ja');
   const sentences: OcrSentence[] = [];
-  const segmenter = new Intl.Segmenter('en', { granularity: 'sentence' });
-  let position = 0;
+  const segmenter = new Intl.Segmenter(locale, { granularity: 'sentence' });
   let index = 0;
-  for (const { segment, index: from } of segmenter.segment(engineText)) {
+  for (const { segment, index: from } of segmenter.segment(text)) {
     const boxes: OcrRegion['box'][] = [];
     const start = index;
     let sum = 0;
-    while (index < words.length && position < from + segment.length) {
+    while (index < words.length) {
       const word = words[index]!;
+      if (ends[index]! - word.text.length >= from + segment.length) break;
       const previous = boxes.at(-1);
       if (previous && wordLines[index] === wordLines[index - 1]) {
         const [x0, y0, x1, y1] = word.box;
@@ -35,7 +62,6 @@ function sentencesFromWords(
         ];
       } else boxes.push(word.box);
       sum += word.confidence;
-      position += word.text.length + 1;
       index++;
     }
     if (boxes.length)
@@ -49,11 +75,14 @@ function sentencesFromWords(
 }
 
 /** TSV keeps per-word geometry without serializing symbol alternatives or page images. */
-export function readTesseractResult(output: {
-  readonly tsv: string;
-  readonly text: string;
-  readonly confidence: number;
-}): OcrRecognition {
+export function readTesseractResult(
+  output: {
+    readonly tsv: string;
+    readonly text: string;
+    readonly confidence: number;
+  },
+  language: OcrLanguage = 'eng',
+): OcrRecognition {
   if (
     typeof output.text !== 'string' ||
     typeof output.tsv !== 'string' ||
@@ -63,6 +92,11 @@ export function readTesseractResult(output: {
     throw new OcrError('limit');
   const words: OcrRegion[] = [];
   const lines: OcrRegion[] = [];
+  const locale = language.includes('jpn')
+    ? 'ja'
+    : language.includes('kor')
+      ? 'ko'
+      : 'en';
   const wordLines: number[] = [];
   let lineIndex = 0;
   let line: { box: OcrRegion['box']; words: OcrRegion[] } | undefined;
@@ -70,7 +104,7 @@ export function readTesseractResult(output: {
     if (!line?.words.length) return;
     lines.push({
       box: line.box,
-      text: line.words.map((word) => word.text).join(' '),
+      text: regionText(line.words, locale === 'ja').text,
       confidence:
         line.words.reduce((sum, word) => sum + word.confidence, 0) /
         line.words.length,
@@ -112,9 +146,10 @@ export function readTesseractResult(output: {
   finishLine();
   return {
     text: output.text.trim(),
+    rawText: output.text,
     confidence: confidence(output.confidence),
     lines,
     words,
-    sentences: sentencesFromWords(words, wordLines),
+    sentences: sentencesFromWords(words, wordLines, locale),
   };
 }

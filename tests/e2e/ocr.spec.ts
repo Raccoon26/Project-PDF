@@ -171,6 +171,20 @@ test('recognizes ordinary images in a narrow HiDPI window and reports invalid in
     await page.goto('/ko/');
     await expect(control(page, 'open')).toHaveAccessibleName('문자 인식(OCR)');
     await control(page, 'open').tap();
+    await expect(control(page, 'writing-direction')).toHaveAccessibleName(
+      '쓰기 방향',
+    );
+    await expect(
+      control(page, 'language').locator('option[value="kor"]'),
+    ).toHaveText('한국어');
+    await expect(
+      control(page, 'writing-direction').locator('option[value="vertical"]'),
+    ).toHaveText('일본어 세로쓰기');
+    expect(
+      await page
+        .locator('.ocr-panel')
+        .evaluate((panel) => panel.scrollWidth - panel.clientWidth),
+    ).toBeLessThanOrEqual(1);
     const input = page.locator(
       'input[accept="image/png,image/jpeg,image/webp"]',
     );
@@ -218,6 +232,12 @@ test('recognizes ordinary images in a narrow HiDPI window and reports invalid in
     await openPdf(page, 1);
     await control(page, 'open').tap();
     await expect(control(page, 'language')).toHaveAccessibleName('認識言語');
+    await expect(control(page, 'writing-direction')).toHaveAccessibleName(
+      '文字の方向',
+    );
+    await expect(
+      control(page, 'writing-direction').locator('option[value="vertical"]'),
+    ).toHaveText('日本語の縦書き');
     await control(page, 'scope').selectOption('range');
     await control(page, 'range-start').fill('１');
     await control(page, 'range-end').fill('１');

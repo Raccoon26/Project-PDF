@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-21 multilingual OCR acceptance
+
+- Verify the four packaged language digests and the Windows SBOM.
+- Exercise mixed and vertical recognition through the Web build and
+  installed Windows WebView2 app with external requests blocked.
+- Check text and geometry, result invalidation, clipboard and English
+  regression. Report actual quality limits for complex direction layouts.
+- Verify `pnpm check:all`, audits, native build and applicable GitHub gates.
+  The Windows candidate for this milestone is for internal QA only.
+
 ## DEV-20 OCR acceptance
 
 - Verify the pinned OCR engine and English model hashes, license notices

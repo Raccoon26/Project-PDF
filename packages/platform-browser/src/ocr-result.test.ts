@@ -71,4 +71,33 @@ describe('OCR result conversion', () => {
       }),
     ).toMatchObject({ confidence: 0, words: [], lines: [] });
   });
+
+  it('keeps verbatim text and right-to-left vertical column geometry', () => {
+    const rawText = '雪 が 降る 。\n風 が 吹く 。\n';
+    const result = readTesseractResult(
+      {
+        confidence: 92,
+        text: rawText,
+        tsv: [
+          '4\t1\t1\t1\t1\t0\t136\t9\t16\t85\t-1\t',
+          '5\t1\t1\t1\t1\t1\t136\t9\t16\t14\t90\t雪',
+          '5\t1\t1\t1\t1\t2\t137\t25\t15\t14\t90\tが',
+          '5\t1\t1\t1\t1\t3\t136\t42\t16\t52\t90\t降る。',
+          '4\t1\t1\t1\t2\t0\t100\t11\t16\t84\t-1\t',
+          '5\t1\t1\t1\t2\t1\t100\t11\t16\t84\t90\t風が吹く。',
+        ].join('\n'),
+      },
+      'jpn_vert',
+    );
+    expect(result.rawText).toBe(rawText);
+    expect(result.text).toBe(rawText.trim());
+    expect(result.lines.map(({ text, box }) => [text, box[0]])).toEqual([
+      ['雪が降る。', 136],
+      ['風が吹く。', 100],
+    ]);
+    expect(result.sentences.map(({ text }) => text)).toEqual([
+      '雪が降る。',
+      '風が吹く。',
+    ]);
+  });
 });

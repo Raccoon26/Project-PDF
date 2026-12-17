@@ -1449,6 +1449,15 @@ button {
   align-items: center;
   gap: 0.3rem;
 }
+.ocr-controls .ocr-setting {
+  flex-direction: column;
+  align-items: flex-start;
+  min-inline-size: 0;
+  max-inline-size: 100%;
+}
+.ocr-setting select {
+  max-inline-size: 100%;
+}
 .ocr-controls input[inputmode='numeric'] {
   width: 4em;
 }

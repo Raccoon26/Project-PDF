@@ -1,5 +1,14 @@
 # Interruption / resume protocol
 
+## DEV-21 multilingual OCR
+
+Inspect `dev/dev-21-multilingual-ocr`, local source changes and
+`.dev/logs/dev21-*.log` before rebuilding. The measured Fast/Best
+comparison and remaining accuracy limits are in [DEV-21 OCR](DEV_21_OCR.md).
+Run the full gate in the scoped Windows shell, check the offline package,
+and execute `node tests/native/windows_ocr_multilingual.mjs` against its
+installed app. Preserve the existing Beta 3 and the DEV-20 evidence.
+
 ## DEV-20 local OCR
 
 Inspect `dev/dev-20-local-ocr`, the working tree, `.dev/logs/dev20-*.log`

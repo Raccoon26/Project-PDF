@@ -1,5 +1,12 @@
 # Architecture
 
+DEV-21 extends the existing OCR Worker with bounded, ordered installed
+model presets and an explicit vertical Japanese mode. There is one
+recognition Worker per active job and all assets come from the versioned
+application directory. PDF-coordinate projection remains shared with
+DEV-20. Result geometry is associated with immutable logical page
+snapshots and invalidated for edited content. See [DEV-21 OCR](docs/DEV_21_OCR.md).
+
 DEV-20 uses a shared OCR engine contract, a Tesseract WebAssembly Worker
 and the authenticated PDF.js page raster path. Results preserve logical
 page identity and PDF user-space geometry. See the

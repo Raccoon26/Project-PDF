@@ -163,6 +163,7 @@ export function placeOcrResult(
     height: raster.height,
     ...(raster.pdfToPixels ? { pdfToPixels: raster.pdfToPixels } : {}),
     text: recognition.text,
+    rawText: recognition.rawText,
     confidence: recognition.confidence,
     words: regions(recognition.words),
     lines: regions(recognition.lines),

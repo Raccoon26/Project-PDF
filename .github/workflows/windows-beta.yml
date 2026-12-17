@@ -73,7 +73,20 @@ jobs:
       - name: Verify setup, invalid destination recovery, shortcuts and reinstall
         run: |
           ./tests/native/windows_beta_install.ps1 -PackageDirectory ./target/beta-delivery -ScratchDirectory "$env:RUNNER_TEMP\PDFNeko-Beta" -CheckShortcuts -CheckInvalidDestination
-      - uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+      - name: Upload packaging evidence for branch and pull request checks
+        if: github.ref_type != 'tag'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: PDFNeko-Windows-x64-Packaging-Evidence
+          path: |
+            target/beta-delivery/windows-beta.json
+            target/beta-delivery/SHA256SUMS.txt
+            target/beta-delivery/THIRD-PARTY-NOTICES.txt
+            target/beta-delivery/SBOM.cdx.json
+          if-no-files-found: error
+      - name: Upload a tagged release candidate
+        if: github.ref_type == 'tag'
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
         with:
           name: PDFNeko-Windows-x64-Beta
           path: target/beta-delivery/
