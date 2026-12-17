@@ -1,5 +1,30 @@
 # Dependency decisions
 
+DEV-21 keeps the Tesseract.js and Tesseract.js-core 7.0.0 runtime and
+adds three Apache-2.0 model files to the already bundled English
+model. The build pins the models by SHA-256. The source archives and
+build inputs share the same upstream `tessdata_fast` revision
+`65727574dfcd264acbb0c3e07860e4e9e9b22185` (4.1.0).
+Windows packaging lists each model, its SHA-256 and license in the SBOM.
+The Best models were used in development evaluation only. They add no
+runtime dependencies or package bytes.
+
+| Added model            |     Bytes | Upstream Git blob                          | SHA-256                                                            |
+| ---------------------- | --------: | ------------------------------------------ | ------------------------------------------------------------------ |
+| `jpn.traineddata`      | 2,471,260 | `c4178f89991bde90b7fdc647e3e1901868423bd0` | `1f5de9236d2e85f5fdf4b3c500f2d4926f8d9449f28f5394472d9e8d83b91b4d` |
+| `kor.traineddata`      | 1,677,415 | `60986d44497689f3abace0b148199476d93292e1` | `6b85e11d9bbf07863b97b3523b1b112844c43e713df8b66418a081fd1060b3b2` |
+| `jpn_vert.traineddata` | 3,037,480 | `43f38defe4b83588876d0d7a6dee928be1b73af0` | `bf1e2640954691797e2dc14f38533e601b59ee37958698ae0f0b81dc6f09c71b` |
+
+[Pinned Fast models and license](https://github.com/tesseract-ocr/tessdata_fast/tree/65727574dfcd264acbb0c3e07860e4e9e9b22185) ·
+[DEV-21 evaluation](DEV_21_OCR.md)
+
+The first DEV-21 audit flagged the existing Vite 8.3.3 pin as Critical.
+The build and test graph now uses Vite 8.3.7 and Rolldown 1.2.19. The
+frozen install and repeat high-severity audit passed. Eight Moderate
+and one Low npm advisories and seven existing RustSec warnings remain.
+No Rust lockfile or OCR engine dependency changed.
+[Vite advisory and patched range](https://github.com/advisories/GHSA-p4f5-76q4-ffq7)
+
 DEV-20 pins Tesseract.js and Tesseract.js-core 7.0.0 as build
 dependencies. The distributable uses only the reviewed classic Worker,
 scalar LSTM JavaScript loader, WebAssembly binary and the English

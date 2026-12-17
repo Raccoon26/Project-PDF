@@ -1,6 +1,15 @@
 // Copy only bundled PDF.js decoding/font assets; no CDN or runtime document endpoint.
 import { createHash } from 'node:crypto';
-import { cp, mkdir, readFile, writeFile } from 'node:fs/promises';
+import {
+  cp,
+  lstat,
+  mkdir,
+  readFile,
+  realpath,
+  rmdir,
+  unlink,
+  writeFile,
+} from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { createRequire } from 'node:module';
 import { fileURLToPath } from 'node:url';
@@ -82,11 +91,21 @@ await cp(
   resolve(redaction, 'PDFIUM_EMBEDPDF_LICENSE.txt'),
 );
 
-// The worker, WebAssembly and the installed model must be on the application origin.
+// The Worker, WebAssembly and every supported model are served by the application origin.
 const tess = dirname(require.resolve('tesseract.js/package.json'));
 const tessCore = dirname(require.resolve('tesseract.js-core/package.json'));
 const model = fileURLToPath(new URL('../assets/ocr/', import.meta.url));
-const ocr = resolve(destination, 'ocr/tesseract-7.0.0-eng-4.1.0');
+const ocr = resolve(destination, 'ocr/tesseract-7.0.0-multilingual-4.1.0');
+const previousOcr = resolve(destination, 'ocr/tesseract-7.0.0-eng-4.1.0');
+const previousExists = await lstat(previousOcr).catch((error) => {
+  if (error.code !== 'ENOENT') throw error;
+});
+if (
+  previousExists &&
+  (!previousExists.isDirectory() ||
+    (await realpath(previousOcr)) !== previousOcr)
+)
+  throw new Error('Unexpected legacy OCR asset directory');
 await mkdir(ocr, { recursive: true });
 for (const [sourceFile, name, sha256] of [
   [
@@ -115,6 +134,21 @@ for (const [sourceFile, name, sha256] of [
     '7d4322bd2a7749724879683fc3912cb542f19906c83bcc1a52132556427170b2',
   ],
   [
+    resolve(model, 'jpn.traineddata'),
+    'jpn.traineddata',
+    '1f5de9236d2e85f5fdf4b3c500f2d4926f8d9449f28f5394472d9e8d83b91b4d',
+  ],
+  [
+    resolve(model, 'kor.traineddata'),
+    'kor.traineddata',
+    '6b85e11d9bbf07863b97b3523b1b112844c43e713df8b66418a081fd1060b3b2',
+  ],
+  [
+    resolve(model, 'jpn_vert.traineddata'),
+    'jpn_vert.traineddata',
+    'bf1e2640954691797e2dc14f38533e601b59ee37958698ae0f0b81dc6f09c71b',
+  ],
+  [
     resolve(model, 'LICENSE'),
     'LICENSE',
     'cfc7749b96f63bd31c3c42b5c471bf756814053e847c10f3eb003417bc523d30',
@@ -129,4 +163,16 @@ for (const [sourceFile, name, sha256] of [
   if (createHash('sha256').update(bytes).digest('hex') !== sha256)
     throw new Error(`Unexpected OCR runtime asset ${name}`);
   await writeFile(resolve(ocr, name), bytes);
+  if (previousExists) {
+    const path = resolve(previousOcr, name);
+    const entry = await lstat(path).catch((error) => {
+      if (error.code !== 'ENOENT') throw error;
+    });
+    if (entry) {
+      if (!entry.isFile() || !bytes.equals(await readFile(path)))
+        throw new Error(`Unexpected legacy OCR runtime asset ${name}`);
+      await unlink(path);
+    }
+  }
 }
+if (previousExists) await rmdir(previousOcr);

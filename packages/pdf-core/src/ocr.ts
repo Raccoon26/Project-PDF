@@ -1,8 +1,16 @@
 import type { PageBox } from './geometry';
 
-/** An installed model, independent of the interface language. */
-export const ocrLanguages = ['eng'] as const;
-export type OcrLanguage = (typeof ocrLanguages)[number];
+/** Ordered model combinations are explicit and independent of the interface language. */
+export const ocrHorizontalLanguages = [
+  'eng',
+  'jpn',
+  'kor',
+  'jpn+eng',
+  'kor+eng',
+  'jpn+kor+eng',
+] as const;
+export type OcrHorizontalLanguage = (typeof ocrHorizontalLanguages)[number];
+export type OcrLanguage = OcrHorizontalLanguage | 'jpn_vert';
 export const ocrPolicy = Object.freeze({
   maxPages: 100,
   maxPixels: 5_000_000,
@@ -23,6 +31,8 @@ export interface OcrRegion {
 }
 export interface OcrRecognition {
   readonly text: string;
+  /** Verbatim engine text, including whitespace and character forms. */
+  readonly rawText: string;
   readonly confidence: number;
   /** In engine reading order. */
   readonly words: readonly OcrRegion[];

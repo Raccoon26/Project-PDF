@@ -91,7 +91,7 @@ const assetDirectory = join(frontend, 'pdf-assets');
 for (const name of await readdir(assetDirectory, { recursive: true })) {
   const path = name.replaceAll('\\', '/');
   const ocrAsset =
-    /^ocr\/[^/]+\/(?:worker\.min\.js|tesseract-core-lstm\.js|eng\.traineddata)$/u.test(
+    /^ocr\/[^/]+\/(?:worker\.min\.js|tesseract-core-lstm\.js|(?:eng|jpn|kor|jpn_vert)\.traineddata)$/u.test(
       path,
     );
   if (!ocrAsset && !/\.(?:wasm|ttf|otf|woff2|mjs)$/iu.test(name)) continue;

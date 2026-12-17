@@ -1,5 +1,24 @@
 # Development progress
 
+## DEV-21 — Multilingual OCR
+
+- Verified the branch base and all eight upstream Fast/Best candidates.
+- Compared scalar-WASM outputs across 18 synthetic images and evaluated
+  alternate page segmentation. Uniform-block segmentation recovered
+  Korean lines omitted by the automatic mode. Native vertical segmentation
+  preserved right-to-left column order on upright Japanese samples.
+- Passed the frozen install, `pnpm check:all` (364 TypeScript, 19 Rust,
+  176 E2E), the offline NSIS build, checksum and installed WebView2 tests.
+  The installed app exercised all seven presets, actual native pickers,
+  clipboard, cancellation and retry with external destinations blocked.
+- Completed all 42 timed batches with no retained Workers or canvases.
+  Normal CPU button feedback stayed below 50 ms p95. The resource
+  diagnostic repeated document opening, switching and image preview
+  cleanup in a single tab. To reproduce the batch timings, use the
+  scoped shell, serve `apps/web/dist` on port 4430 and run
+  `node tests/performance/dev20-ocr-app.mjs --multilingual`.
+  Reproduction and measured accuracy are in [DEV-21 OCR](docs/DEV_21_OCR.md).
+
 ## DEV-20 — Local OCR foundation
 
 - Verified the published Beta 3 and the clean local and remote Main

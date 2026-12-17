@@ -18,7 +18,7 @@
     "@pdf/ui": "workspace:*",
     "@pdf/i18n": "workspace:*",
     "@pdf/seo": "workspace:*",
-    "vite": "8.3.3",
+    "vite": "8.3.7",
     "@pdf/pdfjs": "workspace:*",
     "@pdf/platform-browser": "workspace:*",
     "@pdf/viewer": "workspace:*",

@@ -1,5 +1,14 @@
 # Historical requirements coverage
 
+## DEV-21 multilingual OCR
+
+- The local Tesseract Worker, manifest, model hashes and Windows SBOM
+  cover EN, JA, KO, three ordered mixed presets, and vertical Japanese.
+- Focused tests cover real model runs, mixed-script text, native clipboard,
+  right-to-left column geometry, rotated CropBox, zoom and stale results.
+- The benchmark distinguishes clear print, difficult text, model order and
+  segmentation behavior. See [DEV-21 OCR](DEV_21_OCR.md) for scope and evidence.
+
 ## DEV-20 local OCR
 
 The [user-facing scope](DEV_20_OCR.md) records English recognition

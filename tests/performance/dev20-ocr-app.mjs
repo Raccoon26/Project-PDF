@@ -5,13 +5,19 @@ import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium, expect } from '@playwright/test';
 import { ocrTruth } from '../fixtures/ocr-fixture.ts';
+import { multilingualSamples } from '../fixtures/multilingual-ocr-fixture.ts';
 
 const {
   PDFNEKO_DEV_ROOT: dev,
   PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: executablePath,
 } = process.env;
 assert.ok(dev);
-const directory = join(dev, 'benchmarks', 'dev20-ocr');
+const multilingual = process.argv.includes('--multilingual');
+const directory = join(
+  dev,
+  'benchmarks',
+  multilingual ? 'dev21-ocr' : 'dev20-ocr',
+);
 const origin = process.env.PDFNEKO_OCR_BENCH_ORIGIN ?? 'http://127.0.0.1:4430';
 const execute = promisify(execFile);
 const now = () => globalThis.performance.now();
@@ -120,18 +126,47 @@ async function toolbarFeedback(page, count) {
   return samples;
 }
 
-for (const { total, first, last } of [
+const englishBatches = [
   { total: 1, first: 1, last: 1 },
   { total: 10, first: 1, last: 10 },
   { total: 100, first: 1, last: 100 },
   { total: 1000, first: 991, last: 1000 },
-]) {
+];
+const multilingualBatches = [1, 4].flatMap((cpuRate) =>
+  multilingualSamples
+    .filter(({ split }) => split === 'selection')
+    .flatMap(({ id, models }) =>
+      [1, 10, 100].map((total) => ({
+        total,
+        first: 1,
+        last: total,
+        input:
+          models === 'eng'
+            ? `../dev20-ocr/pages-${total}.pdf`
+            : `${id}-${total}.pdf`,
+        models,
+        cpuRate,
+      })),
+    ),
+);
+for (const {
+  total,
+  first,
+  last,
+  input = `pages-${total}.pdf`,
+  models = 'eng',
+  cpuRate = 1,
+} of multilingual ? multilingualBatches : englishBatches) {
   const browser = await chromium.launch({
     executablePath: profile.executablePath,
   });
   browserVersion = browser.version();
   const cdp = await browser.newBrowserCDPSession();
   const page = await browser.newPage({ viewport: profile.viewport });
+  if (cpuRate !== 1) {
+    const renderer = await page.context().newCDPSession(page);
+    await renderer.send('Emulation.setCPUThrottlingRate', { rate: cpuRate });
+  }
   page.on('request', (request) => {
     if (!request.url().startsWith(origin + '/') || request.method() !== 'GET')
       external.add(request.url());
@@ -141,7 +176,7 @@ for (const { total, first, last } of [
     const beforeOpen = now();
     await page
       .locator('input[accept=".pdf,application/pdf"]')
-      .setInputFiles(join(directory, `pages-${total}.pdf`));
+      .setInputFiles(join(directory, input));
     await expect(
       page.locator(
         '.pdf-page[data-page="1"] .canvas-surface[data-render-state=ready]',
@@ -149,8 +184,17 @@ for (const { total, first, last } of [
     ).toBeVisible({ timeout: 45_000 });
     const openMs = now() - beforeOpen;
     if (total === 100)
-      feedback.push({ stage: 'idle', values: await toolbarFeedback(page, 14) });
+      feedback.push({
+        models,
+        cpuRate,
+        stage: 'idle',
+        values: await toolbarFeedback(page, 14),
+      });
     await select(page, 'ocr.open').click();
+    if (models === 'jpn_vert')
+      await select(page, 'ocr.writing-direction').selectOption('vertical');
+    else if (models !== 'eng')
+      await select(page, 'ocr.language').selectOption(models);
     if (first !== last) {
       await select(page, 'ocr.scope').selectOption('range');
       await select(page, 'ocr.range-start').fill(String(first));
@@ -219,11 +263,13 @@ for (const { total, first, last } of [
         ).toBeVisible();
         feedback.push({
           stage: 'recognizing',
+          models,
+          cpuRate,
           values: await toolbarFeedback(page, 14),
         });
       }
       await expect(page.locator('[data-ocr-stage="finished"]')).toBeVisible({
-        timeout: 240_000,
+        timeout: multilingual ? (cpuRate === 1 ? 480_000 : 840_000) : 240_000,
       });
       elapsedMs = now() - start;
     } finally {
@@ -241,12 +287,19 @@ for (const { total, first, last } of [
     await expect(
       select(page, 'ocr.result').locator('option').filter({ hasText: / · / }),
     ).toHaveCount(0);
-    await expect(select(page, 'ocr.preview')).toHaveValue(/Local recognition/);
+    if (models !== 'eng')
+      await expect(select(page, 'ocr.preview')).not.toHaveValue('');
+    else
+      await expect(select(page, 'ocr.preview')).toHaveValue(
+        /Local recognition/,
+      );
     const workerCountAfterJob = page
       .workers()
       .filter((worker) => worker.url().includes('/ocr/')).length;
     const regionAccuracy =
-      total === 1 ? await linePositionAccuracy(page) : undefined;
+      total === 1 && !multilingual
+        ? await linePositionAccuracy(page)
+        : undefined;
     let cancelMs;
     if (total === 10) {
       await select(page, 'ocr.start').click();
@@ -269,6 +322,8 @@ for (const { total, first, last } of [
     await expect.poll(() => page.workers().length).toBe(0);
     const afterClose = await resources(cdp);
     batches.push({
+      models,
+      cpuRate,
       total,
       first,
       last,
@@ -288,26 +343,28 @@ for (const { total, first, last } of [
         ...samples.map((item) => item.workingSetBytes ?? 0),
       ),
       samples: samples.length,
-      inputBytes: (await readFile(join(directory, `pages-${total}.pdf`)))
-        .length,
+      inputBytes: (await readFile(join(directory, input))).length,
     });
+    console.log(
+      `${models} x${cpuRate} ${total} pages: ${Math.round(elapsedMs)} ms`,
+    );
+    await writeFile(
+      join(directory, 'app-performance.json'),
+      JSON.stringify(
+        {
+          viewport: profile.viewport,
+          browserVersion,
+          batches,
+          feedback,
+          externalRequests: [...external],
+        },
+        null,
+        2,
+      ),
+    );
   } finally {
     await browser.close();
   }
 }
 assert.equal(external.size, 0);
-await writeFile(
-  join(directory, 'app-performance.json'),
-  JSON.stringify(
-    {
-      viewport: profile.viewport,
-      browserVersion,
-      batches,
-      feedback,
-      externalRequests: [...external],
-    },
-    null,
-    2,
-  ),
-);
-console.log('DEV-20 production OCR performance written');
+console.log('Production OCR performance written');

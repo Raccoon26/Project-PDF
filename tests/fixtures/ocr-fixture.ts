@@ -62,25 +62,28 @@ export async function scannedOcrPdf(
   image: Uint8Array,
   pageCount: number,
   rotated = false,
+  { width, height } = { width: 940, height: 450 },
 ) {
   const pdf = await PDFDocument.create();
   const png = await pdf.embedPng(image);
   for (let index = 0; index < pageCount; index++) {
-    const page = pdf.addPage(rotated ? [490, 980] : [980, 490]);
+    const page = pdf.addPage(
+      rotated ? [height + 40, width + 40] : [width + 40, height + 40],
+    );
     if (rotated) {
-      page.setMediaBox(-9, 12, 490, 980);
-      page.setCropBox(11, 32, 450, 940);
+      page.setMediaBox(-9, 12, height + 40, width + 40);
+      page.setCropBox(11, 32, height, width);
       page.setRotation(degrees(90));
       page.drawImage(png, {
-        x: 461,
+        x: height + 11,
         y: 32,
-        width: 940,
-        height: 450,
+        width,
+        height,
         rotate: degrees(90),
       });
     } else {
-      page.setCropBox(20, 20, 940, 450);
-      page.drawImage(png, { x: 20, y: 20, width: 940, height: 450 });
+      page.setCropBox(20, 20, width, height);
+      page.drawImage(png, { x: 20, y: 20, width, height });
     }
   }
   return Buffer.from(await pdf.save());

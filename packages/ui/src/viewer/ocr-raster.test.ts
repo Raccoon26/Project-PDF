@@ -32,6 +32,7 @@ test.each([0, 90, 180, 270])(
     const result = placeOcrResult(
       {
         text: 'Test',
+        rawText: 'Test\n',
         words: [word],
         lines: [word],
         sentences: [{ text: 'Test', confidence: 91, boxes: [word.box] }],

@@ -13,8 +13,19 @@ interface WorkerResponse {
   readonly data: unknown;
 }
 type Action = 'load' | 'loadLanguage' | 'initialize' | 'recognize';
-const assetDirectory = '/pdf-assets/ocr/tesseract-7.0.0-eng-4.1.0/';
+const assetDirectory = '/pdf-assets/ocr/tesseract-7.0.0-multilingual-4.1.0/';
 const phaseTimeoutMs = 90_000;
+// PSM 5 segments upright vertical columns. PSM 6 avoids losing widely
+// separated lines in the horizontal Korean and bilingual office samples.
+const pageSegmentation: Record<OcrLanguage, '3' | '5' | '6'> = {
+  eng: '3',
+  jpn: '3',
+  kor: '6',
+  'jpn+eng': '6',
+  'kor+eng': '6',
+  'jpn+kor+eng': '3',
+  jpn_vert: '5',
+};
 
 /**
  * The pinned Worker protocol lets us own the Worker before initialization.
@@ -89,6 +100,7 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
   ) {
     if (this.worker && this.language === language) return;
     this.dispose();
+    const langs = language.split('+');
     const assets = new URL(assetDirectory, location.href);
     this.worker = new Worker(new URL('worker.min.js', assets), {
       name: 'pdfneko-ocr',
@@ -109,7 +121,7 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
     await this.send(
       'loadLanguage',
       {
-        langs: [language],
+        langs,
         options: {
           langPath: assets.href,
           cacheMethod: 'none',
@@ -122,7 +134,7 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
     );
     await this.send(
       'initialize',
-      { langs: [language], oem: 1, config: {} },
+      { langs, oem: 1, config: {} },
       signal,
       (fraction) => initialize((2 + fraction) / 3),
     );
@@ -147,14 +159,17 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
         'recognize',
         {
           image: new Uint8Array(bytes),
-          options: { tessedit_pageseg_mode: '3', user_defined_dpi: '180' },
+          options: {
+            tessedit_pageseg_mode: pageSegmentation[language],
+            user_defined_dpi: '180',
+          },
           output: { text: true, tsv: true },
         },
         signal,
         (fraction) => progress('recognizing', fraction),
         [bytes],
       );
-      return readTesseractResult(output);
+      return readTesseractResult(output, language);
     } catch (error) {
       this.dispose();
       throw signal.aborted

@@ -119,11 +119,11 @@ packageList.set('PDFium and EmbedPDF runtime', {
   ]),
 });
 packageList.set(
-  'Tesseract.js 7.0.0 OCR and tessdata_fast 4.1.0 English model',
+  'Tesseract.js 7.0.0 OCR and tessdata_fast 4.1.0 English, Japanese, Korean and vertical Japanese models',
   {
     license: 'Apache-2.0 and bundled component notices',
     source:
-      'https://github.com/naptha/tesseract.js/tree/v7.0.0 and https://github.com/tesseract-ocr/tessdata_fast/tree/4.1.0',
+      'https://github.com/naptha/tesseract.js/tree/v7.0.0 and https://github.com/tesseract-ocr/tessdata_fast/tree/65727574dfcd264acbb0c3e07860e4e9e9b22185',
     files: new Set([
       await addText(new URL('../assets/ocr/LICENSE', import.meta.url)),
       await addText(new URL('../assets/ocr/THIRD-PARTY.txt', import.meta.url)),

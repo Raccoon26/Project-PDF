@@ -1,5 +1,15 @@
 # DEV-12B control coverage
 
+## DEV-21 multilingual OCR controls
+
+| Control ID              | Execution coverage                                                                                                                                |
+| ----------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ocr.writing-direction` | Vertical Japanese via keyboard, horizontal/vertical result clearing, right-to-left preview and copy on a rotated PDF, localized names in JA/EN/KO |
+| `ocr.language`          | Existing select with six horizontal presets. Actual packaged-model recognition for JA, KO and each mixed choice, result reset on language change  |
+
+The existing OCR image, page range, retry, zoom and clipboard coverage
+also applies. The direction control appears only in the OCR panel.
+
 ## DEV-20 local OCR controls
 
 | Control IDs                                                  | Execution coverage                                                                      |
