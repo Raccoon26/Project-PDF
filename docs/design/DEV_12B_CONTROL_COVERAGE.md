@@ -1,5 +1,19 @@
 # DEV-12B control coverage
 
+## DEV-22 scan preparation and region recognition
+
+| Control IDs                                                                                                                           | Execution coverage                                                                                                                 |
+| ------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| `ocr.preparation-options`, `ocr.preparation-mode`                                                                                     | Keyboard opening and Escape focus restore, JA/EN/KO labels, actual recognition in Auto, Original and Custom                        |
+| `ocr.preview-image`, `ocr.preview-page`, `ocr.preview-original`, `ocr.preview-processed`, `ocr.preview-refresh`, `ocr.preview-close`  | Production local image and rotated PDF previews, dimension change after manual rotation, recomputation and close                   |
+| `ocr.region-drag`, `ocr.region-left`, `ocr.region-top`, `ocr.region-right`, `ocr.region-bottom`, `ocr.region-run`, `ocr.region-clear` | Pointer rect and numeric boundaries, disabled empty selection, separate horizontal OCR on a vertical Japanese PDF                  |
+| `ocr.turn`, `ocr.deskew`, `ocr.upscale`, `ocr.sharpen`, `ocr.flatten`, `ocr.invert`, `ocr.denoise`                                    | Applied adjustments in the measured scan comparison, including source-space polygons and retained currency text                    |
+| `ocr.brightness`, `ocr.contrast`, `ocr.grayscale`, `ocr.binary`, `ocr.trim`                                                           | Keyboard brightness and refresh, pixel/geometry coverage for image transformations; see the OCR evidence for individual test scope |
+
+The existing language and writing direction selects apply to region OCR.
+The cancel and retry action also controls the preparation Worker. See the
+[DEV-22 results](../DEV_22_OCR.md) for hardware and accessibility limitations.
+
 ## DEV-21 multilingual OCR controls
 
 | Control ID              | Execution coverage                                                                                                                                |

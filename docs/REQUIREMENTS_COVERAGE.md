@@ -1,5 +1,17 @@
 # Historical requirements coverage
 
+## DEV-22 OCR preprocessing and region recognition
+
+| Requirement                                    | Coverage                                                                                                |
+| ---------------------------------------------- | ------------------------------------------------------------------------------------------------------- |
+| Automatic and custom scan preparation          | Worker unit tests, existing multilingual E2E and four-way accuracy comparison                           |
+| Reversible geometry                            | Bounded raster/affine tests, rotated CropBox E2E and independent QPDF and Poppler checks                |
+| Compare and recognize a region                 | Production Web tests for side-by-side tasks, keyboard input, image rotation and cropped PDF recognition |
+| Original integrity, number and symbol fidelity | Exact comparisons of recognition strings and source PDF/image bytes                                     |
+| Offline operation and cleanup                  | Native offline scenario, browser worker/URL instrumentation and cancellation/retry                      |
+
+See [DEV-22 OCR](DEV_22_OCR.md) for observed results and remaining limitations.
+
 ## DEV-21 multilingual OCR
 
 - The local Tesseract Worker, manifest, model hashes and Windows SBOM

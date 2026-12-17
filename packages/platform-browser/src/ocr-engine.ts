@@ -1,10 +1,16 @@
 import {
   OcrError,
+  defaultOcrAdjustments,
+  identityMatrix,
   ocrPolicy,
   type OcrRecognitionEngine,
   type OcrLanguage,
   type OcrProgress,
+  type OcrPreparation,
+  type OcrPreparedRaster,
+  type OcrRasterInput,
 } from '@pdf/pdf-core';
+import type { OcrPreparationReply } from './ocr-preparation-worker';
 import { readTesseractResult } from './ocr-result';
 
 interface WorkerResponse {
@@ -37,6 +43,67 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
   private sequence = 0;
   private busy = false;
   private interrupt: (() => void) | undefined;
+  private preparationWorker: Worker | undefined;
+  private stopPreparation: (() => void) | undefined;
+
+  preprocess(
+    raster: OcrRasterInput,
+    preparation: OcrPreparation,
+    signal: AbortSignal,
+  ): Promise<OcrPreparedRaster> {
+    if (signal.aborted) return Promise.reject(new OcrError('cancelled'));
+    if (this.busy || this.stopPreparation)
+      return Promise.reject(new OcrError('limit'));
+    const original = (): OcrPreparedRaster => ({
+      pixels: raster.pixels,
+      width: raster.width,
+      height: raster.height,
+      sourceToPrepared: identityMatrix,
+      adjustments: defaultOcrAdjustments,
+      deskewDegrees: 0,
+    });
+    if (preparation.mode === 'original' && !preparation.region) {
+      return Promise.resolve(original());
+    }
+    return new Promise((resolve, reject) => {
+      const worker = (this.preparationWorker ??= new Worker(
+        new URL('./ocr-preparation-worker.ts', import.meta.url),
+        { type: 'module', name: 'pdfneko-preprocess' },
+      ));
+      const cleanup = () => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', abort);
+        worker.removeEventListener('message', receive);
+        worker.removeEventListener('error', fail);
+        worker.removeEventListener('messageerror', fail);
+        this.stopPreparation = undefined;
+      };
+      const stop = (code: 'preprocess' | 'cancelled') => {
+        cleanup();
+        worker.terminate();
+        this.preparationWorker = undefined;
+        reject(new OcrError(code));
+      };
+      const abort = () => stop('cancelled');
+      const fail = () => stop('preprocess');
+      const receive = ({ data }: MessageEvent<OcrPreparationReply>) => {
+        cleanup();
+        if ('raster' in data) resolve(data.raster ?? original());
+        else reject(new OcrError(data.error));
+      };
+      const timer = setTimeout(fail, 20_000);
+      this.stopPreparation = abort;
+      signal.addEventListener('abort', abort, { once: true });
+      worker.addEventListener('message', receive);
+      worker.addEventListener('error', fail);
+      worker.addEventListener('messageerror', fail);
+      try {
+        worker.postMessage({ raster, preparation });
+      } catch {
+        fail();
+      }
+    });
+  }
 
   private send<T>(
     action: Action,
@@ -99,7 +166,7 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
     progress: OcrProgress,
   ) {
     if (this.worker && this.language === language) return;
-    this.dispose();
+    this.disposeRecognition();
     const langs = language.split('+');
     const assets = new URL(assetDirectory, location.href);
     this.worker = new Worker(new URL('worker.min.js', assets), {
@@ -146,8 +213,13 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
     language: OcrLanguage,
     signal: AbortSignal,
     progress: OcrProgress,
+    scope?: 'region',
   ) {
-    if (this.busy || raster.size > ocrPolicy.maxImageBytes)
+    if (
+      this.busy ||
+      this.stopPreparation ||
+      raster.size > ocrPolicy.maxImageBytes
+    )
       throw new OcrError('limit');
     if (signal.aborted) throw new OcrError('cancelled');
     this.busy = true;
@@ -160,7 +232,10 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
         {
           image: new Uint8Array(bytes),
           options: {
-            tessedit_pageseg_mode: pageSegmentation[language],
+            tessedit_pageseg_mode:
+              scope === 'region' && language !== 'jpn_vert'
+                ? '6'
+                : pageSegmentation[language],
             user_defined_dpi: '180',
           },
           output: { text: true, tsv: true },
@@ -182,12 +257,19 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
     }
   }
 
-  dispose() {
+  private disposeRecognition() {
     const interrupt = this.interrupt;
     this.interrupt = undefined;
     this.worker?.terminate();
     this.worker = undefined;
     this.language = undefined;
     interrupt?.();
+  }
+
+  dispose() {
+    this.disposeRecognition();
+    this.stopPreparation?.();
+    this.preparationWorker?.terminate();
+    this.preparationWorker = undefined;
   }
 }

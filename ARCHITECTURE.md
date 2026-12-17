@@ -1,5 +1,12 @@
 # Architecture
 
+DEV-22 adds a separate module Worker to prepare one bounded OCR raster.
+It shares the cancellation signal with recognition. Preparation produces
+an affine map back to the original raster. The viewer composes that map
+with the PDF.js viewport transform and displays oriented regions over the
+unchanged page. A selected area is local to one preview and logical page.
+See [DEV-22 OCR](docs/DEV_22_OCR.md).
+
 DEV-21 extends the existing OCR Worker with bounded, ordered installed
 model presets and an explicit vertical Japanese mode. There is one
 recognition Worker per active job and all assets come from the versioned

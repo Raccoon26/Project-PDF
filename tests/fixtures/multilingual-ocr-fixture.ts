@@ -197,9 +197,14 @@ export const multilingualSamples = [
   },
 ] as const;
 
-type Sample = (typeof multilingualSamples)[number];
+export interface OcrTextSample {
+  readonly id: string;
+  readonly models: string;
+  readonly lines: readonly string[];
+  readonly style?: 'low-resolution' | 'skew' | 'noise' | 'mixed' | 'ruby';
+}
 
-export async function multilingualOcrImage(page: Page, sample: Sample) {
+export async function multilingualOcrImage(page: Page, sample: OcrTextSample) {
   const result = await page.evaluate(async (sample) => {
     await Promise.all(
       ['Regular', 'Bold'].map(async (weight) => {
@@ -214,7 +219,7 @@ export async function multilingualOcrImage(page: Page, sample: Sample) {
       }),
     );
     const canvas = document.createElement('canvas');
-    const style = 'style' in sample ? sample.style : undefined;
+    const { style } = sample;
     const vertical = sample.models === 'jpn_vert';
     const scale = style === 'low-resolution' ? 0.55 : 1;
     canvas.width = Math.round(940 * scale);

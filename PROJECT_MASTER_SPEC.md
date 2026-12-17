@@ -9,10 +9,12 @@ Changes require explicit user agreement when they remove features or weaken guar
 Local OCR recognizes English, Japanese, Korean, selected language mixtures
 and vertical Japanese from scanned PDF pages and supported images using a
 bounded Worker pipeline. The viewer exposes
-page and range results, text regions, retry and clipboard copy. OCR keeps
-the PDF read-only and uses installed Desktop assets or same-origin Web
-assets. See the [multilingual OCR scope](docs/DEV_21_OCR.md) for accuracy
-limits and the later searchable output milestone.
+page and range results, text regions, retry and clipboard copy. Automatic
+and custom scan preparation provide a comparison preview, and users can
+recognize a selected region in its own language and writing direction.
+OCR keeps the PDF read-only and uses installed Desktop assets or same-origin
+Web assets. See [OCR preprocessing](docs/DEV_22_OCR.md) for accuracy limits
+and the later searchable output milestone.
 
 DEV-18 evaluates CPU, memory, user feedback and resource lifetime on matched
 builds. Optimizations preserve document content, rendering quality and

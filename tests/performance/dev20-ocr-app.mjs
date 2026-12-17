@@ -1,10 +1,10 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { readFile, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { promisify } from 'node:util';
 import { chromium, expect } from '@playwright/test';
-import { ocrTruth } from '../fixtures/ocr-fixture.ts';
+import { ocrTruth, scannedOcrPdf } from '../fixtures/ocr-fixture.ts';
 import { multilingualSamples } from '../fixtures/multilingual-ocr-fixture.ts';
 
 const {
@@ -12,12 +12,17 @@ const {
   PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH: executablePath,
 } = process.env;
 assert.ok(dev);
-const multilingual = process.argv.includes('--multilingual');
+const preprocessing = process.argv.includes('--preprocessing');
+const multilingual = preprocessing || process.argv.includes('--multilingual');
 const directory = join(
   dev,
   'benchmarks',
   multilingual ? 'dev21-ocr' : 'dev20-ocr',
 );
+const reportDirectory = preprocessing
+  ? join(dev, 'benchmarks', 'dev22-ocr')
+  : directory;
+await mkdir(reportDirectory, { recursive: true });
 const origin = process.env.PDFNEKO_OCR_BENCH_ORIGIN ?? 'http://127.0.0.1:4430';
 const execute = promisify(execFile);
 const now = () => globalThis.performance.now();
@@ -136,7 +141,12 @@ const multilingualBatches = [1, 4].flatMap((cpuRate) =>
   multilingualSamples
     .filter(({ split }) => split === 'selection')
     .flatMap(({ id, models }) =>
-      [1, 10, 100].map((total) => ({
+      (preprocessing && cpuRate === 4
+        ? ['eng', 'jpn', 'jpn_vert'].includes(models)
+          ? [10, 100]
+          : [10]
+        : [1, 10, 100]
+      ).map((total) => ({
         total,
         first: 1,
         last: total,
@@ -149,6 +159,24 @@ const multilingualBatches = [1, 4].flatMap((cpuRate) =>
       })),
     ),
 );
+if (preprocessing) {
+  const shadow = await readFile(join(reportDirectory, 'ja-shadow.png'));
+  for (const total of [1, 10, 100]) {
+    const input = `../dev22-ocr/shadow-${total}.pdf`;
+    await writeFile(
+      join(directory, input),
+      await scannedOcrPdf(shadow, total, false, { width: 940, height: 600 }),
+    );
+    multilingualBatches.push({
+      total,
+      first: 1,
+      last: total,
+      input,
+      models: 'jpn',
+      cpuRate: 1,
+    });
+  }
+}
 for (const {
   total,
   first,
@@ -281,6 +309,27 @@ for (const {
       observer.disconnect();
       return values;
     });
+    const adjustmentMs = phases.reduce(
+      (sum, entry, index) =>
+        sum +
+        (entry.phase === 'optimizing' && phases[index + 1]
+          ? phases[index + 1].clock - entry.clock
+          : 0),
+      0,
+    );
+    const recognitionMs = phases.reduce(
+      (sum, entry, index) =>
+        sum +
+        (entry.phase === 'recognizing' && phases[index + 1]
+          ? phases[index + 1].clock - entry.clock
+          : 0),
+      0,
+    );
+    const adjustedImages = await page
+      .locator('[data-control="ocr.result"] option[data-ocr-adjusted="true"]')
+      .count();
+    if (input.startsWith('../dev22-ocr/shadow-'))
+      assert.equal(adjustedImages, total);
     await expect(select(page, 'ocr.result').locator('option')).toHaveCount(
       last - first + 1,
     );
@@ -323,12 +372,16 @@ for (const {
     const afterClose = await resources(cdp);
     batches.push({
       models,
+      input,
       cpuRate,
       total,
       first,
       last,
       openMs,
       elapsedMs,
+      adjustmentMs,
+      recognitionMs,
+      adjustedImages,
       startFeedbackMs,
       cancelMs,
       regionAccuracy,
@@ -349,7 +402,7 @@ for (const {
       `${models} x${cpuRate} ${total} pages: ${Math.round(elapsedMs)} ms`,
     );
     await writeFile(
-      join(directory, 'app-performance.json'),
+      join(reportDirectory, 'app-performance.json'),
       JSON.stringify(
         {
           viewport: profile.viewport,
