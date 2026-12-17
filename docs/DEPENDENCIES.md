@@ -1,5 +1,10 @@
 # Dependency decisions
 
+DEV-22 prepares OCR rasters in a same-origin module Worker using browser
+canvas APIs. It reuses the pinned DEV-21 recognition assets, adds no
+runtime or build dependency, and retains the existing security-audit
+counts. See the [preprocessing and package evidence](DEV_22_OCR.md).
+
 DEV-21 keeps the Tesseract.js and Tesseract.js-core 7.0.0 runtime and
 adds three Apache-2.0 model files to the already bundled English
 model. The build pins the models by SHA-256. The source archives and

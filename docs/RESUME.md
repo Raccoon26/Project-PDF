@@ -1,5 +1,16 @@
 # Interruption / resume protocol
 
+## DEV-22 OCR preprocessing
+
+Inspect `dev/dev-22-ocr-preprocessing`, `git status`, and `.dev/logs/dev22-*.log`
+before rebuilding. The unchanged DEV-21 accuracy comparison is already stored
+in `.dev/benchmarks/dev22-ocr/dev21-accuracy.json`. Do not replace it with a
+DEV-22 build. Run `pnpm check:all` in the scoped Windows shell. Serve the
+production Web build on port 4430 and run `node tests/performance/dev22-ocr-accuracy.mjs`
+for the candidate and `node tests/performance/dev20-ocr-app.mjs --preprocessing`
+for timing. Run `node tests/native/windows_ocr_multilingual.mjs --preprocessing`
+against the installed offline QA build. Preserve the published Beta 3.
+
 ## DEV-21 multilingual OCR
 
 Inspect `dev/dev-21-multilingual-ocr`, local source changes and

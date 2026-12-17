@@ -13,10 +13,12 @@ const {
 } = process.env;
 assert.ok(executable && profile && dev);
 const source = join(dev, 'benchmarks', 'dev21-ocr');
+const preprocessing = process.argv.includes('--preprocessing');
+const adjusted = join(dev, 'benchmarks', 'dev22-ocr');
 const evidence = join(
   dev,
   'test-output',
-  'windows-ocr-multilingual',
+  preprocessing ? 'windows-ocr-preprocessing' : 'windows-ocr-multilingual',
   String(Date.now()),
 );
 await mkdir(evidence, { recursive: true });
@@ -42,7 +44,11 @@ const report = await betaApp(
       if (worker.url().includes('/ocr/')) workersStarted++;
     });
     const activeWorkers = () =>
-      page.workers().filter((worker) => worker.url().includes('/ocr/')).length;
+      page
+        .workers()
+        .filter((worker) =>
+          /\/ocr\/|ocr-preparation-worker/u.test(worker.url()),
+        ).length;
     const finished = page.locator('[data-ocr-stage="finished"]');
     const preview = control('ocr.preview');
     for (const [sample, model, text] of expected) {
@@ -127,12 +133,93 @@ const report = await betaApp(
     await expect(preview).toHaveCount(0);
     await expect.poll(activeWorkers).toBe(0);
     assert.deepEqual(await readFile(verticalFile), original);
+    if (preprocessing) {
+      await control('ocr.open').click();
+      await control('ocr.language').selectOption('jpn');
+      const negative = join(adjusted, 'ja-inverted.png');
+      const sourceImage = await readFile(negative);
+      await dialog(control('ocr.image'), negative);
+      await expect(finished).toBeVisible({ timeout: 40_000 });
+      await expect(preview).toHaveValue(/住民票/u);
+      await control('ocr.preparation-options').click();
+      await control('ocr.preview-image').click();
+      await expect(control('ocr.preview-processed')).toBeEnabled();
+      await control('ocr.preview-processed').click();
+      const combined = page.locator('.ocr-region-preview img');
+      await expect(combined).toHaveAttribute('alt', 'After');
+      await combined.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(evidence, 'negative-after.png') });
+      await control('ocr.preview-original').click();
+      await expect(combined).toHaveAttribute('alt', 'Before');
+      await page.screenshot({ path: join(evidence, 'negative-before.png') });
+      await control('ocr.preview-close').click();
+      assert.deepEqual(await readFile(negative), sourceImage);
+
+      await control('ocr.preparation-mode').selectOption('custom');
+      await control('ocr.language').selectOption('eng');
+      await control('ocr.turn').selectOption('270');
+      await dialog(control('ocr.image'), join(adjusted, 'en-quarter.png'));
+      await expect(finished).toBeVisible({ timeout: 40_000 });
+      await expect(preview).toHaveValue(
+        /Office inventory summary[\s\S]*\$186\.95/u,
+      );
+      await control('ocr.turn').selectOption('0');
+      await control('ocr.deskew').check();
+      await control('ocr.writing-direction').selectOption('vertical');
+      await dialog(
+        control('ocr.image'),
+        join(adjusted, 'ja-vertical-skew.png'),
+      );
+      await expect(finished).toBeVisible({ timeout: 40_000 });
+      await expect(
+        page.locator('[data-ocr-overlay="image"] polygon').first(),
+      ).toBeVisible();
+      assert.match(noSpace(await preview.inputValue()), /山の上に月が見える/u);
+      await preview.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(evidence, 'vertical-deskew.png') });
+
+      const mixed = join(adjusted, 'mixed-region.pdf');
+      const sourcePdf = await readFile(mixed);
+      await dialog(control('document.open'), mixed);
+      await expect(preview).toHaveCount(0);
+      await control('ocr.open').click();
+      await control('ocr.preparation-options').click();
+      await control('ocr.preview-page').click();
+      const area = control('ocr.region-drag');
+      await area.scrollIntoViewIfNeeded();
+      const bounds = await area.boundingBox();
+      assert.ok(bounds);
+      await page.mouse.move(
+        bounds.x + bounds.width * 0.03,
+        bounds.y + bounds.height * 0.82,
+      );
+      await page.mouse.down();
+      await page.mouse.move(
+        bounds.x + bounds.width * 0.73,
+        bounds.y + bounds.height * 0.96,
+        { steps: 8 },
+      );
+      await page.mouse.up();
+      await control('ocr.region-run').click();
+      await expect(finished).toBeVisible({ timeout: 45_000 });
+      await expect(preview).toHaveValue(/Archive notice 2026/u);
+      await expect(
+        page.locator('[data-ocr-overlay="pdf"] :is(rect,polygon)'),
+      ).toHaveCount(1);
+      await preview.scrollIntoViewIfNeeded();
+      await page.screenshot({ path: join(evidence, 'mixed-footer-area.png') });
+      await control('document.close').click();
+      await expect(preview).toHaveCount(0);
+      await expect.poll(activeWorkers).toBe(0);
+      assert.deepEqual(await readFile(mixed), sourcePdf);
+    }
     return {
       languages: expected.map(([, model]) => model),
       verticalPages: 2,
       clipboard: true,
       retriedKoreanPages: 10,
       readOnlySource: true,
+      preprocessing,
       workersStarted,
       workersAfterClose: activeWorkers(),
     };

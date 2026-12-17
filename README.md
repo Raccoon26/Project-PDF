@@ -6,10 +6,11 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **Your files never leave your device.**
 
-Development builds include [local OCR](docs/DEV_21_OCR.md) for English,
+Development builds include [local OCR](docs/DEV_22_OCR.md) for English,
 Japanese, Korean and selected mixed languages in scanned PDFs and local
 PNG, JPEG and WebP images. Choose Vertical Japanese for upright columns.
-The viewer shows recognized regions and lets you copy text to the clipboard.
+Compare scan preparation before and after, recognize a selected area or
+copy the full OCR result to the clipboard.
 
 **ファイルは端末から外に出ません。**
 

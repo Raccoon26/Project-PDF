@@ -1,5 +1,15 @@
 # Project status
 
+## DEV-22 — OCR preprocessing and region recognition
+
+**READY_WITH_LIMITATIONS** for local acceptance on
+`dev/dev-22-ocr-preprocessing` from Main `1ff80e9`. Automatic, original and
+custom preparation, before/after preview and region OCR passed 569 tests
+and an offline Windows 10 Pro x64 installed run. The benchmark met the
+normal CPU feedback gate. Difficult ruby and automatic whole-page reading
+order on mixed-direction scans remain limited. Hosted checks and repository
+rules still apply before merge. See [DEV-22 OCR](docs/DEV_22_OCR.md).
+
 ## DEV-21 — Multilingual and vertical OCR
 
 **READY_WITH_LIMITATIONS** on `dev/dev-21-multilingual-ocr` from `286fbe5`.

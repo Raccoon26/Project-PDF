@@ -1,5 +1,24 @@
 # Development progress
 
+## DEV-22 — OCR preprocessing and region recognition
+
+- Verified the DEV-21 Main SHA and completed a fresh frozen install.
+- Added a bounded preparation Worker, before/after preview and region
+  selection. The recognizer retains the original DEV-21 path when
+  Original is selected without a crop.
+- Captured an actual DEV-21 build baseline before rebuilding. The first
+  comparison exposed an automatic brightness change that erased sparse
+  Japanese and Korean lines. Revised the automatic thresholds and kept
+  the multilingual regression assertion. See [DEV-22 OCR](docs/DEV_22_OCR.md).
+- The first performance run found higher memory in unchanged automatic OCR.
+  PDF rendering now supplies a small sample to avoid an extra full-size
+  bitmap on those pages. The 34-batch run and separate mixed-language
+  memory probe completed. Normal OCR start feedback measured 14.8 ms p95.
+- The final Windows offline NSIS package passed installed OCR and digest
+  checks. The final `check:all` passed 370 TypeScript, 19 Rust and 180 E2E
+  tests. QPDF and Poppler checked the synthetic rotated/cropped PDF. See
+  [DEV-22 OCR](docs/DEV_22_OCR.md) for acceptance results and the installer record.
+
 ## DEV-21 — Multilingual OCR
 
 - Verified the branch base and all eight upstream Fast/Best candidates.

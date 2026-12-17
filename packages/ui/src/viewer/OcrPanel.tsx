@@ -2,25 +2,41 @@ import { useEffect, useId, useMemo, useRef, useState } from 'react';
 import type { JobContext } from '@pdf/core';
 import type { Messages } from '@pdf/i18n';
 import {
+  defaultOcrAdjustments,
   OcrError,
   ocrHorizontalLanguages,
+  ocrNeedsNumberReview,
   ocrPolicy,
   type LogicalPage,
   type OcrRecognitionEngine,
   type OcrErrorCode,
   type OcrHorizontalLanguage,
+  type OcrAdjustments,
+  type OcrPreparation,
+  type OcrPreparedRaster,
+  type OcrPreprocessMode,
+  type PageBox,
 } from '@pdf/pdf-core';
 import type { ViewerController } from '@pdf/viewer';
 import { OcrOverlay } from './OcrOverlay';
+import { OcrPreparationControls } from './OcrPreparation';
 import {
   parseOcrRange,
   placeOcrResult,
   rasterizeOcrImage,
   rasterizeOcrPage,
   type OcrPageResult,
+  type OcrRaster,
 } from './ocr-raster';
 
-type Input = { page: LogicalPage } | { image: File };
+type Source = { page: LogicalPage } | { image: File };
+type Input = Source & { region?: PageBox };
+interface Inspection {
+  readonly source: Source;
+  readonly raster: OcrRaster;
+  readonly region?: PageBox;
+  readonly prepared?: OcrPreparedRaster;
+}
 type Outcome =
   | { input: Input; result: OcrPageResult }
   | { input: Input; error: OcrErrorCode };
@@ -113,17 +129,32 @@ export function OcrPanel({
   const [selected, setSelected] = useState<string>();
   const [showRegions, setShowRegions] = useState(true);
   const [imagePreview, setImagePreview] = useState<Blob>();
+  const [latestImage, setLatestImage] = useState<File>();
+  const [inspection, setInspection] = useState<Inspection>();
+  const [preprocessMode, setPreprocessMode] =
+    useState<OcrPreprocessMode>('auto');
+  const [adjustments, setAdjustments] = useState<OcrAdjustments>(
+    defaultOcrAdjustments,
+  );
   const [error, setError] = useState<OcrErrorCode | 'range'>();
   const [copy, setCopy] = useState<'copied' | 'copyManually'>();
   const [stage, setStage] = useState<
-    'preparing' | 'initializing' | 'recognizing' | 'finished' | 'cancelled'
+    | 'preparing'
+    | 'optimizing'
+    | 'initializing'
+    | 'recognizing'
+    | 'finished'
+    | 'cancelled'
+    | 'processingPreview'
   >();
   const [progress, setProgress] = useState({ index: 0, total: 0, fraction: 0 });
   const [picking, setPicking] = useState(false);
   const busy =
     stage === 'preparing' ||
+    stage === 'optimizing' ||
     stage === 'initializing' ||
-    stage === 'recognizing';
+    stage === 'recognizing' ||
+    stage === 'processingPreview';
   const numbers = useMemo(
     () => new Map(pages.map((page, index) => [page, index + 1])),
     [pages],
@@ -143,6 +174,11 @@ export function OcrPanel({
   const retryable = valid
     .filter((item) => 'error' in item)
     .map((item) => item.input);
+  const preview =
+    inspection &&
+    ('image' in inspection.source || numbers.has(inspection.source.page))
+      ? inspection
+      : undefined;
 
   useEffect(() => {
     alive.current = true;
@@ -181,6 +217,11 @@ export function OcrPanel({
         );
         return next.length === old.length ? old : next;
       });
+      setInspection((old) =>
+        old && 'page' in old.source && !validPage(old.source.page)
+          ? undefined
+          : old,
+      );
     });
   }, [controller]);
 
@@ -191,6 +232,82 @@ export function OcrPanel({
     setError(undefined);
     setCopy(undefined);
     setStage(undefined);
+  }
+
+  function invalidatePreview() {
+    setInspection((old) =>
+      old?.prepared
+        ? {
+            source: old.source,
+            raster: old.raster,
+            ...(old.region ? { region: old.region } : {}),
+          }
+        : old,
+    );
+  }
+
+  function preparation(region?: PageBox): OcrPreparation {
+    return {
+      mode: preprocessMode,
+      writing,
+      adjustments,
+      ...(region ? { region } : {}),
+    };
+  }
+
+  function readSource(input: Input, context: JobContext, fineDetail = false) {
+    return 'page' in input
+      ? rasterizeOcrPage(controller, input.page, context, {
+          fineDetail,
+          sample: preprocessMode === 'auto' && !input.region,
+        })
+      : rasterizeOcrImage(input.image, context.signal);
+  }
+
+  async function inspect(kind: 'page' | 'image' | 'refresh') {
+    if (owner.current) return;
+    const page = pages[currentPage - 1];
+    const previous = kind === 'refresh' ? preview : undefined;
+    const source =
+      previous?.source ??
+      (kind === 'image' && latestImage
+        ? { image: latestImage }
+        : kind === 'page' && page
+          ? { page }
+          : undefined);
+    if (!source) return;
+    const abort = new AbortController();
+    const { signal } = abort;
+    owner.current = abort;
+    activePages.current = new Set('page' in source ? [source.page] : []);
+    setError(undefined);
+    setStage('processingPreview');
+    let engine: OcrRecognitionEngine | undefined;
+    try {
+      const raster =
+        previous?.raster ??
+        (await readSource(source, { signal, budget }, true));
+      if (signal.aborted || !alive.current) return;
+      const region = previous?.region;
+      const next = { source, raster, ...(region ? { region } : {}) };
+      setInspection(next);
+      engine = createEngine();
+      const prepared = await engine.preprocess(
+        raster,
+        preparation(region),
+        signal,
+      );
+      if (!signal.aborted && alive.current)
+        setInspection({ ...next, prepared });
+    } catch (reason) {
+      if (!signal.aborted && alive.current)
+        setError(reason instanceof OcrError ? reason.code : 'preprocess');
+    } finally {
+      engine?.dispose();
+      activePages.current = undefined;
+      if (owner.current === abort) owner.current = null;
+      if (alive.current) setStage(signal.aborted ? 'cancelled' : undefined);
+    }
   }
 
   async function run(inputs: readonly Input[], retry = false) {
@@ -209,6 +326,15 @@ export function OcrPanel({
       setOutcomes([]);
       setImagePreview(undefined);
       setSelected(undefined);
+      if (inputs[0] && 'image' in inputs[0]) {
+        const { image } = inputs[0];
+        setLatestImage(image);
+        setInspection((old) =>
+          old && 'image' in old.source && old.source.image !== image
+            ? undefined
+            : old,
+        );
+      }
     }
     let engine: OcrRecognitionEngine | undefined;
     let index = 0;
@@ -229,14 +355,34 @@ export function OcrPanel({
         setProgress({ index, total: inputs.length, fraction: 0 });
         let outcome: Outcome;
         try {
-          const raster =
-            'page' in input
-              ? await rasterizeOcrPage(controller, input.page, context)
-              : await rasterizeOcrImage(input.image, signal);
+          const matching =
+            input.region &&
+            preview &&
+            ('page' in input
+              ? 'page' in preview.source && input.page === preview.source.page
+              : 'image' in preview.source &&
+                input.image === preview.source.image);
+          const raster = matching
+            ? preview.raster
+            : await readSource(
+                input,
+                context,
+                preprocessMode === 'custom' && adjustments.upscale,
+              );
           if (signal.aborted) break;
+          if (preprocessMode !== 'original' || input.region)
+            setStage('optimizing');
+          const prepared =
+            matching && preview.region === input.region && preview.prepared
+              ? preview.prepared
+              : await engine.preprocess(
+                  raster,
+                  preparation(input.region),
+                  signal,
+                );
           let lastUpdate = 0;
           const recognition = await engine.recognize(
-            raster.pixels,
+            prepared.pixels,
             language,
             signal,
             (phase, fraction) => {
@@ -254,6 +400,7 @@ export function OcrPanel({
                 fraction: phase === 'initializing' ? 0 : fraction,
               });
             },
+            input.region ? 'region' : undefined,
           );
           if (signal.aborted) break;
           const result = placeOcrResult(
@@ -261,6 +408,7 @@ export function OcrPanel({
             raster,
             'page' in input ? input.page : undefined,
             language,
+            prepared,
           );
           const regions = regionCount(result);
           if (
@@ -409,6 +557,7 @@ export function OcrPanel({
                   : 'horizontal',
               );
               clearResults();
+              invalidatePreview();
             }}
           >
             <option value="horizontal">{text.horizontal}</option>
@@ -431,6 +580,7 @@ export function OcrPanel({
                 ) {
                   setHorizontalLanguage(selectedLanguage);
                   clearResults();
+                  invalidatePreview();
                 }
               }}
               disabled={busy || picking}
@@ -549,13 +699,63 @@ export function OcrPanel({
           </button>
         )}
       </div>
+      <OcrPreparationControls
+        text={text.preparation}
+        disabled={busy || picking}
+        mode={preprocessMode}
+        settings={adjustments}
+        source={preview?.raster}
+        sourceLabel={
+          preview &&
+          ('page' in preview.source
+            ? text.page.replace(
+                '{page}',
+                String(numbers.get(preview.source.page)),
+              )
+            : text.image)
+        }
+        processed={preview?.prepared}
+        region={preview?.region}
+        hasPage={pages.length > 0}
+        hasImage={!!latestImage}
+        onMode={(value) => {
+          setPreprocessMode(value);
+          invalidatePreview();
+          clearResults();
+        }}
+        onSettings={(value) => {
+          setAdjustments(value);
+          invalidatePreview();
+          clearResults();
+        }}
+        onPreview={(kind) => void inspect(kind)}
+        onArea={(region) => {
+          setInspection((old) =>
+            old
+              ? {
+                  source: old.source,
+                  raster: old.raster,
+                  ...(region ? { region } : {}),
+                }
+              : undefined,
+          );
+          clearResults();
+        }}
+        onRunArea={() => {
+          if (preview?.region)
+            void run([{ ...preview.source, region: preview.region }]);
+        }}
+        onClosePreview={() => setInspection(undefined)}
+      />
       {stage && (
         <p role="status" data-ocr-stage={stage}>
           {text[stage]}{' '}
-          {busy && `(${progress.index + 1}/${Math.max(1, progress.total)})`}
+          {busy &&
+            stage !== 'processingPreview' &&
+            `(${progress.index + 1}/${Math.max(1, progress.total)})`}
         </p>
       )}
-      {busy && (
+      {busy && stage !== 'processingPreview' && (
         <progress
           aria-label={text.progress}
           value={progress.index + progress.fraction}
@@ -577,7 +777,19 @@ export function OcrPanel({
                 }}
               >
                 {valid.map(({ input, ...entry }) => (
-                  <option key={inputId(input)} value={inputId(input)}>
+                  <option
+                    key={inputId(input)}
+                    value={inputId(input)}
+                    data-ocr-adjusted={
+                      'result' in entry &&
+                      (input.region !== undefined ||
+                        Object.values(
+                          entry.result.preparation?.adjustments ?? {},
+                        ).some(Boolean))
+                        ? 'true'
+                        : undefined
+                    }
+                  >
                     {'page' in input
                       ? text.page.replace(
                           '{page}',
@@ -641,6 +853,9 @@ export function OcrPanel({
                     {result.confidence < ocrPolicy.lowConfidence &&
                       ` · ${text.lowConfidence}`}
                   </p>
+                  {result.words.some(ocrNeedsNumberReview) && (
+                    <p>{text.reviewNumbers}</p>
+                  )}
                   <label>
                     {text.preview}
                     <textarea

@@ -1,5 +1,15 @@
 # Production release checklist
 
+## DEV-22 OCR acceptance
+
+- Verify all existing recognition presets with the original and automatic modes.
+- Check custom adjustments, region selection, preview updates and cancellation.
+- Compare the DEV-21 build and all DEV-22 modes on the same labeled images.
+- Verify PDF coordinates with independent rendering, source integrity, resource
+  cleanup, normal-CPU feedback and offline recognition in the installed Windows app.
+- Confirm the Foundation and Windows Packaging checks before and after merge.
+  See [DEV-22 OCR](docs/DEV_22_OCR.md).
+
 ## DEV-21 multilingual OCR acceptance
 
 - Verify the four packaged language digests and the Windows SBOM.

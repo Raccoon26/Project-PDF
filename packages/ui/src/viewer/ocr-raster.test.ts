@@ -1,9 +1,11 @@
 import { expect, test } from 'vitest';
 import {
+  defaultOcrAdjustments,
   pdfToVisible,
   transformBox,
   visibleSize,
   type PdfPageGeometry,
+  type PageMatrix,
 } from '@pdf/pdf-core';
 import { parseOcrRange, placeOcrResult } from './ocr-raster';
 
@@ -66,4 +68,43 @@ test('checks inclusive OCR ranges and the maximum batch size', () => {
   ]) {
     expect(parseOcrRange(first!, last!, 1000)).toBeUndefined();
   }
+});
+
+test('restores an oblique crop to PDF points and omits a detection entirely on padding', () => {
+  const pixels = new Blob();
+  const pdfToPixels: PageMatrix = [0, 2, 2, 0, -50, -20];
+  const sourceToPrepared: PageMatrix = [1, 0.1, -0.1, 1, -8, -10];
+  const line = { box: [12, 20, 42, 32], text: '¥500', confidence: 61 } as const;
+  const padding = {
+    box: [190, 190, 200, 200],
+    text: 'noise',
+    confidence: 8,
+  } as const;
+  const result = placeOcrResult(
+    {
+      text: '¥500',
+      rawText: '¥500\n',
+      words: [line],
+      lines: [line, padding],
+      sentences: [],
+      confidence: 61,
+    },
+    { pixels, width: 100, height: 100, pdfToPixels, rotation: 90 },
+    { kind: 'source', id: 'rotated', sourceIndex: 0, rotation: 90 },
+    'jpn',
+    {
+      pixels,
+      width: 200,
+      height: 200,
+      sourceToPrepared,
+      adjustments: defaultOcrAdjustments,
+      deskewDegrees: 5.7,
+    },
+  );
+  expect(result.lines).toHaveLength(1);
+  const polygon = result.lines[0]?.polygon;
+  expect(polygon).toHaveLength(4);
+  expect(polygon?.[0]?.[0]).toBeCloseTo(23.861386, 5);
+  expect(polygon?.[0]?.[1]).toBeCloseTo(36.386139, 5);
+  expect(result.rawText).toBe('¥500\n');
 });
