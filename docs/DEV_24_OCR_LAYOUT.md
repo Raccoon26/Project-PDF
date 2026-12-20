@@ -129,7 +129,39 @@ without prior text. The npm high-risk gate passed with
 eight Moderate and one Low advisory. RustSec passed with seven existing
 warnings. No dependency or lockfile changed.
 
-The final performance, Windows setup,
+The authored ten-page accuracy corpus is reported in
+`.dev/benchmarks/dev24-layout/accuracy.json`. The same page is recognized
+with the ordinary and structured workflows; five examples used during
+development and five separate holdout examples are scored independently.
+The score uses the existing NFKC and token/symbol edit metrics; exact raw
+text and detailed cell, region, IoU and ordering evidence are retained.
+
+| Corpus  | Basic character errors | Layout character errors | Matched regions | Correct type among matched | Correct order pairs | Correct cell values |
+| ------- | ---------------------: | ----------------------: | --------------: | -------------------------: | ------------------: | ------------------: |
+| Tuning  |                171/300 |                   1/300 |             8/8 |                        8/8 |                 4/4 |               28/29 |
+| Holdout |                180/494 |                  25/494 |           12/15 |                      10/12 |               13/13 |               20/25 |
+
+All ten outputs passed QPDF, exact raw Poppler character/order comparisons,
+and pixel-identical Poppler rendering. Six default geometric extraction
+results changed the text order. The holdout Korean statement detected a
+3-by-3 grid but recognized four of nine cells exactly (13/34 character
+errors), including confusion between the won sign and `W`. The low-resolution
+Japanese receipt remained at 11/58 errors and missed its title. The
+illustrated page combined its caption with the image proposal, and its
+title/footnote role assignments were imperfect. The three-column research
+page and financial statement had zero character errors. The older vertical
+ruby/old-form specimen produced 1/32 normalized character errors and
+21/34 raw character edits, mostly spacing. These observations limit claims
+about automatic classification, numeric accuracy and ruby recognition.
+Manual review, type/area correction and recognition retry are available.
+
+Structured OCR elapsed 0.87–1.43 seconds per corpus page on the measured
+host with the benchmark's warmed model workflow. Its sampled browser
+process-tree peak was 530.9 MiB working set and 478.6 MiB private memory.
+All ten document closures returned Workers, canvases and tracked Blob URLs
+to zero. The one-second sampling cadence can miss shorter-lived peaks.
+
+The matched long-document performance, Windows setup,
 installed offline acceptance and storage cleanup are pending. Review the
 actual results in `.dev/logs/dev24-*.log` and the test artifact directories.
 The initial detailed inventory measured 24,649,688,065 logical bytes,
