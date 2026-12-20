@@ -117,6 +117,29 @@ const report = await betaApp(
           await control('ocr.layout.apply').click();
         }
         assert.deepEqual(await cells.allTextContents(), expected);
+        await control('ocr.layout.cell-2-1').click();
+        const clipboard = () =>
+          execFileSync(
+            'pwsh.exe',
+            [
+              '-NoProfile',
+              '-NonInteractive',
+              '-Command',
+              '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::Write((Get-Clipboard -Raw))',
+            ],
+            { encoding: 'utf8', windowsHide: true },
+          ).replace(/\r\n/gu, '\n');
+        for (const [id, expectedCopy] of [
+          ['ocr.layout.copy-row', 'SECRET\t\t$18.50'],
+          ['ocr.layout.copy-column', 'Count\n12\n\n12'],
+          [
+            'ocr.layout.copy-table',
+            layoutTruth.table.map((row) => row.join('\t')).join('\n'),
+          ],
+        ]) {
+          await control(id).click();
+          await expect.poll(clipboard).toBe(expectedCopy);
+        }
         await control('ocr.layout.cell-2-0').click();
         await control('ocr.layout.retry-cell').click();
         await expect(control('ocr.layout.apply')).toBeEnabled({
@@ -204,6 +227,7 @@ const report = await betaApp(
         pixelIdentical: true,
         search: true,
         ...(rawCells ? { rawCells } : {}),
+        ...(variant === 'table' ? { nativeTsvCopy: true } : {}),
       });
     }
     // Real native multi-file picker and per-file Save As, with an invalid file between valid ones.
@@ -306,39 +330,49 @@ const report = await betaApp(
     await control('ocr.batch.clear').click();
     await control('ocr.close').click();
     await expect.poll(() => page.workers().length).toBe(0);
-    // Permanent removal from a generated table output uses the real native workflow.
+    // Permanent removal from generated table, paragraph and mixed-direction outputs.
     await workspace('redact');
-    await dialog(
-      control('redaction.open'),
-      join(evidence, 'table-searchable.pdf'),
-    );
-    await expect(control('redaction.surface')).toHaveAttribute(
-      'data-render-state',
-      'ready',
-    );
-    await page.getByText('Find redaction targets', { exact: true }).click();
-    await control('redaction.search-query').fill('SECRET');
-    await control('redaction.search-run').click();
-    await control('redaction.search-add-all').click();
-    await control('redaction.verify-terms').check();
-    await control('redaction.apply').click();
-    await control('redaction.confirm').click();
-    await expect(control('redaction.save')).toBeEnabled({ timeout: 35000 });
-    const redacted = join(evidence, 'table-redacted.pdf');
-    await dialog(control('redaction.save'), redacted);
-    await expect
-      .poll(
-        () =>
-          stat(redacted).then(
-            (value) => value.size,
-            () => 0,
-          ),
-        { timeout: 30000 },
-      )
-      .toBeGreaterThan(0);
-    check(redacted);
-    assert.ok(!extract(redacted).includes('SECRET'));
-    assert.ok(extract(redacted).includes('$42.50'));
+    const redactions = [];
+    for (const [variant, target, retained] of [
+      ['table', 'SECRET', '$42.50'],
+      ['columns', 'Alpha evidence', 'Beta evidence'],
+      ['mixed', 'Archive notice 2026', '日本語'],
+    ]) {
+      await dialog(
+        control('redaction.open'),
+        join(evidence, `${variant}-searchable.pdf`),
+      );
+      await expect(control('redaction.surface')).toHaveAttribute(
+        'data-render-state',
+        'ready',
+      );
+      const query = control('redaction.search-query');
+      if (!(await query.isVisible()))
+        await page.getByText('Find redaction targets', { exact: true }).click();
+      await query.fill(target);
+      await control('redaction.search-run').click();
+      await control('redaction.search-add-all').click();
+      await control('redaction.verify-terms').check();
+      await control('redaction.apply').click();
+      await control('redaction.confirm').click();
+      await expect(control('redaction.save')).toBeEnabled({ timeout: 35000 });
+      const redacted = join(evidence, `${variant}-redacted.pdf`);
+      await dialog(control('redaction.save'), redacted);
+      await expect
+        .poll(
+          () =>
+            stat(redacted).then(
+              (value) => value.size,
+              () => 0,
+            ),
+          { timeout: 30000 },
+        )
+        .toBeGreaterThan(0);
+      check(redacted);
+      assert.ok(!fold(extract(redacted)).includes(fold(target)));
+      assert.ok(fold(extract(redacted)).includes(fold(retained)));
+      redactions.push({ variant, target, retained });
+    }
     return {
       results,
       batchMs,
@@ -346,6 +380,7 @@ const report = await betaApp(
       invalidIsolated: true,
       cancelledSaveRetried: true,
       redaction: true,
+      redactions,
     };
   },
 );

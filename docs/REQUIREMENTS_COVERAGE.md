@@ -1,5 +1,18 @@
 # Historical requirements coverage
 
+## BETA-04 integrated release verification
+
+| Requirement                                        | Evidence                                                                                                                        |
+| -------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------- |
+| Consistent Beta 4 identity, offline setup, upgrade | Version displayed in JA/EN/KO; exact Beta 3 predecessor upgrade, cancellation and reinstall on actual Windows 10 Pro x64        |
+| OCR in the installed product                       | Native layout, TSV, batch, searchable output, three encoded-CID redaction checks, 12 business scans and 70 sustained OCR cycles |
+| Critical-text and batch review                     | Localized guidance; existing 10-file, 64 MiB and 100-page per-file limits; unchanged review and explicit correction             |
+| Privacy, integrity and dependency checks           | Preserved CSP and protection gates, exact artifact checksums, SBOM, model asset checks and Defender                             |
+| Existing product regression                        | All 608 foundation tests, strengthened offline version check and installed PDF/OCR regression passed                            |
+
+See [candidate validation](BETA_04_VALIDATION.md), [storage audit](BETA_04_STORAGE.md)
+and [localized candidate guide](WINDOWS_BETA_04.md).
+
 ## DEV-24 advanced OCR layout and batch
 
 | Requirement                                             | Implementation and verification scope                                                                                                       |

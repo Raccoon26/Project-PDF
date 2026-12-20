@@ -17,7 +17,9 @@ import { scannedOcrPdf } from '../fixtures/ocr-fixture.ts';
 
 const dev = process.env.PDFNEKO_DEV_ROOT;
 assert.ok(dev);
-const directory = join(dev, 'benchmarks', 'dev24-layout');
+const name = process.env.PDFNEKO_LAYOUT_BENCHMARK_NAME ?? 'dev24-layout';
+assert.ok(['dev24-layout', 'beta04-layout'].includes(name));
+const directory = join(dev, 'benchmarks', name);
 await mkdir(directory, { recursive: true });
 const origin = 'http://127.0.0.1:4430';
 const browser = await chromium.launch({

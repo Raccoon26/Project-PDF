@@ -27,7 +27,7 @@ for (const path of [development, oldPackage, newPackage]) {
 const evidence = join(
   development,
   'test-output',
-  'dev19-upgrade',
+  'windows-beta-upgrade',
   String(Date.now()),
 );
 const path = join(evidence, 'installed');
@@ -57,13 +57,21 @@ const oldManifest = JSON.parse(
 const manifest = JSON.parse(
   await readFile(join(newPackage, 'windows-beta.json'), 'utf8'),
 );
-assert.equal(oldManifest.version, '0.1.0-beta.2');
-assert.equal(
-  oldManifest.sha256,
-  '3de12fffc6220c4ccbc3ddaa9aedcc5451b92f4edf84c9dee15dfb2ce3015a42',
-);
-assert.equal(manifest.version, '0.1.0-beta.3');
-assert.match(manifest.file, /^PDFNeko_0\.1\.0-beta\.3_x64-setup\.exe$/u);
+const predecessors = {
+  '0.1.0-beta.3': {
+    version: '0.1.0-beta.2',
+    sha256: '3de12fffc6220c4ccbc3ddaa9aedcc5451b92f4edf84c9dee15dfb2ce3015a42',
+  },
+  '0.1.0-beta.4': {
+    version: '0.1.0-beta.3',
+    sha256: '6c6d86c19be1af110b1b20b081938985711849adf90a868e46b9a12ffb622a5a',
+  },
+};
+const predecessor = predecessors[manifest.version];
+assert.ok(predecessor, 'Unknown upgrade candidate');
+assert.equal(oldManifest.version, predecessor.version);
+assert.equal(oldManifest.sha256, predecessor.sha256);
+assert.equal(manifest.file, `PDFNeko_${manifest.version}_x64-setup.exe`);
 const installer = join(newPackage, manifest.file);
 assert.equal(await digest(installer), manifest.sha256);
 assert.equal((await stat(installer)).size, manifest.bytes);
@@ -112,17 +120,32 @@ try {
   assert.equal(upgraded.DisplayVersion, manifest.version);
   assert.equal(upgraded.InstallLocation.replaceAll('"', ''), path);
   report.checks.push(
-    'exact published beta.2 upgraded in the same per-user install directory',
+    `exact published ${oldManifest.version} upgraded to ${manifest.version} in the same per-user install directory`,
   );
   assert.equal(await digest(synthetic), original);
   await betaApp(
     { executable, profile },
     async ({ page, control, dialog, button }) => {
       await expect(page.locator('html')).toHaveAttribute('lang', 'ja');
+      if (manifest.version === '0.1.0-beta.4') {
+        await expect(control('workspace.app-version')).toHaveText(
+          `· バージョン ${manifest.version}`,
+        );
+      }
       await control('workspace.language').selectOption('ko');
       await expect(page.locator('html')).toHaveAttribute('lang', 'ko');
+      if (manifest.version === '0.1.0-beta.4') {
+        await expect(control('workspace.app-version')).toHaveText(
+          `· 버전 ${manifest.version}`,
+        );
+      }
       await control('workspace.language').selectOption('en');
       await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+      if (manifest.version === '0.1.0-beta.4') {
+        await expect(control('workspace.app-version')).toHaveText(
+          `· Version ${manifest.version}`,
+        );
+      }
       await dialog(control('document.open'), synthetic);
       await expect(page.locator('.document-name')).toContainText(
         'retained-user-pdf.pdf',

@@ -1,5 +1,24 @@
 # Production release checklist
 
+## BETA-04 candidate acceptance
+
+- [x] Confirm the public Beta 3 predecessor; verify the real 0.1.0-beta.4
+      offline installer, manifest, exact checksum, notices and SBOM.
+- [x] Verify native install, cancellation, invalid destination recovery,
+      uninstall/reinstall, upgrade, locale and document preservation.
+- [x] Verify actual installed layout and batch OCR, independent PDF text
+      and appearance, and irreversible removal from cells, paragraphs and
+      mixed writing directions.
+- [x] Complete full installed PDF/OCR acceptance, repeated performance,
+      ordinary UI feedback, sustained installed OCR lifecycle and final
+      storage audit.
+- [ ] Require applicable Foundation and Windows Packaging CI before and
+      after merge. Preserve actual support limits, especially the existing
+      WebView2 Windows 10 scope.
+- [ ] Obtain separate owner authorization for publication, tag and website
+      deployment. See [validation](docs/BETA_04_VALIDATION.md) and
+      [candidate guide](docs/WINDOWS_BETA_04.md).
+
 ## DEV-24 advanced OCR acceptance
 
 - [x] Verify actual region geometry, mixed models, table cells, blank/merged cells,

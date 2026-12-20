@@ -1,5 +1,28 @@
 # Interruption / resume protocol
 
+## BETA-04 integrated OCR release preparation
+
+Inspect `dev/beta-04-release-preparation`, `git status`,
+`.dev/logs/beta04-*.log` and `.dev/logs/beta04-storage-start.json`.
+The candidate version is `0.1.0-beta.4`; public Beta 3 remains unchanged.
+The foundation gate, package build, exact Beta 3 upgrade, installation
+cancellation/recovery, installed layout/batch OCR, native redaction and
+Defender scan passed. The clean build checkpoint is `7821d99`, and the
+verified installer is in `.dev/artifacts/beta04/offline` (see
+`BETA_04_VALIDATION.md`). Preserve this exact package. All installed PDF/OCR
+regression paths, the 12-case business OCR corpus, three encoded-CID
+redactions, 31-minute sustained OCR lifecycle, independent-reader copies,
+matched performance, Defender and storage audit completed. The test app was
+uninstalled and the synthetic user PDF was preserved. The soak report is
+`.dev/test-output/beta04-ocr-soak/1797779943083/report.json`. Local acceptance
+is READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY. Next confirm the latest
+committed diff and source-versus-package inputs, Push and PR Foundation and
+Windows Packaging checks, actual repository rules/reviews, then Main CI
+and local Main synchronization. Repeat the full local gate if product inputs
+change. The external `E:\PDFNeko-Dev` and `E:\.pnpm-store\v11`
+inventories are read-only. No release, tag, website deployment or DEV-25
+is authorized.
+
 ## DEV-24 layout and batch
 
 Inspect `dev/dev-24-advanced-ocr-layout`, `git status`,

@@ -14,7 +14,8 @@ const preflight = process.argv.includes('--preflight');
 const shadowOnly = process.argv.includes('--shadow-only');
 assert.ok(!(preflight && shadowOnly));
 const name = process.env.PDFNEKO_OCR_BENCHMARK_NAME;
-if (name) assert.match(name, /^dev24-ocr-(baseline|candidate)(-repeat)?$/u);
+if (name)
+  assert.match(name, /^(dev24|beta04)-ocr-(baseline|candidate)(-repeat)?$/u);
 const directory = join(
   dev,
   'benchmarks',

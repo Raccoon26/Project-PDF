@@ -1,5 +1,6 @@
 import { expect, test } from '@playwright/test';
 import { locales, messages } from '@pdf/i18n';
+import appConfig from '../../apps/desktop/src-tauri/tauri.conf.json' with { type: 'json' };
 for (const locale of locales) {
   test(`static ${locale} page hydrates under CSP and supports language switching`, async ({
     page,
@@ -56,9 +57,16 @@ test('Desktop shared UI remains interactive offline without external requests', 
   await page.goto('http://127.0.0.1:1420');
   await expect(page.getByRole('combobox')).toBeVisible();
   await context.setOffline(true);
-  await page.getByRole('combobox').selectOption('ja');
-  await expect(page.getByText(messages.ja.offline)).toBeVisible();
-  await expect(page.getByText(messages.ja.viewer.notice)).toBeVisible();
+  for (const locale of locales) {
+    await page.getByRole('combobox').selectOption(locale);
+    await expect(page.getByText(messages[locale].offline)).toBeVisible();
+    await expect(page.getByText(messages[locale].viewer.notice)).toBeVisible();
+    await expect(
+      page.locator('[data-control="workspace.app-version"]'),
+    ).toHaveText(
+      `· ${messages[locale].appVersion.replace('{version}', appConfig.version)}`,
+    );
+  }
   expect(external).toEqual([]);
 });
 test('static documents remain readable with JavaScript disabled and sitemap is localized', async ({

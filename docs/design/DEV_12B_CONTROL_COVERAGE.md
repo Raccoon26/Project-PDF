@@ -199,3 +199,13 @@ review and confirmed Save As. The native workflow verifies the file
 dialogs and reopened saved copy. See the
 [DEV-17 validation record](../DEV_17_VALIDATION.md) for locale,
 device and assistive-technology scope.
+
+## BETA-04 release preparation
+
+The existing desktop footer includes `workspace.app-version`, a localized
+informational element with no action. The offline Desktop foundation E2E and
+the actual Beta 3 to Beta 4 native upgrade test verify the displayed version
+in JA/EN/KO. All existing OCR control identities and action evidence are
+retained. The revised language-specific guidance clarifies the existing
+basic batch budget and individualized advanced OCR review; the actual
+installed layout, batch, review, cancel and retry paths were executed.
