@@ -6,12 +6,19 @@ Inspect `dev/dev-24-advanced-ocr-layout`, `git status`,
 `.dev/logs/dev24-*.log` and [the validation record](DEV_24_OCR_LAYOUT.md).
 The focused test and layout Browser E2E logs preserve earlier failures.
 The latest `pnpm check:all` passed 608 tests in the scoped Windows environment
-(`dev24-check-all-acceptance.log`). Continue the matched performance runs
-and the installed QA workflow. The test scripts are
-`tests/performance/dev24-layout-accuracy.mjs` and
-`tests/native/windows_ocr_layout.mjs`. Preserve Beta 3, the existing
-verified QA evidence, and the reserved quarantine. No DEV-25 or public
-Beta 4 publication is authorized.
+(`dev24-check-all-final-ui.log`). Product commit `977169d` passed installed
+offline layout and standard multilingual checks. The verified internal QA
+installer is under `.dev/artifacts/dev24-layout/offline-qa-final`. Matched
+performance and independent redaction evidence are in the DEV-24 record.
+The final package/input diff and storage inventory passed, with remaining
+storage and recognition limitations documented. The next steps are hosted
+Push/PR Foundation and Windows Packaging checks, applicable review and rules,
+and the post-merge Main checks. Use `pnpm check:all` again if
+product inputs change. The benchmark scripts are
+`tests/performance/dev24-layout-accuracy.mjs`, `dev24-layout-feedback.mjs`
+and `tests/native/windows_ocr_layout.mjs`. Preserve Beta 3, the verified QA
+evidence and reserved quarantine. No DEV-25 or public Beta 4 publication
+is authorized.
 
 ## DEV-23 searchable PDF
 

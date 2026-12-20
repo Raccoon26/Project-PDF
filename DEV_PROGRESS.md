@@ -16,10 +16,25 @@
   extra OCR regions and blocked independent export. The measured outer rule
   bounds resolved that issue. The next table outputs passed the save gate and
   exact raw/layout Poppler extraction. Default Poppler geometric ordering
-  still differed. Baseline alignment and redaction verification follow.
+  still differed. The independent object-order and glyph-geometry proof
+  preserves verified remaining invisible text after permanent redaction.
 - The initial borderless sample was recognized as `ltem` for `Item`. The
   original label is retained in the evidence, and explicit manual correction
-  is exercised. Focused 16 tests passed. See the [DEV-24 record](docs/DEV_24_OCR_LAYOUT.md).
+  is exercised. The actual installed ruler-table fixture also required the
+  same explicit correction. The first native batch dialog harness failure
+  was resolved with asynchronous native picker handling and an independent
+  single/multiple-file probe.
+- The final local gate passed 608 tests (388 TypeScript, 19 Rust, 201 Browser
+  E2E). Matched DEV-23/24 performance comparisons, a separate holdout corpus,
+  raw and spatial extraction, original pixels and encoded-CID redaction
+  passed. The normal UI p95 target was met; slow CPU and difficult scan
+  recognition limitations remain.
+- The final unsigned internal NSIS QA at `977169d` passed real offline
+  layout, multilingual, batch, correction, cancellation, save/reopen and
+  redaction workflows, with visible region-number badges and zero external
+  requests. The setup, package checksums, notice file and SBOM were checked.
+  Local acceptance is READY_WITH_LIMITATIONS. See the
+  [DEV-24 record](docs/DEV_24_OCR_LAYOUT.md) for the findings and hosted gate.
 
 ## DEV-23 — Searchable PDF text layer
 

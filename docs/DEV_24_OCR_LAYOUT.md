@@ -65,7 +65,7 @@ The original source fingerprint, object/stream identity, existing-text
 overlap, form/annotation checks and signature/encryption restrictions
 remain mandatory. Rewriting source content is unnecessary.
 
-## Validation in progress
+## Validation
 
 The initial focused 16-test unit/integration gate passed, including the mixed
 font structure and the vertical-order probe. Earlier browser runs reproduced
@@ -250,7 +250,35 @@ badge-specific styling and high-contrast rule were corrected, with a new
 assertion for the number text and opaque contrasting fill. The final
 production gate passed all 608 tests on the corrected build
 (`dev24-check-all-final-ui.log`), including actual visibly numbered regions.
-The corrected package and installed screenshot check are in progress.
+The corrected final NSIS QA at clean source `977169d` was built, installed,
+verified and removed. Its 337,693,575 bytes (322.05 MiB) match SHA-256
+`71ada159c2cf1e485931de9e31206d2343592b3436c42b8ab49fa3a47d5363e8`.
+The final signed Microsoft runtime, 285-component SBOM, license notices,
+manifest and all four package checksums passed. The setup itself remains
+unsigned. Defender custom scan completed with real-time protection enabled
+and zero detections referencing the setup. No product or packaging source
+inputs changed after that package commit.
+
+The complete corrected installed layout workflow passed again, including
+visible number badge contrast, 12 reviewed table cells, all source pixels,
+mixed writing, merged cells, search, native Save As cancel/retry and a
+5.97-second three-file batch (two saved, one invalid failed). The final
+standard installed run passed all six cases, including the second vertical
+pass; observed staged peak WS/private was 679.3/657.6 MiB. Both runs had
+zero external requests, zero page errors and zero matching profile processes
+after exit. Uninstall removed the app and its registration and preserved the
+synthetic PDF. Evidence: `.dev/test-output/windows-ocr-layout/1797773145403`,
+`.dev/test-output/windows-searchable-ocr/1797773213079`,
+`.dev/logs/dev24-final-package-integrity.json`, and
+`dev24-final-table-object-proof.json`. The final redaction source stream
+contained the exact CID sequence `001500160005001700160009`; the output
+retained the font map but no such content sequence and exactly one revision.
+
+The final internal QA remains version `0.1.0-beta.3`; it is 7,193,034 bytes
+larger than the public Beta 3 setup. Public Beta 3 still has its original
+330,500,541-byte setup and approved SHA-256. This DEV is ready for limited
+Beta 4 preparation after hosted acceptance. Publication requires separately
+approved scope, version and validation.
 
 ## Development storage
 
@@ -264,12 +292,67 @@ The read-only inventory of known external legacy folders observed
 attribute the previous whole-volume decrease. No external files were
 modified; control of ongoing development data is scoped to this checkout.
 
-The final package, storage inventory and hosted checks are pending. Review the
-actual results in `.dev/logs/dev24-*.log` and the test artifact directories.
-The initial detailed inventory measured 24,649,688,065 logical bytes,
-22,896,494,219 unique logical bytes and 2,475,665,043,456 free bytes on E:.
+The superseded intermediate QA setup and its two build archives were safely
+removed after integrity and final installed validation. The earlier setup's
+manifest, checksum, license, SBOM and unique acceptance evidence remain.
+The documented completed-session prune removed a further 5,160,874 bytes.
+Total actual logical deletion was 970,759,857 bytes. Fourteen closed browser
+and WebView2 test profiles (188,295,913 bytes) passed the path/idle/reparse
+preview, but the command runner rejected recursive removal under its
+execution policy. The exact paths are retained in
+`.dev/logs/dev24-disposable-profile-preview.json`; no bypass was attempted.
+The older DEV-10/11 recursive-removal restrictions and retained baseline
+builds are also preserved. Web/Desktop production builds passed after cleanup.
+
+The final detailed inventory (`dev24-storage-final.json`) measures the
+checkout after the cleanup and successful production builds. The initial
+snapshot was `dev24-storage-start.json`.
+
+| Measurement                                   |             Start |             Final |
+| --------------------------------------------- | ----------------: | ----------------: |
+| Logical bytes                                 |    24,649,688,065 |    25,410,903,061 |
+| Unique logical bytes after internal hardlinks |    22,896,494,219 |    23,657,693,855 |
+| Tracked product/source files                  |        64,522,937 |        64,750,497 |
+| E: free bytes                                 | 2,475,665,043,456 | 2,474,795,868,160 |
+| VM bytes                                      |                 0 |                 0 |
+
+The largest observed intermediate logical snapshot was 25,825,759,273 bytes
+while the final package was being built. The final increase was 761,214,996
+logical bytes despite the 970,759,857 bytes removed, and whole-volume free
+space decreased by 869,175,296 bytes since the beginning. The final inventory
+reports 1,753,209,206 bytes of internal hardlink duplication, 304,876,712
+bytes of large generated duplicate files, and no filesystem-size errors.
+Major logical categories in bytes are Rust build/incremental 7,508,613,927,
+downloads 5,148,839,599 (including the retained quarantine), pnpm store
+2,291,783,326, Node dependencies 1,102,210,771, historical comparison/QA
+outputs 2,179,023,301, temporary data 1,892,594,484 and WebView2 profiles
+442,119,863. The ordinary 10–15 GB goal remains unmet. Current tool caches,
+older verified evidence, official installers and quarantined data are
+preserved. The blocked profile paths may be cleaned from an authorized
+PowerShell session after reconfirming idle ownership, no reparse points and
+preserved evidence, using the previewed exact paths with `Remove-Item
+-LiteralPath <path> -Recurse -WhatIf` before actual removal. No controlled
+development data or new tools were intentionally placed on C: or D:;
+Windows owns its registry, installer and Defender event records.
+
+Local acceptance is **READY_WITH_LIMITATIONS**. Hosted checks and repository
+rules still govern Main delivery. Review the actual results in
+`.dev/logs/dev24-*.log` and the test artifact directories.
 
 The known DEV-23 Chrome vertical whole-copy issue remains reader-specific.
 Complex multi-row spans, curved or irregular tables, ruby, complex graphics,
 protection restrictions and uncertain layout/reading order remain subject
 to explicit verification. No new public release is authorized.
+
+Actual Chrome and Edge whole-copy comparisons used the native saved column,
+table and mixed-direction PDFs. Both readers retained the full character
+multiset in all three cases; Chrome matched Poppler `-raw` logical order in
+the columns and table, while Edge matched the mixed-direction output. The
+other whole-copy orders differed. The reader's local Find action was sent
+for all three documents; Chrome's column query was confirmed by UI
+Automation in the first run, but independent match-count evidence for all
+Chrome/Edge searches was unavailable. PDFNeko/PDF.js independently verified
+real search matches on each output. The isolated vertical-column probe
+established the reader-specific reversal. Acrobat Reader was unavailable.
+Evidence: `external-searchable-viewers/1797772780073`, `1797772798777`,
+`1797772823976`, and the first viewer run logs.

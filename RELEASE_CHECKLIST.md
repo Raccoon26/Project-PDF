@@ -2,14 +2,17 @@
 
 ## DEV-24 advanced OCR acceptance
 
-- Verify actual region geometry, mixed models, table cells, blank/merged cells,
-  corrections, logical order, cancellation and local batch failure isolation.
-- Reparse searchable copies, compare rendered pixels and verify irreversible
-  removal of selected cell and mixed-direction text.
-- Record independent viewer extraction, timing, memory, language accuracy,
-  scoped installed Windows validation and storage results.
-- Run the complete foundation and packaging gates. Preserve the Beta 3 release.
-  See [DEV-24 layout](docs/DEV_24_OCR_LAYOUT.md).
+- [x] Verify actual region geometry, mixed models, table cells, blank/merged cells,
+      corrections, logical order, cancellation and local batch failure isolation.
+- [x] Reparse searchable copies, compare rendered pixels and verify irreversible
+      removal of selected cell and mixed-direction text.
+- [x] Record independent viewer extraction, timing, memory, language accuracy,
+      scoped installed Windows validation and storage results.
+- [x] Run the local complete foundation gate and actual Windows packaging,
+      install, offline editing and uninstall workflows; verify integrity.
+- [ ] Confirm exact-head hosted Foundation and Windows Packaging CI, applicable
+      reviews/rules and post-merge Main CI. Preserve the Beta 3 release.
+      See [DEV-24 layout](docs/DEV_24_OCR_LAYOUT.md).
 
 ## DEV-23 searchable PDF acceptance
 

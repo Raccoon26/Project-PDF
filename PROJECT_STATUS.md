@@ -2,13 +2,17 @@
 
 ## DEV-24 — Advanced OCR layout and batch
 
-In progress on `dev/dev-24-advanced-ocr-layout` from Main `e537528`.
+**READY_WITH_LIMITATIONS for local acceptance** on
+`dev/dev-24-advanced-ocr-layout` from Main `e537528`.
 The shared OCR workspace has an opt-in layout Worker, region review,
 cell recognition, mixed-direction font output and a sequential local
 batch workflow. The original DEV-23 recognition and Save As path remains
-available. The local foundation gate passed 608 tests. Independent table
-extraction and redaction passed; performance and installed Windows
-acceptance are being verified.
+available. The final foundation gate passed 608 tests. Independent table
+extraction, irreversible OCR redaction, repeated normal-condition UI
+performance and the final offline Windows installed workflow passed.
+Automatic classification and difficult scan recognition, external-reader
+whole-copy order, 4× CPU-throttled feedback and untested hardware remain
+limited. Hosted checks and applicable repository rules govern delivery.
 See [DEV-24 record](docs/DEV_24_OCR_LAYOUT.md).
 
 ## DEV-23 — Searchable PDF text layer
