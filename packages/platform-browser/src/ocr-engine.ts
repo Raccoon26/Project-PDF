@@ -9,8 +9,10 @@ import {
   type OcrPreparation,
   type OcrPreparedRaster,
   type OcrRasterInput,
+  type OcrLayoutRegion,
 } from '@pdf/pdf-core';
 import type { OcrPreparationReply } from './ocr-preparation-worker';
+import type { OcrLayoutReply } from './ocr-layout-worker';
 import { readTesseractResult } from './ocr-result';
 
 interface WorkerResponse {
@@ -45,6 +47,50 @@ export class BrowserOcrEngine implements OcrRecognitionEngine {
   private interrupt: (() => void) | undefined;
   private preparationWorker: Worker | undefined;
   private stopPreparation: (() => void) | undefined;
+
+  async analyzeLayout(
+    raster: OcrRasterInput,
+    language: OcrLanguage,
+    signal: AbortSignal,
+  ): Promise<readonly OcrLayoutRegion[]> {
+    if (signal.aborted) throw new OcrError('cancelled');
+    if (this.busy || this.stopPreparation) throw new OcrError('limit');
+    const worker = new Worker(
+      new URL('./ocr-layout-worker.ts', import.meta.url),
+      { type: 'module', name: 'pdfneko-layout' },
+    );
+    return new Promise((resolve, reject) => {
+      const cleanup = () => {
+        clearTimeout(timer);
+        signal.removeEventListener('abort', abort);
+        worker.terminate();
+        this.stopPreparation = undefined;
+      };
+      const fail = () => {
+        cleanup();
+        reject(new OcrError('image'));
+      };
+      const abort = () => {
+        cleanup();
+        reject(new OcrError('cancelled'));
+      };
+      const timer = setTimeout(fail, 20_000);
+      this.stopPreparation = abort;
+      signal.addEventListener('abort', abort, { once: true });
+      worker.onmessage = ({ data }: MessageEvent<OcrLayoutReply>) => {
+        cleanup();
+        if ('regions' in data) resolve(data.regions);
+        else reject(new OcrError(data.error));
+      };
+      worker.onerror = fail;
+      worker.onmessageerror = fail;
+      try {
+        worker.postMessage({ raster, language });
+      } catch {
+        fail();
+      }
+    });
+  }
 
   preprocess(
     raster: OcrRasterInput,

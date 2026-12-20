@@ -1,4 +1,5 @@
 import type { PageBox, PageMatrix, PagePoint } from './geometry';
+import type { OcrLayoutRegion } from './ocr-layout';
 
 /** Ordered model combinations are explicit and independent of the interface language. */
 export const ocrHorizontalLanguages = [
@@ -91,6 +92,9 @@ export interface OcrRegion {
   /** Four corners in OCR reading coordinates, top-left first, in PDF user space. */
   readonly quad?: readonly PagePoint[];
   readonly lineIndex?: number;
+  /** Explicit model for reviewed mixed-direction layout runs. */
+  readonly language?: OcrLanguage;
+  readonly layoutGroup?: number;
   /** Engine score from 0 to 100 without probability calibration. */
   readonly confidence: number;
 }
@@ -101,6 +105,8 @@ export interface OcrTextLayerPage {
   readonly lines: readonly OcrRegion[];
   readonly words?: readonly OcrRegion[];
   readonly region?: true;
+  /** Reviewed region order; line geometry and language remain explicit. */
+  readonly structured?: true;
 }
 
 export function ocrNeedsNumberReview(region: OcrRegion): boolean {
@@ -145,6 +151,11 @@ export type OcrProgress = (
   fraction: number,
 ) => void;
 export interface OcrRecognitionEngine {
+  analyzeLayout?(
+    raster: OcrRasterInput,
+    language: OcrLanguage,
+    signal: AbortSignal,
+  ): Promise<readonly OcrLayoutRegion[]>;
   preprocess(
     raster: OcrRasterInput,
     preparation: OcrPreparation,

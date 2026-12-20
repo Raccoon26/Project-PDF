@@ -1,5 +1,17 @@
 # Historical requirements coverage
 
+## DEV-24 advanced OCR layout and batch
+
+| Requirement                                             | Implementation and verification scope                                                                                                       |
+| ------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
+| Local layout, document regions, mixed writing direction | Bounded sampled raster Worker, geometry/reading-order tests and actual mixed Japanese/English OCR                                           |
+| Table detection, cells, blank cells, merged cells       | Intersecting-rule grid and horizontal span detector, conservative aligned numeric borderless inference, per-cell recognition and correction |
+| Reading order and review                                | Stable region IDs, reordering, area split/merge, explicit per-region model, raw and reviewed text, apply/cancel, safe TSV copying           |
+| Searchable PDF and privacy                              | Existing DEV-23 source/protection gates, mixed CID fonts, verified independent text, original pixels, targeted redaction regression         |
+| Basic sequential batch                                  | Existing native/browser file grants, one reader/viewer/recognizer at a time, verified separate Save As, skipped/failed/cancelled states     |
+
+See [DEV-24 validation](DEV_24_OCR_LAYOUT.md) for the actual acceptance results and limitations.
+
 ## DEV-23 searchable PDF
 
 | Requirement                                            | Evidence                                                                                                                      |

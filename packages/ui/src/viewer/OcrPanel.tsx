@@ -11,6 +11,7 @@ import {
   type OcrRecognitionEngine,
   type OcrErrorCode,
   type OcrHorizontalLanguage,
+  type OcrLanguage,
   type OcrAdjustments,
   type OcrPreparation,
   type OcrPreparedRaster,
@@ -20,6 +21,18 @@ import {
 import type { PageManagementController, ViewerController } from '@pdf/viewer';
 import { OcrOverlay } from './OcrOverlay';
 import { OcrPreparationControls } from './OcrPreparation';
+import { OcrLayoutReview } from './OcrLayoutReview';
+import { OcrBatchPanel } from './OcrBatchPanel';
+import type { ViewerRuntime } from './Viewer';
+import {
+  assembleLayout,
+  completeLayout,
+  classifyLayoutBlocks,
+  inferBorderlessTable,
+  layoutRecognitionSize,
+  recognizeLayoutBlock,
+  type LayoutBlock,
+} from './ocr-layout';
 import {
   parseOcrRange,
   placeOcrResult,
@@ -44,7 +57,8 @@ const inputId = (input: Input) => ('page' in input ? input.page.id : 'image');
 const regionCount = (result: OcrPageResult) =>
   result.words.length +
   result.lines.length +
-  result.sentences.reduce((sum, sentence) => sum + sentence.boxes.length, 0);
+  result.sentences.reduce((sum, sentence) => sum + sentence.boxes.length, 0) +
+  (result.layout ? layoutRecognitionSize(result.layout).regions : 0);
 const characterCount = ({ rawText, text }: OcrPageResult) =>
   Math.max(rawText.length, text.length);
 const budget = {
@@ -99,6 +113,8 @@ export function OcrPanel({
   chooseImage,
   onOverlay,
   onClose,
+  runtime,
+  platform,
 }: {
   text: Messages['viewer']['ocr'];
   controller: ViewerController;
@@ -114,16 +130,23 @@ export function OcrPanel({
   ) => Promise<readonly File[]>;
   onOverlay: (result: OcrPageResult | undefined) => void;
   onClose: () => void;
+  runtime: ViewerRuntime;
+  platform: 'web' | 'desktop';
 }) {
   const heading = useId();
   const firstControl = useRef<HTMLButtonElement>(null);
   const fileInput = useRef<HTMLInputElement>(null);
   const textPreview = useRef<HTMLTextAreaElement>(null);
+  const documentPreview = useRef<HTMLTextAreaElement>(null);
   const owner = useRef<AbortController | null>(null);
   const activePages = useRef<ReadonlySet<LogicalPage> | undefined>(undefined);
   const alive = useRef(true);
   const [mode, setMode] = useState<'current' | 'range' | 'all'>('current');
   const [skipText, setSkipText] = useState(false);
+  const [advanced, setAdvanced] = useState(false);
+  const [layoutDirty, setLayoutDirty] = useState(false);
+  const [layoutVersion, setLayoutVersion] = useState(0);
+  const [batchBusy, setBatchBusy] = useState(false);
   const [saveStatus, setSaveStatus] = useState<
     'saved' | 'saveFailed' | undefined
   >();
@@ -133,7 +156,8 @@ export function OcrPanel({
   const [writing, setWriting] = useState<'horizontal' | 'vertical'>(
     'horizontal',
   );
-  const language = writing === 'vertical' ? 'jpn_vert' : horizontalLanguage;
+  const language: OcrLanguage =
+    writing === 'vertical' ? 'jpn_vert' : horizontalLanguage;
   const [first, setFirst] = useState(String(currentPage));
   const [last, setLast] = useState(String(currentPage));
   const [outcomes, setOutcomes] = useState<Outcome[]>([]);
@@ -149,6 +173,7 @@ export function OcrPanel({
   );
   const [error, setError] = useState<OcrErrorCode | 'range'>();
   const [copy, setCopy] = useState<'copied' | 'copyManually'>();
+  const [showDocumentText, setShowDocumentText] = useState(false);
   const [stage, setStage] = useState<
     | 'preparing'
     | 'optimizing'
@@ -161,6 +186,7 @@ export function OcrPanel({
   const [progress, setProgress] = useState({ index: 0, total: 0, fraction: 0 });
   const [picking, setPicking] = useState(false);
   const busy =
+    batchBusy ||
     saving ||
     stage === 'preparing' ||
     stage === 'optimizing' ||
@@ -178,13 +204,15 @@ export function OcrPanel({
       !('result' in entry) ||
       !('page' in entry.input) ||
       entry.existingText === undefined ||
+      (entry.result.layout && !completeLayout(entry.result.layout)) ||
       (entry.existingText && !entry.input.region) ||
       !entry.result.lines.length ||
-      entry.result.rawText.replace(/\s/gu, '') !==
-        entry.result.lines
-          .map((line) => line.text)
-          .join('')
-          .replace(/\s/gu, '')
+      (!entry.result.layout &&
+        entry.result.rawText.replace(/\s/gu, '') !==
+          entry.result.lines
+            .map((line) => line.text)
+            .join('')
+            .replace(/\s/gu, ''))
     )
       return [];
     return [
@@ -194,6 +222,7 @@ export function OcrPanel({
         lines: entry.result.lines,
         words: entry.result.words,
         ...(entry.input.region ? { region: true as const } : {}),
+        ...(entry.result.layout ? { structured: true as const } : {}),
       },
     ];
   });
@@ -259,6 +288,8 @@ export function OcrPanel({
         );
         return next.length === old.length ? old : next;
       });
+      setLayoutDirty(false);
+      setLayoutVersion((n) => n + 1);
       setInspection((old) =>
         old && 'page' in old.source && !validPage(old.source.page)
           ? undefined
@@ -268,6 +299,9 @@ export function OcrPanel({
   }, [controller]);
 
   function clearResults() {
+    setShowDocumentText(false);
+    setLayoutDirty(false);
+    setLayoutVersion((n) => n + 1);
     setSaveStatus(undefined);
     setOutcomes([]);
     setSelected(undefined);
@@ -367,6 +401,9 @@ export function OcrPanel({
     setCopy(undefined);
     setStage('preparing');
     if (!retry) {
+      setShowDocumentText(false);
+      setLayoutDirty(false);
+      setLayoutVersion((n) => n + 1);
       setOutcomes([]);
       setImagePreview(undefined);
       setSelected(undefined);
@@ -429,46 +466,100 @@ export function OcrPanel({
                 preprocessMode === 'custom' && adjustments.upscale,
               );
           if (signal.aborted) break;
-          if (preprocessMode !== 'original' || input.region)
-            setStage('optimizing');
-          const prepared =
-            matching && preview.region === input.region && preview.prepared
-              ? preview.prepared
-              : await engine.preprocess(
-                  raster,
-                  preparation(input.region),
-                  signal,
-                );
           let lastUpdate = 0;
-          const recognition = await engine.recognize(
-            prepared.pixels,
-            language,
-            signal,
-            (phase, fraction) => {
-              const now = performance.now();
+          const report: Parameters<OcrRecognitionEngine['recognize']>[3] = (
+            phase,
+            fraction,
+          ) => {
+            const now = performance.now();
+            if (
+              signal.aborted ||
+              (fraction !== 0 && fraction !== 1 && now - lastUpdate < 80)
+            )
+              return;
+            lastUpdate = now;
+            setStage(phase);
+            setProgress({
+              index,
+              total: inputs.length,
+              fraction: phase === 'initializing' && !advanced ? 0 : fraction,
+            });
+          };
+          let result: OcrPageResult;
+          const page = 'page' in input ? input.page : undefined;
+          if (advanced) {
+            if (!engine.analyzeLayout) throw new OcrError('engine');
+            setStage('optimizing');
+            const plan = input.region
+              ? [
+                  {
+                    id: 'selection',
+                    area: input.region,
+                    kind: 'text' as const,
+                    language,
+                    review: true,
+                  },
+                ]
+              : await engine.analyzeLayout(raster, language, signal);
+            const blocks: LayoutBlock[] = [];
+            for (const [blockIndex, block] of plan.entries()) {
+              if (signal.aborted) break;
+              blocks.push(
+                await recognizeLayoutBlock(
+                  engine,
+                  raster,
+                  page,
+                  block,
+                  preparation(),
+                  signal,
+                  (phase, fraction) =>
+                    report(phase, (blockIndex + fraction) / plan.length),
+                ),
+              );
+              const size = layoutRecognitionSize(blocks);
               if (
-                signal.aborted ||
-                (fraction !== 0 && fraction !== 1 && now - lastUpdate < 80)
+                size.regions > ocrPolicy.maxRegionsPerPage ||
+                size.characters > ocrPolicy.maxTextPerPage
               )
-                return;
-              lastUpdate = now;
-              setStage(phase);
-              setProgress({
-                index,
-                total: inputs.length,
-                fraction: phase === 'initializing' ? 0 : fraction,
-              });
-            },
-            input.region ? 'region' : undefined,
-          );
-          if (signal.aborted) break;
-          const result = placeOcrResult(
-            recognition,
-            raster,
-            'page' in input ? input.page : undefined,
-            language,
-            prepared,
-          );
+                throw new OcrError('limit');
+            }
+            if (signal.aborted) break;
+            result = assembleLayout(
+              raster,
+              page,
+              language,
+              classifyLayoutBlocks(
+                inferBorderlessTable(blocks, raster),
+                raster,
+              ),
+            );
+          } else {
+            if (preprocessMode !== 'original' || input.region)
+              setStage('optimizing');
+            const prepared =
+              matching && preview.region === input.region && preview.prepared
+                ? preview.prepared
+                : await engine.preprocess(
+                    raster,
+                    preparation(input.region),
+                    signal,
+                  );
+            const recognition = await engine.recognize(
+              prepared.pixels,
+              language,
+              signal,
+              report,
+              input.region ? 'region' : undefined,
+            );
+            if (signal.aborted) break;
+            result = placeOcrResult(
+              recognition,
+              raster,
+              page,
+              language,
+              prepared,
+            );
+          }
           const regions = regionCount(result);
           if (
             retainedRegions + regions > ocrPolicy.maxBatchRegions ||
@@ -572,7 +663,7 @@ export function OcrPanel({
   }
 
   async function saveSearchable() {
-    if (owner.current || !canSave || !saveable.length) return;
+    if (owner.current || layoutDirty || !canSave || !saveable.length) return;
     const abort = new AbortController();
     owner.current = abort;
     activePages.current = new Set(pages);
@@ -592,6 +683,110 @@ export function OcrPanel({
     }
   }
 
+  async function recognizeReviewed(block: LayoutBlock) {
+    if (owner.current || !selectedOutcome || !result) return;
+    const input = selectedOutcome.input;
+    if (!exists(input)) return;
+    const abort = new AbortController();
+    owner.current = abort;
+    activePages.current = new Set('page' in input ? [input.page] : []);
+    setStage('preparing');
+    setError(undefined);
+    setProgress({ index: 0, total: 1, fraction: 0 });
+    let engine: OcrRecognitionEngine | undefined;
+    try {
+      const matching =
+        preview &&
+        ('page' in input
+          ? 'page' in preview.source && preview.source.page === input.page
+          : 'image' in preview.source && preview.source.image === input.image);
+      const raster = matching
+        ? preview.raster
+        : await readSource(
+            input,
+            { budget, signal: abort.signal },
+            preprocessMode === 'custom' && adjustments.upscale,
+          );
+      if (
+        raster.width !== result.width ||
+        raster.height !== result.height ||
+        raster.rotation !== result.rotation
+      )
+        throw new OcrError('page');
+      engine = createEngine();
+      const reviewed = await recognizeLayoutBlock(
+        engine,
+        raster,
+        'page' in input ? input.page : undefined,
+        block,
+        preparation(),
+        abort.signal,
+        (phase, fraction) => {
+          if (!abort.signal.aborted) {
+            setStage(phase);
+            setProgress({ index: 0, total: 1, fraction });
+          }
+        },
+      );
+      return alive.current && !abort.signal.aborted ? reviewed : undefined;
+    } catch (reason) {
+      if (alive.current && !abort.signal.aborted)
+        setError(reason instanceof OcrError ? reason.code : 'engine');
+      return undefined;
+    } finally {
+      engine?.dispose();
+      activePages.current = undefined;
+      if (owner.current === abort) owner.current = null;
+      if (alive.current)
+        setStage(abort.signal.aborted ? 'cancelled' : 'finished');
+    }
+  }
+
+  function applyLayout(blocks: readonly LayoutBlock[]) {
+    if (
+      !result ||
+      !selectedOutcome ||
+      !exists(selectedOutcome.input) ||
+      !completeLayout(blocks)
+    )
+      return false;
+    try {
+      const reviewed = assembleLayout(
+        result,
+        result.page,
+        result.language,
+        blocks,
+      );
+      const others = valid.flatMap((entry) =>
+        entry !== selectedOutcome && 'result' in entry ? [entry.result] : [],
+      );
+      if (
+        others.reduce(
+          (sum, item) => sum + regionCount(item),
+          regionCount(reviewed),
+        ) > ocrPolicy.maxBatchRegions ||
+        others.reduce(
+          (sum, item) => sum + characterCount(item),
+          characterCount(reviewed),
+        ) > ocrPolicy.maxBatchCharacters
+      )
+        throw new OcrError('limit');
+      setOutcomes((previous) =>
+        previous.map((item) =>
+          item === selectedOutcome && 'result' in item
+            ? { ...item, result: reviewed }
+            : item,
+        ),
+      );
+      setSaveStatus(undefined);
+      setLayoutDirty(false);
+      return true;
+    } catch (reason) {
+      setError(reason instanceof OcrError ? reason.code : 'limit');
+      return false;
+    }
+  }
+
   async function copyText() {
     if (!result?.text) return;
     try {
@@ -605,6 +800,34 @@ export function OcrPanel({
       }
     }
   }
+  function allRecognizedText() {
+    const ordered = valid
+      .flatMap((item) => ('result' in item ? [item.result] : []))
+      .sort(
+        (a, b) =>
+          (a.page ? (numbers.get(a.page) ?? 0) : 0) -
+          (b.page ? (numbers.get(b.page) ?? 0) : 0),
+      );
+    return ordered
+      .map((item) => item.text)
+      .filter(Boolean)
+      .join('\n\n');
+  }
+  async function copyAll() {
+    setShowDocumentText(true);
+    try {
+      await navigator.clipboard.writeText(allRecognizedText());
+      if (alive.current) setCopy('copied');
+    } catch {
+      if (alive.current) {
+        setCopy('copyManually');
+        requestAnimationFrame(() => {
+          documentPreview.current?.focus();
+          documentPreview.current?.select();
+        });
+      }
+    }
+  }
 
   return (
     <section
@@ -613,6 +836,7 @@ export function OcrPanel({
       onKeyDown={(event) => {
         if (event.key === 'Escape' && !event.nativeEvent.isComposing) {
           event.preventDefault();
+          if (batchBusy) return;
           if (busy) owner.current?.abort();
           else onClose();
         }
@@ -785,7 +1009,7 @@ export function OcrPanel({
             }}
           />
         )}
-        {busy && (
+        {busy && !batchBusy && (
           <button
             type="button"
             data-control="ocr.cancel"
@@ -853,7 +1077,36 @@ export function OcrPanel({
         }}
         onClosePreview={() => setInspection(undefined)}
       />
-      {stage && !saving && (
+      <details className="ocr-advanced">
+        <summary data-control="ocr.layout.advanced">
+          {text.layout.advanced}
+        </summary>
+        <label className="ocr-controls">
+          <input
+            type="checkbox"
+            data-control="ocr.layout.enable"
+            checked={advanced}
+            disabled={busy || picking}
+            onChange={(event) => {
+              setAdvanced(event.currentTarget.checked);
+              clearResults();
+            }}
+          />
+          {text.layout.analyze}
+        </label>
+        <p>{text.layout.notice}</p>
+      </details>
+      {(runtime.composition?.chooseMany || runtime.fromFile) && (
+        <OcrBatchPanel
+          runtime={runtime}
+          platform={platform}
+          settings={{ language, mode: preprocessMode, adjustments }}
+          text={text}
+          disabled={(busy && !batchBusy) || picking || layoutDirty}
+          onBusy={setBatchBusy}
+        />
+      )}
+      {stage && !saving && !batchBusy && (
         <p role="status" data-ocr-stage={stage}>
           {text[stage]}{' '}
           {busy &&
@@ -861,7 +1114,7 @@ export function OcrPanel({
             `(${progress.index + 1}/${Math.max(1, progress.total)})`}
         </p>
       )}
-      {busy && !saving && stage !== 'processingPreview' && (
+      {busy && !batchBusy && !saving && stage !== 'processingPreview' && (
         <progress
           aria-label={text.progress}
           value={progress.index + progress.fraction}
@@ -904,7 +1157,7 @@ export function OcrPanel({
             type="button"
             className="primary-action"
             data-control="ocr.save-searchable"
-            disabled={!canSave || !saveable.length || picking}
+            disabled={!canSave || !saveable.length || picking || layoutDirty}
             onClick={() => void saveSearchable()}
           >
             {text.searchableSave}
@@ -931,6 +1184,7 @@ export function OcrPanel({
               <select
                 data-control="ocr.result"
                 value={inputId(selectedOutcome.input)}
+                disabled={layoutDirty || busy}
                 onChange={(event) => {
                   setSelected(event.currentTarget.value);
                   setCopy(undefined);
@@ -994,6 +1248,22 @@ export function OcrPanel({
                 >
                   {text.copy}
                 </button>
+                {advanced && (
+                  <button
+                    type="button"
+                    data-control="ocr.layout.copy-all"
+                    disabled={
+                      busy ||
+                      layoutDirty ||
+                      !valid.some(
+                        (item) => 'result' in item && item.result.text,
+                      )
+                    }
+                    onClick={() => void copyAll()}
+                  >
+                    {text.layout.batchCopyAll}
+                  </button>
+                )}
               </>
             )}
           </div>
@@ -1030,6 +1300,30 @@ export function OcrPanel({
                 </>
               ) : (
                 <p>{text.noText}</p>
+              )}
+              {result.layout && (
+                <OcrLayoutReview
+                  key={`${result.pageId}:${layoutVersion}`}
+                  text={text}
+                  blocks={result.layout}
+                  busy={busy || picking}
+                  onApply={applyLayout}
+                  onDirty={setLayoutDirty}
+                  recognize={recognizeReviewed}
+                />
+              )}
+              {advanced && showDocumentText && (
+                <label>
+                  {text.layout.documentText}
+                  <textarea
+                    ref={documentPreview}
+                    data-control="ocr.layout.document-text"
+                    readOnly
+                    rows={5}
+                    dir="auto"
+                    value={allRecognizedText()}
+                  />
+                </label>
               )}
               {!result.page && imagePreview && (
                 <OcrImagePreview

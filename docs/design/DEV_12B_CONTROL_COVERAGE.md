@@ -1,5 +1,24 @@
 # DEV-12B control coverage
 
+## DEV-24 advanced OCR controls
+
+| Control IDs                                                                                                                                                                                                                                                                                    | Execution coverage                                                                                                                                                            |
+| ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `ocr.layout.advanced`, `ocr.layout.enable`, `ocr.layout.review`, `ocr.layout.region`                                                                                                                                                                                                           | Actual layout Worker and numbered document/image regions. JA/KO narrow-view keyboard tests.                                                                                   |
+| `ocr.layout.up`, `ocr.layout.down`, `ocr.layout.apply`, `ocr.layout.cancel`, `ocr.layout.copy-all`                                                                                                                                                                                             | Reorder and cancel/apply with a real two-column scan and clipboard content.                                                                                                   |
+| `ocr.layout.kind`, `ocr.layout.language`, `ocr.layout.reviewed`, `ocr.layout.exclude`                                                                                                                                                                                                          | Actual region classification, model selection, review checkbox and excluded-region flows.                                                                                     |
+| `ocr.layout.geometry`, `ocr.layout.edge-0` through `edge-3`, `ocr.layout.set-area`, `ocr.layout.split-direction`, `ocr.layout.split`, `ocr.layout.merge`, `ocr.layout.recognize`, `ocr.layout.copy-region`                                                                                     | Numeric geometry, bounded split/merge, language re-recognition, copy and cancellation on a real two-column scan.                                                              |
+| `ocr.layout.table`, `ocr.layout.cell-{row}-{column}`, `ocr.layout.copy-row`, `ocr.layout.copy-column`, `ocr.layout.copy-table`, `ocr.layout.retry-cell`                                                                                                                                        | Real ruled and merged cells, row/column/table TSV, selected-cell re-recognition and independent PDF output.                                                                   |
+| `ocr.layout.grid-rows`, `ocr.layout.grid-columns`, `ocr.layout.grid-spans`, `ocr.layout.set-grid`, `ocr.layout.correct`, `ocr.layout.correct-line`, `ocr.layout.correct-value`, `ocr.layout.correct-apply`                                                                                     | Actual grid editing and re-recognition, and explicit OCR correction retaining original text. The default line is exercised; alternate line-choice variants remain unverified. |
+| `ocr.batch.open`, `ocr.batch.choose`, `ocr.batch.scope`, `ocr.batch.first`, `ocr.batch.last`, `ocr.batch.skip`, `ocr.batch.start`, `ocr.batch.retry`, `ocr.batch.clear`, `ocr.batch.cancel-file`, `ocr.batch.cancel`, `ocr.batch.cancel-{id}`, `ocr.batch.progress`, `ocr.batch.file-progress` | Actual separate saves, malformed-file isolation, ranged batch, queued/active/whole cancellation, retry, progress and native file picker and Save As cancellation.             |
+
+See [DEV-24 validation](../DEV_24_OCR_LAYOUT.md) for actual interaction
+coverage, resource timing and remaining unverified variants. Native and
+browser tests also check visible numeric badge contrast. The actual
+12-repetition layout-control benchmark records both normal and 4×
+throttled feedback; physical touch and manual screen-reader tests remain
+unverified.
+
 ## DEV-23 searchable OCR controls
 
 `ocr.scope` adds an all-pages choice within the 100-page OCR bound.

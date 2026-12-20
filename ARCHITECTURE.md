@@ -1,5 +1,14 @@
 # Architecture
 
+DEV-24 adds opt-in bounded raster structure analysis in a local module
+Worker and region-specific recognition through the existing preprocessing
+and Tesseract Workers. Regions keep original raster and PDF coordinates,
+raw recognition, review state and explicit writing mode. Reviewed lines
+enter the existing mutation Worker in user-selected logical order, sharing
+the standard horizontal/vertical CID font program. Batch OCR processes one
+borrowed source and one temporary viewer at a time, then uses the existing
+verified Save As sink. See [DEV-24 layout](docs/DEV_24_OCR_LAYOUT.md).
+
 DEV-23 serializes reviewed OCR geometry in the existing cancellable
 mutation Worker. The viewer uses the inspected source fingerprint and the
 original logical page plan. One subset font provides horizontal and vertical

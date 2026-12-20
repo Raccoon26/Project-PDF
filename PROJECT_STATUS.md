@@ -1,5 +1,20 @@
 # Project status
 
+## DEV-24 — Advanced OCR layout and batch
+
+**READY_WITH_LIMITATIONS for local acceptance** on
+`dev/dev-24-advanced-ocr-layout` from Main `e537528`.
+The shared OCR workspace has an opt-in layout Worker, region review,
+cell recognition, mixed-direction font output and a sequential local
+batch workflow. The original DEV-23 recognition and Save As path remains
+available. The final foundation gate passed 608 tests. Independent table
+extraction, irreversible OCR redaction, repeated normal-condition UI
+performance and the final offline Windows installed workflow passed.
+Automatic classification and difficult scan recognition, external-reader
+whole-copy order, 4× CPU-throttled feedback and untested hardware remain
+limited. Hosted checks and applicable repository rules govern delivery.
+See [DEV-24 record](docs/DEV_24_OCR_LAYOUT.md).
+
 ## DEV-23 — Searchable PDF text layer
 
 **READY_WITH_LIMITATIONS** for local acceptance on
@@ -14,7 +29,7 @@ Hosted checks and applicable repository rules govern the Main merge.
 PR #50 initially failed Linux Poppler reading-order extraction. The
 original-space row correction at `a362228` passed both hosted Foundation
 runs, PR Windows Packaging, the final local gate and the installed QA
-workflow. The draft awaits final documentation-head checks and merge review.
+workflow. PR #50 was merged as `e537528` and is the DEV-24 base.
 
 ## DEV-22 — OCR preprocessing and region recognition
 

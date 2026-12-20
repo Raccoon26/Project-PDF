@@ -1,5 +1,41 @@
 # Development progress
 
+## DEV-24 — Advanced OCR layout and batch
+
+- Matched the expected local and remote Main, retained the published Beta 3,
+  and recorded a detailed storage inventory before editing.
+- Implemented opt-in whitespace and grid analysis in a bounded local Worker,
+  candidate region types, per-region language/direction, ruled and simple
+  borderless tables, horizontal merged cells, user review and correction.
+- Reused the DEV-23 invisible text serializer and font subset, preserving
+  explicit line models and reviewed region order with independent extraction.
+- Added sequential batch OCR through borrowed native/browser read grants,
+  temporary viewers and the existing verified Save As target.
+- The first focused E2E run passed mixed-direction and batch cases. Windows
+  clipboard CRLF was normalized in the test. A table border created spurious
+  extra OCR regions and blocked independent export. The measured outer rule
+  bounds resolved that issue. The next table outputs passed the save gate and
+  exact raw/layout Poppler extraction. Default Poppler geometric ordering
+  still differed. The independent object-order and glyph-geometry proof
+  preserves verified remaining invisible text after permanent redaction.
+- The initial borderless sample was recognized as `ltem` for `Item`. The
+  original label is retained in the evidence, and explicit manual correction
+  is exercised. The actual installed ruler-table fixture also required the
+  same explicit correction. The first native batch dialog harness failure
+  was resolved with asynchronous native picker handling and an independent
+  single/multiple-file probe.
+- The final local gate passed 608 tests (388 TypeScript, 19 Rust, 201 Browser
+  E2E). Matched DEV-23/24 performance comparisons, a separate holdout corpus,
+  raw and spatial extraction, original pixels and encoded-CID redaction
+  passed. The normal UI p95 target was met; slow CPU and difficult scan
+  recognition limitations remain.
+- The final unsigned internal NSIS QA at `977169d` passed real offline
+  layout, multilingual, batch, correction, cancellation, save/reopen and
+  redaction workflows, with visible region-number badges and zero external
+  requests. The setup, package checksums, notice file and SBOM were checked.
+  Local acceptance is READY_WITH_LIMITATIONS. See the
+  [DEV-24 record](docs/DEV_24_OCR_LAYOUT.md) for the findings and hosted gate.
+
 ## DEV-23 — Searchable PDF text layer
 
 - Confirmed matching local and remote Main and preserved Beta 3.

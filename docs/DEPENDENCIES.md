@@ -1,5 +1,9 @@
 # Dependency decisions
 
+DEV-24 uses the existing local PDF.js raster path, Tesseract models and
+PDF-lib/fontkit/PDFium verification. The bounded layout Worker uses browser
+Canvas and typed arrays. No dependency, model, font or lockfile is added.
+
 DEV-23 reuses the pinned local Noto Sans CJK font, fontkit, PDF-lib and
 PDFium WebAssembly for Unicode text-layer generation and output verification.
 It adds no engine, font, model, runtime dependency or license obligation.

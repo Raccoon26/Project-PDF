@@ -115,3 +115,4 @@ export * from './compression';
 export * from './document-security';
 export * from './redaction';
 export * from './ocr';
+export * from './ocr-layout';

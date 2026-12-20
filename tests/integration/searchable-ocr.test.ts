@@ -343,3 +343,135 @@ it('keeps fragmented Japanese OCR on its printed row before the following line',
   );
   expect(commands.match(/^BT$/gmu)).toHaveLength(4);
 }, 60_000);
+
+it('records reviewed block order and mixed writing modes with a shared descendant font', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage([450, 500]);
+  const source = await doc.save();
+  const lines: OcrRegion[] = [
+    {
+      ...line('右側の本文', [330, 200, 355, 430]),
+      language: 'jpn_vert',
+      layoutGroup: 0,
+    },
+    {
+      ...line('左側の本文', [250, 200, 275, 430]),
+      language: 'jpn_vert',
+      layoutGroup: 0,
+    },
+    {
+      ...line('Footer 한국어 USD 125.50', [35, 40, 260, 65]),
+      language: 'jpn+kor+eng',
+      layoutGroup: 1,
+    },
+  ];
+  const bytes = await exportSearchablePdf(
+    source,
+    [{ index: 0, language: 'jpn+eng', structured: true, lines }],
+    font,
+    () => {},
+    await wasm(),
+  );
+  const folder = await mkdtemp(join(tmpdir(), 'structured-ocr-'));
+  const path = join(folder, 'mixed.pdf');
+  await writeFile(path, bytes);
+  execFileSync('qpdf', ['--check', path]);
+  const text = execFileSync('pdftotext', ['-enc', 'UTF-8', path, '-'], {
+    encoding: 'utf8',
+  });
+  expect([...fold(text)].sort().join('')).toBe(
+    [...fold(lines.map((item) => item.text).join(''))].sort().join(''),
+  );
+  const output = await PDFDocument.load(bytes);
+  const fonts = output
+    .getPage(0)
+    .node.Resources()!
+    .lookup(PDFName.of('Font'), PDFDict);
+  const dictionaries = fonts
+    .entries()
+    .map(([, value]) => output.context.lookup(value, PDFDict));
+  expect(
+    dictionaries
+      .map((dict) => dict.get(PDFName.of('Encoding'))?.toString())
+      .sort(),
+  ).toEqual(['/Identity-H', '/Identity-V']);
+  expect(
+    new Set(
+      dictionaries.map((dict) =>
+        dict.lookup(PDFName.of('DescendantFonts'), PDFArray).get(0).toString(),
+      ),
+    ).size,
+  ).toBe(1);
+  const streams = output
+    .getPage(0)
+    .node.lookup(PDFName.of('Contents'), PDFArray);
+  const commands = new TextDecoder().decode(
+    decodePDFRawStream(
+      streams.lookup(streams.size() - 1, PDFRawStream),
+    ).decode(),
+  );
+  expect(commands.match(/^\/PDFNekoOCR\d+ 1 Tf$/gmu)).toEqual([
+    '/PDFNekoOCR1 1 Tf',
+    '/PDFNekoOCR1 1 Tf',
+    '/PDFNekoOCR0 1 Tf',
+  ]);
+  // Repeated export cannot add a second copy of reviewed text.
+  await expect(
+    exportSearchablePdf(
+      bytes,
+      [{ index: 0, language: 'jpn+eng', structured: true, lines }],
+      font,
+      () => {},
+      await wasm(),
+    ),
+  ).rejects.toMatchObject({ code: 'invalid-operation' });
+}, 60_000);
+
+it('preserves PDF.js logical vertical order while Poppler uses its spatial column order', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage([450, 500]);
+  const source = await doc.save();
+  const original = [
+    line('右側の本文', [330, 200, 355, 430]),
+    line('左側の本文', [250, 200, 275, 430]),
+  ];
+  const asset = await wasm();
+  const folder = await mkdtemp(join(tmpdir(), 'vertical-order-probe-'));
+  for (const [name, lines] of [
+    ['normal', original],
+    ['reversed', [...original].reverse()],
+  ] as const) {
+    const bytes = await exportSearchablePdf(
+      source,
+      [{ index: 0, language: 'jpn_vert', lines }],
+      font,
+      () => {},
+      asset,
+    );
+    const path = join(folder, `${name}.pdf`);
+    await writeFile(path, bytes);
+    execFileSync('qpdf', ['--check', path]);
+    expect(
+      fold(
+        execFileSync('pdftotext', ['-enc', 'UTF-8', path, '-'], {
+          encoding: 'utf8',
+        }),
+      ),
+    ).toBe(fold(original.map((item) => item.text).join('')));
+    const task = getDocument({ data: new Uint8Array(bytes), verbosity: 0 });
+    try {
+      const content = await (
+        await (await task.promise).getPage(1)
+      ).getTextContent({ disableNormalization: true });
+      expect(
+        fold(
+          content.items
+            .flatMap((item) => ('str' in item ? [item.str] : []))
+            .join(''),
+        ),
+      ).toBe(fold(lines.map((item) => item.text).join('')));
+    } finally {
+      await task.destroy();
+    }
+  }
+}, 60_000);
