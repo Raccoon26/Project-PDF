@@ -161,8 +161,51 @@ process-tree peak was 530.9 MiB working set and 478.6 MiB private memory.
 All ten document closures returned Workers, canvases and tracked Blob URLs
 to zero. The one-second sampling cadence can miss shorter-lived peaks.
 
-The matched long-document performance, Windows setup,
-installed offline acceptance and storage cleanup are pending. Review the
+## Matched long-document performance
+
+The same production browser (Chromium 153.0.8010.12, 1366×768) on
+Windows 10 Pro build 19045, Ryzen 7 4800H and 39.87 GiB visible RAM ran
+the existing DEV-23 protocol in candidate/baseline/baseline/candidate
+order. Every case launched a fresh browser using the same inputs and local
+models. The baseline was Main `e537528`. The 1,000-page case processed
+pages 991–1,000. The two independent elapsed times per source are preserved.
+
+| Fixture                       | DEV-23 basic OCR (s) | DEV-24 basic OCR (s) | DEV-24 save (s) | DEV-24 sampled peak WS / private (MiB) |
+| ----------------------------- | -------------------- | -------------------- | --------------- | -------------------------------------- |
+| English 1                     | 0.896 / 0.920        | 0.940 / 0.937        | 0.711 / 0.719   | 358.8 / 190.5                          |
+| English 10                    | 6.097 / 6.084        | 6.100 / 6.627        | 0.638 / 0.635   | 478.6 / 320.0                          |
+| English 100                   | 54.580 / 55.762      | 56.186 / 56.387      | 0.818 / 0.832   | 572.3 / 370.9                          |
+| English 1,000 (10 recognized) | 6.095 / 6.097        | 6.115 / 6.118        | 1.275 / 1.281   | 493.4 / 331.6                          |
+| Shadowed Japanese 100         | 74.189 / 75.372      | 74.713 / 75.971      | 0.779 / 0.879   | 764.9 / 432.7                          |
+
+Both builds are substantially faster under the current conditions than the
+historical 86.72/106.83-second runs. The matched baseline itself recovered
+that speed. The measurements do not establish a DEV-24 speedup; ordinary
+English 100-page recognition increased about 2% and shadowed Japanese
+about 0.8% by the two-run means. The candidate's sampled Japanese working
+set increased relative to the two matched baseline peaks (559.2/639.8 MiB),
+while the maximum private footprint increased from 413.9 to 432.7 MiB.
+Working set varied between independent runs, including a 700.1 MiB English
+baseline peak. Japanese CPU increments were 83.06/84.91 s on baseline and
+82.54/84.43 s on candidate. The earlier DEV-22 1,252 MiB working-set peak
+did not recur. No advanced layout recognition runs on the basic path.
+
+The ten bare OCR start/save samples per build gave p95 17.6/17.6 ms on
+baseline and 24.2/16.0 ms on candidate; all were below the normal 50 ms
+feedback target. `dev24-layout-feedback.mjs` additionally measures the
+first responsive animation frame for actual layout recognition, reorder,
+cancel and verified save over 12 repetitions each. Normal CPU p95 was
+19.2/13.5/13.0/18.6 ms. With CDP 4× CPU throttling it was
+87.5/37.5/39.4/85.4 ms, preserving the slow-CPU limitation for recognition
+start and save. These timings measure the visible response, independently
+of job completion. All long-document cases verified output and returned
+tracked Workers, canvases and Blob URLs to zero. Detailed CPU, private
+bytes, JS heap, backing storage, canvas, font, cleanup and file-size
+measurements are in `.dev/benchmarks/dev24-ocr-{baseline,candidate}*`,
+`.dev/benchmarks/dev24-layout/standard-comparison.json` and `feedback.json`.
+
+The Windows setup, installed offline acceptance and storage cleanup are
+pending. Review the
 actual results in `.dev/logs/dev24-*.log` and the test artifact directories.
 The initial detailed inventory measured 24,649,688,065 logical bytes,
 22,896,494,219 unique logical bytes and 2,475,665,043,456 free bytes on E:.
