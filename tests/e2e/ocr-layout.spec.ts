@@ -346,7 +346,70 @@ test('recognizes a horizontal merged cell and multiline cell without inventing a
   await saveLayout(page, output);
   const expected = fold(layoutTruth.merged.flat().join(''));
   expect(fold(extractMode(output, '-raw'))).toBe(expected);
-  expect(fold(extractMode(output, '-layout'))).toBe(expected);
+  // Poppler's physical layout mode can interleave a neighboring cell with
+  // the first line of a multiline cell. Verify the actual word bounds in
+  // the authored grid as well as the exact logical content-object sequence.
+  const spatial = extractMode(output, '-layout');
+  expect([...fold(spatial)].sort().join('')).toBe(
+    [...expected].sort().join(''),
+  );
+  const bbox = execFileSync(
+    'pdftotext',
+    ['-enc', 'UTF-8', '-bbox-layout', '-cropbox', output, '-'],
+    {
+      encoding: 'utf8',
+    },
+  );
+  const words = [
+    ...bbox.matchAll(
+      /<word xMin="([\d.]+)" yMin="([\d.]+)" xMax="([\d.]+)" yMax="([\d.]+)">([^<]+)<\/word>/gu,
+    ),
+  ].map(([, xMin, yMin, xMax, yMax, text]) => ({
+    left: Number(xMin),
+    top: Number(yMin),
+    right: Number(xMax),
+    bottom: Number(yMax),
+    text: text!,
+  }));
+  expect(words).toHaveLength(10);
+  const columns = [55, 360, 600, 885]; // Authored rules in the crop box.
+  const rows = [100, 220, 340, 460];
+  const cells = Array.from({ length: 3 }, () =>
+    Array.from({ length: 3 }, () => [] as typeof words),
+  );
+  for (const word of words) {
+    const x = (word.left + word.right) / 2;
+    const y = (word.top + word.bottom) / 2;
+    const row = rows
+      .slice(0, -1)
+      .findIndex((start, i) => y >= start && y < rows[i + 1]!);
+    let column = columns
+      .slice(0, -1)
+      .findIndex((start, i) => x >= start && x < columns[i + 1]!);
+    expect(row).toBeGreaterThanOrEqual(0);
+    expect(column).toBeGreaterThanOrEqual(0);
+    if (row === 0 && column === 1) column = 0;
+    const endColumn = row === 0 && column === 0 ? 2 : column + 1;
+    expect(word.left).toBeGreaterThanOrEqual(columns[column]!);
+    expect(word.right).toBeLessThanOrEqual(columns[endColumn]!);
+    expect(word.top).toBeGreaterThanOrEqual(rows[row]!);
+    expect(word.bottom).toBeLessThanOrEqual(rows[row + 1]!);
+    cells[row]![column]!.push(word);
+  }
+  expect(
+    cells.map((row) =>
+      row.map((cell) =>
+        fold(
+          cell
+            .sort((a, b) =>
+              Math.abs(a.top - b.top) < 10 ? a.left - b.left : a.top - b.top,
+            )
+            .map((word) => word.text)
+            .join(''),
+        ),
+      ),
+    ),
+  ).toEqual(layoutTruth.merged.map((row) => row.map(fold)));
   expect([...fold(extract(output))].sort().join('')).toBe(
     [...expected].sort().join(''),
   );

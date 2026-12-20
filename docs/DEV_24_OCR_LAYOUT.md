@@ -339,6 +339,25 @@ Local acceptance is **READY_WITH_LIMITATIONS**. Hosted checks and repository
 rules still govern Main delivery. Review the actual results in
 `.dev/logs/dev24-*.log` and the test artifact directories.
 
+### Hosted cross-platform extraction check
+
+PR #51's initial Foundation Push and PR runs (`50631774544` and
+`50631815034`) each passed 200 of 201 Browser E2E cases. Both failed the
+same multiline merged-cell assertion twice on Ubuntu. The exact `-raw`
+logical sequence had already passed. Poppler `-layout` placed `12` and
+`$24.00` from adjacent cells between the physical `Paper` and `A4` lines.
+The prior Windows Poppler emitted `Paper A4` consecutively. These are
+different valid spatial traversals of the same grid. The regression now
+retains the exact logical `-raw` assertion, verifies all characters from
+both spatial and default text extraction, and independently checks every
+word's `-bbox-layout -cropbox` rectangle against the authored cell boundaries.
+It also reconstructs exact per-cell values and requires the multiline cell
+to retain `Paper` followed by `A4`. This directly tests the geometry that
+the physical traversal is intended to represent. All 13 local layout E2E
+workflows passed with that stronger cell-position check
+(`dev24-spatial-regression.log`). No product, model, save gate or package
+input changed.
+
 The known DEV-23 Chrome vertical whole-copy issue remains reader-specific.
 Complex multi-row spans, curved or irregular tables, ruby, complex graphics,
 protection restrictions and uncertain layout/reading order remain subject
