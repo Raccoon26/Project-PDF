@@ -1,5 +1,16 @@
 # Production release checklist
 
+## DEV-24 advanced OCR acceptance
+
+- Verify actual region geometry, mixed models, table cells, blank/merged cells,
+  corrections, logical order, cancellation and local batch failure isolation.
+- Reparse searchable copies, compare rendered pixels and verify irreversible
+  removal of selected cell and mixed-direction text.
+- Record independent viewer extraction, timing, memory, language accuracy,
+  scoped installed Windows validation and storage results.
+- Run the complete foundation and packaging gates. Preserve the Beta 3 release.
+  See [DEV-24 layout](docs/DEV_24_OCR_LAYOUT.md).
+
 ## DEV-23 searchable PDF acceptance
 
 - Compare exact multilingual extraction and reading order in PDF.js and Poppler.

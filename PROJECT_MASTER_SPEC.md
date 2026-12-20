@@ -17,6 +17,12 @@ assets or same-origin Web assets. Reviewed results can be exported in a
 searchable PDF copy with invisible standard text, preserved source content
 and duplicate-text and document-protection checks. See [searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md).
 
+Advanced OCR provides opt-in document regions, mixed writing directions,
+reviewable simple table cells, confirmed reading order and bounded local
+sequential PDF batch recognition. Raw engine recognition is retained
+separately from explicit user corrections. See [DEV-24 layout](docs/DEV_24_OCR_LAYOUT.md)
+for the verified scope and limitations.
+
 DEV-18 evaluates CPU, memory, user feedback and resource lifetime on matched
 builds. Optimizations preserve document content, rendering quality and
 the independent PDF checks before Save As. See the

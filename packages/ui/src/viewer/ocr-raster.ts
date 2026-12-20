@@ -17,12 +17,14 @@ import {
 } from '@pdf/pdf-core';
 import type { JobContext } from '@pdf/core';
 import type { ViewerController } from '@pdf/viewer';
+import type { LayoutBlock } from './ocr-layout';
 
 export interface OcrRaster extends OcrRasterInput {
   readonly pdfToPixels?: PageMatrix;
   readonly rotation: number;
 }
 export interface OcrPageResult extends OcrRecognition {
+  readonly layout?: readonly LayoutBlock[];
   readonly page: LogicalPage | undefined;
   readonly pageId: string;
   readonly language: OcrLanguage;

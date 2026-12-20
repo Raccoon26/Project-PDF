@@ -13,10 +13,12 @@ assert.ok(dev);
 const preflight = process.argv.includes('--preflight');
 const shadowOnly = process.argv.includes('--shadow-only');
 assert.ok(!(preflight && shadowOnly));
+const name = process.env.PDFNEKO_OCR_BENCHMARK_NAME;
+if (name) assert.match(name, /^dev24-ocr-(baseline|candidate)(-repeat)?$/u);
 const directory = join(
   dev,
   'benchmarks',
-  preflight ? 'dev23-ocr-preflight' : 'dev23-ocr',
+  name ?? (preflight ? 'dev23-ocr-preflight' : 'dev23-ocr'),
 );
 await mkdir(directory, { recursive: true });
 const origin = 'http://127.0.0.1:4430';

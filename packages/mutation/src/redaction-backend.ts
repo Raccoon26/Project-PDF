@@ -37,6 +37,11 @@ import {
   verifyObjectResidue,
 } from './redaction-sanitize';
 import { searchRedactionPage } from './redaction-search';
+import {
+  invisibleTextProof,
+  matchesInvisibleTextProof,
+  type InvisibleTextProof,
+} from './redaction-ocr-proof';
 import { openSecurityRuntime } from './security-qpdf';
 import { inspectProtection, checkSingleRevision } from './security-structure';
 
@@ -270,19 +275,24 @@ function pdfiumApply(
 ) {
   const doc = runtime.openDocument(input);
   const expected = new Map<number, string>();
+  const invisible = new Map<number, InvisibleTextProof>();
+  let proofGlyphs = 0;
   let removedAnnotations = 0;
   let textRegionsChecked = 0;
   try {
     for (const [index, marks] of pages) {
       runtime.page(doc.handle, index, (page) => {
         checkImageSamples(runtime, page, marks);
-        const original = runtime.glyphs(page);
+        const original = runtime.glyphs(page, true);
         if (original.some((glyph) => glyph.text.trim() && !glyph.box))
           throw new RedactionError('unsupported');
-        expected.set(
-          index,
-          readable(original.filter((glyph) => !isMarked(glyph, marks))),
-        );
+        const retained = original.filter((glyph) => !isMarked(glyph, marks));
+        expected.set(index, readable(retained));
+        const proof = invisibleTextProof(retained);
+        if (proof && proofGlyphs + proof.boxes.length / 4 <= 200_000) {
+          proofGlyphs += proof.boxes.length / 4;
+          invisible.set(index, proof);
+        }
         textRegionsChecked += marks.filter((mark) =>
           original.some(
             (glyph) => glyph.text.trim() && isMarked(glyph, [mark]),
@@ -295,6 +305,7 @@ function pdfiumApply(
     return {
       bytes: runtime.save(doc.handle),
       expected,
+      invisible,
       removedAnnotations,
       textRegionsChecked,
     };
@@ -315,6 +326,8 @@ async function pdfiumApplyBatches(
 ): Promise<AppliedPages> {
   const indexes = [...pages.keys()];
   const expected = new Map<number, string>();
+  const invisible = new Map<number, InvisibleTextProof>();
+  let proofGlyphs = 0;
   let removedAnnotations = 0;
   let textRegionsChecked = 0;
   for (let start = 0; start < indexes.length; start += redactionBatchSize) {
@@ -335,6 +348,11 @@ async function pdfiumApplyBatches(
         replaceBatchContents(staged, output, part);
         for (const [local, text] of result.expected)
           expected.set(part[local]!, text);
+        for (const [local, proof] of result.invisible)
+          if (proofGlyphs + proof.boxes.length / 4 <= 200_000) {
+            proofGlyphs += proof.boxes.length / 4;
+            invisible.set(part[local]!, proof);
+          }
         removedAnnotations += result.removedAnnotations;
         textRegionsChecked += result.textRegionsChecked;
       } finally {
@@ -344,7 +362,7 @@ async function pdfiumApplyBatches(
       input.fill(0);
     }
   }
-  return { expected, removedAnnotations, textRegionsChecked };
+  return { expected, invisible, removedAnnotations, textRegionsChecked };
 }
 
 function pageProofReader() {
@@ -516,7 +534,7 @@ export async function applyRedaction(
                   marks,
                   samples,
                 );
-              return runtime!.glyphs(handle);
+              return runtime!.glyphs(handle, !!stage?.invisible.has(page));
             });
             scanned += glyphs.length;
             if (scanned > redactionPolicy.maxSearchCharacters)
@@ -526,7 +544,14 @@ export async function applyRedaction(
               (glyphs.some(
                 (glyph) => glyph.text.trim() && isMarked(glyph, marks),
               ) ||
-                readable(glyphs) !== stage!.expected.get(page))
+                (readable(glyphs) !== stage!.expected.get(page) &&
+                  !(
+                    stage!.invisible.has(page) &&
+                    matchesInvisibleTextProof(
+                      stage!.invisible.get(page)!,
+                      glyphs,
+                    )
+                  )))
             )
               throw new RedactionError('residue');
             const text = foldText(glyphs.map((glyph) => glyph.text).join(''));

@@ -1472,6 +1472,64 @@ button {
 .ocr-panel textarea {
   resize: vertical;
 }
+.ocr-layout-review,
+.ocr-advanced {
+  border-block-start: 1px solid var(--line);
+  margin-block-start: 0.5rem;
+  padding-block: 0.35rem;
+}
+.ocr-layout-review .ocr-setting {
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  margin-block: 0.35rem;
+}
+.ocr-layout-review :is(input, select) {
+  max-width: 100%;
+}
+.ocr-table-scroll {
+  overflow: auto;
+  max-height: 13rem;
+}
+.ocr-table-scroll table {
+  border-collapse: collapse;
+  width: 100%;
+}
+.ocr-table-scroll td {
+  border: 1px solid var(--line);
+  padding: 0.15rem;
+}
+.ocr-table-scroll button {
+  width: 100%;
+  min-width: 3rem;
+  white-space: pre-wrap;
+}
+.ocr-table-scroll button[aria-pressed='true'] {
+  outline: 2px solid currentColor;
+  outline-offset: -2px;
+}
+.ocr-layout-region :is(rect, line) {
+  fill: none;
+  stroke: var(--accent);
+  stroke-width: 1.6;
+  stroke-dasharray: 5 3;
+}
+.ocr-layout-region text {
+  fill: var(--surface);
+  stroke: none;
+  font-weight: 700;
+}
+.ocr-overlay .ocr-layout-label {
+  fill: var(--accent);
+  stroke: none;
+}
+.ocr-layout-region[data-ocr-layout-excluded='true'] {
+  opacity: 0.5;
+}
+.ocr-batch-results {
+  padding-inline-start: 1.2rem;
+  overflow-wrap: anywhere;
+}
 .ocr-image-preview {
   position: relative;
   display: inline-block;

@@ -491,6 +491,8 @@ export function Viewer({
       pages={edit.pages}
       currentPage={state.currentPage}
       createEngine={runtime.createOcrEngine}
+      runtime={runtime}
+      platform={platform}
       manager={manager}
       saveProgress={management.progress}
       canSave={

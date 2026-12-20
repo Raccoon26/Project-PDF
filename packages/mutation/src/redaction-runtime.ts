@@ -14,6 +14,8 @@ import {
 export interface RedactionGlyph {
   readonly text: string;
   readonly box?: PageBox;
+  /** Top-level invisible text-object order, requested only for redaction proof. */
+  readonly invisibleOrder?: number;
 }
 
 /** Bounded ABI wrapper for the pinned browser PDFium distribution. */
@@ -71,13 +73,28 @@ export class PdfiumRedaction {
     }
   }
 
-  glyphs(page: Ptr): RedactionGlyph[] {
+  glyphs(page: Ptr, includeInvisibleOrder = false): RedactionGlyph[] {
     const textPage = this.fn.FPDFText_LoadPage(page);
     if (!textPage) throw new RedactionError('invalid-pdf');
     // FPDFText_GetCharBox writes four 64-bit coordinates in left, right, bottom, top order.
     const view = this.mem.alloc(32);
     const offset = (bytes: number) => (view + BigInt(bytes)) as Ptr;
     try {
+      const invisible = new Map<Ptr, number>();
+      if (includeInvisibleOrder) {
+        const objects = this.fn.FPDFPage_CountObjects(page);
+        if (objects < 0 || objects > 40_000)
+          throw new RedactionError('resource-limit');
+        for (let index = 0; index < objects; index++) {
+          const object = this.fn.FPDFPage_GetObject(page, index);
+          if (
+            object &&
+            this.fn.FPDFPageObj_GetType(object) === 1 &&
+            this.fn.FPDFTextObj_GetTextRenderMode(object) === 3
+          )
+            invisible.set(object, index);
+        }
+      }
       const count = this.fn.FPDFText_CountChars(textPage);
       if (count < 0 || count > redactionPolicy.maxPageCharacters)
         throw new RedactionError('resource-limit');
@@ -103,9 +120,17 @@ export class PdfiumRedaction {
           [left, right, bottom, top].every(Number.isFinite) &&
           left < right &&
           bottom < top
-        )
-          result.push({ text, box: [left, bottom, right, top] });
-        else result.push({ text });
+        ) {
+          const invisibleOrder =
+            invisible.size && text.trim()
+              ? invisible.get(this.fn.FPDFText_GetTextObject(textPage, i))
+              : undefined;
+          result.push({
+            text,
+            box: [left, bottom, right, top],
+            ...(invisibleOrder === undefined ? {} : { invisibleOrder }),
+          });
+        } else result.push({ text });
       }
       return result;
     } finally {

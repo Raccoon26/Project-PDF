@@ -13,6 +13,9 @@ Compare scan preparation before and after, recognize a selected area or
 copy the full OCR result to the clipboard.
 Save reviewed PDF recognition as a [searchable PDF copy](docs/DEV_23_SEARCHABLE_PDF.md)
 with original imagery and externally selectable text.
+Use [Advanced OCR](docs/DEV_24_OCR_LAYOUT.md) to inspect document regions,
+table cells, mixed writing directions and reading order. Batch OCR processes
+local PDFs sequentially and saves independently verified copies.
 
 **ファイルは端末から外に出ません。**
 

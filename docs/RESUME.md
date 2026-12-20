@@ -1,5 +1,18 @@
 # Interruption / resume protocol
 
+## DEV-24 layout and batch
+
+Inspect `dev/dev-24-advanced-ocr-layout`, `git status`,
+`.dev/logs/dev24-*.log` and [the validation record](DEV_24_OCR_LAYOUT.md).
+The focused test and layout Browser E2E logs preserve earlier failures.
+The latest `pnpm check:all` passed 608 tests in the scoped Windows environment
+(`dev24-check-all-acceptance.log`). Continue the matched performance runs
+and the installed QA workflow. The test scripts are
+`tests/performance/dev24-layout-accuracy.mjs` and
+`tests/native/windows_ocr_layout.mjs`. Preserve Beta 3, the existing
+verified QA evidence, and the reserved quarantine. No DEV-25 or public
+Beta 4 publication is authorized.
+
 ## DEV-23 searchable PDF
 
 Inspect `dev/dev-23-searchable-pdf`, `.dev/logs/dev23-*.log` and the

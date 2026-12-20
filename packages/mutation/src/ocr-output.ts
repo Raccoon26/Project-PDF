@@ -14,6 +14,7 @@ import {
   MutationError,
   mutationPolicy,
   ocrPolicy,
+  ocrHorizontalLanguages,
   validateBox,
   visibleBox,
   type OcrRegion,
@@ -26,6 +27,7 @@ import { loadLocalPdf } from './load-pdf';
 import { readPageGeometry } from './page-geometry';
 import { requireNoHistoricalSignature } from './signature-structure';
 import { PdfiumRedaction, intersects } from './redaction-runtime';
+import { invisibleTextProof } from './redaction-ocr-proof';
 import { shaping, type FontProvider } from './text-layout';
 
 const number = (value: number) => PDFNumber.of(value).toString();
@@ -383,6 +385,104 @@ function combineCjkRows(layer: OcrTextLayerPage): readonly OcrRegion[] {
   return rows.map(({ line }) => line);
 }
 
+function outputLines(layer: OcrTextLayerPage): readonly OcrRegion[] {
+  if (!layer.structured) return combineCjkRows(layer);
+  const groups: OcrRegion[][] = [];
+  for (const line of layer.lines) {
+    const previous = groups.at(-1);
+    if (
+      previous &&
+      previous[0]!.layoutGroup === line.layoutGroup &&
+      previous[0]!.language === line.language
+    )
+      previous.push(line);
+    else groups.push([line]);
+  }
+  return groups.flatMap((lines) => {
+    const language = lines[0]!.language ?? layer.language;
+    return combineCjkRows({
+      ...layer,
+      language,
+      lines,
+    }).map((line) => ({
+      ...line,
+      language,
+      layoutGroup: lines[0]!.layoutGroup!,
+    }));
+  });
+}
+
+/** Some extractors impose geometric order on independently placed regions.
+ * Check each physical line's exact characters when they choose that order. */
+function verifyStructuredGlyphs(
+  lines: readonly OcrRegion[],
+  glyphs: readonly { text: string; box?: PageBox }[],
+): boolean {
+  const expected = lines.map((line) => compact(line.text));
+  const actual = lines.map(() => '');
+  const bounds = [
+    Math.min(...lines.map((line) => line.box[0])),
+    Math.min(...lines.map((line) => line.box[1])),
+    Math.max(...lines.map((line) => line.box[2])),
+    Math.max(...lines.map((line) => line.box[3])),
+  ] as const;
+  const side = 16;
+  const bucket = (n: number, low: number, high: number) =>
+    Math.max(
+      0,
+      Math.min(
+        side - 1,
+        Math.floor(((n - low) / Math.max(1e-8, high - low)) * side),
+      ),
+    );
+  const bins = Array.from({ length: side * side }, () => [] as number[]);
+  const expanded = lines.map(({ box }) => {
+    const dx = (box[2] - box[0]) * 0.12,
+      dy = (box[3] - box[1]) * 0.12;
+    return [box[0] - dx, box[1] - dy, box[2] + dx, box[3] + dy] as const;
+  });
+  for (const [index, box] of expanded.entries()) {
+    for (
+      let y = bucket(box[1], bounds[1], bounds[3]);
+      y <= bucket(box[3], bounds[1], bounds[3]);
+      y++
+    )
+      for (
+        let x = bucket(box[0], bounds[0], bounds[2]);
+        x <= bucket(box[2], bounds[0], bounds[2]);
+        x++
+      )
+        bins[y * side + x]!.push(index);
+  }
+  for (const glyph of glyphs) {
+    if (!compact(glyph.text)) continue;
+    if (!glyph.box) return false;
+    const x = (glyph.box[0] + glyph.box[2]) / 2,
+      y = (glyph.box[1] + glyph.box[3]) / 2;
+    const candidates =
+      bins[
+        bucket(y, bounds[1], bounds[3]) * side + bucket(x, bounds[0], bounds[2])
+      ]!;
+    if (candidates.length > 256) return false;
+    let best = -1,
+      score = Infinity;
+    for (const index of candidates) {
+      const box = expanded[index]!;
+      if (x < box[0] || x > box[2] || y < box[1] || y > box[3]) continue;
+      const distance =
+        ((x - (box[0] + box[2]) / 2) / (box[2] - box[0])) ** 2 +
+        ((y - (box[1] + box[3]) / 2) / (box[3] - box[1])) ** 2;
+      if (distance < score) {
+        best = index;
+        score = distance;
+      }
+    }
+    if (best < 0) return false;
+    actual[best] += compact(glyph.text);
+  }
+  return expected.every((value, index) => value === actual[index]);
+}
+
 async function identity(object: PDFObject) {
   if (object instanceof PDFRawStream) {
     const contents = object.getContents();
@@ -431,8 +531,18 @@ export async function exportSearchablePdf(
       !Number.isSafeInteger(layer.index) ||
       layer.index < 0 ||
       layer.index >= pdf.getPageCount() ||
+      (layer.language !== 'jpn_vert' &&
+        !ocrHorizontalLanguages.includes(layer.language)) ||
       !layer.lines.length ||
-      layer.lines.length > ocrPolicy.maxRegionsPerPage
+      layer.lines.length > ocrPolicy.maxRegionsPerPage ||
+      (layer.structured &&
+        layer.lines.some(
+          (line) =>
+            !line.language ||
+            !Number.isSafeInteger(line.layoutGroup) ||
+            line.layoutGroup! < 0 ||
+            line.layoutGroup! >= ocrPolicy.maxRegionsPerPage,
+        ))
     )
       throw new MutationError('invalid-operation');
     const page = pdf.getPage(layer.index);
@@ -452,6 +562,10 @@ export async function exportSearchablePdf(
       validateBox(line.box);
       quad(line);
       if (
+        (line.language !== undefined &&
+          (!layer.structured ||
+            (line.language !== 'jpn_vert' &&
+              !ocrHorizontalLanguages.includes(line.language)))) ||
         !line.text.trim() ||
         Array.from(line.text).some(
           (ch) => ch.charCodeAt(0) < 32 || ch.charCodeAt(0) === 127,
@@ -534,7 +648,7 @@ export async function exportSearchablePdf(
       if (!edited.has(ref)) snapshots.set(ref, await identity(object));
     const outputLayers = layers.map((layer) => ({
       ...layer,
-      lines: combineCjkRows(layer),
+      lines: outputLines(layer),
     }));
     if (
       outputLayers.reduce(
@@ -558,6 +672,16 @@ export async function exportSearchablePdf(
       const name = `PDFNekoOCR${suffix}`;
       const vertical = layer.language === 'jpn_vert';
       fonts.set(key(name), vertical ? font.vertical : font.horizontal);
+      let alternate = '';
+      if (
+        layer.structured &&
+        layer.lines.some((line) => (line.language === 'jpn_vert') !== vertical)
+      ) {
+        do {
+          alternate = `PDFNekoOCR${++suffix}`;
+        } while (fonts.has(key(alternate)));
+        fonts.set(key(alternate), vertical ? font.horizontal : font.vertical);
+      }
       resources.set(key('Font'), fonts);
       page.node.set(key('Resources'), resources);
       const contents = page.node.get(key('Contents'));
@@ -583,7 +707,18 @@ export async function exportSearchablePdf(
         list.push(word);
         byLine.set(word.lineIndex, list);
       }
-      const body = `q\n${layer.lines.map((line) => textObject(line, byLine.get(line.lineIndex ?? -1) ?? [], vertical, font, name)).join('')}Q\n`;
+      const body = `q\n${layer.lines
+        .map((line) => {
+          const lineVertical = (line.language ?? layer.language) === 'jpn_vert';
+          return textObject(
+            line,
+            byLine.get(line.lineIndex ?? -1) ?? [],
+            lineVertical,
+            font,
+            lineVertical === vertical ? name : alternate,
+          );
+        })
+        .join('')}Q\n`;
       page.node.set(
         key('Contents'),
         context.obj([
@@ -617,23 +752,29 @@ export async function exportSearchablePdf(
     progress(0.8);
     const output = runtime.openDocument(bytes);
     try {
-      for (const layer of layers) {
-        const actual = compact(
-          runtime.page(output.handle, layer.index, (handle) =>
-            runtime
-              .glyphs(handle)
-              .map((g) => g.text)
-              .join(''),
-          ),
+      for (const layer of outputLayers) {
+        const glyphs = runtime.page(output.handle, layer.index, (handle) =>
+          runtime.glyphs(handle, !!layer.structured),
         );
+        const actual = compact(glyphs.map((g) => g.text).join(''));
         const old = compact(previous.get(layer.index)!);
         const added = compact(layer.lines.map((line) => line.text).join(''));
+        if (
+          layer.structured &&
+          !old &&
+          compact(invisibleTextProof(glyphs)?.text ?? '') !== added
+        )
+          throw new MutationError('invalid-output');
         // Existing text may interleave geometrically with a separate scan region.
         if (
           old
             ? [...actual].sort().join('') !== [...(old + added)].sort().join('')
             : actual !== added &&
               !(
+                layer.structured && verifyStructuredGlyphs(layer.lines, glyphs)
+              ) &&
+              !(
+                !layer.structured &&
                 layer.language === 'jpn_vert' &&
                 actual ===
                   compact(
