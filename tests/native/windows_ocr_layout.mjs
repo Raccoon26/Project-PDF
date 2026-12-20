@@ -306,39 +306,49 @@ const report = await betaApp(
     await control('ocr.batch.clear').click();
     await control('ocr.close').click();
     await expect.poll(() => page.workers().length).toBe(0);
-    // Permanent removal from a generated table output uses the real native workflow.
+    // Permanent removal from generated table, paragraph and mixed-direction outputs.
     await workspace('redact');
-    await dialog(
-      control('redaction.open'),
-      join(evidence, 'table-searchable.pdf'),
-    );
-    await expect(control('redaction.surface')).toHaveAttribute(
-      'data-render-state',
-      'ready',
-    );
-    await page.getByText('Find redaction targets', { exact: true }).click();
-    await control('redaction.search-query').fill('SECRET');
-    await control('redaction.search-run').click();
-    await control('redaction.search-add-all').click();
-    await control('redaction.verify-terms').check();
-    await control('redaction.apply').click();
-    await control('redaction.confirm').click();
-    await expect(control('redaction.save')).toBeEnabled({ timeout: 35000 });
-    const redacted = join(evidence, 'table-redacted.pdf');
-    await dialog(control('redaction.save'), redacted);
-    await expect
-      .poll(
-        () =>
-          stat(redacted).then(
-            (value) => value.size,
-            () => 0,
-          ),
-        { timeout: 30000 },
-      )
-      .toBeGreaterThan(0);
-    check(redacted);
-    assert.ok(!extract(redacted).includes('SECRET'));
-    assert.ok(extract(redacted).includes('$42.50'));
+    const redactions = [];
+    for (const [variant, target, retained] of [
+      ['table', 'SECRET', '$42.50'],
+      ['columns', 'Alpha evidence', 'Beta evidence'],
+      ['mixed', 'Archive notice 2026', '日本語'],
+    ]) {
+      await dialog(
+        control('redaction.open'),
+        join(evidence, `${variant}-searchable.pdf`),
+      );
+      await expect(control('redaction.surface')).toHaveAttribute(
+        'data-render-state',
+        'ready',
+      );
+      const query = control('redaction.search-query');
+      if (!(await query.isVisible()))
+        await page.getByText('Find redaction targets', { exact: true }).click();
+      await query.fill(target);
+      await control('redaction.search-run').click();
+      await control('redaction.search-add-all').click();
+      await control('redaction.verify-terms').check();
+      await control('redaction.apply').click();
+      await control('redaction.confirm').click();
+      await expect(control('redaction.save')).toBeEnabled({ timeout: 35000 });
+      const redacted = join(evidence, `${variant}-redacted.pdf`);
+      await dialog(control('redaction.save'), redacted);
+      await expect
+        .poll(
+          () =>
+            stat(redacted).then(
+              (value) => value.size,
+              () => 0,
+            ),
+          { timeout: 30000 },
+        )
+        .toBeGreaterThan(0);
+      check(redacted);
+      assert.ok(!fold(extract(redacted)).includes(fold(target)));
+      assert.ok(fold(extract(redacted)).includes(fold(retained)));
+      redactions.push({ variant, target, retained });
+    }
     return {
       results,
       batchMs,
@@ -346,6 +356,7 @@ const report = await betaApp(
       invalidIsolated: true,
       cancelledSaveRetried: true,
       redaction: true,
+      redactions,
     };
   },
 );

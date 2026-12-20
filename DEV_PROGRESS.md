@@ -1,5 +1,16 @@
 # Development progress
 
+## BETA-04 — Integrated OCR release preparation
+
+- Verified the requested starting Main and preserved historical releases,
+  existing validation evidence and the external legacy development data.
+- Updated the Tauri version and localized app information, clarified the
+  existing batch budget and high-risk OCR review guidance, and retained
+  the product's existing OCR and PDF processing engines.
+- Prepared exact published Beta 3 upgrade verification, independent business
+  document scans, extended native redaction verification and the 30-minute
+  installed OCR lifecycle measurement. Final acceptance is still pending.
+
 ## DEV-24 — Advanced OCR layout and batch
 
 - Matched the expected local and remote Main, retained the published Beta 3,

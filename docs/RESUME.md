@@ -1,5 +1,20 @@
 # Interruption / resume protocol
 
+## BETA-04 integrated OCR release preparation
+
+Inspect `dev/beta-04-release-preparation`, `git status`,
+`.dev/logs/beta04-*.log` and `.dev/logs/beta04-storage-start.json`.
+The candidate version is `0.1.0-beta.4`; public Beta 3 remains unchanged.
+Use the scoped Windows environment in `WINDOWS_DEVELOPMENT.md`, then
+complete `pnpm check:all`, build the offline candidate using
+`scripts/build-windows-beta.ps1 -ExpectedTag v0.1.0-beta.4`, test exact
+Beta 3 upgrade and installed workflows, and execute the new business OCR
+and OCR soak scripts. Check the existing DEV-24 performance fixture paths
+with the separate `beta04` benchmark output names. Record all results before
+hosted delivery. The external `E:\PDFNeko-Dev` and `E:\.pnpm-store\v11`
+inventories are read-only. No release, tag, website deployment or DEV-25
+is authorized.
+
 ## DEV-24 layout and batch
 
 Inspect `dev/dev-24-advanced-ocr-layout`, `git status`,

@@ -5,7 +5,9 @@ import { chromium, expect } from '@playwright/test';
 
 const dev = process.env.PDFNEKO_DEV_ROOT;
 assert.ok(dev);
-const directory = join(dev, 'benchmarks', 'dev24-layout');
+const name = process.env.PDFNEKO_LAYOUT_BENCHMARK_NAME ?? 'dev24-layout';
+assert.ok(['dev24-layout', 'beta04-layout'].includes(name));
+const directory = join(dev, 'benchmarks', name);
 await mkdir(directory, { recursive: true });
 const browser = await chromium.launch({
   executablePath: process.env.PLAYWRIGHT_CHROMIUM_EXECUTABLE_PATH,
@@ -55,7 +57,7 @@ try {
     await page.goto(`${origin}/en/`);
     await page
       .locator('input[accept=".pdf,application/pdf"]')
-      .setInputFiles(join(directory, 'columns.pdf'));
+      .setInputFiles(join(dev, 'benchmarks', 'dev24-layout', 'columns.pdf'));
     await expect(
       page.locator(
         '.pdf-page[data-page="1"] .canvas-surface[data-render-state=ready]',

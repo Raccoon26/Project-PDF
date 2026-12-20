@@ -25,6 +25,7 @@ export interface AppShellProps {
   readonly initialLocale?: Locale;
   readonly runtime?: ViewerRuntime;
   readonly initialTool?: 'compress';
+  readonly appVersion?: string;
 }
 const CompressionWorkspace = lazy(async () => ({
   default: (await import('./compression/CompressionWorkspace'))
@@ -52,6 +53,7 @@ export function AppShell({
   initialLocale = 'en',
   runtime,
   initialTool,
+  appVersion,
 }: AppShellProps) {
   const [locale, setLocale] = useState<Locale>(() =>
     platform === 'desktop' && typeof window !== 'undefined'
@@ -294,7 +296,15 @@ export function AppShell({
       </main>
       <footer className="site-footer">
         <span>{text.brand}</span>
-        <span>{platform === 'web' ? text.webLabel : text.desktopLabel}</span>
+        <span>
+          {platform === 'web' ? text.webLabel : text.desktopLabel}
+          {platform === 'desktop' && appVersion && (
+            <span data-control="workspace.app-version">
+              {' '}
+              · {text.appVersion.replace('{version}', appVersion)}
+            </span>
+          )}
+        </span>
       </footer>
       {/* Future isolated ad view is a sibling of workspace, with its own reserved row.
           Null provider renders nothing. Never overlay the document canvas. */}

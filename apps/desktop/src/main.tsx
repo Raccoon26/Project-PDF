@@ -1,6 +1,7 @@
 import { chooseNativeImages, listenImageDrops } from './native-source';
 import { nativeBatchSaveTarget } from './native-batch';
 import { StrictMode } from 'react';
+import appConfig from '../src-tauri/tauri.conf.json';
 import { createRoot } from 'react-dom/client';
 import { AppShell, type ViewerRuntime } from '@pdf/ui';
 import { invoke, isTauri } from '@tauri-apps/api/core';
@@ -65,6 +66,10 @@ const root = document.getElementById('root');
 if (!root) throw new Error('Missing app root');
 createRoot(root).render(
   <StrictMode>
-    <AppShell platform="desktop" runtime={runtime} />
+    <AppShell
+      platform="desktop"
+      runtime={runtime}
+      appVersion={appConfig.version}
+    />
   </StrictMode>,
 );

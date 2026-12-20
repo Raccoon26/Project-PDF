@@ -1,5 +1,14 @@
 # Project status
 
+## BETA-04 — Integrated OCR release preparation
+
+**In progress** on `dev/beta-04-release-preparation`, based on Main
+`32b9517715c8e0806967c15abfa0e7c56066f91e`. The desktop version and localized
+OCR review and batch guidance have been updated for `0.1.0-beta.4`.
+Beta 3 remains the public release. Final installed acceptance, performance,
+security, storage and hosted checks govern delivery. No publication or
+DEV-25 implementation is authorized.
+
 ## DEV-24 — Advanced OCR layout and batch
 
 **READY_WITH_LIMITATIONS for local acceptance** on
