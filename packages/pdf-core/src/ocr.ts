@@ -88,8 +88,19 @@ export interface OcrRegion {
   readonly box: PageBox;
   /** Exact outline if deskew made the original box non-axis-aligned. */
   readonly polygon?: readonly PagePoint[];
+  /** Four corners in OCR reading coordinates, top-left first, in PDF user space. */
+  readonly quad?: readonly PagePoint[];
+  readonly lineIndex?: number;
   /** Engine score from 0 to 100 without probability calibration. */
   readonly confidence: number;
+}
+
+export interface OcrTextLayerPage {
+  readonly index: number;
+  readonly language: OcrLanguage;
+  readonly lines: readonly OcrRegion[];
+  readonly words?: readonly OcrRegion[];
+  readonly region?: true;
 }
 
 export function ocrNeedsNumberReview(region: OcrRegion): boolean {
@@ -116,7 +127,13 @@ export interface OcrSentence {
   readonly polygons?: readonly (readonly PagePoint[])[];
 }
 export type OcrErrorCode =
-  'engine' | 'image' | 'page' | 'limit' | 'cancelled' | 'preprocess';
+  | 'engine'
+  | 'image'
+  | 'page'
+  | 'limit'
+  | 'cancelled'
+  | 'preprocess'
+  | 'existing-text';
 export class OcrError extends Error {
   constructor(readonly code: OcrErrorCode) {
     super(code);

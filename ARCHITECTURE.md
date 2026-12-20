@@ -1,5 +1,12 @@
 # Architecture
 
+DEV-23 serializes reviewed OCR geometry in the existing cancellable
+mutation Worker. The viewer uses the inspected source fingerprint and the
+original logical page plan. One subset font provides horizontal and vertical
+CID encodings and a scalar-specific ToUnicode map. The export checks the
+original object graph and independent PDFium text extraction before Save As.
+See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md).
+
 DEV-22 adds a separate module Worker to prepare one bounded OCR raster.
 It shares the cancellation signal with recognition. Preparation produces
 an affine map back to the original raster. The viewer composes that map

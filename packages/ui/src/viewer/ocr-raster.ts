@@ -214,7 +214,7 @@ export function placeOcrResult(
       Math.max(...y),
     ] as const;
     return box[0] < box[2] && box[1] < box[3]
-      ? [{ box, ...(oblique ? { polygon: points } : {}) }]
+      ? [{ box, quad: points, ...(oblique ? { polygon: points } : {}) }]
       : [];
   };
   const regions = (items: readonly OcrRegion[]) =>

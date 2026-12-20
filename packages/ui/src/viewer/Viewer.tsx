@@ -491,6 +491,14 @@ export function Viewer({
       pages={edit.pages}
       currentPage={state.currentPage}
       createEngine={runtime.createOcrEngine}
+      manager={manager}
+      saveProgress={management.progress}
+      canSave={
+        management.phase === 'ready' &&
+        !draftActive &&
+        !rasterBusy &&
+        manager.canExportOcr()
+      }
       {...(runtime.chooseObjectImages
         ? { chooseImage: runtime.chooseObjectImages }
         : {})}

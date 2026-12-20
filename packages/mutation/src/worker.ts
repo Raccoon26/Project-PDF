@@ -9,6 +9,7 @@ import {
 } from '@pdf/pdf-core';
 import { readPageGeometry } from './page-geometry';
 import { exportPages } from './backend';
+import { exportSearchablePdf } from './ocr-output';
 import { loadLocalPdf } from './load-pdf';
 import { readAnnotations } from './annotation-pdf';
 import { annotationOnlyReason } from './annotation-save';
@@ -41,7 +42,15 @@ async function next(): Promise<void> {
     ).join('');
     if (start.fingerprint && start.fingerprint !== fingerprint)
       throw new MutationError('invalid-pdf');
-    if (start.pages) {
+    if (start.ocr) {
+      const bytes = await exportSearchablePdf(
+        source,
+        start.ocr,
+        localFont,
+        (value) => send({ kind: 'progress', value }),
+      );
+      send({ kind: 'result', bytes }, [bytes.buffer]);
+    } else if (start.pages) {
       let warnings: readonly CompatibilityWarning[] = [];
       const bytes = await exportPages(
         source,

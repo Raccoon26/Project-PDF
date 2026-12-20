@@ -70,7 +70,7 @@ const limit = 100_000;
 /** Bounded object walk before copying: never execute/decompress an action or trust circular links. */
 export function scanObjects(
   pdf: Pick<PDFDocument, 'context' | 'catalog'>,
-  options?: { retainAttachments: boolean },
+  options?: { retainAttachments: boolean; fontSubsetTags?: Set<string> },
 ): void {
   const visited = new Set<PDFObject>();
   const indirect = pdf.context.enumerateIndirectObjects();
@@ -101,6 +101,13 @@ export function scanObjects(
       continue;
     }
     if (!(object instanceof PDFDict)) continue;
+    if (options?.fontSubsetTags) {
+      for (const field of ['BaseFont', 'FontName']) {
+        const value = nameOf(pdf.context.lookup(object.get(key(field))));
+        const tag = value?.match(/^([A-Z]{6})\+/u)?.[1];
+        if (tag) options.fontSubsetTags.add(tag);
+      }
+    }
     if (
       object.has(key('ByteRange')) ||
       nameOf(object.get(key('Type'))) === 'Sig'

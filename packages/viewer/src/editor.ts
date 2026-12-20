@@ -141,6 +141,28 @@ export class PageEditor {
   private annotationSources: readonly (readonly PdfAnnotation[])[] = [];
   private listeners = new Set<() => void>();
   getSnapshot = (): EditorState => this.state;
+  /** The OCR coordinates describe the source file. An edited copy must be reopened first. */
+  hasOriginalPagePlan(): boolean {
+    const { pages, navigation, decorations, forms, dirty } = this.state;
+    return (
+      !dirty &&
+      pages.length === this.geometries.length &&
+      !navigation &&
+      !forms.length &&
+      decorations === this.sourceDecorations &&
+      pages.every(
+        (page, index) =>
+          page.kind === 'source' &&
+          page.sourceIndex === index &&
+          page.id === String(index + 1) &&
+          !page.rotation &&
+          !page.edit &&
+          !page.addedText?.length &&
+          !page.graphics?.length &&
+          !page.annotations?.length,
+      )
+    );
+  }
   /** Assets owned by the live document, saved checkpoint and undo/redo history. */
   imageAssets(): readonly ImageAsset[] {
     const assets = new Map<string, ImageAsset>();

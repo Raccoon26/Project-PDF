@@ -20,6 +20,7 @@ describe('OCR result conversion', () => {
       text: 'First word',
       box: [10, 22, 60, 31],
       confidence: 80,
+      lineIndex: 1,
     });
     expect(
       result.words.map(({ text, confidence }) => [text, confidence]),

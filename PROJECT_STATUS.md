@@ -1,5 +1,17 @@
 # Project status
 
+## DEV-23 — Searchable PDF text layer
+
+**READY_WITH_LIMITATIONS** for local acceptance on
+`dev/dev-23-searchable-pdf` from Main `9610b9c`. The OCR viewer exports a
+verified searchable copy through Save As. All 582 local tests, the offline
+Windows installed workflow, independent PDF validation, permanent redaction
+and normal-rate UI performance passed. Chrome reverses the full-copy order
+of Japanese vertical columns. Difficult scan recognition, protected source
+structures and untested viewer or hardware combinations remain limited.
+See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md) for evidence.
+Hosted checks and applicable repository rules govern the Main merge.
+
 ## DEV-22 — OCR preprocessing and region recognition
 
 **READY_WITH_LIMITATIONS** for local acceptance on

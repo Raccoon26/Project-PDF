@@ -11,6 +11,7 @@ import {
   type PdfMutationEngine,
   type PdfSaveTarget,
   type DigitalSignatureReport,
+  type OcrTextLayerPage,
 } from '@pdf/pdf-core';
 import type { ViewerController } from './controller';
 import { exportFilename, type PageCommand } from './editor';
@@ -201,6 +202,80 @@ export class PageManagementController {
   }
   cancel(): void {
     this.abort?.abort();
+  }
+  canExportOcr(): boolean {
+    return (
+      this.state.phase === 'ready' &&
+      !!this.engine?.exportOcr &&
+      this.state.annotationOnly !== 'tagged' &&
+      this.state.annotationOnly !== 'layered' &&
+      this.viewer.editor.hasOriginalPagePlan()
+    );
+  }
+  async exportOcr(
+    layers: readonly OcrTextLayerPage[],
+    title: string,
+    signal: AbortSignal,
+  ): Promise<boolean> {
+    const engine = this.engine;
+    if (
+      !this.canExportOcr() ||
+      !engine?.exportOcr ||
+      !layers.length ||
+      signal.aborted
+    )
+      return false;
+    const snapshot = this.viewer.editor.getSnapshot().pages;
+    const abort = new AbortController();
+    this.abort = abort;
+    const generation = this.generation;
+    const combined = AbortSignal.any([signal, abort.signal]);
+    this.set({
+      phase: 'exporting',
+      progress: 0,
+      error: null,
+      reason: null,
+      feedback: 'none',
+    });
+    try {
+      await this.viewer.runLocal(async (source, context) => {
+        const bytes = await engine.exportOcr!(
+          source,
+          layers,
+          context,
+          (value) => {
+            if (!combined.aborted && generation === this.generation)
+              this.set({ progress: value * 0.9 });
+          },
+        );
+        if (
+          context.signal.aborted ||
+          snapshot !== this.viewer.editor.getSnapshot().pages ||
+          !this.viewer.editor.hasOriginalPagePlan()
+        )
+          throw new MutationError('cancelled');
+        const name = exportFilename(this.viewer.getSnapshot().name).replace(
+          /-edited\.pdf$/i,
+          '-searchable.pdf',
+        );
+        await this.target.save(bytes, name, title, context);
+      }, combined);
+      if (generation !== this.generation) return false;
+      if (combined.aborted) {
+        this.set({ phase: 'ready', error: 'cancelled' });
+        return false;
+      }
+      this.set({ phase: 'ready', progress: 1, feedback: 'saved' });
+      return true;
+    } catch (error) {
+      if (generation === this.generation)
+        this.set({
+          phase: 'ready',
+          error: combined.aborted ? 'cancelled' : mutationErrorCode(error),
+          reason: error instanceof CompatibilityError ? error.reason : null,
+        });
+      return false;
+    }
   }
   async export(extract: boolean, title: string): Promise<boolean> {
     if (this.state.phase !== 'ready' || !this.engine) return false;

@@ -1,5 +1,21 @@
 # Interruption / resume protocol
 
+## DEV-23 searchable PDF
+
+Inspect `dev/dev-23-searchable-pdf`, `.dev/logs/dev23-*.log` and the
+[searchable PDF record](DEV_23_SEARCHABLE_PDF.md). The accepted local product
+inputs are listed in `.dev/logs/dev23-accepted-package-inputs.json`.
+The final 582-test gate, installed Windows run, normal-rate performance
+and resource cleanup passed. The shadow recognition limitation reproduced
+on the matched DEV-22/23 native apps. Local acceptance is
+READY_WITH_LIMITATIONS. Review the actual PR and required CI state before
+merging. Repeat `pnpm check:all` when product
+inputs change. Serve the production web build on port 4430 and run
+`node tests/performance/dev23-searchable-app.mjs` for a matched performance
+run. The verified QA installer is under
+`.dev/artifacts/dev23-searchable/offline-qa-accepted`. Preserve the
+published Beta 3 and existing evidence.
+
 ## DEV-22 OCR preprocessing
 
 Inspect `dev/dev-22-ocr-preprocessing`, `git status`, and `.dev/logs/dev22-*.log`

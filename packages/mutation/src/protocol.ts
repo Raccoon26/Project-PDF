@@ -13,6 +13,7 @@ import type {
   DigitalSignatureReport,
   FormPlan,
   PdfForms,
+  OcrTextLayerPage,
 } from '@pdf/pdf-core';
 export type WorkerInput =
   | {
@@ -23,6 +24,7 @@ export type WorkerInput =
       navigation?: NavigationEdits;
       decorations?: DecorationPlan;
       forms?: FormPlan;
+      ocr?: readonly OcrTextLayerPage[];
     }
   | { kind: 'chunk'; offset: number; bytes: Uint8Array<ArrayBuffer> };
 export type WorkerOutput =

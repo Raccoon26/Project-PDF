@@ -408,8 +408,20 @@
         "page": "OCR용 페이지를 그리지 못했습니다. 현재 페이지에서 다시 시도해 주세요.",
         "limit": "이미지, 페이지 또는 결과가 OCR 처리 한도를 초과합니다.",
         "cancelled": "이 페이지는 처리되지 않았습니다.",
-        "range": "최대 100페이지까지 올바른 범위를 입력하세요."
-      }
+        "range": "최대 100페이지까지 올바른 범위를 입력하세요.",
+        "existing-text": "기존 텍스트가 있어 건너뜀"
+      },
+      "all": "전체 페이지(최대 100쪽)",
+      "skipText": "기존 텍스트가 있는 페이지 건너뛰기",
+      "searchableSummary": "검색 가능 출력 대상 {complete}쪽. 제외 또는 미완료 {skipped}쪽.",
+      "searchablePages": "저장 대상 페이지 {pages}",
+      "searchableNotice": "인식 결과와 신뢰도가 낮은 영역을 확인하세요. 보이지 않는 텍스트가 저장되어 외부에서 검색 및 복사할 수 있습니다. 기존 텍스트와 겹치는 영역은 보호됩니다.",
+      "searchableRestriction": "지원되는 원본 PDF가 필요합니다. 편집했다면 복사본을 저장하고 다시 여세요.",
+      "searchableSave": "검색 가능한 PDF로 저장",
+      "savingSearchable": "검색 가능한 PDF 생성 및 검증 중",
+      "saved": "검색 가능한 복사본을 저장했습니다.",
+      "saveFailed": "검증된 복사본을 저장할 수 없습니다. 문서 제한 또는 기존 텍스트와의 겹침을 확인하세요.",
+      "searchableExcluded": "저장 제외 페이지 {pages}"
     },
     "forms": {
       "showHiddenLayers": "디자인에서 숨은 레이어 필드 표시",

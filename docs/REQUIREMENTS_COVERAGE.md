@@ -1,5 +1,14 @@
 # Historical requirements coverage
 
+## DEV-23 searchable PDF
+
+| Requirement                                            | Evidence                                                                                                                      |
+| ------------------------------------------------------ | ----------------------------------------------------------------------------------------------------------------------------- |
+| Standard invisible Unicode text and coordinate mapping | Real CID/ToUnicode output, PDF.js and Poppler extraction, native selection and search tests                                   |
+| Preserve source PDF and avoid duplicate text           | Source fingerprint, original page plan, PDFium glyph checks, object/stream identity checks, repeated OCR and mixed-page tests |
+| Protection and permanent removal                       | Refusal of encrypted, signed and tagged files, actual hidden-text redaction and re-extraction tests                           |
+| Offline Save As and performance                        | Scoped Windows package and production browser verification, see the [acceptance record](DEV_23_SEARCHABLE_PDF.md)             |
+
 ## DEV-22 OCR preprocessing and region recognition
 
 | Requirement                                    | Coverage                                                                                                |

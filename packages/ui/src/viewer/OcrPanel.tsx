@@ -17,7 +17,7 @@ import {
   type OcrPreprocessMode,
   type PageBox,
 } from '@pdf/pdf-core';
-import type { ViewerController } from '@pdf/viewer';
+import type { PageManagementController, ViewerController } from '@pdf/viewer';
 import { OcrOverlay } from './OcrOverlay';
 import { OcrPreparationControls } from './OcrPreparation';
 import {
@@ -38,7 +38,7 @@ interface Inspection {
   readonly prepared?: OcrPreparedRaster;
 }
 type Outcome =
-  | { input: Input; result: OcrPageResult }
+  | { input: Input; result: OcrPageResult; existingText?: boolean }
   | { input: Input; error: OcrErrorCode };
 const inputId = (input: Input) => ('page' in input ? input.page.id : 'image');
 const regionCount = (result: OcrPageResult) =>
@@ -93,6 +93,9 @@ export function OcrPanel({
   pages,
   currentPage,
   createEngine,
+  manager,
+  saveProgress,
+  canSave,
   chooseImage,
   onOverlay,
   onClose,
@@ -102,6 +105,9 @@ export function OcrPanel({
   pages: readonly LogicalPage[];
   currentPage: number;
   createEngine: () => OcrRecognitionEngine;
+  manager: PageManagementController;
+  saveProgress: number;
+  canSave: boolean;
   chooseImage?: (
     title: string,
     context: JobContext,
@@ -116,7 +122,12 @@ export function OcrPanel({
   const owner = useRef<AbortController | null>(null);
   const activePages = useRef<ReadonlySet<LogicalPage> | undefined>(undefined);
   const alive = useRef(true);
-  const [mode, setMode] = useState<'current' | 'range'>('current');
+  const [mode, setMode] = useState<'current' | 'range' | 'all'>('current');
+  const [skipText, setSkipText] = useState(false);
+  const [saveStatus, setSaveStatus] = useState<
+    'saved' | 'saveFailed' | undefined
+  >();
+  const [saving, setSaving] = useState(false);
   const [horizontalLanguage, setHorizontalLanguage] =
     useState<OcrHorizontalLanguage>('eng');
   const [writing, setWriting] = useState<'horizontal' | 'vertical'>(
@@ -150,6 +161,7 @@ export function OcrPanel({
   const [progress, setProgress] = useState({ index: 0, total: 0, fraction: 0 });
   const [picking, setPicking] = useState(false);
   const busy =
+    saving ||
     stage === 'preparing' ||
     stage === 'optimizing' ||
     stage === 'initializing' ||
@@ -161,6 +173,36 @@ export function OcrPanel({
   );
   const exists = (input: Input) => 'image' in input || numbers.has(input.page);
   const valid = outcomes.filter((item) => exists(item.input));
+  const saveable = valid.flatMap((entry) => {
+    if (
+      !('result' in entry) ||
+      !('page' in entry.input) ||
+      entry.existingText === undefined ||
+      (entry.existingText && !entry.input.region) ||
+      !entry.result.lines.length ||
+      entry.result.rawText.replace(/\s/gu, '') !==
+        entry.result.lines
+          .map((line) => line.text)
+          .join('')
+          .replace(/\s/gu, '')
+    )
+      return [];
+    return [
+      {
+        index: numbers.get(entry.input.page)! - 1,
+        language: entry.result.language,
+        lines: entry.result.lines,
+        words: entry.result.words,
+        ...(entry.input.region ? { region: true as const } : {}),
+      },
+    ];
+  });
+  const includedPages = new Set(saveable.map((layer) => layer.index + 1));
+  const excludedPages = valid.flatMap((entry) => {
+    if (!('page' in entry.input)) return [];
+    const number = numbers.get(entry.input.page)!;
+    return includedPages.has(number) ? [] : [number];
+  });
   const selectedOutcome =
     valid.find((item) => inputId(item.input) === selected) ?? valid[0];
   const result =
@@ -226,6 +268,7 @@ export function OcrPanel({
   }, [controller]);
 
   function clearResults() {
+    setSaveStatus(undefined);
     setOutcomes([]);
     setSelected(undefined);
     setImagePreview(undefined);
@@ -320,6 +363,7 @@ export function OcrPanel({
     const signal = abort.signal;
     const context: JobContext = { signal, budget };
     setError(undefined);
+    setSaveStatus(undefined);
     setCopy(undefined);
     setStage('preparing');
     if (!retry) {
@@ -355,6 +399,21 @@ export function OcrPanel({
         setProgress({ index, total: inputs.length, fraction: 0 });
         let outcome: Outcome;
         try {
+          let existingText: boolean | undefined;
+          if ('page' in input) {
+            const number = controller.editor
+              .getSnapshot()
+              .pages.indexOf(input.page);
+            try {
+              const extracted = await controller.readText(number, signal);
+              existingText = extracted.items.some((item) => item.text.trim());
+            } catch {
+              /* Recognition remains useful even if the page cannot be checked for saving. */
+            }
+            if (signal.aborted) break;
+            if (skipText && existingText && !input.region)
+              throw new OcrError('existing-text');
+          }
           const matching =
             input.region &&
             preview &&
@@ -420,7 +479,11 @@ export function OcrPanel({
           retainedRegions += regions;
           retainedCharacters += characterCount(result);
           if ('image' in input) setImagePreview(raster.pixels);
-          outcome = { input, result };
+          outcome = {
+            input,
+            result,
+            ...(existingText === undefined ? {} : { existingText }),
+          };
         } catch (reason) {
           if (signal.aborted) break;
           const fallback = 'image' in input ? 'image' : 'page';
@@ -496,7 +559,9 @@ export function OcrPanel({
     const range =
       mode === 'current'
         ? { first: currentPage, last: currentPage }
-        : parseOcrRange(first, last, pages.length);
+        : mode === 'all'
+          ? parseOcrRange('1', String(pages.length), pages.length)
+          : parseOcrRange(first, last, pages.length);
     if (!range) {
       setError('range');
       return;
@@ -504,6 +569,27 @@ export function OcrPanel({
     void run(
       pages.slice(range.first - 1, range.last).map((page) => ({ page })),
     );
+  }
+
+  async function saveSearchable() {
+    if (owner.current || !canSave || !saveable.length) return;
+    const abort = new AbortController();
+    owner.current = abort;
+    activePages.current = new Set(pages);
+    setSaving(true);
+    setSaveStatus(undefined);
+    try {
+      const saved = await manager.exportOcr(
+        saveable,
+        text.searchableSave,
+        abort.signal,
+      );
+      if (alive.current) setSaveStatus(saved ? 'saved' : 'saveFailed');
+    } finally {
+      activePages.current = undefined;
+      if (owner.current === abort) owner.current = null;
+      if (alive.current) setSaving(false);
+    }
   }
 
   async function copyText() {
@@ -608,13 +694,33 @@ export function OcrPanel({
                 disabled={busy || picking}
                 onChange={(event) =>
                   setMode(
-                    event.currentTarget.value === 'range' ? 'range' : 'current',
+                    event.currentTarget.value === 'range'
+                      ? 'range'
+                      : event.currentTarget.value === 'all'
+                        ? 'all'
+                        : 'current',
                   )
                 }
               >
                 <option value="current">{text.current}</option>
                 <option value="range">{text.range}</option>
+                <option
+                  value="all"
+                  disabled={pages.length > ocrPolicy.maxPages}
+                >
+                  {text.all}
+                </option>
               </select>
+            </label>
+            <label>
+              <input
+                type="checkbox"
+                data-control="ocr.skip-text"
+                checked={skipText}
+                disabled={busy || picking}
+                onChange={(event) => setSkipText(event.currentTarget.checked)}
+              />
+              {text.skipText}
             </label>
             {mode === 'range' && (
               <>
@@ -747,7 +853,7 @@ export function OcrPanel({
         }}
         onClosePreview={() => setInspection(undefined)}
       />
-      {stage && (
+      {stage && !saving && (
         <p role="status" data-ocr-stage={stage}>
           {text[stage]}{' '}
           {busy &&
@@ -755,7 +861,7 @@ export function OcrPanel({
             `(${progress.index + 1}/${Math.max(1, progress.total)})`}
         </p>
       )}
-      {busy && stage !== 'processingPreview' && (
+      {busy && !saving && stage !== 'processingPreview' && (
         <progress
           aria-label={text.progress}
           value={progress.index + progress.fraction}
@@ -763,6 +869,60 @@ export function OcrPanel({
         />
       )}
       {error && <p role="alert">{text.errors[error]}</p>}
+      {valid.some((entry) => 'page' in entry.input) && !saving && !busy && (
+        <div className="ocr-controls">
+          <p>
+            {text.searchableSummary
+              .replace('{complete}', String(saveable.length))
+              .replace(
+                '{skipped}',
+                String(
+                  valid.filter((entry) => 'page' in entry.input).length -
+                    saveable.length,
+                ),
+              )}
+          </p>
+          {saveable.length > 0 && (
+            <p>
+              {text.searchablePages.replace(
+                '{pages}',
+                saveable.map((layer) => layer.index + 1).join(', '),
+              )}
+            </p>
+          )}
+          {excludedPages.length > 0 && (
+            <p>
+              {text.searchableExcluded.replace(
+                '{pages}',
+                excludedPages.join(', '),
+              )}
+            </p>
+          )}
+          <p>{text.searchableNotice}</p>
+          {!canSave && <p>{text.searchableRestriction}</p>}
+          <button
+            type="button"
+            className="primary-action"
+            data-control="ocr.save-searchable"
+            disabled={!canSave || !saveable.length || picking}
+            onClick={() => void saveSearchable()}
+          >
+            {text.searchableSave}
+          </button>
+          {saveStatus && <p role="status">{text[saveStatus]}</p>}
+        </div>
+      )}
+      {saving && (
+        <>
+          <p role="status">{text.savingSearchable}</p>
+          <progress
+            data-control="ocr.save-progress"
+            aria-label={text.savingSearchable}
+            value={saveProgress}
+            max={1}
+          />
+        </>
+      )}
       {selectedOutcome && (
         <div className="ocr-results">
           <div className="ocr-controls">
