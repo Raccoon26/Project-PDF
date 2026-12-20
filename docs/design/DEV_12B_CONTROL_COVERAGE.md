@@ -1,5 +1,22 @@
 # DEV-12B control coverage
 
+## DEV-23 searchable OCR controls
+
+`ocr.scope` adds an all-pages choice within the 100-page OCR bound.
+`ocr.skip-text` controls skipping pages with existing extracted text.
+`ocr.save-searchable` publishes a separate verified copy with completed and
+excluded page numbers. `ocr.save-progress` exposes generation and verification
+progress. Escape and the existing cancel action use the same abort signal.
+The English all-page and skip-existing-text workflow reopens the exported
+PDF and searches the actual text. The Japanese and Korean 390px keyboard
+cases exercise the skip checkbox and selected-region Save As, with exact
+localized accessible names. The interrupted-export test activates cancel
+while the mutation Worker initializes, preserves the preview and retries.
+The installed vertical second pass cancels the native Save As dialog and
+then exports the remaining page. Five performance batches track the
+actual progress state and button feedback.
+See [DEV-23 searchable PDF](../DEV_23_SEARCHABLE_PDF.md).
+
 ## DEV-22 scan preparation and region recognition
 
 | Control IDs                                                                                                                           | Execution coverage                                                                                                                 |

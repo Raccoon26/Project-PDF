@@ -104,6 +104,7 @@ export function readTesseractResult(
     if (!line?.words.length) return;
     lines.push({
       box: line.box,
+      lineIndex: line.words[0]!.lineIndex!,
       text: regionText(line.words, locale === 'ja').text,
       confidence:
         line.words.reduce((sum, word) => sum + word.confidence, 0) /
@@ -137,7 +138,12 @@ export function readTesseractResult(
     }
     const text = columns.slice(11).join('\t').trim();
     if (!text) continue;
-    const word = { box, text, confidence: confidence(Number(columns[10])) };
+    const word = {
+      box,
+      text,
+      lineIndex,
+      confidence: confidence(Number(columns[10])),
+    };
     words.push(word);
     wordLines.push(lineIndex);
     line?.words.push(word);

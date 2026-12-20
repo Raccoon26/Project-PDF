@@ -408,8 +408,20 @@
         "page": "Could not render this page for OCR. Try the current page again.",
         "limit": "This image, page or result exceeds the OCR resource limit.",
         "cancelled": "This page was not processed.",
-        "range": "Enter a valid page range of up to 100 pages."
-      }
+        "range": "Enter a valid page range of up to 100 pages.",
+        "existing-text": "Skipped: existing text"
+      },
+      "all": "All pages (up to 100)",
+      "skipText": "Skip pages with existing text",
+      "searchableSummary": "Pages ready for searchable output: {complete}. Excluded or incomplete: {skipped}.",
+      "searchablePages": "Pages to include: {pages}",
+      "searchableNotice": "Review the recognized text and low-confidence regions. Invisible text will be searchable and copyable in the output. Existing text is protected; mixed pages require a non-overlapping selection.",
+      "searchableRestriction": "Searchable output requires a supported, original PDF. Save and reopen an edited copy first.",
+      "searchableSave": "Save searchable PDF",
+      "savingSearchable": "Creating and verifying searchable PDF",
+      "saved": "Searchable copy saved.",
+      "saveFailed": "Could not save the verified copy. Check document restrictions or overlapping existing text.",
+      "searchableExcluded": "Excluded pages: {pages}"
     },
     "forms": {
       "showHiddenLayers": "Show fields on hidden layers for design",

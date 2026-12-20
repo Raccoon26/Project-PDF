@@ -12,9 +12,10 @@ bounded Worker pipeline. The viewer exposes
 page and range results, text regions, retry and clipboard copy. Automatic
 and custom scan preparation provide a comparison preview, and users can
 recognize a selected region in its own language and writing direction.
-OCR keeps the PDF read-only and uses installed Desktop assets or same-origin
-Web assets. See [OCR preprocessing](docs/DEV_22_OCR.md) for accuracy limits
-and the later searchable output milestone.
+OCR recognition keeps the source PDF read-only and uses installed Desktop
+assets or same-origin Web assets. Reviewed results can be exported in a
+searchable PDF copy with invisible standard text, preserved source content
+and duplicate-text and document-protection checks. See [searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md).
 
 DEV-18 evaluates CPU, memory, user feedback and resource lifetime on matched
 builds. Optimizations preserve document content, rendering quality and

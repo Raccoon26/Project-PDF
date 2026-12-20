@@ -10,6 +10,7 @@ import type { NavigationEdits, PdfNavigation } from './navigation';
 import type { Decoration, DecorationPlan } from './decoration';
 import type { DigitalSignatureReport } from './digital-signature';
 import type { FormPlan, PdfForms } from './forms';
+import type { OcrTextLayerPage } from './ocr';
 
 /** Stable logical instance, separate from the original zero-based source page. */
 export interface SourceLogicalPage {
@@ -76,6 +77,12 @@ export interface MutationInspection {
 }
 /** Adapter may reject unsupported structures before any editing; no password API. */
 export interface PdfMutationEngine {
+  exportOcr?(
+    source: PdfDocumentSource,
+    layers: readonly OcrTextLayerPage[],
+    context: JobContext,
+    progress: (fraction: number) => void,
+  ): Promise<Uint8Array<ArrayBuffer>>;
   readonly warnings?: readonly CompatibilityWarning[];
   inspect(
     source: PdfDocumentSource,

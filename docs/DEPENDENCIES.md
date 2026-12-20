@@ -1,5 +1,10 @@
 # Dependency decisions
 
+DEV-23 reuses the pinned local Noto Sans CJK font, fontkit, PDF-lib and
+PDFium WebAssembly for Unicode text-layer generation and output verification.
+It adds no engine, font, model, runtime dependency or license obligation.
+See [searchable PDF](DEV_23_SEARCHABLE_PDF.md).
+
 DEV-22 prepares OCR rasters in a same-origin module Worker using browser
 canvas APIs. It reuses the pinned DEV-21 recognition assets, adds no
 runtime or build dependency, and retains the existing security-audit

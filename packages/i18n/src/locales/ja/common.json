@@ -408,8 +408,20 @@
         "page": "OCR用にページを描画できませんでした。現在のページで再試行してください。",
         "limit": "画像、ページ、または結果がOCRの処理上限を超えています。",
         "cancelled": "このページは処理されていません。",
-        "range": "100ページ以内の有効な範囲を入力してください。"
-      }
+        "range": "100ページ以内の有効な範囲を入力してください。",
+        "existing-text": "既存テキストがあるため省略"
+      },
+      "all": "全ページ（最大100ページ）",
+      "skipText": "既存テキストのあるページを省略",
+      "searchableSummary": "検索可能な出力対象: {complete}ページ。除外・未完了: {skipped}ページ。",
+      "searchablePages": "対象ページ: {pages}",
+      "searchableNotice": "認識結果と信頼度の低い領域を確認してください。不可視テキストは出力先で検索・コピーできます。既存テキストと重なる領域は保護されます。",
+      "searchableRestriction": "対応する元のPDFが必要です。編集した場合はコピーを保存して開き直してください。",
+      "searchableSave": "検索可能なPDFを保存",
+      "savingSearchable": "検索可能なPDFを作成・検証中",
+      "saved": "検索可能なコピーを保存しました。",
+      "saveFailed": "検証済みコピーを保存できませんでした。文書の制限や既存テキストとの重なりを確認してください。",
+      "searchableExcluded": "除外したページ: {pages}"
     },
     "forms": {
       "showHiddenLayers": "設計時に非表示レイヤーのフィールドを表示",

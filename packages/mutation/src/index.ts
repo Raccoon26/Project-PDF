@@ -11,6 +11,7 @@ import {
   type NavigationEdits,
   type DecorationPlan,
   type FormPlan,
+  type OcrTextLayerPage,
 } from '@pdf/pdf-core';
 import type { WorkerInput, WorkerOutput } from './protocol';
 export { WorkerCompressionEngine } from './compression-engine';
@@ -18,6 +19,28 @@ export { WorkerCompressionEngine } from './compression-engine';
 export class WorkerMutationEngine implements PdfMutationEngine {
   warnings: readonly CompatibilityWarning[] = [];
   private fingerprints = new WeakMap<PdfDocumentSource, string>();
+  exportOcr(
+    source: PdfDocumentSource,
+    layers: readonly OcrTextLayerPage[],
+    context: JobContext,
+    progress: (fraction: number) => void,
+  ): Promise<Uint8Array<ArrayBuffer>> {
+    if (!this.fingerprints.has(source))
+      return Promise.reject(new MutationError('invalid-operation'));
+    return this.run(
+      source,
+      context,
+      undefined,
+      progress,
+      undefined,
+      undefined,
+      undefined,
+      layers,
+    ).then((result) => {
+      if (result.kind !== 'result') throw new MutationError('invalid-output');
+      return result.bytes;
+    });
+  }
   inspect(
     source: PdfDocumentSource,
     context: JobContext,
@@ -84,6 +107,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
     navigation?: NavigationEdits,
     decorations?: DecorationPlan,
     forms?: FormPlan,
+    ocr?: readonly OcrTextLayerPage[],
   ): Promise<WorkerOutput> {
     if (context.signal.aborted)
       return Promise.reject(new MutationError('cancelled'));
@@ -165,6 +189,7 @@ export class WorkerMutationEngine implements PdfMutationEngine {
         ...(navigation ? { navigation } : {}),
         ...(decorations ? { decorations } : {}),
         ...(forms?.length ? { forms } : {}),
+        ...(ocr ? { ocr, fingerprint: this.fingerprints.get(source)! } : {}),
       });
     });
   }

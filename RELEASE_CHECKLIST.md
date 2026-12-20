@@ -1,5 +1,14 @@
 # Production release checklist
 
+## DEV-23 searchable PDF acceptance
+
+- Compare exact multilingual extraction and reading order in PDF.js and Poppler.
+- Confirm pixel equality, object preservation, no duplicate OCR and protection refusal.
+- Confirm permanent removal of OCR text, cancellation and original-source integrity.
+- Measure batch generation, independent validation, native offline usage and resource release.
+- Review hosted Foundation and Windows Packaging CI before and after merge.
+  See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md).
+
 ## DEV-22 OCR acceptance
 
 - Verify all existing recognition presets with the original and automatic modes.

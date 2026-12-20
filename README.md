@@ -11,6 +11,8 @@ Japanese, Korean and selected mixed languages in scanned PDFs and local
 PNG, JPEG and WebP images. Choose Vertical Japanese for upright columns.
 Compare scan preparation before and after, recognize a selected area or
 copy the full OCR result to the clipboard.
+Save reviewed PDF recognition as a [searchable PDF copy](docs/DEV_23_SEARCHABLE_PDF.md)
+with original imagery and externally selectable text.
 
 **ファイルは端末から外に出ません。**
 

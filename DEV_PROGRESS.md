@@ -1,5 +1,52 @@
 # Development progress
 
+## DEV-23 — Searchable PDF text layer
+
+- Confirmed matching local and remote Main and preserved Beta 3.
+- Added standard invisible OCR text, embedded Unicode font subsets and
+  a page-preserving, independently checked Save As path.
+- Verified real multilingual and vertical OCR output in PDF.js and Poppler.
+  The first word-position implementation reordered some CJK punctuation
+  in Poppler. Aligned word runs to their source line baseline and repeated
+  the independent extraction and redaction tests.
+- Slanted output initially retained punctuation in PDFium but reordered it
+  in Poppler. Single affine runs with `ActualText` fixed the extraction.
+  A partial redaction regression independently checks the encoded residue.
+  Added distinct standard font subset tags for repeated exports.
+- Final `pnpm check:all` passed 375 TypeScript, 19 Rust and 188 browser
+  tests. The accepted Windows QA installer passed offline recognition,
+  native Save As cancellation, a second vertical OCR pass and cleanup.
+  External Chrome and Edge copies matched all mixed-language characters;
+  Chrome reversed the vertical column order.
+- Removed old completed sessions, 91 stale frontend cache archive groups
+  and superseded QA setups. Measured 1, 10, 100 and 1,000-page (last ten
+  pages) workloads. The normal UI p95 target passed and all tracked
+  document resources returned to zero. The shadow fixture's missing title
+  triggered a negative-search investigation. The installed DEV-22 and
+  DEV-23 apps produced identical recognition for the same page, and current
+  browser OCR text matched independent output extraction.
+- The first PR #50 Push/PR Foundation CI both failed on Linux Poppler
+  ordering of a rotated Japanese line. Rejecting the marked-content CJK
+  experiments preserved the existing partial-redaction privacy gate. The
+  contiguous CJK line run passed all eight focused browser tests, including
+  the exact text assertion and actual partial CJK redaction. The full gate
+  and a new scoped QA NSIS build cover the corrected source before merge.
+- The second hosted run showed that the printed date was segmented into
+  several distinct OCR line regions. The correction combines adjacent
+  same-row CJK fragments using their original-space geometry and retains
+  exact logical text. Added a rotated-page PDF-operator and Poppler
+  regression and retained the actual hosted failure details.
+- Product head `a362228` passed all 583 local tests (376 TypeScript, 19 Rust,
+  188 Browser E2E), Push and PR Foundation and PR Windows Packaging. The
+  corrected NSIS installation, native offline output and native cancellation
+  passed. Chrome and Edge copied the corrected Japanese notice in the same
+  order as Poppler, and Edge highlighted its search term. The final five
+  performance workloads passed the 50 ms normal feedback target and tracked
+  resource cleanup. Earlier QA installers and duplicate cache files were
+  removed after verification of the final package.
+- See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md) for the remaining
+  acceptance checks and the final record.
+
 ## DEV-22 — OCR preprocessing and region recognition
 
 - Verified the DEV-21 Main SHA and completed a fresh frozen install.
