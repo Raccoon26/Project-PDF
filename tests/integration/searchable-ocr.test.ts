@@ -3,7 +3,16 @@ import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { PDFDict, PDFDocument, PDFName, degrees, rgb } from 'pdf-lib';
+import {
+  PDFArray,
+  PDFDict,
+  PDFDocument,
+  PDFName,
+  PDFRawStream,
+  decodePDFRawStream,
+  degrees,
+  rgb,
+} from 'pdf-lib';
 import { expect, it } from 'vitest';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { exportSearchablePdf } from '../../packages/mutation/src/ocr-output';
@@ -280,3 +289,57 @@ it('retains Unicode composition, explicit UserUnit and rotated nonzero CropBox',
     await task.destroy();
   }
 });
+
+it('keeps fragmented Japanese OCR on its printed row before the following line', async () => {
+  const doc = await PDFDocument.create();
+  doc.addPage([640, 980]).setRotation(degrees(90));
+  const row = (value: string, box: OcrRegion['box']): OcrRegion => ({
+    ...line(value, box),
+    quad: [
+      [box[0], box[1]],
+      [box[0], box[3]],
+      [box[2], box[3]],
+      [box[2], box[1]],
+    ],
+  });
+  const lines = [
+    row('施設利用に関するお知らせ', [70, 55, 112, 440]),
+    row('東京都干代田区日比谷公園 1 番地', [180, 55, 214, 510]),
+    row('2', [290, 55, 312, 75]),
+    row('つ下', [293, 82, 322, 125]),
+    row('エゴ', [288, 135, 322, 185]),
+    row('ン', [295, 193, 320, 220]),
+    row('mM', [294, 230, 317, 271]),
+    row('|', [287, 280, 322, 296]),
+    row('還', [292, 310, 323, 349]),
+    row('(木)', [299, 420, 324, 478]),
+    row('旧字体の例 : 國、學、欄、合。', [395, 55, 421, 420]),
+  ];
+  const bytes = await exportSearchablePdf(
+    await doc.save(),
+    [{ index: 0, language: 'jpn', lines }],
+    font,
+    () => {},
+    await wasm(),
+  );
+  const folder = await mkdtemp(join(tmpdir(), 'searchable-ocr-row-'));
+  const path = join(folder, 'row.pdf');
+  await writeFile(path, bytes);
+  execFileSync('qpdf', ['--check', path]);
+  expect(
+    fold(
+      execFileSync('pdftotext', ['-enc', 'UTF-8', path, '-'], {
+        encoding: 'utf8',
+      }),
+    ),
+  ).toBe(fold(lines.map((line) => line.text).join('')));
+  const output = await PDFDocument.load(bytes);
+  const contents = output
+    .getPage(0)
+    .node.lookup(PDFName.of('Contents'), PDFArray);
+  const stream = contents.lookup(contents.size() - 1, PDFRawStream);
+  const commands = new TextDecoder().decode(
+    decodePDFRawStream(stream).decode(),
+  );
+  expect(commands.match(/^BT$/gmu)).toHaveLength(4);
+}, 60_000);

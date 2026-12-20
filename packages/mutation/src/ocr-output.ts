@@ -281,6 +281,108 @@ function textObject(
     : content;
 }
 
+/** OCR can report a single printed row as several small, separate lines.
+ * Keep adjacent fragments together when their original-space row bands overlap.
+ */
+function combineCjkRows(layer: OcrTextLayerPage): readonly OcrRegion[] {
+  if (
+    layer.language === 'jpn_vert' ||
+    !/jpn|kor/u.test(layer.language) ||
+    layer.lines.length < 2
+  )
+    return layer.lines;
+  const [origin, right, , bottom] = quad(layer.lines[0]!) as readonly [
+    PagePoint,
+    PagePoint,
+    PagePoint,
+    PagePoint,
+  ];
+  const inlineLength = Math.hypot(right[0] - origin[0], right[1] - origin[1]);
+  const crossLength = Math.hypot(bottom[0] - origin[0], bottom[1] - origin[1]);
+  if (!inlineLength || !crossLength) return layer.lines;
+  const inline = [
+    (right[0] - origin[0]) / inlineLength,
+    (right[1] - origin[1]) / inlineLength,
+  ] as const;
+  const cross = [
+    (bottom[0] - origin[0]) / crossLength,
+    (bottom[1] - origin[1]) / crossLength,
+  ] as const;
+  const determinant = inline[0] * cross[1] - inline[1] * cross[0];
+  // Keep the independently mapped slanted lines. A rectangular union of
+  // oblique fragments could extend past their checked source envelope.
+  if (
+    Math.abs(determinant) < 1e-8 ||
+    Math.abs(inline[0] * inline[1]) > 1e-8 ||
+    Math.abs(cross[0] * cross[1]) > 1e-8
+  )
+    return layer.lines;
+  const project = ([x, y]: PagePoint): PagePoint => {
+    const dx = x - origin[0],
+      dy = y - origin[1];
+    return [
+      (dx * cross[1] - dy * cross[0]) / determinant,
+      (inline[0] * dy - inline[1] * dx) / determinant,
+    ];
+  };
+  const unproject = (u: number, v: number): PagePoint => [
+    origin[0] + u * inline[0] + v * cross[0],
+    origin[1] + u * inline[1] + v * cross[1],
+  ];
+  const bounds = (points: readonly PagePoint[]): PageBox => [
+    Math.min(...points.map((p) => p[0])),
+    Math.min(...points.map((p) => p[1])),
+    Math.max(...points.map((p) => p[0])),
+    Math.max(...points.map((p) => p[1])),
+  ];
+  const rows: { line: OcrRegion; band: PageBox }[] = [];
+  for (const line of layer.lines) {
+    const band = bounds(quad(line).map(project));
+    const previous = rows.at(-1);
+    if (!previous) {
+      rows.push({ line, band });
+      continue;
+    }
+    const [left, top, end, bottom] = previous.band;
+    const [nextLeft, nextTop, nextEnd, nextBottom] = band;
+    const height = bottom - top,
+      nextHeight = nextBottom - nextTop;
+    const overlap = Math.min(bottom, nextBottom) - Math.max(top, nextTop);
+    const scale = Math.max(height, nextHeight);
+    const sameBand =
+      overlap >= Math.min(height, nextHeight) * 0.25 ||
+      Math.abs((top + bottom - nextTop - nextBottom) / 2) <= scale * 0.5;
+    if (
+      !sameBand ||
+      nextLeft < end - scale * 1.5 ||
+      nextLeft - end > scale * 8
+    ) {
+      rows.push({ line, band });
+      continue;
+    }
+    const combined: PageBox = [
+      Math.min(left, nextLeft),
+      Math.min(top, nextTop),
+      Math.max(end, nextEnd),
+      Math.max(bottom, nextBottom),
+    ];
+    const points = [
+      unproject(combined[0], combined[1]),
+      unproject(combined[2], combined[1]),
+      unproject(combined[2], combined[3]),
+      unproject(combined[0], combined[3]),
+    ];
+    previous.line = {
+      text: `${previous.line.text} ${line.text}`,
+      confidence: Math.min(previous.line.confidence, line.confidence),
+      box: bounds(points),
+      quad: points,
+    };
+    previous.band = combined;
+  }
+  return rows.map(({ line }) => line);
+}
+
 async function identity(object: PDFObject) {
   if (object instanceof PDFRawStream) {
     const contents = object.getContents();
@@ -430,9 +532,21 @@ export async function exportSearchablePdf(
     const snapshots = new Map<PDFRef, string>();
     for (const [ref, object] of pdf.context.enumerateIndirectObjects())
       if (!edited.has(ref)) snapshots.set(ref, await identity(object));
-    const font = await ocrFont(pdf, layers, provide, subsetTags);
+    const outputLayers = layers.map((layer) => ({
+      ...layer,
+      lines: combineCjkRows(layer),
+    }));
+    if (
+      outputLayers.reduce(
+        (total, layer) =>
+          total + layer.lines.reduce((sum, line) => sum + line.text.length, 0),
+        0,
+      ) > ocrPolicy.maxBatchCharacters
+    )
+      throw new MutationError('memory-pressure');
+    const font = await ocrFont(pdf, outputLayers, provide, subsetTags);
     const context = pdf.context;
-    for (const layer of layers) {
+    for (const layer of outputLayers) {
       const page = pdf.getPage(layer.index);
       const resources =
         page.node.Resources()?.clone(context) ?? context.obj({});

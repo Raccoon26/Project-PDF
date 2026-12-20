@@ -31,6 +31,11 @@
   contiguous CJK line run passed all eight focused browser tests, including
   the exact text assertion and actual partial CJK redaction. The full gate
   and a new scoped QA NSIS build cover the corrected source before merge.
+- The second hosted run showed that the printed date was segmented into
+  several distinct OCR line regions. The correction combines adjacent
+  same-row CJK fragments using their original-space geometry and retains
+  exact logical text. Added a rotated-page PDF-operator and Poppler
+  regression and retained the actual hosted failure details.
 - See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md) for the remaining
   acceptance checks and the final record.
 

@@ -224,11 +224,17 @@ for (const id of ['ja-notice', 'ko-address', 'ja-ko-en', 'vertical-book']) {
     });
     const reviewed = await tool(page, 'preview').inputValue();
     const expected = fold(reviewed);
+    const regions = await page
+      .locator(
+        '[data-ocr-overlay="pdf"] rect, [data-ocr-overlay="pdf"] polygon',
+      )
+      .evaluateAll((elements) => elements.map((el) => el.outerHTML));
     expect(expected.length).toBeGreaterThan(10);
     await save(page, output);
-    expect(fold(extracted(output)), `Reviewed OCR lines:\n${reviewed}`).toBe(
-      expected,
-    );
+    expect(
+      fold(extracted(output)),
+      `Reviewed OCR lines:\n${reviewed}\nSource regions:\n${regions.join('\n')}`,
+    ).toBe(expected);
     expect(await readFile(original)).toEqual(source);
     await open(page, output);
     await expect(

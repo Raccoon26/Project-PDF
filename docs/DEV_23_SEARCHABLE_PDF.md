@@ -92,6 +92,30 @@ slanted-line case. All eight local searchable-PDF Browser E2E tests,
 including the new partial-redaction assertion, passed. The PR remains draft
 through recovery and the required checks.
 
+The second head `589b9f4` still failed both hosted Foundation runs
+(50575735484 and 50575739324). The raw OCR diagnostic identified the
+underlying cause. The printed date row was segmented into multiple
+separate OCR lines, and `(木)` was a separate final fragment. Converting
+each fragment to a contiguous text object could not preserve row order
+in the older Poppler layout extractor. Adjacent horizontal Japanese and
+Korean fragments now combine only when their original-space bands share a
+row and their inline positions progress within a bounded gap. The union
+retains the original affine page orientation and the recognized sequence.
+The separate preview geometry remains available. Vertical and oblique
+rows keep their existing mappings. A synthetic rotated-page regression
+checks actual PDF text operators and independent exact extraction of
+the fragmented sequence before the next printed row. Hosted failures
+and the original assertion are retained.
+
+The first full Windows recovery run also encountered a separate local
+execution failure in the existing ZIP/CRC test (5-second test timeout)
+and a Vitest fork startup timeout in AppShell. The ZIP test and AppShell
+probe passed all 13 tests after choosing the existing Python 3 launcher
+directly and the documented process-scoped thread pool. The recovery gate
+uses `PDFNEKO_VITEST_POOL=threads`, `VITEST_MAX_WORKERS=1` and
+`TURBO_CONCURRENCY=1` for the constrained E-drive run. Test assertions and
+timeouts remain unchanged. The original failure and probe logs are kept.
+
 Chrome and Edge were operated as installed independent PDF viewers on
 Windows. Their whole-document copies matched Poppler for the English and
 three-language files. Their built-in find controls highlighted the English
