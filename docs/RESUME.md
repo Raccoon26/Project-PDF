@@ -3,22 +3,22 @@
 ## DEV-23 searchable PDF
 
 Inspect `dev/dev-23-searchable-pdf`, `.dev/logs/dev23-*.log` and the
-[searchable PDF record](DEV_23_SEARCHABLE_PDF.md). The accepted local product
-inputs are listed in `.dev/logs/dev23-accepted-package-inputs.json`.
-The final 582-test gate, installed Windows run, normal-rate performance
-and resource cleanup passed. The shadow recognition limitation reproduced
-on the matched DEV-22/23 native apps. Local acceptance is
-READY_WITH_LIMITATIONS. Review the actual PR and required CI state before
-merging. The original PR #50 head failed both hosted Foundation runs on
-Linux Poppler extraction, with a contiguous CJK correction in progress.
-The eight focused browser tests, including CJK partial redaction, passed.
-Review `dev23-hosted-recovery-check.log`, `dev23-recovery-package.log` and
-`dev23-recovery-native.log` for the corrected product before accepting
-or merging it. Repeat `pnpm check:all` when product
+[searchable PDF record](DEV_23_SEARCHABLE_PDF.md). Product head `a362228`
+passed 583 local tests, both hosted Foundation runs and PR Windows
+Packaging. The final installed Windows workflow and performance run passed.
+The package inputs are in `.dev/logs/dev23-row-final-package-inputs.json`.
+The shadow recognition limitation reproduced on the matched DEV-22/23
+native apps. Local acceptance is READY_WITH_LIMITATIONS. PR #50's original
+Linux Poppler failures were resolved by preserving printed-row order across
+OCR fragments, with the exact extraction and partial redaction assertions
+retained. Inspect `dev23-row-fix-check-all.log`, `dev23-row-final-native.log`,
+`dev23-row-final-performance.log` and the actual final PR/CI and rules before
+merging. After merging, check Main Foundation and Windows Packaging CI and
+synchronize Main by fast-forward. Repeat `pnpm check:all` when product
 inputs change. Serve the production web build on port 4430 and run
 `node tests/performance/dev23-searchable-app.mjs` for a matched performance
 run. The verified QA installer is under
-`.dev/artifacts/dev23-searchable/offline-qa-accepted`. Preserve the
+`.dev/artifacts/dev23-searchable/offline-qa-row-final`. Preserve the
 published Beta 3 and existing evidence.
 
 ## DEV-22 OCR preprocessing

@@ -36,6 +36,14 @@
   same-row CJK fragments using their original-space geometry and retains
   exact logical text. Added a rotated-page PDF-operator and Poppler
   regression and retained the actual hosted failure details.
+- Product head `a362228` passed all 583 local tests (376 TypeScript, 19 Rust,
+  188 Browser E2E), Push and PR Foundation and PR Windows Packaging. The
+  corrected NSIS installation, native offline output and native cancellation
+  passed. Chrome and Edge copied the corrected Japanese notice in the same
+  order as Poppler, and Edge highlighted its search term. The final five
+  performance workloads passed the 50 ms normal feedback target and tracked
+  resource cleanup. Earlier QA installers and duplicate cache files were
+  removed after verification of the final package.
 - See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md) for the remaining
   acceptance checks and the final record.
 

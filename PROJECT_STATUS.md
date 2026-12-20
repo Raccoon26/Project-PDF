@@ -4,18 +4,17 @@
 
 **READY_WITH_LIMITATIONS** for local acceptance on
 `dev/dev-23-searchable-pdf` from Main `9610b9c`. The OCR viewer exports a
-verified searchable copy through Save As. All 582 local tests, the offline
+verified searchable copy through Save As. All 583 local tests, the offline
 Windows installed workflow, independent PDF validation, permanent redaction
 and normal-rate UI performance passed. Chrome reverses the full-copy order
 of Japanese vertical columns. Difficult scan recognition, protected source
 structures and untested viewer or hardware combinations remain limited.
 See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md) for evidence.
 Hosted checks and applicable repository rules govern the Main merge.
-PR #50 initially failed Linux Poppler reading-order extraction in the
-hosted browser checks. The second hosted diagnostic identified distinct
-OCR fragments in one printed row. The draft remains open while the
-original-space row correction and the CJK partial-redaction regression
-are validated.
+PR #50 initially failed Linux Poppler reading-order extraction. The
+original-space row correction at `a362228` passed both hosted Foundation
+runs, PR Windows Packaging, the final local gate and the installed QA
+workflow. The draft awaits final documentation-head checks and merge review.
 
 ## DEV-22 — OCR preprocessing and region recognition
 
