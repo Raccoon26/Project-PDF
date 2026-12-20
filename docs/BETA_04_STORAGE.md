@@ -64,7 +64,7 @@ No active QEMU, VirtualBox or VMware process was observed at inventory time.
 These are exact logical file sizes, not estimates of physical bytes freed.
 The VM files may be sparse and may have overlay/backing dependencies. The
 contents of VM disks and profiles were not opened. Confirm owner approval,
-VM chain and evidence preservation before deletion; a missing VM image might
+VM chain and evidence preservation before deletion. A missing VM image might
 require a full reinstall and cannot be recovered from Git. No external
 cleanup is authorized during BETA-04.
 
@@ -84,7 +84,80 @@ cleanup is authorized during BETA-04.
 | `E:\PDFNeko-Dev\artifacts\beta02\ltsc-offline-4096\scratch.qcow2`                         |   373,751,808 | Scratch overlay; verify backing chain and evidence                                                   |
 
 No prior source checkout was confirmed in these regular files. The legacy
-MSYS2 environment alone occupies 3,188,923,797 logical bytes; removing it
+MSYS2 environment alone occupies 3,188,923,797 logical bytes. Removing it
 would require reviewing tool dependencies. The 15 GB ordinary-data target
 continues to apply to the checkout. Protected quarantine, reusable caches and
 unique acceptance evidence limit safe reductions.
+
+## Actual cleanup and final inventory
+
+The prior DEV-24 validated QA setup, all public-release installers, source
+and Git history, existing quarantine, current Rust cache, matching reference
+archive and unique evidence are preserved. Fourteen older Turbo archive
+sets containing only generated Web/Desktop build outputs and generated
+build metadata passed the idle, path and reparse checks. The 42 files were
+removed, recovering 506,799,527 logical bytes with a 506,863,616-byte
+free-space increase at cleanup time. The documented completed-session
+prune removed a separate 6,256,811-byte old, idle, completed run and
+recovered 6,324,224 free bytes. Total actual logical removal was thus
+513,056,338 bytes (513,187,840 observed free bytes during the deletions).
+The Web/Desktop production builds passed after both cleanup operations.
+
+The current 22 closed synthetic browser/WebView2 profiles and the restored
+comparison-build directory were checked for reparse points and active
+process command lines. Their total was 590,977,207 bytes. The attempted
+normal PowerShell recursive removal was blocked by the execution policy
+before execution. The directories remain intact. Exact paths, sizes and
+reasons are recorded in `.dev/logs/beta04-profile-cleanup-preview.json` and
+the rejection in `beta04-profile-cleanup-blocked.json`. This includes
+327,291,592 bytes in the closed OCR soak profile and 82,370,330 bytes in
+the reproducible DEV-24 restored Web build. An authorized PowerShell
+session can revalidate each exact path, confirm no active process or
+reparse points, retain the adjacent results and run `Remove-Item -LiteralPath
+<verified-path> -Recurse -WhatIf` before actual cleanup. The comparison
+archive and the soak's PDFs and results remain independently preserved.
+
+| Measurement          | Initial detailed snapshot | Highest observed | Final detailed snapshot |
+| -------------------- | ------------------------: | ---------------: | ----------------------: |
+| Logical bytes        |            25,505,387,452 |   26,027,046,662 |          25,979,619,842 |
+| Unique logical bytes |            23,690,597,301 |   24,276,473,610 |          24,229,046,790 |
+| Free E: bytes        |         2,474,633,641,984 |                — |       2,474,036,609,024 |
+| Git-tracked bytes    |                64,758,647 |                — |              64,804,616 |
+| VM bytes             |                         0 |                0 |                       0 |
+
+Initial inventory was taken during the initial foundation gate before the
+substantial package build. The peak is the largest measured inventory,
+not a continuous maximum. The final logical increase was 474,232,390 bytes
+and unique logical increase was 538,449,489 bytes. Whole-volume free space
+decreased by 597,032,960 bytes over these detailed snapshots. Other desktop
+activity may contribute to the whole-volume change. The verified candidate,
+test results and retained blocked profiles account for additional checkout
+growth. The final inventory found 1,750,573,052 bytes of internal hardlink
+duplication, 348,430,528 bytes of large generated duplication and zero
+filesystem size errors.
+
+Major final categories are Rust build/incremental 7,508,272,182 bytes,
+downloads (including protected quarantine) 5,148,839,599, pnpm store
+2,291,783,326, historical comparisons 2,179,023,301, temporary 2,098,444,659,
+verified installers 1,388,165,215, Node dependencies 1,102,210,784, test
+results 646,595,243, Rust toolchains 616,174,074, Turbo cache 546,379,926,
+test PDFs 469,848,632 and Cargo registry 451,359,984. The 10–15 GB goal is
+unmet. Even the protected downloads, Rust build cache, pnpm store, toolchains,
+registry, Node dependencies and verified packages alone exceed 15 GB in
+logical size. Reusable caches were retained to avoid unnecessary rebuilds
+and downloads. No new VM or external installation media was created.
+
+The scoped environment uses `.dev/temp/runs` for TEMP/TMP and browser
+profiles, `.dev/cache/pnpm-store` for pnpm, `.dev/cache/npm` for npm,
+`.dev/cache/cargo` and `.dev/cache/rustup` for Rust, `.dev/build/cargo` for
+native build output, `.dev/cache/turbo` for Turbo and `.dev/test-output`,
+`.dev/logs`, `.dev/benchmarks` and `.dev/artifacts` for validation and
+candidate output. The pre-existing external Playwright executable and PDF
+tools ran in place with project-scoped writable paths. No controlled
+development data or tools were intentionally installed on C: or D:.
+Windows registry, installer and Defender system records remain OS-managed.
+
+Evidence: `beta04-storage-{start,pre-cleanup,final}.json`,
+`beta04-disposable-turbo-preview.json`, `beta04-turbo-cleanup.json`,
+`beta04-prune-result.json`, `beta04-prune-free-space.json` and
+`beta04-post-final-prune-build.log` under `.dev/logs`.

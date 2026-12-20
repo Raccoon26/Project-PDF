@@ -7,9 +7,27 @@
 - Updated the Tauri version and localized app information, clarified the
   existing batch budget and high-risk OCR review guidance, and retained
   the product's existing OCR and PDF processing engines.
-- Prepared exact published Beta 3 upgrade verification, independent business
-  document scans, extended native redaction verification and the 30-minute
-  installed OCR lifecycle measurement. Final acceptance is still pending.
+- Built the new offline 0.1.0-beta.4 NSIS candidate at clean commit `7821d99`.
+  Verified 337,735,411 bytes and SHA-256
+  `7e75920e67381f7ba780e03da15ef65bd0c5fa00f1c842974e3f718041b2558f`.
+  The published Beta 3 asset upgraded to that exact candidate while preserving
+  the language setting and synthetic document. Install cancellation,
+  failure recovery, reinstall, final uninstall and integrity checks passed.
+- All 608 foundation tests passed, together with the strengthened offline
+  version display test. The installed PDF and OCR workflows, independent
+  encoded-CID redaction and reader copy tests, real clipboard TSV and
+  12 business-document cases passed. Two fixture precondition failures
+  were resolved and retained in the evidence.
+- Ran 70 installed OCR/save cycles over 31 minutes and 1,582 cumulative
+  pages with zero tracked resources after every close, and zero profile
+  processes after exit. Repeated the matched performance and prior accuracy
+  corpus. Normal advanced UI p95 was below 20 ms and 4× CPU feedback retains
+  limitations. The actual business scan errors, reader-specific order,
+  Defender and dependency audit and storage results are recorded in
+  [BETA-04 validation](docs/BETA_04_VALIDATION.md).
+- Local acceptance is READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY.
+  Hosted checks remain delivery gates. The separate public release decision,
+  tag, website deployment and DEV-25 remain pending owner authorization.
 
 ## DEV-24 — Advanced OCR layout and batch
 

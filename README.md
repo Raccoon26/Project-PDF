@@ -26,6 +26,11 @@ The verified environment is Windows 10 Pro 22H2 x64 with WebView2 Evergreen
 already installed. [GitHub prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.3) ·
 [Installation and upgrade guide](docs/WINDOWS_BETA_03.md)
 
+Beta 4 has completed limited local release-candidate acceptance. Its
+[candidate guide and localized release notes](docs/WINDOWS_BETA_04.md)
+describe the verified Windows scope and OCR review requirements. Public
+distribution requires a separate release decision.
+
 The [DEV-18 performance record](docs/DEV_18_BENCHMARK.md) tracks local
 startup, rendering, repeated document use and output processing. Large
 standard-font redaction plans use bounded batches with full-save

@@ -5,6 +5,24 @@ Beta 4 publication, a public tag and website deployment require a separate
 owner decision. The offline x64 NSIS candidate must match its final SHA-256,
 manifest and validation record before publication.
 
+The local candidate was built from clean commit
+`7821d996508fe68944e40b37477972e68fa03701`. Its file is
+`.dev/artifacts/beta04/offline/PDFNeko_0.1.0-beta.4_x64-setup.exe`,
+337,735,411 bytes (322.09 MiB), SHA-256
+`7e75920e67381f7ba780e03da15ef65bd0c5fa00f1c842974e3f718041b2558f`.
+The adjacent checksum, notices, CycloneDX SBOM and manifest passed local
+integrity verification. The actual installed application and bundled
+resources occupy 46,270,486 bytes, excluding the existing system WebView2
+runtime and per-user profiles. This candidate is 7,234,870 bytes larger than
+the public Beta 3 installer. The verified executable is unsigned. The
+bundled Microsoft WebView2 installer has a valid signature.
+
+The previous [Beta 3 lighter experiments](WINDOWS_BETA_03.md#lighter-package-experiments)
+measured 31,198,009 bytes for prerequisite-only setup and 33,094,570 bytes
+for online bootstrapper setup. They ran on a host with an existing runtime.
+Missing-runtime installation and network-failure recovery remained unverified.
+Beta 4 retains the completely offline NSIS setup as its sole candidate.
+
 ## English
 
 ### What's new
@@ -32,7 +50,7 @@ manifest and validation record before publication.
 4. Remove PDFNeko in Windows Apps & features. Retain important PDFs and
    separately saved results outside the application directory.
 
-The intended limited scope is Windows 10 Pro 22H2 x64 with existing Microsoft
+The verified limited scope is Windows 10 Pro 22H2 x64 with existing Microsoft
 Edge WebView2 Evergreen Runtime. The offline installer includes Microsoft's
 runtime, but installation on a fresh machine without WebView2 needs separate
 verification. The application installer is unsigned and SmartScreen may

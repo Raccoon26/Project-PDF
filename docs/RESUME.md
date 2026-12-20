@@ -5,13 +5,21 @@
 Inspect `dev/beta-04-release-preparation`, `git status`,
 `.dev/logs/beta04-*.log` and `.dev/logs/beta04-storage-start.json`.
 The candidate version is `0.1.0-beta.4`; public Beta 3 remains unchanged.
-Use the scoped Windows environment in `WINDOWS_DEVELOPMENT.md`, then
-complete `pnpm check:all`, build the offline candidate using
-`scripts/build-windows-beta.ps1 -ExpectedTag v0.1.0-beta.4`, test exact
-Beta 3 upgrade and installed workflows, and execute the new business OCR
-and OCR soak scripts. Check the existing DEV-24 performance fixture paths
-with the separate `beta04` benchmark output names. Record all results before
-hosted delivery. The external `E:\PDFNeko-Dev` and `E:\.pnpm-store\v11`
+The foundation gate, package build, exact Beta 3 upgrade, installation
+cancellation/recovery, installed layout/batch OCR, native redaction and
+Defender scan passed. The clean build checkpoint is `7821d99`, and the
+verified installer is in `.dev/artifacts/beta04/offline` (see
+`BETA_04_VALIDATION.md`). Preserve this exact package. All installed PDF/OCR
+regression paths, the 12-case business OCR corpus, three encoded-CID
+redactions, 31-minute sustained OCR lifecycle, independent-reader copies,
+matched performance, Defender and storage audit completed. The test app was
+uninstalled and the synthetic user PDF was preserved. The soak report is
+`.dev/test-output/beta04-ocr-soak/1797779943083/report.json`. Local acceptance
+is READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY. Next confirm the latest
+committed diff and source-versus-package inputs, Push and PR Foundation and
+Windows Packaging checks, actual repository rules/reviews, then Main CI
+and local Main synchronization. Repeat the full local gate if product inputs
+change. The external `E:\PDFNeko-Dev` and `E:\.pnpm-store\v11`
 inventories are read-only. No release, tag, website deployment or DEV-25
 is authorized.
 

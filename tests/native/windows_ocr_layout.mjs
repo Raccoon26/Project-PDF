@@ -117,6 +117,29 @@ const report = await betaApp(
           await control('ocr.layout.apply').click();
         }
         assert.deepEqual(await cells.allTextContents(), expected);
+        await control('ocr.layout.cell-2-1').click();
+        const clipboard = () =>
+          execFileSync(
+            'pwsh.exe',
+            [
+              '-NoProfile',
+              '-NonInteractive',
+              '-Command',
+              '[Console]::OutputEncoding = [Text.UTF8Encoding]::new($false); [Console]::Write((Get-Clipboard -Raw))',
+            ],
+            { encoding: 'utf8', windowsHide: true },
+          ).replace(/\r\n/gu, '\n');
+        for (const [id, expectedCopy] of [
+          ['ocr.layout.copy-row', 'SECRET\t\t$18.50'],
+          ['ocr.layout.copy-column', 'Count\n12\n\n12'],
+          [
+            'ocr.layout.copy-table',
+            layoutTruth.table.map((row) => row.join('\t')).join('\n'),
+          ],
+        ]) {
+          await control(id).click();
+          await expect.poll(clipboard).toBe(expectedCopy);
+        }
         await control('ocr.layout.cell-2-0').click();
         await control('ocr.layout.retry-cell').click();
         await expect(control('ocr.layout.apply')).toBeEnabled({
@@ -204,6 +227,7 @@ const report = await betaApp(
         pixelIdentical: true,
         search: true,
         ...(rawCells ? { rawCells } : {}),
+        ...(variant === 'table' ? { nativeTsvCopy: true } : {}),
       });
     }
     // Real native multi-file picker and per-file Save As, with an invalid file between valid ones.

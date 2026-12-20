@@ -2,12 +2,21 @@
 
 ## BETA-04 — Integrated OCR release preparation
 
-**In progress** on `dev/beta-04-release-preparation`, based on Main
+**READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY for local acceptance** on
+`dev/beta-04-release-preparation`, based on Main
 `32b9517715c8e0806967c15abfa0e7c56066f91e`. The desktop version and localized
 OCR review and batch guidance have been updated for `0.1.0-beta.4`.
-Beta 3 remains the public release. Final installed acceptance, performance,
-security, storage and hosted checks govern delivery. No publication or
-DEV-25 implementation is authorized.
+The exact offline Beta 4 installer, Beta 3 upgrade, 608 foundation tests,
+actual installed PDF and OCR regression, independent PDF and reader checks,
+31-minute OCR lifecycle, repeated performance and security checks passed
+within the verified Windows 10 Pro x64 scope with existing WebView2.
+Difficult OCR, reader-specific reading order, slow-CPU feedback, physical
+hardware and clean-runtime installation retain documented limitations.
+Hosted checks and applicable repository rules govern delivery.
+Beta 3 remains the public release. No publication or DEV-25 implementation
+is authorized. See [candidate validation](docs/BETA_04_VALIDATION.md),
+[storage audit](docs/BETA_04_STORAGE.md) and
+[localized candidate guide](docs/WINDOWS_BETA_04.md).
 
 ## DEV-24 — Advanced OCR layout and batch
 

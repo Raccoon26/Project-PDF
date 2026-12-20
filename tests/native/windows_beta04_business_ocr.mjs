@@ -5,6 +5,7 @@ import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import { chromium, expect } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 import { scannedOcrPdf } from '../fixtures/ocr-fixture.ts';
 import { accuracy } from '../performance/ocr-metrics.mjs';
 import { betaApp } from './windows_beta_app.mjs';
@@ -139,6 +140,7 @@ const cases = [
 ];
 const dev = process.env.PDFNEKO_DEV_ROOT;
 const executable = process.env.PDFNEKO_NATIVE_EXE;
+const mixedOnly = process.argv.includes('--mixed-only');
 assert.ok(dev && executable);
 const evidence = join(
   dev,
@@ -153,7 +155,9 @@ const printBrowser = await chromium.launch({
 try {
   const page = await printBrowser.newPage();
   await page.route('**/*', (route) => route.abort());
-  for (const entry of cases) {
+  for (const entry of mixedOnly
+    ? cases.filter((item) => item.id === 'contract-scan')
+    : cases) {
     const body = entry.cells
       ? table(entry.cells)
       : entry.columns
@@ -207,7 +211,7 @@ const report = await betaApp(
   { executable, profile: join(evidence, 'profile') },
   async ({ page, control, dialog }) => {
     await control('workspace.language').selectOption('en');
-    for (const entry of cases) {
+    for (const entry of mixedOnly ? [] : cases) {
       const source = join(evidence, `${entry.id}.pdf`);
       const original = await readFile(source);
       await dialog(control('document.open'), source);
@@ -301,6 +305,97 @@ const report = await betaApp(
         }),
       );
     }
+    // A business scan with an existing text layer on only one page. A safe
+    // default skip must preserve that text and still OCR the second page.
+    const scanned = await PDFDocument.load(
+      await readFile(join(evidence, 'contract-scan.pdf')),
+    );
+    const mixed = await PDFDocument.create();
+    // Separate copier invocations keep the two page content arrays independent.
+    mixed.addPage((await mixed.copyPages(scanned, [0]))[0]);
+    mixed.addPage((await mixed.copyPages(scanned, [0]))[0]);
+    const { x, y } = mixed.getPage(0).getCropBox();
+    mixed.getPage(0).drawText('Existing reference ONLY-8172', {
+      x: x + 24,
+      y: y + 24,
+      size: 10,
+    });
+    const mixedSource = join(evidence, 'mixed-existing-text.pdf');
+    const mixedOutput = join(evidence, 'mixed-existing-text-searchable.pdf');
+    const original = Buffer.from(await mixed.save());
+    await writeFile(mixedSource, original);
+    const extractPage = (file, number) =>
+      tool(
+        'pdftotext',
+        ['-f', number, '-l', number, '-enc', 'UTF-8', file, '-'],
+        'utf8',
+      );
+    assert.equal(
+      fold(extractPage(mixedSource, '1')),
+      'ExistingreferenceONLY-8172',
+    );
+    assert.equal(fold(extractPage(mixedSource, '2')), '');
+    await dialog(control('document.open'), mixedSource);
+    await expect(
+      page.locator(
+        '.pdf-page[data-page="1"] .canvas-surface[data-render-state="ready"]',
+      ),
+    ).toBeVisible();
+    await control('ocr.open').click();
+    await control('ocr.language').selectOption('eng');
+    await control('ocr.scope').selectOption('all');
+    await control('ocr.skip-text').check();
+    await control('ocr.start').click();
+    await expect(page.locator('[data-ocr-stage="finished"]')).toBeVisible({
+      timeout: 90000,
+    });
+    await expect(
+      page.getByText(
+        'Pages ready for searchable output: 1. Excluded or incomplete: 1.',
+        { exact: true },
+      ),
+    ).toBeVisible();
+    await dialog(control('ocr.save-searchable'), mixedOutput);
+    await expect
+      .poll(() =>
+        stat(mixedOutput).then(
+          (value) => value.size,
+          () => 0,
+        ),
+      )
+      .toBeGreaterThan(0);
+    await expect(control('ocr.save-searchable')).toBeEnabled();
+    tool('qpdf', ['--check', mixedOutput]);
+    assert.equal(
+      fold(extractPage(mixedOutput, '1')),
+      'ExistingreferenceONLY-8172',
+    );
+    assert.match(extractPage(mixedOutput, '2'), /Sample service agreement/u);
+    for (const number of ['1', '2']) {
+      const render = (file) =>
+        tool('pdftoppm', [
+          '-f',
+          number,
+          '-l',
+          number,
+          '-r',
+          '72',
+          '-png',
+          file,
+        ]);
+      assert.deepEqual(render(mixedSource), render(mixedOutput));
+    }
+    assert.deepEqual(await readFile(mixedSource), original);
+    await control('document.close').click();
+    await expect.poll(() => page.workers().length).toBe(0);
+    results.push({
+      id: 'mixed-existing-text',
+      skippedExistingPage: true,
+      secondPageRecognized: true,
+      sourcePreserved: true,
+      pixelsEqual: true,
+    });
+    await writeReport();
     return { cases: results.length };
   },
 );
