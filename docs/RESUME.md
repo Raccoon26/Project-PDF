@@ -9,7 +9,12 @@ The final 582-test gate, installed Windows run, normal-rate performance
 and resource cleanup passed. The shadow recognition limitation reproduced
 on the matched DEV-22/23 native apps. Local acceptance is
 READY_WITH_LIMITATIONS. Review the actual PR and required CI state before
-merging. Repeat `pnpm check:all` when product
+merging. The original PR #50 head failed both hosted Foundation runs on
+Linux Poppler extraction, with a contiguous CJK correction in progress.
+The eight focused browser tests, including CJK partial redaction, passed.
+Review `dev23-hosted-recovery-check.log`, `dev23-recovery-package.log` and
+`dev23-recovery-native.log` for the corrected product before accepting
+or merging it. Repeat `pnpm check:all` when product
 inputs change. Serve the production web build on port 4430 and run
 `node tests/performance/dev23-searchable-app.mjs` for a matched performance
 run. The verified QA installer is under

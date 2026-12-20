@@ -264,12 +264,18 @@ function textObject(
   const dx = Math.abs(right[0] - left[0]),
     dy = Math.abs(right[1] - left[1]);
   const slanted = Math.min(dx, dy) > Math.max(dx, dy) * 1e-4;
-  const command = slanted
-    ? lineCommand(line, vertical, font)
-    : commandsForLine(line, words, vertical, font);
+  const cjk =
+    !vertical &&
+    /[\p{Script=Han}\p{Script=Hiragana}\p{Script=Katakana}\p{Script=Hangul}]/u.test(
+      line.text,
+    );
+  const command =
+    slanted || cjk
+      ? lineCommand(line, vertical, font)
+      : commandsForLine(line, words, vertical, font);
   const content = `BT\n/${name} 1 Tf\n0 Tc 0 Tw 100 Tz 0 Ts 3 Tr\n${command}ET\n`;
-  // Layout-based extractors can separate punctuation from a slanted baseline.
-  // Standard ActualText supplies the logical line while retaining its glyph geometry.
+  // A single CJK line run keeps adjacent punctuation on the same baseline.
+  // ActualText also supplies the logical sequence on a slanted baseline.
   return slanted
     ? `/Span << /ActualText <FEFF${unicode(line.text)}> >> BDC\n${content}EMC\n`
     : content;

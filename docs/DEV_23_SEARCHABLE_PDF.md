@@ -34,9 +34,13 @@ program is shared within each export and a two-pass regression verifies
 both independent subsets and extracted values.
 
 Four original-space corners are retained even after quarter turns, crop and
-deskew. Horizontal word runs use their projected inline positions with the
-common line baseline, and the vertical mode places complete columns. This
-preserves reading order in PDF.js and Poppler for the verified fixtures.
+deskew. Horizontal non-CJK word runs use their projected inline positions
+with the common line baseline. Horizontal CJK lines use a contiguous
+affine text run fitted to the recognized line, and the vertical mode places
+complete columns. The OCR preview retains the individual word quadrilaterals.
+Selection inside a CJK line follows its embedded font advances, so the
+precise internal word fit may differ from the OCR preview. This preserves
+reading order in PDF.js and Poppler for the verified fixtures.
 Slanted lines use their original four-corner affine matrix in a single
 text run with standard `ActualText`. Poppler's layout extractor otherwise
 moved punctuation across slanted lines. The single run also preserves
@@ -71,6 +75,22 @@ with 375 TypeScript, 19 Rust and 188 browser tests (582 total). Poppler's Cairo 
 print conversion of the original and searchable three-language scan also
 produced identical 144 dpi PNG digests. This is a PDF print-rendering check;
 a physical printer has not been exercised.
+
+### Hosted extraction regression
+
+The first PR #50 head `e3a7b14` passed the local gates, but both hosted
+Foundation runs (50573694217 and 50573720586) failed their Linux Browser
+E2E runs. On the rotated Japanese notice fixture, Poppler re-ordered the
+recognized parenthetical `(木)` from its intended line to the end of the
+next line. The assertion remains exact, including the diagnostic raw OCR
+lines. Both `TJ` and `Tj` with `ActualText` on a rotated CJK line exposed
+invalid glyph bounds in the supplemental partial-redaction test. The
+existing privacy gate prevented the invalid redacted output. Horizontal
+CJK lines now use a single affine `Tj` run and the standard ToUnicode map.
+The marked-content solution remains in use for the separately validated
+slanted-line case. All eight local searchable-PDF Browser E2E tests,
+including the new partial-redaction assertion, passed. The PR remains draft
+through recovery and the required checks.
 
 Chrome and Edge were operated as installed independent PDF viewers on
 Windows. Their whole-document copies matched Poppler for the English and

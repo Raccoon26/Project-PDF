@@ -25,6 +25,12 @@
   triggered a negative-search investigation. The installed DEV-22 and
   DEV-23 apps produced identical recognition for the same page, and current
   browser OCR text matched independent output extraction.
+- The first PR #50 Push/PR Foundation CI both failed on Linux Poppler
+  ordering of a rotated Japanese line. Rejecting the marked-content CJK
+  experiments preserved the existing partial-redaction privacy gate. The
+  contiguous CJK line run passed all eight focused browser tests, including
+  the exact text assertion and actual partial CJK redaction. The full gate
+  and a new scoped QA NSIS build cover the corrected source before merge.
 - See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md) for the remaining
   acceptance checks and the final record.
 

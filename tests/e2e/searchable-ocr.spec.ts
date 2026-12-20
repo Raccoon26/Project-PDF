@@ -222,10 +222,13 @@ for (const id of ['ja-notice', 'ko-address', 'ja-ko-en', 'vertical-book']) {
     await expect(page.locator('[data-ocr-stage="finished"]')).toBeVisible({
       timeout: 30_000,
     });
-    const expected = fold(await tool(page, 'preview').inputValue());
+    const reviewed = await tool(page, 'preview').inputValue();
+    const expected = fold(reviewed);
     expect(expected.length).toBeGreaterThan(10);
     await save(page, output);
-    expect(fold(extracted(output))).toBe(expected);
+    expect(fold(extracted(output)), `Reviewed OCR lines:\n${reviewed}`).toBe(
+      expected,
+    );
     expect(await readFile(original)).toEqual(source);
     await open(page, output);
     await expect(
@@ -235,6 +238,48 @@ for (const id of ['ja-notice', 'ko-address', 'ja-ko-en', 'vertical-book']) {
       .locator('.pdf-page[data-page="1"] .textLayer')
       .textContent();
     expect(fold(text ?? '')).toContain(expected);
+    if (id === 'ja-notice') {
+      // CJK logical replacement text must disappear with a partially redacted line.
+      await page.goto('/en/');
+      await page.locator('[data-control="workspace.redact"]').click();
+      await page
+        .locator('.redaction-workspace input[type=file]')
+        .setInputFiles(output);
+      const red = (id: string) =>
+        page.locator(`[data-control="redaction.${id}"]`);
+      await expect(red('surface')).toHaveAttribute(
+        'data-render-state',
+        'ready',
+      );
+      await page.getByText('Find redaction targets', { exact: true }).click();
+      await red('search-query').fill('施設利用');
+      await red('search-run').click();
+      await red('search-add-all').click();
+      await red('verify-terms').check();
+      await red('apply').click();
+      await red('confirm').click();
+      await expect(red('save')).toBeEnabled({ timeout: 35_000 });
+      const download = page.waitForEvent('download');
+      await red('save').click();
+      const removed = info.outputPath('redacted.pdf');
+      await (await download).saveAs(removed);
+      execFileSync('qpdf', ['--check', removed]);
+      expect(fold(extracted(removed))).not.toContain('施設利用');
+      expect(fold(extracted(removed))).toContain('旧字体');
+      const decoded = info.outputPath('redacted-inspection.qdf');
+      execFileSync('qpdf', [
+        '--qdf',
+        '--object-streams=disable',
+        removed,
+        decoded,
+      ]);
+      const codeUnits = Array.from('施設利用', (ch) =>
+        ch.charCodeAt(0).toString(16).padStart(4, '0'),
+      ).join('');
+      expect(
+        (await readFile(decoded)).toString('latin1').toLowerCase(),
+      ).not.toContain(codeUnits);
+    }
   });
 }
 

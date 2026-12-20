@@ -11,6 +11,9 @@ of Japanese vertical columns. Difficult scan recognition, protected source
 structures and untested viewer or hardware combinations remain limited.
 See [DEV-23 searchable PDF](docs/DEV_23_SEARCHABLE_PDF.md) for evidence.
 Hosted checks and applicable repository rules govern the Main merge.
+PR #50 initially failed Linux Poppler reading-order extraction in the
+hosted browser checks. The draft remains open while the logical-run
+correction and its CJK partial-redaction regression are validated.
 
 ## DEV-22 — OCR preprocessing and region recognition
 

@@ -33,6 +33,8 @@ const cases = [
 ];
 const skew = process.env.PDFNEKO_QA_SKEW_PDF;
 if (skew) cases.push(['eng', skew, 'Invoice 2048', 'eng-skew']);
+const notice = process.env.PDFNEKO_QA_JA_NOTICE_PDF;
+if (notice) cases.push(['jpn', notice, '施設利用', 'ja-notice']);
 const fold = (text) => text.replace(/\s/gu, '');
 const extract = (file, number = '1') =>
   execFileSync(
