@@ -1,8 +1,9 @@
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
+import { execFile, execFileSync } from 'node:child_process';
 import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
+import { promisify } from 'node:util';
 import { expect } from '@playwright/test';
 import { betaApp } from './windows_beta_app.mjs';
 import { layoutImage, layoutTruth } from '../fixtures/ocr-layout-fixture.ts';
@@ -34,6 +35,7 @@ const render = (file) =>
   });
 const check = (file) =>
   execFileSync('qpdf', ['--check', file], { windowsHide: true });
+const runPicker = promisify(execFile);
 const report = await betaApp(
   { executable, profile },
   async ({ page, control, dialog, workspace, app }) => {
@@ -67,6 +69,20 @@ const report = await betaApp(
         timeout: 75000,
       });
       const ocrMs = performance.now() - started;
+      const badge = page.locator('.ocr-layout-region').first();
+      await expect(badge.locator('text')).toHaveText('1');
+      const colors = await badge.evaluate((region) => ({
+        background: globalThis.getComputedStyle(
+          region.querySelector('.ocr-layout-label'),
+        ).fill,
+        number: globalThis.getComputedStyle(region.querySelector('text')).fill,
+      }));
+      assert.ok(
+        !['none', 'rgba(0, 0, 0, 0)', colors.number].includes(
+          colors.background,
+        ),
+      );
+      let rawCells;
       if (variant === 'columns') {
         await control('ocr.layout.region').selectOption('2');
         await control('ocr.layout.up').click();
@@ -76,15 +92,31 @@ const report = await betaApp(
         await control('ocr.layout.apply').click();
       }
       if (variant === 'table') {
-        await expect(
-          page.locator('[data-control^="ocr.layout.cell-"]'),
-        ).toHaveCount(12);
-        assert.deepEqual(
-          await page
-            .locator('[data-control^="ocr.layout.cell-"]')
-            .allTextContents(),
-          layoutTruth.table.flat().map((value) => value || '—'),
+        const cells = page.locator('[data-control^="ocr.layout.cell-"]');
+        await expect(cells).toHaveCount(12);
+        rawCells = await cells.allTextContents();
+        const expected = layoutTruth.table.flat().map((value) => value || '—');
+        await writeFile(
+          join(evidence, 'table-raw-cells.json'),
+          JSON.stringify(rawCells),
         );
+        // The native raster previously produced the same I/l ambiguity as
+        // the browser borderless fixture. Exercise the user's explicit
+        // review path and retain the exact original engine value.
+        assert.ok(['Item', 'ltem'].includes(rawCells[0]));
+        assert.deepEqual(rawCells.slice(1), expected.slice(1));
+        if (rawCells[0] === 'ltem') {
+          await control('ocr.layout.cell-0-0').click();
+          await page.screenshot({
+            path: join(evidence, 'table-before-correction.png'),
+          });
+          await control('ocr.layout.correct').click();
+          await control('ocr.layout.correct-value').fill('Item');
+          await control('ocr.layout.correct-apply').click();
+          await expect(control('ocr.layout.region-text')).toHaveValue(/ltem/u);
+          await control('ocr.layout.apply').click();
+        }
+        assert.deepEqual(await cells.allTextContents(), expected);
         await control('ocr.layout.cell-2-0').click();
         await control('ocr.layout.retry-cell').click();
         await expect(control('ocr.layout.apply')).toBeEnabled({
@@ -171,12 +203,14 @@ const report = await betaApp(
         exactCharacters: true,
         pixelIdentical: true,
         search: true,
+        ...(rawCells ? { rawCells } : {}),
       });
     }
     // Real native multi-file picker and per-file Save As, with an invalid file between valid ones.
     const bad = join(evidence, 'invalid.pdf');
     await writeFile(bad, '%PDF-1.7 invalid');
     await control('ocr.open').click();
+    await control('ocr.language').selectOption('eng');
     await control('ocr.batch.open').click();
     await dialog(
       control('ocr.batch.choose'),
@@ -188,9 +222,10 @@ const report = await betaApp(
     const batchStarted = performance.now();
     await control('ocr.batch.start').click();
     const batchOutputs = [];
+    const batchRows = page.locator('[data-batch-status]');
     for (const index of [1, 2]) {
       const output = join(evidence, `batch-${index}.pdf`);
-      execFileSync(
+      await runPicker(
         'pwsh.exe',
         [
           '-NoProfile',
@@ -202,7 +237,16 @@ const report = await betaApp(
           output,
         ],
         { windowsHide: true, timeout: 24000 },
-      );
+      ).catch(async (error) => {
+        await writeFile(
+          join(evidence, 'batch-status-on-failure.json'),
+          JSON.stringify(await batchRows.allTextContents()),
+        );
+        await page.screenshot({
+          path: join(evidence, 'batch-status-on-failure.png'),
+        });
+        throw error;
+      });
       await expect
         .poll(
           () =>
@@ -237,7 +281,7 @@ const report = await betaApp(
       join(dev, 'benchmarks', 'dev20-ocr', 'pages-1.pdf'),
     );
     await control('ocr.batch.start').click();
-    execFileSync(
+    await runPicker(
       'pwsh.exe',
       [
         '-NoProfile',

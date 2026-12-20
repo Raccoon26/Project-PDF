@@ -101,6 +101,18 @@ test('recognizes columns, changes reading order, and preserves the original scan
   );
   const regions = tool(page, 'layout.region').locator('option');
   expect(await regions.count()).toBeGreaterThanOrEqual(3);
+  const labels = page.locator('.ocr-layout-region');
+  expect(await labels.count()).toBe(await regions.count());
+  for (const [index, label] of (await labels.all()).entries()) {
+    await expect(label.locator('text')).toHaveText(String(index + 1));
+    const colors = await label.evaluate((region) => ({
+      badge: getComputedStyle(region.querySelector('.ocr-layout-label')!).fill,
+      number: getComputedStyle(region.querySelector('text')!).fill,
+    }));
+    expect(colors.badge).not.toBe('none');
+    expect(colors.badge).not.toBe('rgba(0, 0, 0, 0)');
+    expect(colors.badge).not.toBe(colors.number);
+  }
   const rawOptions = await regions.allTextContents();
   expect(rawOptions.length).toBeGreaterThanOrEqual(3);
   await tool(page, 'layout.region').selectOption('2');

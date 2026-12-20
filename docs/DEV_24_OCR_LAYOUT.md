@@ -204,8 +204,67 @@ bytes, JS heap, backing storage, canvas, font, cleanup and file-size
 measurements are in `.dev/benchmarks/dev24-ocr-{baseline,candidate}*`,
 `.dev/benchmarks/dev24-layout/standard-comparison.json` and `feedback.json`.
 
-The Windows setup, installed offline acceptance and storage cleanup are
-pending. Review the
+## Windows installed acceptance
+
+The internal offline NSIS QA at commit `4bd6f32` was built from a clean
+tree (337,760,580 bytes, SHA-256
+`8b7c4bcdc6da9bc9f588b8da15df5d9a516e7c8d8e9101a2471a7ba184c29257`). It
+contains a valid Microsoft-signed WebView2 installer. The PDFNeko setup
+itself is unsigned. The QA install, invalid destination handling, removal,
+reinstallation and preservation of a separate synthetic PDF passed.
+All application payloads and test profiles were contained in the checkout.
+
+The first native layout attempt exposed `ltem` for `Item` in the ruled
+table, unlike the headless browser fixture. The third native run retained
+the raw engine cell result (11/12 exact) and used the visible correction
+workflow to produce the exact 12-cell result. The original raw result was
+still available, and the corrected save preserved all source pixels.
+The earlier native batch attempt used a blocking dialog harness and failed
+to find the Save As window. Separate single- and three-file probes with
+asynchronous dialog handling confirmed the actual queue, then the complete
+workflow passed with the asynchronous harness and explicit language choice.
+
+| Native layout case                         | OCR (ms) | Native Save As (ms) | PDF input → output bytes |
+| ------------------------------------------ | -------: | ------------------: | ------------------------ |
+| Two columns, reviewed order                |      917 |               1,567 | 17,786 → 21,589          |
+| Ruled table, reviewed correction           |    1,467 |               1,751 | 20,774 → 24,678          |
+| Mixed Japanese vertical/English horizontal |    1,966 |               2,554 | 19,989 → 26,040          |
+| Merged cell                                |    1,427 |               2,063 | 17,278 → 20,984          |
+
+The native batch run contained two valid files and one malformed source,
+completed two independent verified Save As outputs in 9.34 seconds, and
+reported the invalid file as failed. Cancelling a real native Save As and
+retrying saved the expected PDF. Actual native table-cell redaction removed
+`SECRET` and retained `$42.50`. The standard multilingual installed suite
+also passed English, three-language, vertical Japanese (including repeated
+recognition and cancelled Save As), deskewed English and rotated Japanese.
+All native suites logged zero external requests, page errors and remaining
+WebView2 profile processes. The last standard suite observed peak working
+set/private bytes of 638.0/597.3 MiB in its staged samples. Results are under
+`.dev/test-output/windows-ocr-layout/1797771790315` and
+`.dev/test-output/windows-searchable-ocr/1797771891241`.
+
+Reviewing the actual native screenshots revealed an obscured region-number
+badge: the generic overlay rectangle rule overrode its background. The
+badge-specific styling and high-contrast rule were corrected, with a new
+assertion for the number text and opaque contrasting fill. The final
+production gate passed all 608 tests on the corrected build
+(`dev24-check-all-final-ui.log`), including actual visibly numbered regions.
+The corrected package and installed screenshot check are in progress.
+
+## Development storage
+
+Fourteen obsolete DEV-24 generated Turbo archive sets (42 files) were
+verified as idle, containing only Web/Desktop build outputs. They were
+removed, recovering 549,353,896 logical bytes and 548,241,408 free bytes at
+the time of cleanup. The matched Main and candidate archives were retained.
+The read-only inventory of known external legacy folders observed
+63,108,691,295 logical bytes at `E:\PDFNeko-Dev` and 258,284,857 at
+`E:\.pnpm-store\v11`. There is no earlier external-folder baseline to
+attribute the previous whole-volume decrease. No external files were
+modified; control of ongoing development data is scoped to this checkout.
+
+The final package, storage inventory and hosted checks are pending. Review the
 actual results in `.dev/logs/dev24-*.log` and the test artifact directories.
 The initial detailed inventory measured 24,649,688,065 logical bytes,
 22,896,494,219 unique logical bytes and 2,475,665,043,456 free bytes on E:.

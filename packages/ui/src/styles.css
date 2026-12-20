@@ -1519,7 +1519,7 @@ button {
   stroke: none;
   font-weight: 700;
 }
-.ocr-overlay .ocr-layout-label {
+.ocr-overlay .ocr-layout-region .ocr-layout-label {
   fill: var(--accent);
   stroke: none;
 }
@@ -1586,6 +1586,12 @@ button {
   stroke-dasharray: 4 2;
 }
 @media (forced-colors: active) {
+  .ocr-overlay .ocr-layout-region .ocr-layout-label {
+    fill: Highlight;
+  }
+  .ocr-overlay .ocr-layout-region text {
+    fill: HighlightText;
+  }
   .ocr-overlay :is(rect, polygon, .ocr-number-review),
   .ocr-area-layer rect {
     stroke: Highlight;

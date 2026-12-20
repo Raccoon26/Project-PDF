@@ -15,6 +15,12 @@ const extracted = execFileSync('pdftotext', ['-enc', 'UTF-8', source, '-'], {
   windowsHide: true,
 });
 const expected = fold(extracted);
+const raw = fold(
+  execFileSync('pdftotext', ['-enc', 'UTF-8', '-raw', source, '-'], {
+    encoding: 'utf8',
+    windowsHide: true,
+  }),
+);
 const reversed = fold(extracted.trim().split(/\r?\n/u).reverse().join(''));
 const destination = join(
   dev,
@@ -93,6 +99,7 @@ foreach($item in $items){if($item.Current.Name -eq $env:PDFNEKO_EXTERNAL_QUERY -
       viewer: name,
       copied: true,
       fullOrderMatchesPoppler: fold(copied) === expected,
+      fullOrderMatchesPopplerRaw: fold(copied) === raw,
       characterMultisetMatchesPoppler:
         [...fold(copied)].sort().join('') === [...expected].sort().join(''),
       reversedLineOrderMatchesPoppler: fold(copied) === reversed,
