@@ -12,6 +12,7 @@ import {
 } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import fontkit from '@pdf-lib/fontkit';
+import { selectLocalFiles } from './file-selection';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -33,7 +34,7 @@ async function fixture() {
 }
 async function load(page: Page, buffer: Buffer) {
   await expect(page.locator('input[type=file]')).toBeEnabled();
-  await page.locator('input[type=file]').setInputFiles({
+  await selectLocalFiles(page.locator('input[type=file]'), {
     name: 'annotations-fixture.pdf',
     mimeType: 'application/pdf',
     buffer,

@@ -5,6 +5,7 @@ import { expect, test, type Page } from '@playwright/test';
 import { locales, messages } from '@pdf/i18n';
 import { PDFDocument, PDFName, PDFNumber, degrees } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { selectLocalFiles } from './file-selection';
 
 const control = (page: Page, id: string) =>
   page.locator(`[data-control="${id}"]`);
@@ -12,7 +13,7 @@ const fieldText = '東京 한국어 English';
 async function input(page: Page, source: Buffer) {
   const fileInput = page.locator('.viewer input[type=file]').first();
   await expect(fileInput).toBeEnabled();
-  await fileInput.setInputFiles({
+  await selectLocalFiles(fileInput, {
     name: 'synthetic-form.pdf',
     mimeType: 'application/pdf',
     buffer: source,

@@ -11,6 +11,7 @@ import {
 } from 'pdf-lib';
 import { messages, locales } from '@pdf/i18n';
 import { compressionFixture } from '../fixtures/compression-fixture';
+import { selectLocalFiles } from './file-selection';
 
 const control = (page: Page, id: string) =>
   page.locator(`[data-control="security.${id}"]`);
@@ -23,7 +24,7 @@ const qpdf = (args: string[]) =>
 
 async function open(page: Page, path: string) {
   await expect(control(page, 'open')).toBeEnabled();
-  await control(page, 'file').setInputFiles(path);
+  await selectLocalFiles(control(page, 'file'), path);
 }
 async function useTool(page: Page) {
   await page.goto('/en/');
@@ -115,10 +116,10 @@ test('AES-256 Save As uses independent credentials and permissions, preserves PD
   );
   await expect(control(page, 'decrypt')).toHaveCount(0);
   await page.locator('[data-control="workspace.viewer"]').click();
-  await page
-    .locator('.viewer input[type=file]')
-    .first()
-    .setInputFiles(encrypted);
+  await selectLocalFiles(
+    page.locator('.viewer input[type=file]').first(),
+    encrypted,
+  );
   await page.locator('.viewer input[type=password]').fill(user);
   await page.locator('.viewer input[type=password]').press('Enter');
   await expect(

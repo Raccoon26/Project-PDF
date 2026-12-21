@@ -1,13 +1,15 @@
 import { expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
+import { selectLocalFiles } from './file-selection';
 async function open(page: Page, name = 'pages-12.pdf') {
   await page.goto('/en/');
   await page.waitForFunction(
     () => !document.querySelector('astro-island[ssr]'),
   );
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated', name));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated', name),
+  );
   await expect(
     page.locator('.pdf-page[data-page="1"] [data-text-state=ready]'),
   ).toBeVisible();
@@ -211,9 +213,10 @@ test('1000-page search stays virtual, cancels on replacement and releases text/W
     page.locator('.pdf-page[data-page="1000"] .text-match.active'),
   ).toBeInViewport();
   await page.getByRole('searchbox', { name: 'Find text' }).fill('content');
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/multilingual.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/multilingual.pdf'),
+  );
   await expect(page.getByRole('searchbox')).toHaveCount(0);
   await expect(page.locator('.text-match')).toHaveCount(0);
   await page.getByRole('button', { name: 'Close document' }).click();
@@ -336,9 +339,10 @@ test('scanned/no-text input is honest, supports no-match and leaves source clean
   await page.waitForFunction(
     () => !document.querySelector('astro-island[ssr]'),
   );
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/reading-no-text.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/reading-no-text.pdf'),
+  );
   await expect(
     page.getByText('No selectable text on this page.'),
   ).toBeVisible();
@@ -370,9 +374,10 @@ for (const locale of ['ja', 'en', 'ko'])
     await page.waitForFunction(
       () => !document.querySelector('astro-island[ssr]'),
     );
-    await page
-      .locator('.viewer input[type=file]')
-      .setInputFiles(resolve('tests/fixtures/generated/pages-1.pdf'));
+    await selectLocalFiles(
+      page.locator('.viewer input[type=file]'),
+      resolve('tests/fixtures/generated/pages-1.pdf'),
+    );
     await expect(page.locator('[data-text-state=ready]')).toBeVisible();
     await page.locator('.pdf-viewport').focus();
     await page.keyboard.press('Control+f');
@@ -435,9 +440,10 @@ test('HiDPI and changed browser scaling preserve CSS physical math and prompt re
   await page.waitForFunction(
     () => !document.querySelector('astro-island[ssr]'),
   );
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/reading-geometry.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/reading-geometry.pdf'),
+  );
   await expect(page.locator('[data-text-state=ready]').first()).toBeVisible();
   await openViewOptions(page);
   await page

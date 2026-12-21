@@ -407,3 +407,17 @@ flaky-test gate remain in place. Evidence is retained in
 `beta04-public-forms-hydration-probe.log`,
 `beta04-public-record-main-attempt2.json`, `beta04-public-forms-close-probe.log`
 and `beta04-public-forms-readiness-local.log`. Both fixes together passed all nine forms E2E cases twice (18/18, 43.2 s), with targeted formatting, ESLint and TypeScript checks passing. See `beta04-public-forms-readiness-and-close-local.log`.
+
+PR #54 passed its exact-head Push and PR Foundation runs (201/201 E2E on
+each) and merged at 2e66e881f2902a5bec833fcedb906ac0c456ef32. Its Main
+Foundation run [50791712284](https://github.com/Raccoon26/Project-PDF/actions/runs/50791712284)
+exposed the same early file-injection path in the narrow JA/KO geometry
+test: the Korean Crop control was absent after file injection, with the
+existing five-second assertion timing out. The retry passed (200 passed,
+one flaky). The same disabled-during-hydration contract applies across
+the viewer file input. All 103 direct E2E file selections now use a small
+shared helper that waits for the existing enabled state before injection.
+All original selectors, file payloads, test cases, existing assertions and
+flaky-test policy are retained. No application or packaging source changed.
+The exact hosted failure is retained in
+.dev/logs/beta04-public-fix-main-web-attempt1.log.

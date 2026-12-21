@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { locales, messages } from '@pdf/i18n';
 import { resolve } from 'node:path';
+import { selectLocalFiles } from './file-selection';
 
 for (const locale of locales) {
   test(`localized page controls ${locale} change document state and keep the canvas accessible`, async ({
@@ -99,7 +100,10 @@ for (const locale of locales) {
     await page.goto(`/${locale}/`);
     const input = page.locator('.viewer input[type=file]');
     await expect(input).toBeEnabled();
-    await input.setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
+    await selectLocalFiles(
+      input,
+      resolve('tests/fixtures/generated/pages-12.pdf'),
+    );
     await expect(button(t.management.save)).toBeEnabled();
     const pageNumber = page.getByRole('textbox', { name: t.page, exact: true });
     await button(t.fitPage).click();

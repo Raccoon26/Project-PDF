@@ -51,6 +51,12 @@
   The test now waits for the closed pane and restored viewport. The product,
   470 px requirement, flaky-test policy and published package remain unchanged.
 
+- PR #54 passed both Foundation runs (201/201 E2E each) and merged. Its
+  Main Foundation run exposed the same early file-selection race in the
+  narrow Korean geometry test. The 103 E2E file selections now share an
+  enabled-input precondition; existing assertions, selectors, payloads,
+  product behavior and published assets are preserved.
+
 ## DEV-24 — Advanced OCR layout and batch
 
 - Matched the expected local and remote Main, retained the published Beta 3,

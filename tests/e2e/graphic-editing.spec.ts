@@ -4,14 +4,16 @@ import { readFile } from 'node:fs/promises';
 import { execFileSync } from 'node:child_process';
 import { PDFDocument, PDFName, PDFDict } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { selectLocalFiles } from './file-selection';
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page) {
   await page.goto('/en/');
   await expect(page.locator('input[type=file]')).toBeEnabled();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/pages-1.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/pages-1.pdf'),
+  );
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
@@ -95,7 +97,7 @@ test('real alpha image, vector shapes and text share ordering/history and save a
   } finally {
     await task.destroy();
   }
-  await page.locator('input[type=file]').setInputFiles({
+  await selectLocalFiles(page.locator('input[type=file]'), {
     name: out.suggestedFilename(),
     mimeType: 'application/pdf',
     buffer: await readFile(path),

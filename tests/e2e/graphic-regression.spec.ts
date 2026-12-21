@@ -3,14 +3,16 @@ import { messages, locales } from '@pdf/i18n';
 import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument, PDFName, PDFDict } from 'pdf-lib';
+import { selectLocalFiles } from './file-selection';
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page, fixture = 'pages-1.pdf') {
   await page.goto('/en/');
   await expect(page.locator('input[type=file]')).toBeEnabled();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated', fixture));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated', fixture),
+  );
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
@@ -234,9 +236,10 @@ test('invalid input and cancelled decoder can be retried; document replacement r
   await expect(button(page, 'Add image')).toBeEnabled();
   await expect(page.locator('[data-kind=image]')).toHaveCount(0);
   await addImage(page);
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/pages-12.pdf'),
+  );
   await page
     .getByRole('dialog')
     .getByRole('button', { name: 'Discard changes', exact: true })
@@ -256,9 +259,10 @@ for (const locale of locales)
     await page.emulateMedia({ forcedColors: 'active' });
     await page.goto(`/${locale}/`);
     await expect(page.locator('input[type=file]')).toBeEnabled();
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(resolve('tests/fixtures/generated/pages-1.pdf'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      resolve('tests/fixtures/generated/pages-1.pdf'),
+    );
     await expect(
       button(page, messages[locale].viewer.management.save),
     ).toBeEnabled();

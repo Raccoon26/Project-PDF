@@ -1,6 +1,7 @@
 import { expect, test, type Locator, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
+import { selectLocalFiles } from './file-selection';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -9,7 +10,7 @@ async function open(page: Page, name: string) {
   await page.goto('/en/');
   const input = page.locator('input[type=file]');
   await expect(input).toBeEnabled();
-  await input.setInputFiles(resolve('tests/fixtures/generated', name));
+  await selectLocalFiles(input, resolve('tests/fixtures/generated', name));
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
@@ -165,7 +166,10 @@ test('rapid rail reopening reuses its bounded thumbnails and sustained close rel
   await page.goto('/en/');
   const input = page.locator('.viewer input[type=file]');
   await expect(input).toBeEnabled();
-  await input.setInputFiles(resolve('tests/fixtures/generated/pages-100.pdf'));
+  await selectLocalFiles(
+    input,
+    resolve('tests/fixtures/generated/pages-100.pdf'),
+  );
   const rail = page.locator('.thumbnail-sidebar');
   await expect(rail.locator('[data-render-state=ready]').first()).toBeVisible();
   const toggle = page.getByRole('button', { name: 'Thumbnails', exact: true });

@@ -8,6 +8,7 @@ import {
 } from '../fixtures/ocr-layout-fixture';
 import { ocrImage, scannedOcrPdf } from '../fixtures/ocr-fixture';
 import { PDFDocument } from 'pdf-lib';
+import { selectLocalFiles } from './file-selection';
 
 const tool = (page: Page, id: string) =>
   page.locator(`[data-control="ocr.${id}"]`);
@@ -27,7 +28,7 @@ async function openLayout(page: Page, variant: LayoutFixture, model = 'eng') {
   await page.goto('/en/');
   const fixture = await layoutImage(page, variant);
   const pdf = await scannedOcrPdf(fixture.png, 1, false, fixture);
-  await page.locator('input[accept=".pdf,application/pdf"]').setInputFiles({
+  await selectLocalFiles(page.locator('input[accept=".pdf,application/pdf"]'), {
     name: `${variant}.pdf`,
     mimeType: 'application/pdf',
     buffer: pdf,
@@ -62,9 +63,10 @@ async function redactLayout(
 ) {
   await page.goto('/en/');
   await page.locator('[data-control="workspace.redact"]').click();
-  await page
-    .locator('.redaction-workspace input[type=file]')
-    .setInputFiles(input);
+  await selectLocalFiles(
+    page.locator('.redaction-workspace input[type=file]'),
+    input,
+  );
   const red = (id: string) => page.locator(`[data-control="redaction.${id}"]`);
   await expect(red('surface')).toHaveAttribute('data-render-state', 'ready');
   await page.getByText('Find redaction targets', { exact: true }).click();
@@ -184,9 +186,10 @@ test('recognizes ruled cells including the blank, copies TSV, and permanently re
   await page.screenshot({ path: info.outputPath('table-review.png') });
   await page.goto('/en/');
   await page.locator('[data-control="workspace.redact"]').click();
-  await page
-    .locator('.redaction-workspace input[type=file]')
-    .setInputFiles(output);
+  await selectLocalFiles(
+    page.locator('.redaction-workspace input[type=file]'),
+    output,
+  );
   const red = (id: string) => page.locator(`[data-control="redaction.${id}"]`);
   await expect(red('surface')).toHaveAttribute('data-render-state', 'ready');
   await page.getByText('Find redaction targets', { exact: true }).click();
@@ -254,7 +257,7 @@ test('batch OCR saves valid files sequentially and isolates an invalid source', 
   const scan = await scannedOcrPdf(await ocrImage(page), 1);
   const textPdf = await PDFDocument.create();
   textPdf.addPage().drawText('Existing searchable text');
-  await page.locator('input[accept="application/pdf,.pdf"]').setInputFiles([
+  await selectLocalFiles(page.locator('input[accept="application/pdf,.pdf"]'), [
     { name: 'first.pdf', mimeType: 'application/pdf', buffer: scan },
     {
       name: 'invalid.pdf',
@@ -437,13 +440,14 @@ for (const locale of [
     await tool(page, 'layout.enable').press('Space');
     await expect(tool(page, 'layout.enable')).toBeChecked();
     const fixture = await layoutImage(page, 'columns');
-    await page
-      .locator('input[accept="image/png,image/jpeg,image/webp"]')
-      .setInputFiles({
+    await selectLocalFiles(
+      page.locator('input[accept="image/png,image/jpeg,image/webp"]'),
+      {
         name: 'scan.png',
         mimeType: 'image/png',
         buffer: fixture.png,
-      });
+      },
+    );
     await expect(page.locator('[data-ocr-stage="finished"]')).toBeVisible({
       timeout: 45_000,
     });
@@ -471,7 +475,7 @@ test('cancels a pending local layout Worker and retries the same page', async ({
   await page.goto('/en/');
   const fixture = await layoutImage(page, 'columns');
   const pdf = await scannedOcrPdf(fixture.png, 1, false, fixture);
-  await page.locator('input[accept=".pdf,application/pdf"]').setInputFiles({
+  await selectLocalFiles(page.locator('input[accept=".pdf,application/pdf"]'), {
     name: 'cancel.pdf',
     mimeType: 'application/pdf',
     buffer: pdf,
@@ -520,7 +524,7 @@ test('cancels an individual queued PDF and retries it without overwriting the fi
   await tool(page, 'open').click();
   await tool(page, 'batch.open').click();
   const scan = await scannedOcrPdf(await ocrImage(page), 1);
-  await page.locator('input[accept="application/pdf,.pdf"]').setInputFiles([
+  await selectLocalFiles(page.locator('input[accept="application/pdf,.pdf"]'), [
     { name: 'a.pdf', mimeType: 'application/pdf', buffer: scan },
     { name: 'b.pdf', mimeType: 'application/pdf', buffer: scan },
   ]);
@@ -640,7 +644,7 @@ test('edits table boundaries, then cancels a ranged batch and retries without pu
   await tool(page, 'open').click();
   await tool(page, 'batch.open').click();
   const scan = await scannedOcrPdf(await ocrImage(page), 2);
-  await page.locator('input[accept="application/pdf,.pdf"]').setInputFiles([
+  await selectLocalFiles(page.locator('input[accept="application/pdf,.pdf"]'), [
     { name: 'first.pdf', mimeType: 'application/pdf', buffer: scan },
     { name: 'second.pdf', mimeType: 'application/pdf', buffer: scan },
   ]);

@@ -8,6 +8,7 @@ import {
   multilingualSamples,
 } from '../fixtures/multilingual-ocr-fixture';
 import { scannedOcrPdf } from '../fixtures/ocr-fixture';
+import { selectLocalFiles } from './file-selection';
 
 const tool = (page: Page, id: string) =>
   page.locator(`[data-control="ocr.${id}"]`);
@@ -40,7 +41,7 @@ test('corrects a sideways local image, compares the before and after rasters, an
   await tool(page, 'preparation-options').click();
   await tool(page, 'preparation-mode').selectOption('custom');
   await tool(page, 'turn').selectOption('270');
-  await file(page).setInputFiles({
+  await selectLocalFiles(file(page), {
     name: 'rotated-fixture.png',
     mimeType: 'image/png',
     buffer: png,
@@ -71,7 +72,7 @@ test('recognizes a horizontal region on a rotated and cropped vertical Japanese 
     multilingualSamples.find((sample) => sample.id === 'vertical-mixed')!,
   );
   const pdf = await scannedOcrPdf(png, 2, true, { width: 940, height: 600 });
-  await page.locator('input[accept=".pdf,application/pdf"]').setInputFiles({
+  await selectLocalFiles(page.locator('input[accept=".pdf,application/pdf"]'), {
     name: 'mixed-direction.pdf',
     mimeType: 'application/pdf',
     buffer: pdf,
@@ -138,7 +139,7 @@ test('cancels initialization of the preprocessing Worker and retries on the unch
   await tool(page, 'open').click();
   await tool(page, 'language').selectOption('jpn');
   try {
-    await file(page).setInputFiles({
+    await selectLocalFiles(file(page), {
       name: 'negative.png',
       mimeType: 'image/png',
       buffer: png,
@@ -165,7 +166,7 @@ test('updates and clears the OCR selection from the keyboard in the narrow Japan
     multilingualSamples.find((sample) => sample.id === 'vertical-mixed')!,
   );
   await tool(page, 'open').click();
-  await file(page).setInputFiles({
+  await selectLocalFiles(file(page), {
     name: 'narrow-keyboard.png',
     mimeType: 'image/png',
     buffer: png,

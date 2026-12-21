@@ -10,6 +10,7 @@ import {
 } from 'pdf-lib';
 import { messages } from '@pdf/i18n';
 import { compressionFixture } from '../fixtures/compression-fixture';
+import { selectLocalFiles } from './file-selection';
 
 const control = (page: Page, id: string) =>
   page.locator(`[data-control="${id}"]`);
@@ -39,7 +40,7 @@ test('lossless compression saves a real PDF with identical Poppler rendering and
   ]);
   execFileSync('qpdf', ['--check-linearization', original]);
   await expect(control(page, 'compression.open')).toBeEnabled();
-  await control(page, 'compression.file').setInputFiles(original);
+  await selectLocalFiles(control(page, 'compression.file'), original);
   await expect(control(page, 'compression.analysis')).toContainText(
     'Matching resources',
   );
@@ -81,7 +82,10 @@ test('lossless compression saves a real PDF with identical Poppler rendering and
   const actual = await readFile(result);
   expect(actual.length).toBeLessThan(bytes.length / 2);
   await control(page, 'workspace.viewer').click();
-  await page.locator('.viewer input[type=file]').first().setInputFiles(result);
+  await selectLocalFiles(
+    page.locator('.viewer input[type=file]').first(),
+    result,
+  );
   await expect(page.locator('.pdf-page canvas').first()).toBeVisible();
   await control(page, 'forms.open').click();
   await expect(control(page, 'forms.fill.text')).toHaveValue('Sample 45');
@@ -95,7 +99,7 @@ test('applies real lossy image settings, shows target results and saves a bounde
   await control(page, 'workspace.compress').click();
   const bytes = Buffer.from(await compressionFixture(1200, 900, 1));
   await expect(control(page, 'compression.open')).toBeEnabled();
-  await control(page, 'compression.file').setInputFiles([
+  await selectLocalFiles(control(page, 'compression.file'), [
     { name: 'one.pdf', mimeType: 'application/pdf', buffer: bytes },
     { name: 'two.pdf', mimeType: 'application/pdf', buffer: bytes },
   ]);
@@ -167,14 +171,11 @@ test('hides fields on inactive layers and requires explicit inclusion in form de
   hidden.addToPage(sheet, { x: 60, y: 360, width: 150, height: 28 });
   hidden.acroField.getWidgets()[0]!.dict.set(key('OC'), layer);
   await page.goto('/en/');
-  await page
-    .locator('.viewer input[type=file]')
-    .first()
-    .setInputFiles({
-      name: 'layers.pdf',
-      mimeType: 'application/pdf',
-      buffer: Buffer.from(await pdf.save()),
-    });
+  await selectLocalFiles(page.locator('.viewer input[type=file]').first(), {
+    name: 'layers.pdf',
+    mimeType: 'application/pdf',
+    buffer: Buffer.from(await pdf.save()),
+  });
   await control(page, 'forms.open').click();
   await expect(control(page, 'forms.fill.text')).toHaveCount(1);
   await expect(control(page, 'forms.field.select')).toHaveCount(1);
@@ -320,7 +321,7 @@ test('checks compression controls across locales and window sizes before a keybo
   await page.goto('/en/pdf/compress/');
   const bytes = Buffer.from(await compressionFixture(420, 330));
   await expect(control(page, 'compression.open')).toBeEnabled();
-  await control(page, 'compression.file').setInputFiles({
+  await selectLocalFiles(control(page, 'compression.file'), {
     name: 'preview.pdf',
     mimeType: 'application/pdf',
     buffer: bytes,

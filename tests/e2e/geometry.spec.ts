@@ -3,14 +3,16 @@ import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { selectLocalFiles } from './file-selection';
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page, name = 'pages-12.pdf') {
   await page.goto('/en/');
   await expect(page.locator('input[type=file]')).toBeEnabled();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated', name));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated', name),
+  );
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
@@ -88,7 +90,7 @@ test('numeric multi-page crop, validation, Undo/Redo, exact output boxes and reo
         ? { x: 20, y: 0, width: 575, height: 832 }
         : { x: 0, y: 0, width: 595, height: 842 },
     );
-  await page.locator('input[type=file]').setInputFiles(path);
+  await selectLocalFiles(page.locator('input[type=file]'), path);
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
@@ -297,7 +299,7 @@ for (const fixture of [
     };
     const before = await pixels(),
       result = await save(page);
-    await page.locator('input[type=file]').setInputFiles(result.path);
+    await selectLocalFiles(page.locator('input[type=file]'), result.path);
     await expect(button(page, 'Save a copy')).toBeEnabled();
     const after = await pixels();
     expect([after.width, after.height]).toEqual([before.width, before.height]);
@@ -316,9 +318,10 @@ test('geometry dialogs remain usable at narrow width in JA/KO, cancel restores f
     ['ko', '자르기', '취소'],
   ] as const) {
     await page.goto(`/${locale}/`);
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(resolve('tests/fixtures/generated/pages-1.pdf'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      resolve('tests/fixtures/generated/pages-1.pdf'),
+    );
     await expect(button(page, crop)).toBeEnabled();
     await button(page, crop).click();
     await expect(dialog(page)).toBeVisible();
