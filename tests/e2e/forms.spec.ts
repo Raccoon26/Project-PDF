@@ -10,7 +10,9 @@ const control = (page: Page, id: string) =>
   page.locator(`[data-control="${id}"]`);
 const fieldText = '東京 한국어 English';
 async function input(page: Page, source: Buffer) {
-  await page.locator('.viewer input[type=file]').first().setInputFiles({
+  const fileInput = page.locator('.viewer input[type=file]').first();
+  await expect(fileInput).toBeEnabled();
+  await fileInput.setInputFiles({
     name: 'synthetic-form.pdf',
     mimeType: 'application/pdf',
     buffer: source,
@@ -480,7 +482,12 @@ for (const locale of locales) {
     await expect(control(page, 'forms.field.select')).toHaveCount(0);
     await control(page, 'forms.mode.fill').press('Escape');
     await expect(open).toBeFocused();
-    const viewport = await page.locator('.pdf-viewport').boundingBox();
-    expect(viewport?.height).toBeGreaterThanOrEqual(470);
+    await expect(control(page, 'forms.mode.fill')).toHaveCount(0);
+    await expect
+      .poll(
+        async () =>
+          (await page.locator('.pdf-viewport').boundingBox())?.height ?? 0,
+      )
+      .toBeGreaterThanOrEqual(470);
   });
 }

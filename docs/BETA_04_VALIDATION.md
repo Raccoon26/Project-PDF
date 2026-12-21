@@ -375,3 +375,35 @@ asset metadata and tags were preserved. The resulting release status is
 See [published assets and integrity](WINDOWS_BETA_04.md#published-assets-and-integrity).
 The approval covers the GitHub prerelease and tag. Website deployment,
 external development-folder cleanup and DEV-25 require separate authorization.
+
+### Post-publication CI recovery
+
+The documentation-only release record PR #53 passed its hosted checks and
+merged at `fde01a837d86fd2b539a921b34e3a405b2acade9`. Its initial Main
+Foundation run [50787443235](https://github.com/Raccoon26/Project-PDF/actions/runs/50787443235)
+reported 200 passed E2E tests and one flaky forms E2E test. The first attempt
+could not find the forms launcher within the existing assertion timeout. The
+automatic retry passed, and the flaky-test quality gate failed the run.
+The failed job was rerun with the same source and assertions.
+
+A controlled local production-browser reconstruction held hydration and
+injected a fixture into the disabled file input. It reproduced the absent
+forms launcher after hydration. Waiting for the enabled input and injecting
+the same fixture loaded the PDF and enabled the forms launcher. The test
+helper now waits for that existing readiness state. Actual user file opening
+already observes the disabled-until-hydrated control contract. No product or
+packaging input changed. The complete nine-case forms E2E suite passed twice
+(18/18) after this change on the existing local production build.
+
+The second hosted attempt also reported 200 passed and one flaky forms test,
+this time the 390×844 Japanese keyboard-accessibility case. Its viewport was
+267.34375 px when focus was restored, below the existing 470 px threshold.
+A local 4× CPU focus-event probe reproduced exactly 267.34375 px while the
+form inspector was still open. Once the inspector closed, the viewport was
+495.21875 px. The test now explicitly waits for the inspector to close and
+the viewport to restore at least 470 px. The same height requirement and
+flaky-test gate remain in place. Evidence is retained in
+`.dev/logs/beta04-public-record-main-attempt1.json`,
+`beta04-public-forms-hydration-probe.log`,
+`beta04-public-record-main-attempt2.json`, `beta04-public-forms-close-probe.log`
+and `beta04-public-forms-readiness-local.log`. Both fixes together passed all nine forms E2E cases twice (18/18, 43.2 s), with targeted formatting, ESLint and TypeScript checks passing. See `beta04-public-forms-readiness-and-close-local.log`.
