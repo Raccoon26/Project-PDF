@@ -393,8 +393,17 @@ the same fixture loaded the PDF and enabled the forms launcher. The test
 helper now waits for that existing readiness state. Actual user file opening
 already observes the disabled-until-hydrated control contract. No product or
 packaging input changed. The complete nine-case forms E2E suite passed twice
-(18/18) on the existing local production build. Targeted formatting, lint
-and TypeScript checks passed. Evidence is retained in
-`.dev/logs/beta04-public-record-main-attempt1.json` and
-`beta04-public-forms-hydration-probe.log`, along with
-`beta04-public-forms-readiness-local.log`.
+(18/18) after this change on the existing local production build.
+
+The second hosted attempt also reported 200 passed and one flaky forms test,
+this time the 390×844 Japanese keyboard-accessibility case. Its viewport was
+267.34375 px when focus was restored, below the existing 470 px threshold.
+A local 4× CPU focus-event probe reproduced exactly 267.34375 px while the
+form inspector was still open. Once the inspector closed, the viewport was
+495.21875 px. The test now explicitly waits for the inspector to close and
+the viewport to restore at least 470 px. The same height requirement and
+flaky-test gate remain in place. Evidence is retained in
+`.dev/logs/beta04-public-record-main-attempt1.json`,
+`beta04-public-forms-hydration-probe.log`,
+`beta04-public-record-main-attempt2.json`, `beta04-public-forms-close-probe.log`
+and `beta04-public-forms-readiness-local.log`. Both fixes together passed all nine forms E2E cases twice (18/18, 43.2 s), with targeted formatting, ESLint and TypeScript checks passing. See `beta04-public-forms-readiness-and-close-local.log`.

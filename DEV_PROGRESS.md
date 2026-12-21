@@ -45,7 +45,11 @@
   before hydration. A controlled hydration gate reproduced the missing forms
   launcher and confirmed that waiting for the enabled input loads the PDF.
   The helper now waits for the existing enabled state before injecting a file.
-  The product, assertions and published package remain unchanged.
+  A second hosted attempt exposed a separate timing issue when closing the
+  form pane in the narrow Japanese view. A local focus-event probe reproduced
+  the 267.34 px open viewport and measured 495.22 px after the pane closed.
+  The test now waits for the closed pane and restored viewport. The product,
+  470 px requirement, flaky-test policy and published package remain unchanged.
 
 ## DEV-24 — Advanced OCR layout and batch
 
