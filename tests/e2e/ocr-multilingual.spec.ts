@@ -4,6 +4,7 @@ import {
   multilingualSamples,
 } from '../fixtures/multilingual-ocr-fixture';
 import { scannedOcrPdf } from '../fixtures/ocr-fixture';
+import { selectLocalFiles } from './file-selection';
 
 const control = (page: Page, name: string) =>
   page.locator(`[data-control="${name}"]`);
@@ -56,7 +57,7 @@ for (const [index, phrases] of [
     const { png } = await multilingualOcrImage(page, sample);
     await ocr(page, 'open').click();
     await ocr(page, 'language').selectOption(sample.models);
-    await imageInput(page).setInputFiles({
+    await selectLocalFiles(imageInput(page), {
       name: '合成 테스트.png',
       mimeType: 'image/png',
       buffer: png,
@@ -100,7 +101,7 @@ test('vertical Japanese reads right to left on a rotated crop and copies the sam
   )!;
   const { png, boxes } = await multilingualOcrImage(page, sample);
   const pdf = await scannedOcrPdf(png, 2, true, { width: 940, height: 600 });
-  await pdfInput(page).setInputFiles({
+  await selectLocalFiles(pdfInput(page), {
     name: 'vertical-synthetic.pdf',
     mimeType: 'application/pdf',
     buffer: pdf,

@@ -1,6 +1,7 @@
 import { expect, test, type Page } from '@playwright/test';
 import { messages } from '@pdf/i18n';
 import { resolve } from 'node:path';
+import { selectLocalFiles } from './file-selection';
 
 const text = messages.en.viewer;
 const button = (page: Page, name: string) =>
@@ -10,7 +11,10 @@ async function open(page: Page) {
   await page.goto('/en/');
   const file = page.locator('.viewer input[type=file]');
   await expect(file).toBeEnabled();
-  await file.setInputFiles(resolve('tests/fixtures/generated/pages-100.pdf'));
+  await selectLocalFiles(
+    file,
+    resolve('tests/fixtures/generated/pages-100.pdf'),
+  );
   await expect(button(page, text.management.save)).toBeEnabled();
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),

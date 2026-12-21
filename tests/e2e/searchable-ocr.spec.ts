@@ -7,13 +7,15 @@ import {
   multilingualSamples,
 } from '../fixtures/multilingual-ocr-fixture';
 import { PDFDocument } from 'pdf-lib';
+import { selectLocalFiles } from './file-selection';
 const tool = (page: Page, id: string) =>
   page.locator(`[data-control="ocr.${id}"]`);
 const input = (page: Page) =>
   page.locator('input[accept=".pdf,application/pdf"]');
 const fold = (text: string) => text.replace(/\s/gu, '');
 async function open(page: Page, file: string | Buffer) {
-  await input(page).setInputFiles(
+  await selectLocalFiles(
+    input(page),
     typeof file === 'string'
       ? file
       : { name: 'scan.pdf', mimeType: 'application/pdf', buffer: file },
@@ -161,9 +163,10 @@ test('saves a deskewed scan after cancelling an interrupted searchable export', 
   ).toContain(fold(recognized));
   await page.goto('/en/');
   await page.locator('[data-control="workspace.redact"]').click();
-  await page
-    .locator('.redaction-workspace input[type=file]')
-    .setInputFiles(output);
+  await selectLocalFiles(
+    page.locator('.redaction-workspace input[type=file]'),
+    output,
+  );
   const red = (id: string) => page.locator(`[data-control="redaction.${id}"]`);
   await expect(red('surface')).toHaveAttribute('data-render-state', 'ready');
   await page.getByText('Find redaction targets', { exact: true }).click();
@@ -248,9 +251,10 @@ for (const id of ['ja-notice', 'ko-address', 'ja-ko-en', 'vertical-book']) {
       // CJK logical replacement text must disappear with a partially redacted line.
       await page.goto('/en/');
       await page.locator('[data-control="workspace.redact"]').click();
-      await page
-        .locator('.redaction-workspace input[type=file]')
-        .setInputFiles(output);
+      await selectLocalFiles(
+        page.locator('.redaction-workspace input[type=file]'),
+        output,
+      );
       const red = (id: string) =>
         page.locator(`[data-control="redaction.${id}"]`);
       await expect(red('surface')).toHaveAttribute(
@@ -365,9 +369,10 @@ test('skips existing pages and saves a searchable scan, verifies search and remo
     .toContain('Invoice');
   await page.goto('/en/');
   await page.locator('[data-control="workspace.redact"]').click();
-  await page
-    .locator('.redaction-workspace input[type=file]')
-    .setInputFiles(output);
+  await selectLocalFiles(
+    page.locator('.redaction-workspace input[type=file]'),
+    output,
+  );
   const red = (id: string) => page.locator(`[data-control="redaction.${id}"]`);
   await expect(red('surface')).toHaveAttribute('data-render-state', 'ready');
   await page.getByText('Find redaction targets', { exact: true }).click();

@@ -11,6 +11,7 @@ import {
   redactionFixture,
   redactionTerm,
 } from '../fixtures/redaction-fixture';
+import { selectLocalFiles } from './file-selection';
 
 const text = messages.en.redaction;
 const control = (page: Page, id: string) =>
@@ -24,9 +25,10 @@ async function open(page: Page, file: string) {
   await page.goto('/en/');
   await page.locator('[data-control="workspace.redact"]').click();
   await expect(control(page, 'open')).toBeEnabled();
-  await page
-    .locator('.redaction-workspace input[type=file]')
-    .setInputFiles(file);
+  await selectLocalFiles(
+    page.locator('.redaction-workspace input[type=file]'),
+    file,
+  );
 }
 async function apply(page: Page) {
   await control(page, 'apply').click();
@@ -264,9 +266,10 @@ test('protected inputs retain the existing guard and offer no save action', asyn
   await expect(page.getByRole('alert')).toHaveText(text.errors.encrypted);
   await expect(control(page, 'save')).toHaveCount(0);
   await expect(control(page, 'apply')).toHaveCount(0);
-  await page
-    .locator('.redaction-workspace input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/source/signatures/certified.pdf'));
+  await selectLocalFiles(
+    page.locator('.redaction-workspace input[type=file]'),
+    resolve('tests/fixtures/source/signatures/certified.pdf'),
+  );
   await expect(page.getByRole('alert')).toHaveText(text.errors.protected);
   await expect(control(page, 'apply')).toBeDisabled();
 });
@@ -379,9 +382,10 @@ for (const locale of ['ja', 'ko'] as const) {
       'redact',
     );
     await expect(control(page, 'open')).toHaveAccessibleName(localized.open);
-    await page
-      .locator('.redaction-workspace input[type=file]')
-      .setInputFiles(path);
+    await selectLocalFiles(
+      page.locator('.redaction-workspace input[type=file]'),
+      path,
+    );
     await control(page, 'mark-create').press('Space');
     await expect(control(page, 'mark-select').locator('option')).toHaveCount(1);
     await control(page, 'apply').press('Enter');

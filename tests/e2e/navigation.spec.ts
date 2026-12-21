@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { readFile } from 'node:fs/promises';
 import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { selectLocalFiles } from './file-selection';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -26,7 +27,7 @@ test('creates text and region links, navigates locally, and saves standard navig
     external.push(route.request().url());
     return route.abort();
   });
-  await page.locator('input[type=file]').setInputFiles({
+  await selectLocalFiles(page.locator('input[type=file]'), {
     name: 'navigation.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(await pdf.save()),
@@ -177,7 +178,7 @@ test('touch placement on a narrow high-DPI page and localized keyboard controls'
     const pdf = await PDFDocument.create();
     pdf.addPage([340, 390]);
     await page.goto('/ko/');
-    await page.locator('input[type=file]').setInputFiles({
+    await selectLocalFiles(page.locator('input[type=file]'), {
       name: 'scan-style.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from(await pdf.save()),

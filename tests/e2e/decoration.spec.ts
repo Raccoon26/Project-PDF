@@ -3,6 +3,7 @@ import { readFile } from 'node:fs/promises';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument, PDFName, PDFRawStream } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { selectLocalFiles } from './file-selection';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -63,7 +64,7 @@ test('applies text, dropped image, page numbers and running fields, then safely 
     return route.abort();
   });
   await expect(pdfInput(page)).toBeEnabled();
-  await pdfInput(page).setInputFiles({
+  await selectLocalFiles(pdfInput(page), {
     name: 'decorations.pdf',
     mimeType: 'application/pdf',
     buffer: input,
@@ -188,7 +189,7 @@ test('applies text, dropped image, page numbers and running fields, then safely 
   }
   expect(external).toEqual([]);
 
-  await pdfInput(page).setInputFiles(file);
+  await selectLocalFiles(pdfInput(page), file);
   await expect(button(page, 'Page decorations')).toBeEnabled();
   await button(page, 'Page decorations').click();
   await expect(listing.getByRole('listitem')).toHaveCount(4);
@@ -230,7 +231,7 @@ test('keeps keyboard and touch decoration controls usable in a compact high-DPI 
     pdf.addPage([300, 400]);
     await page.goto('/en/');
     await expect(pdfInput(page)).toBeEnabled();
-    await pdfInput(page).setInputFiles({
+    await selectLocalFiles(pdfInput(page), {
       name: 'touch.pdf',
       mimeType: 'application/pdf',
       buffer: Buffer.from(await pdf.save()),
@@ -301,7 +302,7 @@ test('saves local JPEG and transparent WebP watermarks with the original JPEG en
   source.addPage();
   await page.goto('/en/');
   await expect(pdfInput(page)).toBeEnabled();
-  await pdfInput(page).setInputFiles({
+  await selectLocalFiles(pdfInput(page), {
     name: 'images.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(await source.save()),
@@ -315,9 +316,10 @@ test('saves local JPEG and transparent WebP watermarks with the original JPEG en
     await panel
       .getByRole('button', { name: 'Add decoration', exact: true })
       .click();
-    await panel
-      .getByLabel('Choose a watermark image')
-      .setInputFiles(`tests/fixtures/source/images/${image}`);
+    await selectLocalFiles(
+      panel.getByLabel('Choose a watermark image'),
+      `tests/fixtures/source/images/${image}`,
+    );
     await expect(
       panel.getByText('Preparing image', { exact: false }),
     ).toHaveCount(0);

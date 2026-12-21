@@ -4,6 +4,7 @@ import { resolve } from 'node:path';
 import { readFile } from 'node:fs/promises';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { viewerPolicy } from '@pdf/viewer';
+import { selectLocalFiles } from './file-selection';
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page) {
@@ -11,9 +12,10 @@ async function open(page: Page) {
   await page.waitForFunction(
     () => !document.querySelector('astro-island[ssr]'),
   );
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/pages-12.pdf'),
+  );
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
@@ -70,7 +72,7 @@ test('added multilingual text is editable, searchable before saving and real sea
   await expect(page.locator('.document-name')).not.toContainText(
     'Unsaved changes',
   );
-  await page.locator('input[type=file]').setInputFiles({
+  await selectLocalFiles(page.locator('input[type=file]'), {
     name: output.suggestedFilename(),
     mimeType: 'application/pdf',
     buffer: await readFile(path),
@@ -370,9 +372,10 @@ for (const locale of locales)
     await page.waitForFunction(
       () => !document.querySelector('astro-island[ssr]'),
     );
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      resolve('tests/fixtures/generated/pages-12.pdf'),
+    );
     await page.getByRole('button', { name: t.add, exact: true }).click();
     const placement = page.locator('.pdf-page[data-page="1"] .text-placement');
     await placement.focus();

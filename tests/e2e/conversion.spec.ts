@@ -4,13 +4,14 @@ import { resolve } from 'node:path';
 import { execFileSync } from 'node:child_process';
 import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { selectLocalFiles } from './file-selection';
 const fixture = (name: string) => resolve('tests/fixtures/source/images', name);
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function images(page: Page, names: string[]) {
   await page.goto('/en/');
   await button(page, 'Images to PDF').click();
-  await page.locator('input[type=file]').setInputFiles(names.map(fixture));
+  await selectLocalFiles(page.locator('input[type=file]'), names.map(fixture));
   await expect(button(page, 'Create PDF')).toBeEnabled();
 }
 async function download(page: Page, name: string) {
@@ -97,7 +98,7 @@ test('JPG/PNG/WebP → PDF, order, layout, real download and independent reopen'
   expect(independent.numPages).toBe(3);
   await loading.destroy();
   await button(page, 'PDF to images').click();
-  await page.locator('input[type=file]').setInputFiles(output.path);
+  await selectLocalFiles(page.locator('input[type=file]'), output.path);
   await expect(button(page, 'Export images')).toBeEnabled();
   const png = await download(page, 'Export images');
   const decoded = await pixels(page, png.bytes);
@@ -110,9 +111,10 @@ test('PDF → all three image codecs with correct pixels, quality and ZIP CRC', 
 }) => {
   await page.goto('/en/');
   await button(page, 'PDF to images').click();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/pages-1.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/pages-1.pdf'),
+  );
   await expect(button(page, 'Export images')).toBeEnabled();
   for (const [format, extension] of [
     ['png', 'png'],
@@ -138,9 +140,10 @@ test('PDF → all three image codecs with correct pixels, quality and ZIP CRC', 
       await page.getByLabel('Quality (%)').fill('92');
     }
   }
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/pages-12.pdf'),
+  );
   await expect(button(page, 'Export images')).toBeEnabled();
   await page
     .getByRole('combobox', { name: 'Image format', exact: true })
@@ -170,17 +173,20 @@ test('rejects animated/corrupt input, recovers and preserves originals', async (
   await page.goto('/en/');
   await button(page, 'Images to PDF').click();
   for (const name of ['animated.webp', 'animated.png']) {
-    await page.locator('input[type=file]').setInputFiles(fixture(name));
+    await selectLocalFiles(page.locator('input[type=file]'), fixture(name));
     await expect(page.getByRole('alert')).toBeVisible();
     await expect(button(page, 'Create PDF')).toBeDisabled();
   }
-  await page.locator('input[type=file]').setInputFiles({
+  await selectLocalFiles(page.locator('input[type=file]'), {
     name: 'fake.png',
     mimeType: 'image/png',
     buffer: Buffer.from('%PDF-not-an-image'),
   });
   await expect(page.getByRole('alert')).toBeVisible();
-  await page.locator('input[type=file]').setInputFiles(fixture('alpha.png'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    fixture('alpha.png'),
+  );
   await expect(button(page, 'Create PDF')).toBeEnabled();
   const before = await readFile(fixture('alpha.png'));
   await download(page, 'Create PDF');
@@ -199,7 +205,7 @@ test('all EXIF orientations preserve appearance without JPEG recompression', asy
   await page.getByLabel('Margin (pt)', { exact: true }).fill('0');
   const pdf = await download(page, 'Create PDF');
   await button(page, 'PDF to images').click();
-  await page.locator('input[type=file]').setInputFiles(pdf.path);
+  await selectLocalFiles(page.locator('input[type=file]'), pdf.path);
   await expect(button(page, 'Export images')).toBeEnabled();
   await page.getByLabel('Resolution (DPI)').fill('96');
   await page
@@ -265,7 +271,7 @@ test('alpha survives Image → PDF → transparent PNG/WebP; JPEG gets an opaque
   await page.getByLabel('Margin (pt)', { exact: true }).fill('0');
   const pdf = await download(page, 'Create PDF');
   await button(page, 'PDF to images').click();
-  await page.locator('input[type=file]').setInputFiles(pdf.path);
+  await selectLocalFiles(page.locator('input[type=file]'), pdf.path);
   await expect(button(page, 'Export images')).toBeEnabled();
   await page.getByLabel('Transparent background (PNG / WebP)').check();
   for (const format of ['png', 'webp']) {
@@ -306,9 +312,10 @@ test('resource limits, cancellation, preview invalidation and retry leave no act
   });
   await page.goto('/en/');
   await button(page, 'PDF to images').click();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/generated/pages-12.pdf'),
+  );
   await expect(button(page, 'Export images')).toBeEnabled();
   await page.getByLabel('Resolution (DPI)').fill('600');
   await button(page, 'Export images').click();
@@ -345,7 +352,7 @@ test('RGB ICC JPEG and sRGB WebP preserve colors and can be reopened after conve
   const pdf = await download(page, 'Create PDF');
   execFileSync('qpdf', ['--check', pdf.path]);
   await button(page, 'PDF to images').click();
-  await page.locator('input[type=file]').setInputFiles(pdf.path);
+  await selectLocalFiles(page.locator('input[type=file]'), pdf.path);
   await expect(button(page, 'Export images')).toBeEnabled();
   await page
     .getByRole('combobox', { name: 'Image format', exact: true })
@@ -355,7 +362,7 @@ test('RGB ICC JPEG and sRGB WebP preserve colors and can be reopened after conve
   expect(result.points[0]![0]).toBeGreaterThan(230);
   expect(result.points[1]![1]).toBeGreaterThan(230);
   await button(page, 'Images to PDF').click();
-  await page.locator('input[type=file]').setInputFiles({
+  await selectLocalFiles(page.locator('input[type=file]'), {
     name: 'roundtrip.webp',
     mimeType: 'image/webp',
     buffer: Buffer.from(webp.bytes),
@@ -368,9 +375,10 @@ test('failed multi-image intake rolls back additions and keeps existing input us
   page,
 }) => {
   await images(page, ['quadrants.png']);
-  await page
-    .locator('input[type=file]')
-    .setInputFiles([fixture('alpha.png'), fixture('animated.webp')]);
+  await selectLocalFiles(page.locator('input[type=file]'), [
+    fixture('alpha.png'),
+    fixture('animated.webp'),
+  ]);
   await expect(page.getByRole('alert')).toBeVisible();
   await expect(page.locator('.image-list > li')).toHaveCount(1);
   await expect(page.locator('.conversion-preview img')).toBeVisible();
@@ -387,7 +395,7 @@ test('PDF image output applies Crop, Rotate and UserUnit and preserves editing h
   const source = resolve('tests/fixtures/generated/geometry.pdf');
   const before = await readFile(source);
   await expect(page.locator('input[type=file]')).toBeEnabled();
-  await page.locator('input[type=file]').setInputFiles(source);
+  await selectLocalFiles(page.locator('input[type=file]'), source);
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await button(page, 'Page 2').click();
   await button(page, 'Crop').click();
@@ -493,7 +501,7 @@ test('unlocked password PDF exports an image without modifying or persisting its
   await button(page, 'PDF to images').click();
   const source = resolve('tests/fixtures/source/password.pdf'),
     before = await readFile(source);
-  await page.locator('input[type=file]').setInputFiles(source);
+  await selectLocalFiles(page.locator('input[type=file]'), source);
   await page.getByLabel('Password', { exact: true }).fill('viewer-test');
   await button(page, 'Unlock').click();
   await expect(button(page, 'Export images')).toBeEnabled();

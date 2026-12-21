@@ -5,6 +5,7 @@ import { execFileSync } from 'node:child_process';
 import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
 import { messages } from '@pdf/i18n';
+import { selectLocalFiles } from './file-selection';
 const fixture = (name: string) => resolve('tests/fixtures/generated', name);
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -143,7 +144,7 @@ test('Merge multiple sources, reorder files and interleave individual pages, sav
       .slice(-4),
   ).toEqual([0, 90, 0, 270]);
   await button(page, 'View / Edit').click();
-  await page.locator('input[type=file]').setInputFiles(output.path);
+  await selectLocalFiles(page.locator('input[type=file]'), output.path);
   await expect(page.locator('.page-form')).toContainText('of 17');
   await expect(button(page, 'Save a copy')).toBeEnabled();
   expect(external).toEqual([]);
@@ -168,9 +169,10 @@ test('Office-like catalog, links, outlines and labels survive real Merge and Spl
   expect(checked.outlines?.[0]?.items[0]?.title).toBe('Chapter 3');
   execFileSync('qpdf', ['--check', merged.path]);
   await button(page, 'Split').click();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(fixture('office-like.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    fixture('office-like.pdf'),
+  );
   await expect(button(page, 'Save split files')).toBeEnabled();
   await page.getByLabel('Custom ranges', { exact: true }).fill('3+1,2');
   const split = unzip((await save(page, 'Save split files')).path);
@@ -231,7 +233,10 @@ test('multiple file drop, native page drag, source removal/addition and bounded 
     .getByRole('button', { name: 'Remove file', exact: true })
     .click();
   await expect(rows.last()).toContainText('Source page 5');
-  await page.locator('input[type=file]').setInputFiles(fixture('pages-1.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    fixture('pages-1.pdf'),
+  );
   await expect(page.locator('.composition-sources li')).toHaveCount(2);
   const output = await save(page, 'Merge and save');
   expect(
@@ -271,13 +276,11 @@ test('localized unsupported/password intake stays explicit and mixed supported i
     const t = messages[locale];
     await page.goto(`/${locale}/`);
     await button(page, t.composition.merge).click();
-    await page
-      .locator('input[type=file]')
-      .setInputFiles([
-        fixture('forms.pdf'),
-        resolve('tests/fixtures/source/password.pdf'),
-        fixture('pages-1.pdf'),
-      ]);
+    await selectLocalFiles(page.locator('input[type=file]'), [
+      fixture('forms.pdf'),
+      resolve('tests/fixtures/source/password.pdf'),
+      fixture('pages-1.pdf'),
+    ]);
     await expect(button(page, t.composition.saveMerge)).toBeEnabled();
     await expect(page.locator('.composition-sources li')).toHaveCount(2);
     await expect(page.getByRole('alert')).toHaveCount(1);

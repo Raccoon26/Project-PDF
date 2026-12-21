@@ -1,5 +1,6 @@
 import { expect, test, type Page } from '@playwright/test';
 import { ocrImage, scannedOcrPdf } from '../fixtures/ocr-fixture';
+import { selectLocalFiles } from './file-selection';
 
 function control(page: Page, id: string) {
   return page.locator(`[data-control="ocr.${id}"]`);
@@ -7,7 +8,7 @@ function control(page: Page, id: string) {
 async function openPdf(page: Page, count: number, rotated = false) {
   const image = await ocrImage(page);
   const buffer = await scannedOcrPdf(image, count, rotated);
-  await page.locator('input[accept=".pdf,application/pdf"]').setInputFiles({
+  await selectLocalFiles(page.locator('input[accept=".pdf,application/pdf"]'), {
     name: 'scanned-private.pdf',
     mimeType: 'application/pdf',
     buffer,
@@ -188,7 +189,7 @@ test('recognizes ordinary images in a narrow HiDPI window and reports invalid in
     const input = page.locator(
       'input[accept="image/png,image/jpeg,image/webp"]',
     );
-    await input.setInputFiles({
+    await selectLocalFiles(input, {
       name: 'bad.png',
       mimeType: 'image/png',
       buffer: Buffer.from('invalid image'),
@@ -198,7 +199,7 @@ test('recognizes ordinary images in a narrow HiDPI window and reports invalid in
     );
     for (const format of ['jpeg', 'webp'] as const) {
       const buffer = await ocrImage(page, 'clean', format);
-      await input.setInputFiles({
+      await selectLocalFiles(input, {
         name: `문서画像.${format}`,
         mimeType: `image/${format}`,
         buffer,

@@ -2,12 +2,13 @@ import { expect, test, type Page } from '@playwright/test';
 import { readFile } from 'node:fs/promises';
 import { resolve } from 'node:path';
 import { PDFDocument, PDFName } from 'pdf-lib';
+import { selectLocalFiles } from './file-selection';
 const fixture = (name: string) => resolve('tests/fixtures/generated', name);
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
 async function open(page: Page, name = 'mixed.pdf') {
   await expect(page.locator('input[type=file]')).toBeEnabled();
-  await page.locator('input[type=file]').setInputFiles(fixture(name));
+  await selectLocalFiles(page.locator('input[type=file]'), fixture(name));
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
   ).toBeVisible();
@@ -31,9 +32,10 @@ test('render readiness and independent edit inspection remain separate observabl
   try {
     await page.goto('/en/');
     await expect(page.locator('input[type=file]')).toBeEnabled();
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(fixture('pages-12.pdf'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      fixture('pages-12.pdf'),
+    );
     await expect(
       page.locator('.pdf-page[data-page="1"] [data-render-state=ready]'),
     ).toBeVisible();
@@ -109,7 +111,7 @@ test('select, multi-reorder, rotate, delete, undo/redo, export and reopen real P
   await expect(page.locator('.document-name')).not.toContainText(
     'Unsaved changes',
   );
-  await page.locator('input[type=file]').setInputFiles(output.path);
+  await selectLocalFiles(page.locator('input[type=file]'), output.path);
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
@@ -141,7 +143,10 @@ test('range selection, duplicate, extraction and dirty close/replace with Cancel
   ).toBeVisible();
   await button(page, 'Cancel').click();
   await expect(page.locator('.page-form')).toContainText('of 8');
-  await page.locator('input[type=file]').setInputFiles(fixture('pages-1.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    fixture('pages-1.pdf'),
+  );
   await button(page, 'Discard changes').click();
   await expect(page.locator('.page-form')).toContainText('of 1');
   await expect(button(page, 'Save a copy')).toBeEnabled();
@@ -209,7 +214,10 @@ test('structure preservation gates leave viewer available; password regression a
     if (name !== 'outlines.pdf')
       expect(reopened.getPage(0).node.has(PDFName.of('Annots'))).toBe(true);
   }
-  await page.locator('input[type=file]').setInputFiles(fixture('forms.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    fixture('forms.pdf'),
+  );
   await expect(button(page, 'Save a copy')).toBeEnabled();
   await expect(
     page.locator('.pdf-page [data-render-state=ready]').first(),
@@ -241,9 +249,10 @@ test('structure preservation gates leave viewer available; password regression a
   await expect(
     page.getByRole('complementary', { name: 'Forms', exact: true }),
   ).toHaveCount(0);
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/source/password.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/source/password.pdf'),
+  );
   await page.getByLabel('Password', { exact: true }).fill('viewer-test');
   await button(page, 'Unlock').click();
   await expect(page.getByRole('alert')).toContainText(
@@ -258,9 +267,10 @@ test('structure preservation gates leave viewer available; password regression a
     ['ko', '복사본 저장'],
   ]) {
     await page.goto(`/${locale}/`);
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(fixture('pages-1.pdf'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      fixture('pages-1.pdf'),
+    );
     await expect(button(page, label!)).toBeEnabled();
   }
 });

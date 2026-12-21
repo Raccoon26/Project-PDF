@@ -1,6 +1,7 @@
 import { expect, test, type Worker } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { resolve } from 'node:path';
+import { selectLocalFiles } from './file-selection';
 
 declare global {
   interface Window {
@@ -84,7 +85,7 @@ test('late text stream cancellation, zoom, replacement and close release every d
   const input = page.locator('input[type=file]');
   await expect(input).toBeEnabled();
   await cdp.send('Emulation.setCPUThrottlingRate', { rate: 4 });
-  await input.setInputFiles({
+  await selectLocalFiles(input, {
     name: 'stream.pdf',
     mimeType: 'application/pdf',
     buffer: bytes,
@@ -101,7 +102,7 @@ test('late text stream cancellation, zoom, replacement and close release every d
   ).toBeVisible();
   for (const name of ['pages-12.pdf', 'mixed.pdf', 'pages-100.pdf']) {
     await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
-    await input.setInputFiles(resolve('tests/fixtures/generated', name));
+    await selectLocalFiles(input, resolve('tests/fixtures/generated', name));
     await expect(page.locator('.document-name')).toHaveText(name);
     await expect(
       page.locator('.pdf-page[data-page="1"] [data-text-state=ready]'),
@@ -112,7 +113,10 @@ test('late text stream cancellation, zoom, replacement and close release every d
     await expect(page.locator('canvas')).toHaveCount(0);
     await expect.poll(() => workers.size).toBe(0);
     await expect(input).toBeEnabled();
-    await input.setInputFiles(resolve('tests/fixtures/generated/pages-12.pdf'));
+    await selectLocalFiles(
+      input,
+      resolve('tests/fixtures/generated/pages-12.pdf'),
+    );
     await expect(
       page.locator('.pdf-page[data-page="1"] [data-text-state=ready]'),
     ).toBeVisible();

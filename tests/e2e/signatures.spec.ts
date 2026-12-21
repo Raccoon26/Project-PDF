@@ -3,6 +3,7 @@ import { execFileSync } from 'node:child_process';
 import { expect, test, type Page } from '@playwright/test';
 import { PDFDocument } from 'pdf-lib';
 import { getDocument } from 'pdfjs-dist/legacy/build/pdf.mjs';
+import { selectLocalFiles } from './file-selection';
 
 const button = (page: Page, name: string) =>
   page.getByRole('button', { name, exact: true });
@@ -26,7 +27,7 @@ test('draws and stores a visual signature only on request, places, edits and reo
     return route.abort();
   });
   await expect(fileInput(page)).toBeEnabled();
-  await fileInput(page).setInputFiles({
+  await selectLocalFiles(fileInput(page), {
     name: 'unsigned.pdf',
     mimeType: 'application/pdf',
     buffer: Buffer.from(await source.save()),
@@ -106,9 +107,10 @@ test('draws and stores a visual signature only on request, places, edits and reo
   });
   await selector.selectOption('stamp');
   await add();
-  await panel
-    .getByLabel('Choose a signature image', { exact: true })
-    .setInputFiles('tests/fixtures/source/images/alpha.png');
+  await selectLocalFiles(
+    panel.getByLabel('Choose a signature image', { exact: true }),
+    'tests/fixtures/source/images/alpha.png',
+  );
   await expect(
     panel.getByLabel('Image crop (%) · Left', { exact: true }),
   ).toBeVisible();
@@ -158,7 +160,7 @@ test('draws and stores a visual signature only on request, places, edits and reo
     await parser.destroy();
   }
   await expect(button(page, 'Save a copy')).toBeEnabled();
-  await fileInput(page).setInputFiles(path);
+  await selectLocalFiles(fileInput(page), path);
   await button(page, 'Visual signatures').click();
   await expect(placed.getByRole('listitem')).toHaveCount(3);
   await placed
@@ -187,7 +189,8 @@ test('opens the real certified PDF, exposes integrity separately and blocks edit
 }) => {
   await page.goto('/en/');
   await expect(fileInput(page)).toBeEnabled();
-  await fileInput(page).setInputFiles(
+  await selectLocalFiles(
+    fileInput(page),
     'tests/fixtures/source/signatures/certified.pdf',
   );
   await expect(
@@ -221,7 +224,10 @@ test('touch strokes and keyboard cancellation work in the compact high-DPI signa
     const page = await context.newPage();
     await page.goto('/en/');
     await expect(fileInput(page)).toBeEnabled();
-    await fileInput(page).setInputFiles('tests/fixtures/generated/pages-1.pdf');
+    await selectLocalFiles(
+      fileInput(page),
+      'tests/fixtures/generated/pages-1.pdf',
+    );
     await button(page, 'Visual signatures').tap();
     const panel = tool(page);
     await panel
@@ -292,7 +298,8 @@ test('closing a signed PDF cancels a pending inspection without publishing a res
   try {
     await page.goto('/en/');
     await expect(fileInput(page)).toBeEnabled();
-    await fileInput(page).setInputFiles(
+    await selectLocalFiles(
+      fileInput(page),
       'tests/fixtures/source/signatures/multiple.pdf',
     );
     await expect(

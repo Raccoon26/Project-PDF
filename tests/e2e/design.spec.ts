@@ -1,6 +1,7 @@
 import { expect, test } from '@playwright/test';
 import { messages, locales } from '@pdf/i18n';
 import { resolve } from 'node:path';
+import { selectLocalFiles } from './file-selection';
 for (const locale of locales) {
   test(`shared design ${locale}: narrow layouts, keyboard, local previews and no external document requests`, async ({
     page,
@@ -46,9 +47,10 @@ for (const locale of locales) {
     await button(text.conversion.imagesToPdf).focus();
     await expect(button(text.conversion.imagesToPdf)).toBeFocused();
     await page.keyboard.press('Enter');
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(resolve('tests/fixtures/source/images/quadrants.png'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      resolve('tests/fixtures/source/images/quadrants.png'),
+    );
     await expect(page.locator('.conversion-preview img')).toBeVisible();
     await expect(button(text.conversion.save)).toBeEnabled();
     await layout('images');
@@ -63,9 +65,10 @@ for (const locale of locales) {
       .click();
     await layout('merge');
     await button(text.composition.viewer).click();
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(resolve('tests/fixtures/generated/geometry.pdf'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      resolve('tests/fixtures/generated/geometry.pdf'),
+    );
     await expect(
       page.locator('.pdf-page [data-render-state=ready]').first(),
     ).toBeVisible();
@@ -122,9 +125,10 @@ test('HiDPI and forced-colors keep conversion controls keyboard-operable', async
     await expect(
       page.getByRole('heading', { name: 'Images to PDF', exact: true }),
     ).toBeVisible();
-    await page
-      .locator('input[type=file]')
-      .setInputFiles(resolve('tests/fixtures/source/images/alpha.png'));
+    await selectLocalFiles(
+      page.locator('input[type=file]'),
+      resolve('tests/fixtures/source/images/alpha.png'),
+    );
     const save = page.getByRole('button', { name: 'Create PDF', exact: true });
     await expect(save).toBeEnabled();
     await save.focus();

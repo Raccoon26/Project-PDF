@@ -1,9 +1,10 @@
 import { expect, test, type Page } from '@playwright/test';
 import { resolve } from 'node:path';
+import { selectLocalFiles } from './file-selection';
 const fixture = (name: string) => resolve('tests/fixtures/generated', name);
 async function open(page: Page, name: string) {
   await expect(page.locator('input[type=file]')).toBeEnabled();
-  await page.locator('input[type=file]').setInputFiles(fixture(name));
+  await selectLocalFiles(page.locator('input[type=file]'), fixture(name));
   await expect(
     page.locator('.pdf-page .canvas-surface[data-render-state=ready]').first(),
   ).toBeVisible();
@@ -96,7 +97,7 @@ test('password retry, cancellation and successful unlock do not persist password
   await page.goto('/en/');
   const input = page.locator('input[type=file]');
   await expect(input).toBeEnabled();
-  await input.setInputFiles(resolve('tests/fixtures/source/password.pdf'));
+  await selectLocalFiles(input, resolve('tests/fixtures/source/password.pdf'));
   await expect(page.getByRole('dialog')).toBeVisible();
   for (let i = 0; i < 3; i++) {
     await page.getByLabel('Password', { exact: true }).fill('wrong');
@@ -107,9 +108,10 @@ test('password retry, cancellation and successful unlock do not persist password
   }
   await page.getByRole('button', { name: 'Cancel', exact: true }).click();
   await expect(page.getByRole('dialog')).not.toBeVisible();
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(resolve('tests/fixtures/source/password.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    resolve('tests/fixtures/source/password.pdf'),
+  );
   await page.getByLabel('Password', { exact: true }).fill('viewer-test');
   await page.getByRole('button', { name: 'Unlock', exact: true }).click();
   await expect(
@@ -228,9 +230,10 @@ test('reapplying fit width during rendering preserves useful page and thumbnail 
   page,
 }) => {
   await page.goto('/en/');
-  await page
-    .locator('input[type=file]')
-    .setInputFiles(fixture('pages-100.pdf'));
+  await selectLocalFiles(
+    page.locator('input[type=file]'),
+    fixture('pages-100.pdf'),
+  );
   const fit = page.getByRole('button', { name: 'Fit width', exact: true });
   await fit.click();
   await fit.click();
