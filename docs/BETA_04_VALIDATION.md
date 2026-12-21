@@ -375,3 +375,26 @@ asset metadata and tags were preserved. The resulting release status is
 See [published assets and integrity](WINDOWS_BETA_04.md#published-assets-and-integrity).
 The approval covers the GitHub prerelease and tag. Website deployment,
 external development-folder cleanup and DEV-25 require separate authorization.
+
+### Post-publication CI recovery
+
+The documentation-only release record PR #53 passed its hosted checks and
+merged at `fde01a837d86fd2b539a921b34e3a405b2acade9`. Its initial Main
+Foundation run [50787443235](https://github.com/Raccoon26/Project-PDF/actions/runs/50787443235)
+reported 200 passed E2E tests and one flaky forms E2E test. The first attempt
+could not find the forms launcher within the existing assertion timeout. The
+automatic retry passed, and the flaky-test quality gate failed the run.
+The failed job was rerun with the same source and assertions.
+
+A controlled local production-browser reconstruction held hydration and
+injected a fixture into the disabled file input. It reproduced the absent
+forms launcher after hydration. Waiting for the enabled input and injecting
+the same fixture loaded the PDF and enabled the forms launcher. The test
+helper now waits for that existing readiness state. Actual user file opening
+already observes the disabled-until-hydrated control contract. No product or
+packaging input changed. The complete nine-case forms E2E suite passed twice
+(18/18) on the existing local production build. Targeted formatting, lint
+and TypeScript checks passed. Evidence is retained in
+`.dev/logs/beta04-public-record-main-attempt1.json` and
+`beta04-public-forms-hydration-probe.log`, along with
+`beta04-public-forms-readiness-local.log`.

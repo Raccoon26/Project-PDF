@@ -10,7 +10,9 @@ const control = (page: Page, id: string) =>
   page.locator(`[data-control="${id}"]`);
 const fieldText = '東京 한국어 English';
 async function input(page: Page, source: Buffer) {
-  await page.locator('.viewer input[type=file]').first().setInputFiles({
+  const fileInput = page.locator('.viewer input[type=file]').first();
+  await expect(fileInput).toBeEnabled();
+  await fileInput.setInputFiles({
     name: 'synthetic-form.pdf',
     mimeType: 'application/pdf',
     buffer: source,

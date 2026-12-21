@@ -39,6 +39,13 @@
   release IDs, tag targets and asset metadata matched pre-publication snapshots.
   Final release state is LIMITED_RELEASE_PUBLISHED. Website deployment,
   external development-folder cleanup and DEV-25 await separate authorization.
+- After the documentation-only release record merged (PR #53), the initial
+  Main Foundation run reported one flaky forms E2E test and 200 passed tests.
+  The file injection helper could act on a disabled, server-rendered input
+  before hydration. A controlled hydration gate reproduced the missing forms
+  launcher and confirmed that waiting for the enabled input loads the PDF.
+  The helper now waits for the existing enabled state before injecting a file.
+  The product, assertions and published package remain unchanged.
 
 ## DEV-24 — Advanced OCR layout and batch
 
