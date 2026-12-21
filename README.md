@@ -6,7 +6,7 @@ or PDF-job database. Ads/updates never receive document data or gate core featur
 
 **Your files never leave your device.**
 
-Development builds include [local OCR](docs/DEV_22_OCR.md) for English,
+Beta 4 includes [local OCR](docs/DEV_22_OCR.md) for English,
 Japanese, Korean and selected mixed languages in scanned PDFs and local
 PNG, JPEG and WebP images. Choose Vertical Japanese for upright columns.
 Compare scan preparation before and after, recognize a selected area or
@@ -21,15 +21,14 @@ local PDFs sequentially and saves independently verified copies.
 
 **파일은 사용자의 기기에서만 처리됩니다.**
 
-PDFNeko 0.1.0-beta.3 is available as a limited Windows x64 prerelease.
+PDFNeko 0.1.0-beta.4 is available as a limited Windows x64 prerelease.
 The verified environment is Windows 10 Pro 22H2 x64 with WebView2 Evergreen
-already installed. [GitHub prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.3) ·
-[Installation and upgrade guide](docs/WINDOWS_BETA_03.md)
+already installed. [GitHub prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.4) ·
+[Download offline Setup](https://github.com/Raccoon26/Project-PDF/releases/download/v0.1.0-beta.4/PDFNeko_0.1.0-beta.4_x64-setup.exe) ·
+[Installation, localized release notes and verification](docs/WINDOWS_BETA_04.md)
 
-Beta 4 has completed limited local release-candidate acceptance. Its
-[candidate guide and localized release notes](docs/WINDOWS_BETA_04.md)
-describe the verified Windows scope and OCR review requirements. Public
-distribution requires a separate release decision.
+The [Beta 3 prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.3)
+also remains available.
 
 The [DEV-18 performance record](docs/DEV_18_BENCHMARK.md) tracks local
 startup, rendering, repeated document use and output processing. Large

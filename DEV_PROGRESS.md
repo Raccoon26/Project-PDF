@@ -1,6 +1,6 @@
 # Development progress
 
-## BETA-04 — Integrated OCR release preparation
+## BETA-04 — Integrated OCR release preparation and publication
 
 - Verified the requested starting Main and preserved historical releases,
   existing validation evidence and the external legacy development data.
@@ -25,9 +25,20 @@
   limitations. The actual business scan errors, reader-specific order,
   Defender and dependency audit and storage results are recorded in
   [BETA-04 validation](docs/BETA_04_VALIDATION.md).
-- Local acceptance is READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY.
-  Hosted checks remain delivery gates. The separate public release decision,
-  tag, website deployment and DEV-25 remain pending owner authorization.
+- Local acceptance was READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY.
+  PR #52 merged at `7b2281f4b5270e90f013a31506b775d13dbfdec7`, following
+  successful Push, PR and Main Foundation/Windows Packaging checks.
+- The owner approved limited public distribution on 2026-12-21. The exact
+  verified installer and four adjacent attachments were uploaded to a draft
+  release and matched by size and SHA-256 before publication. The tag
+  `v0.1.0-beta.4` points to the verified Main merge commit and the release
+  records the clean installer build commit `7821d99`.
+- Published the [limited Windows x64 prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.4)
+  at 10:51:14 UTC. Streamed all five public download URLs and confirmed each
+  actual byte count and SHA-256 against the original verified files. Beta 1–3
+  release IDs, tag targets and asset metadata matched pre-publication snapshots.
+  Final release state is LIMITED_RELEASE_PUBLISHED. Website deployment,
+  external development-folder cleanup and DEV-25 await separate authorization.
 
 ## DEV-24 — Advanced OCR layout and batch
 

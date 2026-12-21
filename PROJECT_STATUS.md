@@ -1,8 +1,8 @@
 # Project status
 
-## BETA-04 — Integrated OCR release preparation
+## BETA-04 — Limited public release
 
-**READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY for local acceptance** on
+**READY_WITH_LIMITATIONS / LIMITED_RELEASE_PUBLISHED** following acceptance on
 `dev/beta-04-release-preparation`, based on Main
 `32b9517715c8e0806967c15abfa0e7c56066f91e`. The desktop version and localized
 OCR review and batch guidance have been updated for `0.1.0-beta.4`.
@@ -12,11 +12,16 @@ actual installed PDF and OCR regression, independent PDF and reader checks,
 within the verified Windows 10 Pro x64 scope with existing WebView2.
 Difficult OCR, reader-specific reading order, slow-CPU feedback, physical
 hardware and clean-runtime installation retain documented limitations.
-Hosted checks and applicable repository rules govern delivery.
-Beta 3 remains the public release. No publication or DEV-25 implementation
-is authorized. See [candidate validation](docs/BETA_04_VALIDATION.md),
+PR [#52](https://github.com/Raccoon26/Project-PDF/pull/52) merged at
+`7b2281f4b5270e90f013a31506b775d13dbfdec7` with all applicable hosted checks
+passing before and after merge. The owner approved limited publication on
+2026-12-21. [Beta 4](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.4)
+was published at 10:51:14 UTC with the verified offline setup, checksums,
+SBOM, notices and manifest. All five public downloads matched their local
+sizes and digests. Beta 1–3 remain available. Website deployment and DEV-25
+require separate authorization. See [validation](docs/BETA_04_VALIDATION.md),
 [storage audit](docs/BETA_04_STORAGE.md) and
-[localized candidate guide](docs/WINDOWS_BETA_04.md).
+[localized installation and release record](docs/WINDOWS_BETA_04.md).
 
 ## DEV-24 — Advanced OCR layout and batch
 

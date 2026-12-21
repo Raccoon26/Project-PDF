@@ -1,10 +1,12 @@
 # Interruption / resume protocol
 
-## BETA-04 integrated OCR release preparation
+## BETA-04 limited public release
 
-Inspect `dev/beta-04-release-preparation`, `git status`,
+Inspect `dev/beta-04-release-record`, `dev/beta-04-release-preparation`, `git status`,
 `.dev/logs/beta04-*.log` and `.dev/logs/beta04-storage-start.json`.
-The candidate version is `0.1.0-beta.4`; public Beta 3 remains unchanged.
+Version `0.1.0-beta.4` is a [limited public prerelease](https://github.com/Raccoon26/Project-PDF/releases/tag/v0.1.0-beta.4).
+Beta 1–3 remain available. The release tag targets `7b2281f4`, while the
+verified package build commit is `7821d99`.
 The foundation gate, package build, exact Beta 3 upgrade, installation
 cancellation/recovery, installed layout/batch OCR, native redaction and
 Defender scan passed. The clean build checkpoint is `7821d99`, and the
@@ -15,13 +17,15 @@ redactions, 31-minute sustained OCR lifecycle, independent-reader copies,
 matched performance, Defender and storage audit completed. The test app was
 uninstalled and the synthetic user PDF was preserved. The soak report is
 `.dev/test-output/beta04-ocr-soak/1797779943083/report.json`. Local acceptance
-is READY_WITH_LIMITATIONS / LIMITED_RELEASE_READY. Next confirm the latest
-committed diff and source-versus-package inputs, Push and PR Foundation and
-Windows Packaging checks, actual repository rules/reviews, then Main CI
-and local Main synchronization. Repeat the full local gate if product inputs
-change. The external `E:\PDFNeko-Dev` and `E:\.pnpm-store\v11`
-inventories are read-only. No release, tag, website deployment or DEV-25
-is authorized.
+is READY_WITH_LIMITATIONS. All five applicable hosted checks passed and
+PR #52 merged. After owner approval, the five draft assets were verified
+and the release was published. Each public download was streamed and
+matched to the original files. Use `.dev/logs/beta04-public-*.json` and the
+[published release record](WINDOWS_BETA_04.md) to verify those results.
+The final publication state is LIMITED_RELEASE_PUBLISHED. The external
+`E:\PDFNeko-Dev` and `E:\.pnpm-store\v11` inventories are read-only.
+Website deployment, external development-folder cleanup and DEV-25 require
+separate authorization.
 
 ## DEV-24 layout and batch
 
