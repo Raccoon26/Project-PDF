@@ -363,9 +363,15 @@ and reader-specific copy order require documented review. The 4× emulated
 start and save feedback remains above 50 ms in some samples. The 10–15 GB
 storage objective remains unmet with protected and reusable data retained.
 
-The completed offline installer is eligible only for the separately
-owner-approved limited distribution scope. Existing Beta 3 remains public.
-The prerelease, tag and website publication require a separate decision.
-No online or prerequisite-only package is offered for Beta 4, and no
-DEV-25 implementation was started. Preserve the exact verified candidate,
-source commit, package manifest, checksums, SBOM, notices and evidence.
+PR [#52](https://github.com/Raccoon26/Project-PDF/pull/52) merged at
+`7b2281f4b5270e90f013a31506b775d13dbfdec7`. All five applicable hosted
+Foundation and Windows Packaging runs passed. On 2026-12-21 the owner
+approved the limited GitHub release. The exact verified offline installer
+and the four associated assets were uploaded to a draft, checked and
+published at 10:51:14 UTC. Independent public streaming checks confirmed
+the byte counts and SHA-256 digests of all five assets. Beta 1–3 releases,
+asset metadata and tags were preserved. The resulting release status is
+**LIMITED_RELEASE_PUBLISHED** with the same verified compatibility scope.
+See [published assets and integrity](WINDOWS_BETA_04.md#published-assets-and-integrity).
+The approval covers the GitHub prerelease and tag. Website deployment,
+external development-folder cleanup and DEV-25 require separate authorization.

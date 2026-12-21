@@ -161,3 +161,9 @@ Evidence: `beta04-storage-{start,pre-cleanup,final}.json`,
 `beta04-disposable-turbo-preview.json`, `beta04-turbo-cleanup.json`,
 `beta04-prune-result.json`, `beta04-prune-free-space.json` and
 `beta04-post-final-prune-build.log` under `.dev/logs`.
+
+On 2026-12-21, release publication reused the existing verified offline
+installer and four adjacent metadata files from `.dev/artifacts/beta04/offline`.
+Public download verification streamed bytes through SHA-256 in memory and
+retained only the integrity logs inside `.dev/logs`. The approved installer
+was preserved and the external legacy paths remained read-only.

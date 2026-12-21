@@ -12,12 +12,14 @@
 - [x] Complete full installed PDF/OCR acceptance, repeated performance,
       ordinary UI feedback, sustained installed OCR lifecycle and final
       storage audit.
-- [ ] Require applicable Foundation and Windows Packaging CI before and
+- [x] Require applicable Foundation and Windows Packaging CI before and
       after merge. Preserve actual support limits, especially the existing
       WebView2 Windows 10 scope.
-- [ ] Obtain separate owner authorization for publication, tag and website
-      deployment. See [validation](docs/BETA_04_VALIDATION.md) and
-      [candidate guide](docs/WINDOWS_BETA_04.md).
+- [x] Obtain owner authorization for the limited Beta 4 GitHub prerelease
+      and tag. Verify the exact draft assets, publish, stream all five public
+      downloads and preserve Beta 1–3. See [validation](docs/BETA_04_VALIDATION.md)
+      and [published release record](docs/WINDOWS_BETA_04.md).
+- [ ] Obtain separate authorization for website deployment.
 
 ## DEV-24 advanced OCR acceptance
 

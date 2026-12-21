@@ -10,8 +10,12 @@
 | Privacy, integrity and dependency checks           | Preserved CSP and protection gates, exact artifact checksums, SBOM, model asset checks and Defender                             |
 | Existing product regression                        | All 608 foundation tests, strengthened offline version check and installed PDF/OCR regression passed                            |
 
-See [candidate validation](BETA_04_VALIDATION.md), [storage audit](BETA_04_STORAGE.md)
-and [localized candidate guide](WINDOWS_BETA_04.md).
+The owner-approved limited Beta 4 GitHub prerelease was published with the
+verified Main tag and five exact assets. All public downloads passed independent
+byte-count and SHA-256 validation. Beta 1–3 remain available.
+
+See [validation](BETA_04_VALIDATION.md), [storage audit](BETA_04_STORAGE.md)
+and [localized installation and release record](WINDOWS_BETA_04.md).
 
 ## DEV-24 advanced OCR layout and batch
 
